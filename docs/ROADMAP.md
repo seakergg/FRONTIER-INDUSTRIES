@@ -20,8 +20,8 @@
 - [x] Configurable one-time first-join starting balance with reconnect protection
 - [ ] Transfer fees and configurable economy sinks
 - [x] Add Zinc Ore by inheriting the vanilla iron ore and stone-ore assets
-- [x] Add an Industrial Basin item inheriting the vanilla cauldron model
-- [ ] Recolor the basin texture using the exact vanilla cauldron UV atlas
+- [x] Add an original Industrial Basin model and texture mapping
+- [x] Replace the cauldron inheritance with the original Basin model and shared palette
 - [ ] Add functional basin processing behavior
 - [ ] Verify permission assignment and command behavior on a running Hytale server
 ## 0.3.0 — Player marketplace
@@ -34,9 +34,14 @@
 - [ ] Configurable sell values for eligible resources
 - [ ] Inflation controls and economy metrics
 ## 0.5.0 — Mechanical automation
-- [ ] Shafts, gears, and mechanical power network
-- [ ] Conveyors and item transport
-- [ ] First processing machine and recipe system
+- [x] Shared kinetic graph with RPM, torque, direction, ratios, efficiency, and overload handling
+- [x] Original waterwheel, gear housing, mechanical press, and conveyor model hierarchies
+- [x] Shared industrial palette atlas and per-machine inventory icons
+- [ ] Hytale world placement and block-state integration
+- [ ] Water-flow sampling and waterwheel output calculation
+- [ ] Shafts, gears, and mechanical power network runtime integration
+- [ ] Conveyor item transport and belt animation
+- [ ] Mechanical press recipes, basin processing, and machine inventory system
 ## 0.6.0 — Exploration and research
 - [ ] Region-specific resources, ruins, and blueprints
 - [ ] Research stations and technology tiers
