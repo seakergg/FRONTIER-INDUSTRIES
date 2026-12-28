@@ -94,14 +94,14 @@ class EconomyServiceTest {
                 {
                   "schemaVersion": 1,
                   "nextTransactionId": 1,
-                  "balances": {"%s": "75.00"},
+                  "balances": {"%s": "0.00"},
                   "transactions": []
                 }
                 """.formatted(existingPlayer));
 
         EconomyService economy = new EconomyService(file);
         assertFalse(economy.initializePlayer(existingPlayer, new BigDecimal("100.00"), "migration"));
-        assertEquals(new BigDecimal("75.00"), economy.balanceOf(existingPlayer));
+        assertEquals(new BigDecimal("0.00"), economy.balanceOf(existingPlayer));
     }
 
     @Test void refusesToSilentlyResetCorruptStorage() throws Exception {
