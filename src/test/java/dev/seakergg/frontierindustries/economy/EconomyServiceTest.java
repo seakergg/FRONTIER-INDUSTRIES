@@ -57,6 +57,53 @@ class EconomyServiceTest {
         assertEquals(3L, afterRestart.deposit(bob, new BigDecimal("1.00"), "next").id());
     }
 
+    @Test void firstJoinStartingBalanceIsGrantedOnlyOnceAndPersists() {
+        Path file = tempDir.resolve("first-join/economy.json");
+        UUID player = UUID.randomUUID();
+
+        EconomyService firstRun = new EconomyService(file);
+        assertTrue(firstRun.initializePlayer(player, new BigDecimal("100.00"), "first join"));
+        assertFalse(firstRun.initializePlayer(player, new BigDecimal("100.00"), "reconnect"));
+        assertEquals(new BigDecimal("100.00"), firstRun.balanceOf(player));
+        assertEquals(1, firstRun.history().size());
+
+        EconomyService afterRestart = new EconomyService(file);
+        assertFalse(afterRestart.initializePlayer(player, new BigDecimal("100.00"), "restart reconnect"));
+        assertEquals(new BigDecimal("100.00"), afterRestart.balanceOf(player));
+        assertEquals(1, afterRestart.history().size());
+    }
+
+    @Test void zeroStartingBalanceStillPersistsFirstJoinMarker() {
+        Path file = tempDir.resolve("zero-start/economy.json");
+        UUID player = UUID.randomUUID();
+
+        EconomyService firstRun = new EconomyService(file);
+        assertTrue(firstRun.initializePlayer(player, BigDecimal.ZERO, "zero starting balance"));
+        assertFalse(firstRun.initializePlayer(player, BigDecimal.ZERO, "same session"));
+        assertTrue(firstRun.history().isEmpty());
+
+        EconomyService afterRestart = new EconomyService(file);
+        assertFalse(afterRestart.initializePlayer(player, BigDecimal.ZERO, "reconnect"));
+        assertEquals(new BigDecimal("0.00"), afterRestart.balanceOf(player));
+    }
+
+    @Test void schemaOneWalletsAreMigratedAsAlreadyInitialized() throws Exception {
+        Path file = tempDir.resolve("legacy-economy.json");
+        UUID existingPlayer = UUID.randomUUID();
+        Files.writeString(file, """
+                {
+                  "schemaVersion": 1,
+                  "nextTransactionId": 1,
+                  "balances": {"%s": "75.00"},
+                  "transactions": []
+                }
+                """.formatted(existingPlayer));
+
+        EconomyService economy = new EconomyService(file);
+        assertFalse(economy.initializePlayer(existingPlayer, new BigDecimal("100.00"), "migration"));
+        assertEquals(new BigDecimal("75.00"), economy.balanceOf(existingPlayer));
+    }
+
     @Test void refusesToSilentlyResetCorruptStorage() throws Exception {
         Path file = tempDir.resolve("economy.json");
         Files.writeString(file, "{ definitely-not-json");
@@ -71,8 +118,24 @@ class EconomyServiceTest {
         assertTrue(Files.exists(file));
         assertEquals("credits", first.currencyName());
         assertEquals(first.currencyName(), second.currencyName());
+        assertEquals(new BigDecimal("100.00"), second.startingBalance());
         assertEquals(new BigDecimal("1000000.00"), second.maxTransferAmount());
         assertEquals(new BigDecimal("10000000.00"), second.maxAdminAdjustmentAmount());
+    }
+
+    @Test void migratesExistingConfigWithoutStartingBalance() throws Exception {
+        Path file = tempDir.resolve("legacy-config.json");
+        Files.writeString(file, """
+                {
+                  "currencyName": "credits",
+                  "maxTransferAmount": 1000.00,
+                  "maxAdminAdjustmentAmount": 5000.00
+                }
+                """);
+
+        EconomyConfig config = EconomyConfig.loadOrCreate(file);
+        assertEquals(new BigDecimal("100.00"), config.startingBalance());
+        assertTrue(Files.readString(file).contains("\"startingBalance\""));
     }
 
     @Test void rejectsInvalidEconomyConfig() throws Exception {
@@ -93,5 +156,8 @@ class EconomyServiceTest {
                 new EconomyConfig("credits§c", new BigDecimal("100.00"), new BigDecimal("1000.00")));
         assertThrows(IllegalArgumentException.class, () ->
                 new EconomyConfig("credits", new BigDecimal("10.001"), new BigDecimal("1000.00")));
+        assertThrows(IllegalArgumentException.class, () ->
+                new EconomyConfig("credits", new BigDecimal("-1.00"),
+                        new BigDecimal("10.00"), new BigDecimal("1000.00")));
     }
 }
