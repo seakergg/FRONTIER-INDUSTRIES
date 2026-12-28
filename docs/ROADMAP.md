@@ -7,7 +7,7 @@
 - [x] Architecture, economy, and compatibility documentation
 - [x] CI workflow
 - [ ] Verify CI against the current Hytale patchline
-- [ ] Add persistent player data
+- [x] Add persistent player data
 ## 0.2.0 — Economy MVP
 - [x] Persistent balances and transaction history (atomic JSON file store; schema v1)
 - [x] Load economy data from the Hytale plugin data directory during setup
