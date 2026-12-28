@@ -17,6 +17,7 @@ hytaleTools {
     modUrl = providers.gradleProperty("mod_url").get()
     mainClass = providers.gradleProperty("main_class").get()
     modCredits = providers.gradleProperty("mod_author").get()
+    curseforgeId = providers.gradleProperty("curseforgeID").get()
     manifestDependencies = providers.gradleProperty("manifest_dependencies").get()
     manifestOptionalDependencies = providers.gradleProperty("manifest_opt_dependencies").get()
     disabledByDefault = providers.gradleProperty("disabled_by_default").get().toBoolean()
