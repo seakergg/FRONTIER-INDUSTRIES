@@ -9,14 +9,14 @@
 - [ ] Verify CI against the current Hytale patchline
 - [x] Add persistent player data
 ## 0.2.0 — Economy MVP
-- [x] Persistent balances and transaction history (atomic JSON file store; schema v1)
+- [x] Persistent balances and transaction history (atomic JSON file store; schema v2)
 - [x] Load economy data from the Hytale plugin data directory during setup
 - [x] /balance wallet command
 - [x] /pay <player> <amount> online-player transfer command
 - [x] Permission-protected /eco give, /eco take, and /eco set admin commands
 - [x] /eco history transaction audit command
 - [x] Configurable currency label and transfer/admin amount limits
-- [ ] Starting balance with one-time first-join protection
+- [x] Configurable one-time first-join starting balance with reconnect protection
 - [ ] Transfer fees and configurable economy sinks
 - [ ] Verify permission assignment and command behavior on a running Hytale server
 ## 0.3.0 — Player marketplace
