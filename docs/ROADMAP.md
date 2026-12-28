@@ -9,7 +9,7 @@
 - [ ] Verify CI against the current Hytale patchline
 - [ ] Add persistent player data
 ## 0.2.0 — Economy MVP
-- [ ] Persistent balances and transaction history
+- [x] Persistent balances and transaction history (atomic JSON file store; schema v1)
 - [ ] Balance and player-payment commands
 - [ ] Configurable starting balance, fees, limits, and currency label
 - [ ] Admin audit and correction tools
