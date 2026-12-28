@@ -3,7 +3,7 @@
   "format": "prop",
   "nodes": [
     {
-      "id": "13",
+      "id": "1",
       "name": "MachineRoot",
       "position": {
         "x": 0,
@@ -22,11 +22,11 @@
       "children": [
         {
           "id": "1",
-          "name": "Base",
+          "name": "Mast",
           "position": {
             "x": 0,
-            "y": -13,
-            "z": 0
+            "y": 0,
+            "z": -5
           },
           "orientation": {
             "x": 0,
@@ -48,9 +48,9 @@
             },
             "settings": {
               "size": {
-                "x": 28,
-                "y": 5,
-                "z": 28
+                "x": 7,
+                "y": 29,
+                "z": 7
               }
             },
             "visible": true,
@@ -129,331 +129,7 @@
           "children": []
         },
         {
-          "id": "2",
-          "name": "LeftFrame",
-          "position": {
-            "x": -12,
-            "y": 0,
-            "z": 0
-          },
-          "orientation": {
-            "x": 0,
-            "y": 0,
-            "z": 0,
-            "w": 1
-          },
-          "shape": {
-            "type": "box",
-            "offset": {
-              "x": 0,
-              "y": 0,
-              "z": 0
-            },
-            "stretch": {
-              "x": 1,
-              "y": 1,
-              "z": 1
-            },
-            "settings": {
-              "size": {
-                "x": 4,
-                "y": 22,
-                "z": 4
-              }
-            },
-            "visible": true,
-            "doubleSided": false,
-            "shadingMode": "standard",
-            "unwrapMode": "custom",
-            "textureLayout": {
-              "top": {
-                "offset": {
-                  "x": 256,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "bottom": {
-                "offset": {
-                  "x": 256,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "front": {
-                "offset": {
-                  "x": 256,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "back": {
-                "offset": {
-                  "x": 256,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 256,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "right": {
-                "offset": {
-                  "x": 256,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              }
-            }
-          },
-          "children": []
-        },
-        {
-          "id": "3",
-          "name": "RightFrame",
-          "position": {
-            "x": 12,
-            "y": 0,
-            "z": 0
-          },
-          "orientation": {
-            "x": 0,
-            "y": 0,
-            "z": 0,
-            "w": 1
-          },
-          "shape": {
-            "type": "box",
-            "offset": {
-              "x": 0,
-              "y": 0,
-              "z": 0
-            },
-            "stretch": {
-              "x": 1,
-              "y": 1,
-              "z": 1
-            },
-            "settings": {
-              "size": {
-                "x": 4,
-                "y": 22,
-                "z": 4
-              }
-            },
-            "visible": true,
-            "doubleSided": false,
-            "shadingMode": "standard",
-            "unwrapMode": "custom",
-            "textureLayout": {
-              "top": {
-                "offset": {
-                  "x": 256,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "bottom": {
-                "offset": {
-                  "x": 256,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "front": {
-                "offset": {
-                  "x": 256,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "back": {
-                "offset": {
-                  "x": 256,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 256,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "right": {
-                "offset": {
-                  "x": 256,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              }
-            }
-          },
-          "children": []
-        },
-        {
-          "id": "4",
-          "name": "UpperBeam",
-          "position": {
-            "x": 0,
-            "y": 12,
-            "z": 0
-          },
-          "orientation": {
-            "x": 0,
-            "y": 0,
-            "z": 0,
-            "w": 1
-          },
-          "shape": {
-            "type": "box",
-            "offset": {
-              "x": 0,
-              "y": 0,
-              "z": 0
-            },
-            "stretch": {
-              "x": 1,
-              "y": 1,
-              "z": 1
-            },
-            "settings": {
-              "size": {
-                "x": 30,
-                "y": 4,
-                "z": 6
-              }
-            },
-            "visible": true,
-            "doubleSided": false,
-            "shadingMode": "standard",
-            "unwrapMode": "custom",
-            "textureLayout": {
-              "top": {
-                "offset": {
-                  "x": 128,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "bottom": {
-                "offset": {
-                  "x": 128,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "front": {
-                "offset": {
-                  "x": 128,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "back": {
-                "offset": {
-                  "x": 128,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 128,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "right": {
-                "offset": {
-                  "x": 128,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              }
-            }
-          },
-          "children": []
-        },
-        {
-          "id": "6",
+          "id": "9",
           "name": "WindRotor",
           "position": {
             "x": 0,
@@ -471,8 +147,8 @@
           },
           "children": [
             {
-              "id": "5",
-              "name": "SailNMesh",
+              "id": "2",
+              "name": "Hub",
               "position": {
                 "x": 0,
                 "y": 0,
@@ -498,8 +174,116 @@
                 },
                 "settings": {
                   "size": {
+                    "x": 9,
+                    "y": 9,
+                    "z": 8
+                  }
+                },
+                "visible": true,
+                "doubleSided": false,
+                "shadingMode": "standard",
+                "unwrapMode": "custom",
+                "textureLayout": {
+                  "top": {
+                    "offset": {
+                      "x": 128,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 128,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "front": {
+                    "offset": {
+                      "x": 128,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "back": {
+                    "offset": {
+                      "x": 128,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "left": {
+                    "offset": {
+                      "x": 128,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "right": {
+                    "offset": {
+                      "x": 128,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "3",
+              "name": "SailNorth",
+              "position": {
+                "x": 0,
+                "y": 12,
+                "z": 0
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1,
+                  "y": 1,
+                  "z": 1
+                },
+                "settings": {
+                  "size": {
                     "x": 7,
-                    "y": 14,
+                    "y": 13,
                     "z": 2
                   }
                 },
@@ -577,30 +361,334 @@
                 }
               },
               "children": []
-            }
-          ]
-        },
-        {
-          "id": "8",
-          "name": "SailS",
-          "position": {
-            "x": 0,
-            "y": -12,
-            "z": 0
-          },
-          "orientation": {
-            "x": 0,
-            "y": 0,
-            "z": 0,
-            "w": 1
-          },
-          "shape": {
-            "type": "none"
-          },
-          "children": [
+            },
+            {
+              "id": "4",
+              "name": "SailSouth",
+              "position": {
+                "x": 0,
+                "y": -12,
+                "z": 0
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1,
+                  "y": 1,
+                  "z": 1
+                },
+                "settings": {
+                  "size": {
+                    "x": 7,
+                    "y": 13,
+                    "z": 2
+                  }
+                },
+                "visible": true,
+                "doubleSided": false,
+                "shadingMode": "standard",
+                "unwrapMode": "custom",
+                "textureLayout": {
+                  "top": {
+                    "offset": {
+                      "x": 640,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 640,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "front": {
+                    "offset": {
+                      "x": 640,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "back": {
+                    "offset": {
+                      "x": 640,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "left": {
+                    "offset": {
+                      "x": 640,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "right": {
+                    "offset": {
+                      "x": 640,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "5",
+              "name": "SailEast",
+              "position": {
+                "x": 12,
+                "y": 0,
+                "z": 0
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1,
+                  "y": 1,
+                  "z": 1
+                },
+                "settings": {
+                  "size": {
+                    "x": 13,
+                    "y": 7,
+                    "z": 2
+                  }
+                },
+                "visible": true,
+                "doubleSided": false,
+                "shadingMode": "standard",
+                "unwrapMode": "custom",
+                "textureLayout": {
+                  "top": {
+                    "offset": {
+                      "x": 640,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 640,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "front": {
+                    "offset": {
+                      "x": 640,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "back": {
+                    "offset": {
+                      "x": 640,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "left": {
+                    "offset": {
+                      "x": 640,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "right": {
+                    "offset": {
+                      "x": 640,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "6",
+              "name": "SailWest",
+              "position": {
+                "x": -12,
+                "y": 0,
+                "z": 0
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1,
+                  "y": 1,
+                  "z": 1
+                },
+                "settings": {
+                  "size": {
+                    "x": 13,
+                    "y": 7,
+                    "z": 2
+                  }
+                },
+                "visible": true,
+                "doubleSided": false,
+                "shadingMode": "standard",
+                "unwrapMode": "custom",
+                "textureLayout": {
+                  "top": {
+                    "offset": {
+                      "x": 640,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 640,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "front": {
+                    "offset": {
+                      "x": 640,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "back": {
+                    "offset": {
+                      "x": 640,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "left": {
+                    "offset": {
+                      "x": 640,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "right": {
+                    "offset": {
+                      "x": 640,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                }
+              },
+              "children": []
+            },
             {
               "id": "7",
-              "name": "SailSMesh",
+              "name": "BraceA",
               "position": {
                 "x": 0,
                 "y": 0,
@@ -626,9 +714,9 @@
                 },
                 "settings": {
                   "size": {
-                    "x": 7,
-                    "y": 14,
-                    "z": 2
+                    "x": 3,
+                    "y": 28,
+                    "z": 3
                   }
                 },
                 "visible": true,
@@ -638,7 +726,7 @@
                 "textureLayout": {
                   "top": {
                     "offset": {
-                      "x": 640,
+                      "x": 256,
                       "y": 0
                     },
                     "mirror": {
@@ -649,7 +737,7 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 640,
+                      "x": 256,
                       "y": 0
                     },
                     "mirror": {
@@ -660,7 +748,7 @@
                   },
                   "front": {
                     "offset": {
-                      "x": 640,
+                      "x": 256,
                       "y": 0
                     },
                     "mirror": {
@@ -671,7 +759,7 @@
                   },
                   "back": {
                     "offset": {
-                      "x": 640,
+                      "x": 256,
                       "y": 0
                     },
                     "mirror": {
@@ -682,7 +770,7 @@
                   },
                   "left": {
                     "offset": {
-                      "x": 640,
+                      "x": 256,
                       "y": 0
                     },
                     "mirror": {
@@ -693,7 +781,7 @@
                   },
                   "right": {
                     "offset": {
-                      "x": 640,
+                      "x": 256,
                       "y": 0
                     },
                     "mirror": {
@@ -705,30 +793,10 @@
                 }
               },
               "children": []
-            }
-          ]
-        },
-        {
-          "id": "10",
-          "name": "SailE",
-          "position": {
-            "x": 12,
-            "y": 0,
-            "z": 0
-          },
-          "orientation": {
-            "x": 0,
-            "y": 0,
-            "z": 0,
-            "w": 1
-          },
-          "shape": {
-            "type": "none"
-          },
-          "children": [
+            },
             {
-              "id": "9",
-              "name": "SailEMesh",
+              "id": "8",
+              "name": "BraceB",
               "position": {
                 "x": 0,
                 "y": 0,
@@ -754,9 +822,9 @@
                 },
                 "settings": {
                   "size": {
-                    "x": 14,
-                    "y": 7,
-                    "z": 2
+                    "x": 28,
+                    "y": 3,
+                    "z": 3
                   }
                 },
                 "visible": true,
@@ -766,7 +834,7 @@
                 "textureLayout": {
                   "top": {
                     "offset": {
-                      "x": 640,
+                      "x": 256,
                       "y": 0
                     },
                     "mirror": {
@@ -777,7 +845,7 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 640,
+                      "x": 256,
                       "y": 0
                     },
                     "mirror": {
@@ -788,7 +856,7 @@
                   },
                   "front": {
                     "offset": {
-                      "x": 640,
+                      "x": 256,
                       "y": 0
                     },
                     "mirror": {
@@ -799,7 +867,7 @@
                   },
                   "back": {
                     "offset": {
-                      "x": 640,
+                      "x": 256,
                       "y": 0
                     },
                     "mirror": {
@@ -810,7 +878,7 @@
                   },
                   "left": {
                     "offset": {
-                      "x": 640,
+                      "x": 256,
                       "y": 0
                     },
                     "mirror": {
@@ -821,135 +889,7 @@
                   },
                   "right": {
                     "offset": {
-                      "x": 640,
-                      "y": 0
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  }
-                }
-              },
-              "children": []
-            }
-          ]
-        },
-        {
-          "id": "12",
-          "name": "SailW",
-          "position": {
-            "x": -12,
-            "y": 0,
-            "z": 0
-          },
-          "orientation": {
-            "x": 0,
-            "y": 0,
-            "z": 0,
-            "w": 1
-          },
-          "shape": {
-            "type": "none"
-          },
-          "children": [
-            {
-              "id": "11",
-              "name": "SailWMesh",
-              "position": {
-                "x": 0,
-                "y": 0,
-                "z": 0
-              },
-              "orientation": {
-                "x": 0,
-                "y": 0,
-                "z": 0,
-                "w": 1
-              },
-              "shape": {
-                "type": "box",
-                "offset": {
-                  "x": 0,
-                  "y": 0,
-                  "z": 0
-                },
-                "stretch": {
-                  "x": 1,
-                  "y": 1,
-                  "z": 1
-                },
-                "settings": {
-                  "size": {
-                    "x": 14,
-                    "y": 7,
-                    "z": 2
-                  }
-                },
-                "visible": true,
-                "doubleSided": false,
-                "shadingMode": "standard",
-                "unwrapMode": "custom",
-                "textureLayout": {
-                  "top": {
-                    "offset": {
-                      "x": 640,
-                      "y": 0
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "bottom": {
-                    "offset": {
-                      "x": 640,
-                      "y": 0
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "front": {
-                    "offset": {
-                      "x": 640,
-                      "y": 0
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 640,
-                      "y": 0
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "left": {
-                    "offset": {
-                      "x": 640,
-                      "y": 0
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "right": {
-                    "offset": {
-                      "x": 640,
+                      "x": 256,
                       "y": 0
                     },
                     "mirror": {

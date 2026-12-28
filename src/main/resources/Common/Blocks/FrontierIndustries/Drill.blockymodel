@@ -3,7 +3,7 @@
   "format": "prop",
   "nodes": [
     {
-      "id": "9",
+      "id": "1",
       "name": "MachineRoot",
       "position": {
         "x": 0,
@@ -48,9 +48,9 @@
             },
             "settings": {
               "size": {
-                "x": 28,
-                "y": 5,
-                "z": 28
+                "x": 26,
+                "y": 4,
+                "z": 23
               }
             },
             "visible": true,
@@ -130,11 +130,11 @@
         },
         {
           "id": "2",
-          "name": "LeftFrame",
+          "name": "Column",
           "position": {
-            "x": -12,
+            "x": -10,
             "y": 0,
-            "z": 0
+            "z": -7
           },
           "orientation": {
             "x": 0,
@@ -156,9 +156,9 @@
             },
             "settings": {
               "size": {
-                "x": 4,
-                "y": 22,
-                "z": 4
+                "x": 5,
+                "y": 27,
+                "z": 5
               }
             },
             "visible": true,
@@ -238,11 +238,11 @@
         },
         {
           "id": "3",
-          "name": "RightFrame",
+          "name": "TopArm",
           "position": {
-            "x": 12,
-            "y": 0,
-            "z": 0
+            "x": 0,
+            "y": 11,
+            "z": -7
           },
           "orientation": {
             "x": 0,
@@ -264,9 +264,9 @@
             },
             "settings": {
               "size": {
-                "x": 4,
-                "y": 22,
-                "z": 4
+                "x": 25,
+                "y": 5,
+                "z": 7
               }
             },
             "visible": true,
@@ -346,10 +346,10 @@
         },
         {
           "id": "4",
-          "name": "UpperBeam",
+          "name": "WorkTable",
           "position": {
             "x": 0,
-            "y": 12,
+            "y": -2,
             "z": 0
           },
           "orientation": {
@@ -372,9 +372,9 @@
             },
             "settings": {
               "size": {
-                "x": 30,
-                "y": 4,
-                "z": 6
+                "x": 22,
+                "y": 3,
+                "z": 18
               }
             },
             "visible": true,
@@ -453,12 +453,12 @@
           "children": []
         },
         {
-          "id": "6",
+          "id": "8",
           "name": "DrillSpindle",
           "position": {
             "x": 0,
             "y": 12,
-            "z": 0
+            "z": -7
           },
           "orientation": {
             "x": 0,
@@ -472,10 +472,10 @@
           "children": [
             {
               "id": "5",
-              "name": "DrillBitMesh",
+              "name": "Spindle",
               "position": {
                 "x": 0,
-                "y": 0,
+                "y": -8,
                 "z": 0
               },
               "orientation": {
@@ -498,9 +498,9 @@
                 },
                 "settings": {
                   "size": {
-                    "x": 4,
-                    "y": 14,
-                    "z": 4
+                    "x": 5,
+                    "y": 17,
+                    "z": 5
                   }
                 },
                 "visible": true,
@@ -577,33 +577,13 @@
                 }
               },
               "children": []
-            }
-          ]
-        },
-        {
-          "id": "8",
-          "name": "DrillChuck",
-          "position": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          },
-          "orientation": {
-            "x": 0,
-            "y": 0,
-            "z": 0,
-            "w": 1
-          },
-          "shape": {
-            "type": "none"
-          },
-          "children": [
+            },
             {
-              "id": "7",
-              "name": "DrillChuckMesh",
+              "id": "6",
+              "name": "Chuck",
               "position": {
                 "x": 0,
-                "y": 0,
+                "y": -17,
                 "z": 0
               },
               "orientation": {
@@ -627,7 +607,7 @@
                 "settings": {
                   "size": {
                     "x": 8,
-                    "y": 8,
+                    "y": 5,
                     "z": 8
                   }
                 },
@@ -694,6 +674,114 @@
                   "right": {
                     "offset": {
                       "x": 128,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "7",
+              "name": "DrillBit",
+              "position": {
+                "x": 0,
+                "y": -22,
+                "z": 0
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1,
+                  "y": 1,
+                  "z": 1
+                },
+                "settings": {
+                  "size": {
+                    "x": 3,
+                    "y": 8,
+                    "z": 3
+                  }
+                },
+                "visible": true,
+                "doubleSided": false,
+                "shadingMode": "standard",
+                "unwrapMode": "custom",
+                "textureLayout": {
+                  "top": {
+                    "offset": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "front": {
+                    "offset": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "back": {
+                    "offset": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "left": {
+                    "offset": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "right": {
+                    "offset": {
+                      "x": 0,
                       "y": 0
                     },
                     "mirror": {
