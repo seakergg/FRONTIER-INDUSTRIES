@@ -3,7 +3,7 @@
   "format": "prop",
   "nodes": [
     {
-      "id": "9",
+      "id": "1",
       "name": "MachineRoot",
       "position": {
         "x": 0,
@@ -22,11 +22,11 @@
       "children": [
         {
           "id": "1",
-          "name": "Base",
+          "name": "WallPlate",
           "position": {
             "x": 0,
-            "y": -13,
-            "z": 0
+            "y": 0,
+            "z": -12
           },
           "orientation": {
             "x": 0,
@@ -48,9 +48,9 @@
             },
             "settings": {
               "size": {
-                "x": 28,
-                "y": 5,
-                "z": 28
+                "x": 22,
+                "y": 25,
+                "z": 4
               }
             },
             "visible": true,
@@ -60,7 +60,7 @@
             "textureLayout": {
               "top": {
                 "offset": {
-                  "x": 256,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -71,7 +71,7 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 256,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -82,7 +82,7 @@
               },
               "front": {
                 "offset": {
-                  "x": 256,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -93,7 +93,7 @@
               },
               "back": {
                 "offset": {
-                  "x": 256,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -104,7 +104,7 @@
               },
               "left": {
                 "offset": {
-                  "x": 256,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -115,7 +115,7 @@
               },
               "right": {
                 "offset": {
-                  "x": 256,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -130,11 +130,11 @@
         },
         {
           "id": "2",
-          "name": "LeftFrame",
+          "name": "MountBoltA",
           "position": {
-            "x": -12,
-            "y": 0,
-            "z": 0
+            "x": -8,
+            "y": 8,
+            "z": -9
           },
           "orientation": {
             "x": 0,
@@ -156,9 +156,9 @@
             },
             "settings": {
               "size": {
-                "x": 4,
-                "y": 22,
-                "z": 4
+                "x": 3,
+                "y": 3,
+                "z": 2
               }
             },
             "visible": true,
@@ -168,7 +168,7 @@
             "textureLayout": {
               "top": {
                 "offset": {
-                  "x": 256,
+                  "x": 128,
                   "y": 0
                 },
                 "mirror": {
@@ -179,7 +179,7 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 256,
+                  "x": 128,
                   "y": 0
                 },
                 "mirror": {
@@ -190,7 +190,7 @@
               },
               "front": {
                 "offset": {
-                  "x": 256,
+                  "x": 128,
                   "y": 0
                 },
                 "mirror": {
@@ -201,7 +201,7 @@
               },
               "back": {
                 "offset": {
-                  "x": 256,
+                  "x": 128,
                   "y": 0
                 },
                 "mirror": {
@@ -212,7 +212,7 @@
               },
               "left": {
                 "offset": {
-                  "x": 256,
+                  "x": 128,
                   "y": 0
                 },
                 "mirror": {
@@ -223,7 +223,7 @@
               },
               "right": {
                 "offset": {
-                  "x": 256,
+                  "x": 128,
                   "y": 0
                 },
                 "mirror": {
@@ -238,11 +238,11 @@
         },
         {
           "id": "3",
-          "name": "RightFrame",
+          "name": "MountBoltB",
           "position": {
-            "x": 12,
-            "y": 0,
-            "z": 0
+            "x": 8,
+            "y": -8,
+            "z": -9
           },
           "orientation": {
             "x": 0,
@@ -264,117 +264,9 @@
             },
             "settings": {
               "size": {
-                "x": 4,
-                "y": 22,
-                "z": 4
-              }
-            },
-            "visible": true,
-            "doubleSided": false,
-            "shadingMode": "standard",
-            "unwrapMode": "custom",
-            "textureLayout": {
-              "top": {
-                "offset": {
-                  "x": 256,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "bottom": {
-                "offset": {
-                  "x": 256,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "front": {
-                "offset": {
-                  "x": 256,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "back": {
-                "offset": {
-                  "x": 256,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 256,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "right": {
-                "offset": {
-                  "x": 256,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              }
-            }
-          },
-          "children": []
-        },
-        {
-          "id": "4",
-          "name": "UpperBeam",
-          "position": {
-            "x": 0,
-            "y": 12,
-            "z": 0
-          },
-          "orientation": {
-            "x": 0,
-            "y": 0,
-            "z": 0,
-            "w": 1
-          },
-          "shape": {
-            "type": "box",
-            "offset": {
-              "x": 0,
-              "y": 0,
-              "z": 0
-            },
-            "stretch": {
-              "x": 1,
-              "y": 1,
-              "z": 1
-            },
-            "settings": {
-              "size": {
-                "x": 30,
-                "y": 4,
-                "z": 6
+                "x": 3,
+                "y": 3,
+                "z": 2
               }
             },
             "visible": true,
@@ -453,7 +345,7 @@
           "children": []
         },
         {
-          "id": "6",
+          "id": "7",
           "name": "CrankRotor",
           "position": {
             "x": -10,
@@ -471,8 +363,8 @@
           },
           "children": [
             {
-              "id": "5",
-              "name": "HubMesh",
+              "id": "4",
+              "name": "Axle",
               "position": {
                 "x": 0,
                 "y": 0,
@@ -498,9 +390,9 @@
                 },
                 "settings": {
                   "size": {
-                    "x": 8,
-                    "y": 8,
-                    "z": 8
+                    "x": 5,
+                    "y": 5,
+                    "z": 18
                   }
                 },
                 "visible": true,
@@ -577,32 +469,12 @@
                 }
               },
               "children": []
-            }
-          ]
-        },
-        {
-          "id": "8",
-          "name": "Handle",
-          "position": {
-            "x": 10,
-            "y": 0,
-            "z": 0
-          },
-          "orientation": {
-            "x": 0,
-            "y": 0,
-            "z": 0,
-            "w": 1
-          },
-          "shape": {
-            "type": "none"
-          },
-          "children": [
+            },
             {
-              "id": "7",
-              "name": "HandleMesh",
+              "id": "5",
+              "name": "CrankArm",
               "position": {
-                "x": 0,
+                "x": 9,
                 "y": 0,
                 "z": 0
               },
@@ -626,9 +498,117 @@
                 },
                 "settings": {
                   "size": {
-                    "x": 5,
-                    "y": 5,
-                    "z": 5
+                    "x": 4,
+                    "y": 20,
+                    "z": 4
+                  }
+                },
+                "visible": true,
+                "doubleSided": false,
+                "shadingMode": "standard",
+                "unwrapMode": "custom",
+                "textureLayout": {
+                  "top": {
+                    "offset": {
+                      "x": 128,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 128,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "front": {
+                    "offset": {
+                      "x": 128,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "back": {
+                    "offset": {
+                      "x": 128,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "left": {
+                    "offset": {
+                      "x": 128,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "right": {
+                    "offset": {
+                      "x": 128,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "6",
+              "name": "WoodGrip",
+              "position": {
+                "x": 10,
+                "y": -10,
+                "z": 0
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1,
+                  "y": 1,
+                  "z": 1
+                },
+                "settings": {
+                  "size": {
+                    "x": 7,
+                    "y": 7,
+                    "z": 7
                   }
                 },
                 "visible": true,

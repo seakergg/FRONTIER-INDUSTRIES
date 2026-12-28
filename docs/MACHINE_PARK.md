@@ -55,7 +55,7 @@ The requested air warship concept is represented as a non-combat sky freighter. 
 
 ## Shared texture rules
 
-Atlas: 768×128 RGBA; six 128×128 tiles, offsets 0, 128, 256, 384, 512, 640.
+Atlas: 768×128 RGBA; six individually shaded 128×128 material tiles, offsets 0, 128, 256, 384, 512, 640. Iron uses panel seams and rivet rhythm; bronze has patinated bands; oak has directional grain; rubber/leather has a woven repeat; essence uses restrained faceted glow; waxed canvas has a woven grid. Sampling is nearest-neighbour with hard pixel boundaries.
 - Forged iron: #3B4048 / #23262E / #59616B
 - Patina bronze: #9E6B43 / #663E2A / #C99563
 - Raw oak: #7A5638 / #4D3222 / #A17750

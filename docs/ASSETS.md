@@ -1,3 +1,5 @@
-Three original modules: 24 foundation machines, six essence-industry machines, and six non-combat transport vehicles. No third-party mod assets are redistributed.
+# Original machine asset policy
 
-Shared atlas: 768×128 RGBA, six 128×128 material tiles. 32 model units = one block; target 1 texel per model unit; nearest-neighbour sampling only. Hard pixel edges, one-pixel bevel bands, restrained hue shifting. Vehicle profiles are mod-owned data definitions, not native Hytale entity assets.
+The shared 768×128 RGBA atlas contains six distinct 128×128 material tiles with hard nearest-neighbour pixel edges. Each material has its own surface language: machined iron seams and rivet rhythm, patinated bronze bands, directional oak grain, woven rubber/leather, faceted essence glow, and waxed-canvas weave. Three module-specific transparent 64×64 inventory icons are provided for foundation machinery, essence industry, and transport craft.
+
+All models, textures, and icons are original assets. No third-party mod asset is redistributed. CI validates Java code and resource packaging, not in-game rendering or Blockbench editor compatibility.

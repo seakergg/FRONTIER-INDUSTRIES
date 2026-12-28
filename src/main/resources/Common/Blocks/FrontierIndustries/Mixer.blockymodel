@@ -3,7 +3,7 @@
   "format": "prop",
   "nodes": [
     {
-      "id": "9",
+      "id": "1",
       "name": "MachineRoot",
       "position": {
         "x": 0,
@@ -22,10 +22,10 @@
       "children": [
         {
           "id": "1",
-          "name": "Base",
+          "name": "VatBottom",
           "position": {
             "x": 0,
-            "y": -13,
+            "y": -10,
             "z": 0
           },
           "orientation": {
@@ -48,9 +48,9 @@
             },
             "settings": {
               "size": {
-                "x": 28,
-                "y": 5,
-                "z": 28
+                "x": 27,
+                "y": 4,
+                "z": 27
               }
             },
             "visible": true,
@@ -60,7 +60,7 @@
             "textureLayout": {
               "top": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -71,7 +71,7 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -82,7 +82,7 @@
               },
               "front": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -93,7 +93,7 @@
               },
               "back": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -104,7 +104,7 @@
               },
               "left": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -115,7 +115,7 @@
               },
               "right": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -130,10 +130,10 @@
         },
         {
           "id": "2",
-          "name": "LeftFrame",
+          "name": "VatWallL",
           "position": {
             "x": -12,
-            "y": 0,
+            "y": -1,
             "z": 0
           },
           "orientation": {
@@ -156,9 +156,9 @@
             },
             "settings": {
               "size": {
-                "x": 4,
-                "y": 22,
-                "z": 4
+                "x": 3,
+                "y": 17,
+                "z": 27
               }
             },
             "visible": true,
@@ -168,7 +168,7 @@
             "textureLayout": {
               "top": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -179,7 +179,7 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -190,7 +190,7 @@
               },
               "front": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -201,7 +201,7 @@
               },
               "back": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -212,7 +212,7 @@
               },
               "left": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -223,7 +223,7 @@
               },
               "right": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -238,10 +238,10 @@
         },
         {
           "id": "3",
-          "name": "RightFrame",
+          "name": "VatWallR",
           "position": {
             "x": 12,
-            "y": 0,
+            "y": -1,
             "z": 0
           },
           "orientation": {
@@ -264,9 +264,9 @@
             },
             "settings": {
               "size": {
-                "x": 4,
-                "y": 22,
-                "z": 4
+                "x": 3,
+                "y": 17,
+                "z": 27
               }
             },
             "visible": true,
@@ -276,7 +276,7 @@
             "textureLayout": {
               "top": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -287,7 +287,7 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -298,7 +298,7 @@
               },
               "front": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -309,7 +309,7 @@
               },
               "back": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -320,7 +320,7 @@
               },
               "left": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -331,7 +331,7 @@
               },
               "right": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -346,10 +346,226 @@
         },
         {
           "id": "4",
-          "name": "UpperBeam",
+          "name": "VatWallFront",
           "position": {
             "x": 0,
-            "y": 12,
+            "y": -1,
+            "z": 12
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "settings": {
+              "size": {
+                "x": 27,
+                "y": 17,
+                "z": 3
+              }
+            },
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "standard",
+            "unwrapMode": "custom",
+            "textureLayout": {
+              "top": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "front": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "back": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "right": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "5",
+          "name": "VatWallBack",
+          "position": {
+            "x": 0,
+            "y": -1,
+            "z": -12
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "settings": {
+              "size": {
+                "x": 27,
+                "y": 17,
+                "z": 3
+              }
+            },
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "standard",
+            "unwrapMode": "custom",
+            "textureLayout": {
+              "top": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "front": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "back": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "right": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "6",
+          "name": "Rim",
+          "position": {
+            "x": 0,
+            "y": 8,
             "z": 0
           },
           "orientation": {
@@ -373,8 +589,8 @@
             "settings": {
               "size": {
                 "x": 30,
-                "y": 4,
-                "z": 6
+                "y": 3,
+                "z": 30
               }
             },
             "visible": true,
@@ -453,7 +669,7 @@
           "children": []
         },
         {
-          "id": "6",
+          "id": "10",
           "name": "MixerShaft",
           "position": {
             "x": 0,
@@ -471,11 +687,11 @@
           },
           "children": [
             {
-              "id": "5",
-              "name": "BladeAMesh",
+              "id": "7",
+              "name": "MixerShaft",
               "position": {
                 "x": 0,
-                "y": 0,
+                "y": -8,
                 "z": 0
               },
               "orientation": {
@@ -498,7 +714,115 @@
                 },
                 "settings": {
                   "size": {
-                    "x": 22,
+                    "x": 4,
+                    "y": 20,
+                    "z": 4
+                  }
+                },
+                "visible": true,
+                "doubleSided": false,
+                "shadingMode": "standard",
+                "unwrapMode": "custom",
+                "textureLayout": {
+                  "top": {
+                    "offset": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "front": {
+                    "offset": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "back": {
+                    "offset": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "left": {
+                    "offset": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "right": {
+                    "offset": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "8",
+              "name": "PaddleA",
+              "position": {
+                "x": 0,
+                "y": -11,
+                "z": 0
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1,
+                  "y": 1,
+                  "z": 1
+                },
+                "settings": {
+                  "size": {
+                    "x": 23,
                     "y": 3,
                     "z": 3
                   }
@@ -577,33 +901,13 @@
                 }
               },
               "children": []
-            }
-          ]
-        },
-        {
-          "id": "8",
-          "name": "BladeB",
-          "position": {
-            "x": 0,
-            "y": -8,
-            "z": 0
-          },
-          "orientation": {
-            "x": 0,
-            "y": 0,
-            "z": 0,
-            "w": 1
-          },
-          "shape": {
-            "type": "none"
-          },
-          "children": [
+            },
             {
-              "id": "7",
-              "name": "BladeBMesh",
+              "id": "9",
+              "name": "PaddleB",
               "position": {
                 "x": 0,
-                "y": 0,
+                "y": -11,
                 "z": 0
               },
               "orientation": {
@@ -628,7 +932,7 @@
                   "size": {
                     "x": 3,
                     "y": 3,
-                    "z": 22
+                    "z": 23
                   }
                 },
                 "visible": true,
