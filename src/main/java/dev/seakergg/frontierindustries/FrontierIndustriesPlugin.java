@@ -4,6 +4,7 @@ import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
 import dev.seakergg.frontierindustries.economy.EconomyService;
 import dev.seakergg.frontierindustries.economy.commands.BalanceCommand;
+import dev.seakergg.frontierindustries.economy.commands.EcoCommand;
 import dev.seakergg.frontierindustries.economy.commands.PayCommand;
 
 import javax.annotation.Nonnull;
@@ -23,6 +24,7 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
         economyService = new EconomyService(getDataDirectory().resolve("economy.json"));
         getCommandRegistry().registerCommand(new BalanceCommand(economyService));
         getCommandRegistry().registerCommand(new PayCommand(economyService));
+        getCommandRegistry().registerCommand(new EcoCommand(economyService));
         getLogger().atInfo().log("FRONTIER INDUSTRIES economy storage and commands loaded.");
     }
 
