@@ -38,10 +38,6 @@ public final class EcoCommand extends AbstractAsyncCommand {
     @Override
     protected CompletableFuture<Void> executeAsync(@Nonnull CommandContext context) {
         context.sendMessage(Message.raw("Usage: /eco give <player> <amount> | /eco take <player> <amount> | /eco set <player> <amount> | /eco history"));
-        return Completabletable();
-    }
-
-    private static CompletableFuture<Void> Completabletable() {
         return CompletableFuture.completedFuture(null);
     }
 
