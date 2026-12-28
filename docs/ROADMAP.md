@@ -11,10 +11,12 @@
 ## 0.2.0 — Economy MVP
 - [x] Persistent balances and transaction history (atomic JSON file store; schema v1)
 - [x] Load economy data from the Hytale plugin data directory during setup
-- [x] `/balance` wallet command
-- [x] `/pay <player> <amount>` online-player transfer command
+- [x] /balance wallet command
+- [x] /pay <player> <amount> online-player transfer command
+- [x] Permission-protected /eco give, /eco take, and /eco set admin commands
+- [x] /eco history transaction audit command
 - [ ] Configurable starting balance, fees, limits, and currency label
-- [ ] Admin audit and correction tools
+- [ ] Verify permission assignment and command behavior on a running Hytale server
 ## 0.3.0 — Player marketplace
 - [ ] Player-owned shops and buy/sell offers
 - [ ] Auction listings, expiry, search, and atomic purchases
