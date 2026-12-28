@@ -15,7 +15,9 @@
 - [x] /pay <player> <amount> online-player transfer command
 - [x] Permission-protected /eco give, /eco take, and /eco set admin commands
 - [x] /eco history transaction audit command
-- [ ] Configurable starting balance, fees, limits, and currency label
+- [x] Configurable currency label and transfer/admin amount limits
+- [ ] Starting balance with one-time first-join protection
+- [ ] Transfer fees and configurable economy sinks
 - [ ] Verify permission assignment and command behavior on a running Hytale server
 ## 0.3.0 — Player marketplace
 - [ ] Player-owned shops and buy/sell offers
