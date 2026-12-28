@@ -85,7 +85,7 @@ class EconomyServiceTest {
                 }
                 """);
 
-        assertThrows(IllegalArgumentException.class, () -> EconomyConfig.loadOrCreate(file));
+        assertThrows(EconomyService.EconomyStorageException.class, () -> EconomyConfig.loadOrCreate(file));
     }
 
     @Test void economyConfigRejectsUnsafeCurrencyLabelsAndPrecision() {
