@@ -1,6 +1,6 @@
 plugins {
     java
-    id("com.azuredoom.hytale-tools") version "1.+"
+    id("com.azuredoom.hytale-tools") version "1.0.54"
 }
 group = providers.gradleProperty("group").get()
 version = providers.gradleProperty("version").get()
@@ -26,7 +26,10 @@ hytaleTools {
     generateAssetsBinary = providers.gradleProperty("generateAssetsBinary").get().toBoolean()
 }
 repositories { mavenCentral() }
-dependencies { testImplementation("org.junit.jupiter:junit-jupiter:5.11.4") }
+dependencies {
+    implementation("com.google.code.gson:gson:2.13.2")
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+}
 tasks.withType<Test>().configureEach { useJUnitPlatform() }
 tasks.withType<Jar>().configureEach {
     archiveBaseName.set(providers.gradleProperty("mod_name").get())
