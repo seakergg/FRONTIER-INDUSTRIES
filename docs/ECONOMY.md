@@ -21,4 +21,4 @@ The economy borrows broad player-driven survival-server patterns popularized by 
 ## Relationship to industry
 Factories create goods, but advanced blueprints and rare regional inputs remain exploration-gated. Automation has throughput, power, transport, and maintenance constraints so one factory cannot trivialize the economy.
 ## Implementation status
-Version 0.1.0 includes only an in-memory Java service for deposits, withdrawals, transfers, and a transaction ledger, plus unit tests. Persistence, commands, shops, auctions, jobs, and UI are planned, not implemented.
+The economy service now supports an optional persistent JSON file store with schema versioning, ordered transaction history, and atomic replacement writes. The no-argument constructor remains in-memory for isolated tests. Persistence is covered by restart and corrupt-file tests. The Hytale plugin does not yet wire this service to a server-owned data directory; commands, shops, auctions, jobs, and UI remain planned.
