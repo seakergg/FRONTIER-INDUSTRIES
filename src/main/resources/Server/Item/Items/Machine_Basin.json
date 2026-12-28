@@ -9,7 +9,7 @@
   "BlockType": {
     "Material": "Solid",
     "DrawType": "Model",
-    "CustomModel": "Blocks/FrontierIndustries/Machine_Basin.blockymodel",
+    "CustomModel": "Blocks/FrontierIndustries/Industrial_Basin.blockymodel",
     "CustomModelTexture": [
       {
         "Texture": "BlockTextures/FrontierIndustries/Industrial_Atlas.png",
