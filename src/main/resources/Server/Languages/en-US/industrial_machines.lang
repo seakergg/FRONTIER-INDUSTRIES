@@ -1,0 +1,10 @@
+server.items.Machine_Waterwheel.name = Waterwheel
+server.items.Machine_Waterwheel.description = A wooden water-driven kinetic generator.
+server.items.Machine_Gear_Housing.name = Gear Housing
+server.items.Machine_Gear_Housing.description = A sealed mechanical housing that redirects and ratios shaft power.
+server.items.Machine_Mechanical_Presser.name = Mechanical Press
+server.items.Machine_Mechanical_Presser.description = A flywheel-driven mechanical press for industrial processing.
+server.items.Machine_Conveyor_Belt.name = Conveyor Belt
+server.items.Machine_Conveyor_Belt.description = A driven belt for moving items along a factory line.
+server.items.Machine_Basin.name = Industrial Basin
+server.items.Machine_Basin.description = A reinforced industrial processing basin.
