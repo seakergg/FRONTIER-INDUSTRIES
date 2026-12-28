@@ -3,7 +3,7 @@
     "Name": "server.items.Machine_Waterwheel.name",
     "Description": "server.items.Machine_Waterwheel.description"
   },
-  "Icon": "Icons/ItemsGenerated/Waterwheel.png",
+  "Icon": "Icons/ItemsGenerated/Foundation_Machine.png",
   "MaxStack": 1,
   "ItemSoundSetId": "ISS_Blocks_Stone",
   "BlockType": {
@@ -16,6 +16,8 @@
         "Weight": 1
       }
     ],
+    "CustomModelAnimation": "Blocks/Animations/FrontierIndustries/waterwheel.blockyanim",
+    "CustomModelAnimationSpeed": 1,
     "Flags": {}
   }
 }

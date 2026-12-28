@@ -1,0 +1,23 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Machine_Robot_Arm.name",
+    "Description": "server.items.Machine_Robot_Arm.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Foundation_Machine.png",
+  "MaxStack": 1,
+  "ItemSoundSetId": "ISS_Blocks_Stone",
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "CustomModel": "Blocks/FrontierIndustries/Robot_Arm.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "BlockTextures/FrontierIndustries/Industrial_Atlas.png",
+        "Weight": 1
+      }
+    ],
+    "CustomModelAnimation": "Blocks/Animations/FrontierIndustries/robot_arm.blockyanim",
+    "CustomModelAnimationSpeed": 1,
+    "Flags": {}
+  }
+}

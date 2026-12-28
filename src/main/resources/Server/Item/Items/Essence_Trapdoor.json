@@ -1,0 +1,23 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Essence_Trapdoor.name",
+    "Description": "server.items.Essence_Trapdoor.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Essence_Machine.png",
+  "MaxStack": 1,
+  "ItemSoundSetId": "ISS_Blocks_Stone",
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "CustomModel": "Blocks/FrontierIndustries/Essence_Trapdoor.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "BlockTextures/FrontierIndustries/Industrial_Atlas.png",
+        "Weight": 1
+      }
+    ],
+    "CustomModelAnimation": "Blocks/Animations/FrontierIndustries/essence_trapdoor.blockyanim",
+    "CustomModelAnimationSpeed": 1,
+    "Flags": {}
+  }
+}

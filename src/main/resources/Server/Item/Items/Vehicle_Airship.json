@@ -1,0 +1,9 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Vehicle_Airship.name",
+    "Description": "server.items.Vehicle_Airship.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Vehicle_Craft.png",
+  "MaxStack": 1,
+  "ItemSoundSetId": "ISS_Blocks_Stone"
+}

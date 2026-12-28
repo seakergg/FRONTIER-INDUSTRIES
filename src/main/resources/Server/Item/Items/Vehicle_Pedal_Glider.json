@@ -1,0 +1,9 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Vehicle_Pedal_Glider.name",
+    "Description": "server.items.Vehicle_Pedal_Glider.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Vehicle_Craft.png",
+  "MaxStack": 1,
+  "ItemSoundSetId": "ISS_Blocks_Stone"
+}

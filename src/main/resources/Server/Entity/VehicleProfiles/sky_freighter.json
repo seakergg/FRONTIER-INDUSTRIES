@@ -1,0 +1,23 @@
+{
+  "Id": "sky_freighter",
+  "DisplayName": "Vehicle Sky Freighter",
+  "Model": "Blocks/FrontierIndustries/Vehicle_Sky_Freighter.blockymodel",
+  "Animation": "Blocks/Animations/FrontierIndustries/sky_freighter.blockyanim",
+  "Category": "Vehicle",
+  "Role": "Transport",
+  "CombatEnabled": false,
+  "Movement": {
+    "Grounded": false,
+    "PoweredByKinetics": true,
+    "MaxSpeed": 10
+  },
+  "Capacity": {
+    "Passengers": 8,
+    "CargoSlots": 48
+  },
+  "Flight": {
+    "LiftSource": "EnvelopeOrRotors",
+    "CanHover": false,
+    "WaterLanding": false
+  }
+}
