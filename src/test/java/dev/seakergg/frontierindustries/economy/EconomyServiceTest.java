@@ -62,4 +62,36 @@ class EconomyServiceTest {
         Files.writeString(file, "{ definitely-not-json");
         assertThrows(EconomyService.EconomyStorageException.class, () -> new EconomyService(file));
     }
+
+    @Test void createsAndReloadsDefaultEconomyConfig() {
+        Path file = tempDir.resolve("config/economy-config.json");
+        EconomyConfig first = EconomyConfig.loadOrCreate(file);
+        EconomyConfig second = EconomyConfig.loadOrCreate(file);
+
+        assertTrue(Files.exists(file));
+        assertEquals("credits", first.currencyName());
+        assertEquals(first.currencyName(), second.currencyName());
+        assertEquals(new BigDecimal("1000000.00"), second.maxTransferAmount());
+        assertEquals(new BigDecimal("10000000.00"), second.maxAdminAdjustmentAmount());
+    }
+
+    @Test void rejectsInvalidEconomyConfig() throws Exception {
+        Path file = tempDir.resolve("economy-config.json");
+        Files.writeString(file, """
+                {
+                  "currencyName": "credits",
+                  "maxTransferAmount": 0,
+                  "maxAdminAdjustmentAmount": 100
+                }
+                """);
+
+        assertThrows(IllegalArgumentException.class, () -> EconomyConfig.loadOrCreate(file));
+    }
+
+    @Test void economyConfigRejectsUnsafeCurrencyLabelsAndPrecision() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new EconomyConfig("credits§c", new BigDecimal("100.00"), new BigDecimal("1000.00")));
+        assertThrows(IllegalArgumentException.class, () ->
+                new EconomyConfig("credits", new BigDecimal("10.001"), new BigDecimal("1000.00")));
+    }
 }
