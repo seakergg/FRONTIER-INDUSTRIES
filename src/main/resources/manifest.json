@@ -1,0 +1,14 @@
+{
+  "Group": "SeakR",
+  "Name": "FrontierIndustries",
+  "Version": "0.1.0",
+  "Description": "Industrial automation, exploration, settlements, and a player-driven economy for Hytale.",
+  "Authors": [{"Name": "SeakR"}],
+  "Website": "https://github.com/seakergg/FRONTIER-INDUSTRIES",
+  "DisabledByDefault": false,
+  "IncludesAssetPack": false,
+  "Dependencies": {"Hytale:AssetModule": "*"},
+  "OptionalDependencies": {},
+  "ServerVersion": ">=0.8.3",
+  "Main": "dev.seakergg.frontierindustries.FrontierIndustriesPlugin"
+}
