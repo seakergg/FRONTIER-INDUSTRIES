@@ -1,11 +1,20 @@
 package dev.seakergg.frontierindustries.economy;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.UUID;
+
 import static org.junit.jupiter.api.Assertions.*;
+
 class EconomyServiceTest {
-    private final EconomyService economy = new EconomyService();
+    @TempDir Path tempDir;
+
     @Test void transferMovesFundsAndRecordsLedgerEntry() {
+        EconomyService economy = new EconomyService();
         UUID alice = UUID.randomUUID(), bob = UUID.randomUUID();
         economy.deposit(alice, new BigDecimal("125.50"), "starter reward");
         economy.transfer(alice, bob, new BigDecimal("25.25"), "player trade");
@@ -13,7 +22,9 @@ class EconomyServiceTest {
         assertEquals(new BigDecimal("25.25"), economy.balanceOf(bob));
         assertEquals(2, economy.history().size());
     }
+
     @Test void failedTransferDoesNotChangeBalances() {
+        EconomyService economy = new EconomyService();
         UUID alice = UUID.randomUUID(), bob = UUID.randomUUID();
         economy.deposit(alice, new BigDecimal("10.00"), "test");
         assertThrows(EconomyService.InsufficientFundsException.class,
@@ -22,11 +33,33 @@ class EconomyServiceTest {
         assertEquals(new BigDecimal("0.00"), economy.balanceOf(bob));
         assertEquals(1, economy.history().size());
     }
+
     @Test void rejectsZeroAndExcessPrecision() {
+        EconomyService economy = new EconomyService();
         UUID player = UUID.randomUUID();
         assertThrows(IllegalArgumentException.class,
             () -> economy.deposit(player, new BigDecimal("0.00"), "zero"));
         assertThrows(IllegalArgumentException.class,
             () -> economy.deposit(player, new BigDecimal("1.001"), "precision"));
+    }
+
+    @Test void balancesAndLedgerSurviveServiceRestart() {
+        Path file = tempDir.resolve("data/economy.json");
+        UUID alice = UUID.randomUUID(), bob = UUID.randomUUID();
+        EconomyService firstRun = new EconomyService(file);
+        firstRun.deposit(alice, new BigDecimal("200.00"), "admin grant");
+        firstRun.transfer(alice, bob, new BigDecimal("42.50"), "trade");
+
+        EconomyService afterRestart = new EconomyService(file);
+        assertEquals(new BigDecimal("157.50"), afterRestart.balanceOf(alice));
+        assertEquals(new BigDecimal("42.50"), afterRestart.balanceOf(bob));
+        assertEquals(2, afterRestart.history().size());
+        assertEquals(3L, afterRestart.deposit(bob, new BigDecimal("1.00"), "next").id());
+    }
+
+    @Test void refusesToSilentlyResetCorruptStorage() throws Exception {
+        Path file = tempDir.resolve("economy.json");
+        Files.writeString(file, "{ definitely-not-json");
+        assertThrows(EconomyService.EconomyStorageException.class, () -> new EconomyService(file));
     }
 }
