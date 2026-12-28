@@ -1,0 +1,38 @@
+# Roadmap
+## 0.1.0 — Foundation
+- [x] Repository and project identity
+- [x] Java 25 / Gradle Hytale plugin scaffold
+- [x] Plugin entry point
+- [x] In-memory economy ledger prototype and unit tests
+- [x] Architecture, economy, and compatibility documentation
+- [x] CI workflow
+- [ ] Verify CI against the current Hytale patchline
+- [ ] Add persistent player data
+## 0.2.0 — Economy MVP
+- [ ] Persistent balances and transaction history
+- [ ] Balance and player-payment commands
+- [ ] Configurable starting balance, fees, limits, and currency label
+- [ ] Admin audit and correction tools
+## 0.3.0 — Player marketplace
+- [ ] Player-owned shops and buy/sell offers
+- [ ] Auction listings, expiry, search, and atomic purchases
+- [ ] Listing fees, transaction tax, and wealth leaderboard
+- [ ] Duplicate-settlement protections
+## 0.4.0 — Jobs and resource economy
+- [ ] Mining, exploration, manufacturing, and trading jobs
+- [ ] Configurable sell values for eligible resources
+- [ ] Inflation controls and economy metrics
+## 0.5.0 — Mechanical automation
+- [ ] Shafts, gears, and mechanical power network
+- [ ] Conveyors and item transport
+- [ ] First processing machine and recipe system
+## 0.6.0 — Exploration and research
+- [ ] Region-specific resources, ruins, and blueprints
+- [ ] Research stations and technology tiers
+## 0.7.0 — Settlements and multiplayer
+- [ ] Industrial plots, shared storage, and permissions
+- [ ] Shared factories and logistics
+- [ ] Multiplayer synchronization and performance tests
+## 1.0.0 — Release candidate
+- [ ] Compatibility matrix, persistence migrations, profiling
+- [ ] Admin/player guides, release packaging, and checksums
