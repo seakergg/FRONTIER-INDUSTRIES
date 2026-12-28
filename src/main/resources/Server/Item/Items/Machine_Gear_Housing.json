@@ -3,7 +3,7 @@
     "Name": "server.items.Machine_Gear_Housing.name",
     "Description": "server.items.Machine_Gear_Housing.description"
   },
-  "Icon": "Icons/ItemsGenerated/Gear_Housing.png",
+  "Icon": "Icons/ItemsGenerated/Foundation_Machine.png",
   "MaxStack": 1,
   "ItemSoundSetId": "ISS_Blocks_Stone",
   "BlockType": {
@@ -16,6 +16,8 @@
         "Weight": 1
       }
     ],
+    "CustomModelAnimation": "Blocks/Animations/FrontierIndustries/gear_housing.blockyanim",
+    "CustomModelAnimationSpeed": 1,
     "Flags": {}
   }
 }

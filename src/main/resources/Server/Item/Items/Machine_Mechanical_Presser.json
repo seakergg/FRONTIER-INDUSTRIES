@@ -3,7 +3,7 @@
     "Name": "server.items.Machine_Mechanical_Presser.name",
     "Description": "server.items.Machine_Mechanical_Presser.description"
   },
-  "Icon": "Icons/ItemsGenerated/Mechanical_Presser.png",
+  "Icon": "Icons/ItemsGenerated/Foundation_Machine.png",
   "MaxStack": 1,
   "ItemSoundSetId": "ISS_Blocks_Stone",
   "BlockType": {
@@ -16,6 +16,8 @@
         "Weight": 1
       }
     ],
+    "CustomModelAnimation": "Blocks/Animations/FrontierIndustries/mechanical_presser.blockyanim",
+    "CustomModelAnimationSpeed": 1,
     "Flags": {}
   }
 }

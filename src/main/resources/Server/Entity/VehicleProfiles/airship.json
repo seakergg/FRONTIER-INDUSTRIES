@@ -1,0 +1,23 @@
+{
+  "Id": "airship",
+  "DisplayName": "Vehicle Airship",
+  "Model": "Blocks/FrontierIndustries/Vehicle_Airship.blockymodel",
+  "Animation": "Blocks/Animations/FrontierIndustries/airship.blockyanim",
+  "Category": "Vehicle",
+  "Role": "Transport",
+  "CombatEnabled": false,
+  "Movement": {
+    "Grounded": false,
+    "PoweredByKinetics": true,
+    "MaxSpeed": 16
+  },
+  "Capacity": {
+    "Passengers": 4,
+    "CargoSlots": 18
+  },
+  "Flight": {
+    "LiftSource": "EnvelopeOrRotors",
+    "CanHover": false,
+    "WaterLanding": false
+  }
+}

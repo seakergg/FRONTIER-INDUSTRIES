@@ -1,0 +1,23 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Machine_Millstone.name",
+    "Description": "server.items.Machine_Millstone.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Foundation_Machine.png",
+  "MaxStack": 1,
+  "ItemSoundSetId": "ISS_Blocks_Stone",
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "CustomModel": "Blocks/FrontierIndustries/Millstone.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "BlockTextures/FrontierIndustries/Industrial_Atlas.png",
+        "Weight": 1
+      }
+    ],
+    "CustomModelAnimation": "Blocks/Animations/FrontierIndustries/millstone.blockyanim",
+    "CustomModelAnimationSpeed": 1,
+    "Flags": {}
+  }
+}

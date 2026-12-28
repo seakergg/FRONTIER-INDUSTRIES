@@ -1,0 +1,23 @@
+{
+  "Id": "quadrotor",
+  "DisplayName": "Vehicle Quadrotor",
+  "Model": "Blocks/FrontierIndustries/Vehicle_Quadrotor.blockymodel",
+  "Animation": "Blocks/Animations/FrontierIndustries/quadrotor.blockyanim",
+  "Category": "Vehicle",
+  "Role": "Transport",
+  "CombatEnabled": false,
+  "Movement": {
+    "Grounded": false,
+    "PoweredByKinetics": true,
+    "MaxSpeed": 22
+  },
+  "Capacity": {
+    "Passengers": 1,
+    "CargoSlots": 4
+  },
+  "Flight": {
+    "LiftSource": "EnvelopeOrRotors",
+    "CanHover": true,
+    "WaterLanding": false
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "Id": "water_cargo_aircraft",
+  "DisplayName": "Vehicle Water Cargo Aircraft",
+  "Model": "Blocks/FrontierIndustries/Vehicle_Water_Cargo_Aircraft.blockymodel",
+  "Animation": "Blocks/Animations/FrontierIndustries/water_cargo_aircraft.blockyanim",
+  "Category": "Vehicle",
+  "Role": "Transport",
+  "CombatEnabled": false,
+  "Movement": {
+    "Grounded": false,
+    "PoweredByKinetics": true,
+    "MaxSpeed": 16
+  },
+  "Capacity": {
+    "Passengers": 3,
+    "CargoSlots": 12
+  },
+  "Flight": {
+    "LiftSource": "EnvelopeOrRotors",
+    "CanHover": false,
+    "WaterLanding": true
+  }
+}

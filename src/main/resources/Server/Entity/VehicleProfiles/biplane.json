@@ -1,0 +1,23 @@
+{
+  "Id": "biplane",
+  "DisplayName": "Vehicle Biplane",
+  "Model": "Blocks/FrontierIndustries/Vehicle_Biplane.blockymodel",
+  "Animation": "Blocks/Animations/FrontierIndustries/biplane.blockyanim",
+  "Category": "Vehicle",
+  "Role": "Transport",
+  "CombatEnabled": false,
+  "Movement": {
+    "Grounded": false,
+    "PoweredByKinetics": true,
+    "MaxSpeed": 16
+  },
+  "Capacity": {
+    "Passengers": 1,
+    "CargoSlots": 4
+  },
+  "Flight": {
+    "LiftSource": "EnvelopeOrRotors",
+    "CanHover": false,
+    "WaterLanding": false
+  }
+}

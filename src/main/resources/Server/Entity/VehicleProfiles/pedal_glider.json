@@ -1,0 +1,23 @@
+{
+  "Id": "pedal_glider",
+  "DisplayName": "Vehicle Pedal Glider",
+  "Model": "Blocks/FrontierIndustries/Vehicle_Pedal_Glider.blockymodel",
+  "Animation": "Blocks/Animations/FrontierIndustries/pedal_glider.blockyanim",
+  "Category": "Vehicle",
+  "Role": "Transport",
+  "CombatEnabled": false,
+  "Movement": {
+    "Grounded": false,
+    "PoweredByKinetics": true,
+    "MaxSpeed": 18
+  },
+  "Capacity": {
+    "Passengers": 1,
+    "CargoSlots": 4
+  },
+  "Flight": {
+    "LiftSource": "WingAndPedals",
+    "CanHover": false,
+    "WaterLanding": false
+  }
+}
