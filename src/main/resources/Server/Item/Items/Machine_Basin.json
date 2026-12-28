@@ -1,7 +1,21 @@
 {
-  "Parent": "Alchemy_Cauldron",
   "TranslationProperties": {
     "Name": "server.items.Machine_Basin.name",
     "Description": "server.items.Machine_Basin.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Machine_Basin.png",
+  "MaxStack": 1,
+  "ItemSoundSetId": "ISS_Blocks_Stone",
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "CustomModel": "Blocks/FrontierIndustries/Industrial_Basin.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "BlockTextures/FrontierIndustries/Industrial_Atlas.png",
+        "Weight": 1
+      }
+    ],
+    "Flags": {}
   }
 }
