@@ -1,0 +1,6 @@
+server.items.Ore_Zinc.name = Zinc Ore
+server.items.Ore_Zinc.description = A green-tinted metal ore used in industrial alloys.
+server.items.Ore_Zinc_Stone.name = Zinc Ore
+server.items.Ore_Zinc_Stone.description = Zinc-bearing stone ore.
+server.items.Machine_Basin.name = Industrial Basin
+server.items.Machine_Basin.description = A repurposed cauldron body designed as a processing-machine component.

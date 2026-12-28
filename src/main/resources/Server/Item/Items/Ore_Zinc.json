@@ -1,0 +1,9 @@
+{
+  "Parent": "Ore_Iron",
+  "TranslationProperties": {
+    "Name": "server.items.Ore_Zinc.name",
+    "Description": "server.items.Ore_Zinc.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Ore_Zinc.png",
+  "Categories": ["Items.Resources.Ores"]
+}

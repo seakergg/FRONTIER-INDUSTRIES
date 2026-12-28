@@ -1,0 +1,7 @@
+{
+  "Parent": "Alchemy_Cauldron",
+  "TranslationProperties": {
+    "Name": "server.items.Machine_Basin.name",
+    "Description": "server.items.Machine_Basin.description"
+  }
+}
