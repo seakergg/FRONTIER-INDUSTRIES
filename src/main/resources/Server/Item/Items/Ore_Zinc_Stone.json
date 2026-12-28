@@ -4,7 +4,7 @@
     "Name": "server.items.Ore_Zinc_Stone.name",
     "Description": "server.items.Ore_Zinc_Stone.description"
   },
-  "Icon": "Icons/ItemsGenerated/Ore_Zinc_Stone.png",
+  "Icon": "Icons/ItemsGenerated/Ore_Zinc.png",
   "BlockType": {
     "Material": "Solid",
     "DrawType": "CubeWithModel",
