@@ -23,12 +23,13 @@ import java.util.*;
  * into place before the in-memory state is changed.
  */
 public final class EconomyService {
-    private static final int STORAGE_SCHEMA_VERSION = 1;
+    private static final int STORAGE_SCHEMA_VERSION = 2;
     private static final BigDecimal ZERO = new BigDecimal("0.00");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private final Map<UUID, BigDecimal> balances = new HashMap<>();
     private final List<Transaction> ledger = new ArrayList<>();
+    private final Set<UUID> initializedPlayers = new HashSet<>();
     private final Path storageFile;
     private long nextId = 1L;
 
@@ -45,6 +46,33 @@ public final class EconomyService {
 
     public synchronized BigDecimal balanceOf(UUID playerId) {
         return balances.getOrDefault(Objects.requireNonNull(playerId), ZERO);
+    }
+
+    /**
+     * Grants the configured starting balance once per player UUID.
+     * The initialized marker is persisted even when the starting balance is zero.
+     *
+     * @return true only when this call performed the first-time initialization
+     */
+    public synchronized boolean initializePlayer(UUID playerId, BigDecimal startingBalance, String note) {
+        Objects.requireNonNull(playerId, "playerId");
+        BigDecimal value = nonNegativeAmount(startingBalance);
+        if (initializedPlayers.contains(playerId)) {
+            return false;
+        }
+
+        Map<UUID, BigDecimal> updatedBalances = new HashMap<>(balances);
+        Set<UUID> updatedInitializedPlayers = new HashSet<>(initializedPlayers);
+        updatedInitializedPlayers.add(playerId);
+
+        Transaction transaction = null;
+        if (value.signum() > 0) {
+            updatedBalances.put(playerId, balanceOf(playerId).add(value));
+            transaction = newTransaction(TransactionType.DEPOSIT, null, playerId, value, note);
+        }
+
+        commit(updatedBalances, updatedInitializedPlayers, transaction);
+        return true;
     }
 
     public synchronized Transaction deposit(UUID playerId, BigDecimal amount, String note) {
@@ -96,14 +124,26 @@ public final class EconomyService {
     }
 
     private void commit(Map<UUID, BigDecimal> updatedBalances, Transaction transaction) {
+        commit(updatedBalances, initializedPlayers, transaction);
+    }
+
+    private void commit(Map<UUID, BigDecimal> updatedBalances,
+                        Set<UUID> updatedInitializedPlayers, Transaction transaction) {
         List<Transaction> updatedLedger = new ArrayList<>(ledger);
-        updatedLedger.add(transaction);
-        persist(updatedBalances, updatedLedger, nextId + 1);
+        long followingId = nextId;
+        if (transaction != null) {
+            updatedLedger.add(transaction);
+            followingId++;
+        }
+
+        persist(updatedBalances, updatedLedger, updatedInitializedPlayers, followingId);
         balances.clear();
         balances.putAll(updatedBalances);
+        initializedPlayers.clear();
+        initializedPlayers.addAll(updatedInitializedPlayers);
         ledger.clear();
         ledger.addAll(updatedLedger);
-        nextId++;
+        nextId = followingId;
     }
 
     private void load() {
@@ -111,7 +151,8 @@ public final class EconomyService {
         try {
             String json = Files.readString(storageFile, StandardCharsets.UTF_8);
             StorageSnapshot snapshot = GSON.fromJson(json, StorageSnapshot.class);
-            if (snapshot == null || snapshot.schemaVersion != STORAGE_SCHEMA_VERSION
+            if (snapshot == null || (snapshot.schemaVersion != 1
+                    && snapshot.schemaVersion != STORAGE_SCHEMA_VERSION)
                     || snapshot.balances == null || snapshot.transactions == null
                     || snapshot.nextTransactionId < 1) {
                 throw new EconomyStorageException("Unsupported or invalid economy storage file.");
@@ -123,6 +164,21 @@ public final class EconomyService {
                 BigDecimal balance = new BigDecimal(entry.getValue()).setScale(2, RoundingMode.UNNECESSARY);
                 if (balance.signum() < 0) throw new EconomyStorageException("Negative stored balance.");
                 loadedBalances.put(playerId, balance);
+            }
+
+            Set<UUID> loadedInitializedPlayers = new HashSet<>();
+            if (snapshot.schemaVersion == 1) {
+                // Existing wallets are treated as initialized so migration cannot grant them twice.
+                loadedInitializedPlayers.addAll(loadedBalances.keySet());
+            } else {
+                if (snapshot.initializedPlayers == null) {
+                    throw new EconomyStorageException("Initialized-player data is missing.");
+                }
+                for (String playerId : snapshot.initializedPlayers) {
+                    if (!loadedInitializedPlayers.add(UUID.fromString(playerId))) {
+                        throw new EconomyStorageException("Duplicate initialized-player UUID.");
+                    }
+                }
             }
 
             List<Transaction> loadedLedger = new ArrayList<>();
@@ -138,6 +194,7 @@ public final class EconomyService {
             }
 
             balances.putAll(loadedBalances);
+            initializedPlayers.addAll(loadedInitializedPlayers);
             ledger.addAll(loadedLedger);
             nextId = snapshot.nextTransactionId;
         } catch (IOException | JsonParseException | IllegalArgumentException ex) {
@@ -147,7 +204,8 @@ public final class EconomyService {
     }
 
     private void persist(Map<UUID, BigDecimal> currentBalances,
-                         List<Transaction> currentLedger, long followingId) {
+                         List<Transaction> currentLedger,
+                         Set<UUID> currentInitializedPlayers, long followingId) {
         if (storageFile == null) return;
         Path parent = storageFile.getParent();
         Path temporaryFile = null;
@@ -158,6 +216,8 @@ public final class EconomyService {
             snapshot.nextTransactionId = followingId;
             snapshot.balances = new TreeMap<>();
             currentBalances.forEach((id, amount) -> snapshot.balances.put(id.toString(), amount.toPlainString()));
+            snapshot.initializedPlayers = currentInitializedPlayers.stream()
+                    .map(UUID::toString).sorted().toList();
             snapshot.transactions = currentLedger.stream().map(TransactionData::from).toList();
 
             byte[] bytes = GSON.toJson(snapshot).getBytes(StandardCharsets.UTF_8);
@@ -176,6 +236,16 @@ public final class EconomyService {
                 try { Files.deleteIfExists(temporaryFile); } catch (IOException ignored) { }
             }
         }
+    }
+
+    private static BigDecimal nonNegativeAmount(BigDecimal amount) {
+        Objects.requireNonNull(amount, "startingBalance");
+        if (amount.stripTrailingZeros().scale() > 2) {
+            throw new IllegalArgumentException("Maximum precision is 2 decimals.");
+        }
+        BigDecimal value = amount.setScale(2, RoundingMode.UNNECESSARY);
+        if (value.signum() < 0) throw new IllegalArgumentException("Starting balance cannot be negative.");
+        return value;
     }
 
     private static BigDecimal positiveAmount(BigDecimal amount) {
@@ -197,6 +267,7 @@ public final class EconomyService {
         int schemaVersion;
         long nextTransactionId;
         Map<String, String> balances;
+        List<String> initializedPlayers;
         List<TransactionData> transactions;
     }
 

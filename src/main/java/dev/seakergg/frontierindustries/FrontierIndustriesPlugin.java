@@ -1,5 +1,6 @@
 package dev.seakergg.frontierindustries;
 
+import com.hypixel.hytale.server.core.event.events.player.PlayerConnectEvent;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
 import dev.seakergg.frontierindustries.economy.EconomyConfig;
@@ -9,6 +10,7 @@ import dev.seakergg.frontierindustries.economy.commands.EcoCommand;
 import dev.seakergg.frontierindustries.economy.commands.PayCommand;
 
 import javax.annotation.Nonnull;
+import java.util.concurrent.CompletionException;
 
 /** Server-side entry point for FRONTIER INDUSTRIES. */
 public final class FrontierIndustriesPlugin extends JavaPlugin {
@@ -27,7 +29,20 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
         getCommandRegistry().registerCommand(new BalanceCommand(economyService, economyConfig));
         getCommandRegistry().registerCommand(new PayCommand(economyService, economyConfig));
         getCommandRegistry().registerCommand(new EcoCommand(economyService, economyConfig));
-        getLogger().atInfo().log("FRONTIER INDUSTRIES economy storage, configuration, and commands loaded.");
+        getEventRegistry().registerAsync(PlayerConnectEvent.class, eventFuture ->
+                eventFuture.thenApply(event -> {
+                    try {
+                        economyService.initializePlayer(event.getPlayerRef().getUuid(),
+                                economyConfig.startingBalance(),
+                                "First-join starting balance");
+                    } catch (EconomyService.EconomyStorageException ex) {
+                        getLogger().atInfo().log("Could not initialize wallet for "
+                                + event.getPlayerRef().getUsername() + ": " + ex.getMessage());
+                        throw new CompletionException("Could not initialize player economy data.", ex);
+                    }
+                    return event;
+                }));
+        getLogger().atInfo().log("FRONTIER INDUSTRIES economy storage, configuration, commands, and join initialization loaded.");
     }
 
     public EconomyService getEconomyService() {
