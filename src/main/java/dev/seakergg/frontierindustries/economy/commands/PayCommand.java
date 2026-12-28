@@ -6,6 +6,7 @@ import com.hypixel.hytale.server.core.command.system.arguments.system.RequiredAr
 import com.hypixel.hytale.server.core.command.system.arguments.types.ArgTypes;
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractAsyncCommand;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
+import dev.seakergg.frontierindustries.economy.EconomyConfig;
 import dev.seakergg.frontierindustries.economy.EconomyService;
 
 import javax.annotation.Nonnull;
@@ -15,12 +16,18 @@ import java.util.concurrent.CompletableFuture;
 /** Transfers credits to another player who is currently online. */
 public final class PayCommand extends AbstractAsyncCommand {
     private final EconomyService economyService;
+    private final EconomyConfig economyConfig;
     private final RequiredArg<PlayerRef> targetArg;
     private final RequiredArg<String> amountArg;
 
     public PayCommand(EconomyService economyService) {
+        this(economyService, EconomyConfig.defaults());
+    }
+
+    public PayCommand(EconomyService economyService, EconomyConfig economyConfig) {
         super("pay", "Transfer credits to an online player.");
         this.economyService = economyService;
+        this.economyConfig = economyConfig;
         this.targetArg = withRequiredArg("player", "The online player receiving the payment.", ArgTypes.PLAYER_REF);
         this.amountArg = withRequiredArg("amount", "Positive amount, up to two decimal places.", ArgTypes.STRING);
     }
@@ -38,6 +45,12 @@ public final class PayCommand extends AbstractAsyncCommand {
 
         try {
             amount = new BigDecimal(amountArg.get(context));
+            if (amount.compareTo(economyConfig.maxTransferAmount()) > 0) {
+                context.sendMessage(Message.raw("Payment exceeds the configured maximum of "
+                        + economyConfig.maxTransferAmount().toPlainString() + " "
+                        + economyConfig.currencyName() + "."));
+                return CompletableFuture.completedFuture(null);
+            }
             economyService.transfer(sender.getUuid(), target.getUuid(), amount,
                     "Player payment from " + sender.getUsername() + " to " + target.getUsername());
         } catch (NumberFormatException ex) {
@@ -55,8 +68,9 @@ public final class PayCommand extends AbstractAsyncCommand {
         }
 
         String formatted = amount.setScale(2).toPlainString();
-        context.sendMessage(Message.raw("You paid " + target.getUsername() + " " + formatted + " credits."));
-        target.sendMessage(Message.raw("You received " + formatted + " credits from " + sender.getUsername() + "."));
+        String currency = economyConfig.currencyName();
+        context.sendMessage(Message.raw("You paid " + target.getUsername() + " " + formatted + " " + currency + "."));
+        target.sendMessage(Message.raw("You received " + formatted + " " + currency + " from " + sender.getUsername() + "."));
         return CompletableFuture.completedFuture(null);
     }
 }

@@ -6,6 +6,7 @@ import com.hypixel.hytale.server.core.command.system.arguments.system.RequiredAr
 import com.hypixel.hytale.server.core.command.system.arguments.types.ArgTypes;
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractAsyncCommand;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
+import dev.seakergg.frontierindustries.economy.EconomyConfig;
 import dev.seakergg.frontierindustries.economy.EconomyService;
 
 import javax.annotation.Nonnull;
@@ -18,14 +19,20 @@ import java.util.concurrent.CompletableFuture;
 public final class EcoCommand extends AbstractAsyncCommand {
     private static final String PERMISSION_PREFIX = "frontierindustries.economy.admin.";
     private static final int HISTORY_LIMIT = 20;
+    private final EconomyConfig economyConfig;
 
     public EcoCommand(EconomyService economyService) {
+        this(economyService, EconomyConfig.defaults());
+    }
+
+    public EcoCommand(EconomyService economyService, EconomyConfig economyConfig) {
         super("eco", "Administrative economy management.");
+        this.economyConfig = economyConfig;
         requireNoPermission();
-        addSubCommand(new GiveCommand(economyService));
-        addSubCommand(new TakeCommand(economyService));
-        addSubCommand(new SetCommand(economyService));
-        addSubCommand(new HistoryCommand(economyService));
+        addSubCommand(new GiveCommand(economyService, economyConfig));
+        addSubCommand(new TakeCommand(economyService, economyConfig));
+        addSubCommand(new SetCommand(economyService, economyConfig));
+        addSubCommand(new HistoryCommand(economyService, economyConfig));
     }
 
     @Override
@@ -36,14 +43,16 @@ public final class EcoCommand extends AbstractAsyncCommand {
 
     private abstract static class TargetAmountCommand extends AbstractAsyncCommand {
         protected final EconomyService economyService;
+        private final EconomyConfig economyConfig;
         private final RequiredArg<PlayerRef> targetArg;
         private final RequiredArg<String> amountArg;
         private final String operation;
 
-        protected TargetAmountCommand(EconomyService economyService, String name,
-                                       String description, String permission, String operation) {
+        protected TargetAmountCommand(EconomyService economyService, EconomyConfig economyConfig,
+                                       String name, String description, String permission, String operation) {
             super(name, description);
             this.economyService = economyService;
+            this.economyConfig = economyConfig;
             this.operation = operation;
             requirePermission(PERMISSION_PREFIX + permission);
             targetArg = withRequiredArg("player", "Target online player.", ArgTypes.PLAYER_REF);
@@ -58,6 +67,10 @@ public final class EcoCommand extends AbstractAsyncCommand {
                 amount = new BigDecimal(amountArg.get(context)).setScale(2, RoundingMode.UNNECESSARY);
                 if (amount.signum() < 0 || (amount.signum() == 0 && !"set".equals(operation))) {
                     throw new IllegalArgumentException("Amount must be positive.");
+                }
+                if (amount.compareTo(economyConfig.maxAdminAdjustmentAmount()) > 0) {
+                    throw new IllegalArgumentException("Amount exceeds the configured admin adjustment limit of "
+                            + economyConfig.maxAdminAdjustmentAmount().toPlainString() + ".");
                 }
 
                 switch (operation) {
@@ -89,36 +102,40 @@ public final class EcoCommand extends AbstractAsyncCommand {
             }
 
             String balance = economyService.balanceOf(target.getUuid()).setScale(2).toPlainString();
-            context.sendMessage(Message.raw("Updated " + target.getUsername() + ": " + balance + " credits."));
-            target.sendMessage(Message.raw("Your wallet was updated by an administrator. New balance: " + balance + " credits."));
+            String currency = economyConfig.currencyName();
+            context.sendMessage(Message.raw("Updated " + target.getUsername() + ": " + balance + " " + currency + "."));
+            target.sendMessage(Message.raw("Your wallet was updated by an administrator. New balance: "
+                    + balance + " " + currency + "."));
             return CompletableFuture.completedFuture(null);
         }
     }
 
     private static final class GiveCommand extends TargetAmountCommand {
-        private GiveCommand(EconomyService service) {
-            super(service, "give", "Add credits to a player's wallet.", "give", "give");
+        private GiveCommand(EconomyService service, EconomyConfig config) {
+            super(service, config, "give", "Add credits to a player's wallet.", "give", "give");
         }
     }
 
     private static final class TakeCommand extends TargetAmountCommand {
-        private TakeCommand(EconomyService service) {
-            super(service, "take", "Remove credits from a player's wallet.", "take", "take");
+        private TakeCommand(EconomyService service, EconomyConfig config) {
+            super(service, config, "take", "Remove credits from a player's wallet.", "take", "take");
         }
     }
 
     private static final class SetCommand extends TargetAmountCommand {
-        private SetCommand(EconomyService service) {
-            super(service, "set", "Set a player's wallet balance.", "set", "set");
+        private SetCommand(EconomyService service, EconomyConfig config) {
+            super(service, config, "set", "Set a player's wallet balance.", "set", "set");
         }
     }
 
     private static final class HistoryCommand extends AbstractAsyncCommand {
         private final EconomyService economyService;
+        private final EconomyConfig economyConfig;
 
-        private HistoryCommand(EconomyService economyService) {
+        private HistoryCommand(EconomyService economyService, EconomyConfig economyConfig) {
             super("history", "Show the latest economy transactions.");
             this.economyService = economyService;
+            this.economyConfig = economyConfig;
             requirePermission(PERMISSION_PREFIX + "history");
         }
 
@@ -137,7 +154,7 @@ public final class EcoCommand extends AbstractAsyncCommand {
                 String from = tx.from() == null ? "SYSTEM" : tx.from().toString();
                 String to = tx.to() == null ? "SYSTEM" : tx.to().toString();
                 context.sendMessage(Message.raw("#" + tx.id() + " " + tx.type()
-                        + " " + tx.amount().setScale(2).toPlainString()
+                        + " " + tx.amount().setScale(2).toPlainString() + " " + economyConfig.currencyName()
                         + " | from=" + from + " | to=" + to + " | " + tx.createdAt()));
             }
             return CompletableFuture.completedFuture(null);
