@@ -21,22 +21,24 @@ The economy borrows broad player-driven survival-server patterns popularized by 
 ## Server configuration
 The plugin creates `economy-config.json` in its data directory on first startup. Operators can configure:
 - `currencyName`: display label used by wallet, payment, and admin command messages.
+- `startingBalance`: one-time grant on a player's first server connection; default is `100.00`.
 - `maxTransferAmount`: maximum amount accepted by `/pay`.
-- `maxAdminAdjustmentAmount`: maximum target amount accepted by `/eco give`, `/eco take`, and `/eco set`.
+- `maxAdminAdjustmentAmount`: maximum amount accepted by `/eco give`, `/eco take`, and `/eco set`.
 
-The config is validated on startup. Invalid values stop plugin initialization instead of silently falling back to defaults. Limits must be positive values with at most two decimal places. Currency labels are limited to 24 basic letters, digits, spaces, underscores, and hyphens.
+The config is validated on startup. Invalid values stop plugin initialization instead of silently falling back to defaults. Limits must be positive values with at most two decimal places. Starting balance may be zero but cannot be negative. Currency labels are limited to 24 basic letters, digits, spaces, underscores, and hyphens. Existing config files without `startingBalance` are migrated automatically using the default.
 
 Default configuration:
 ```json
 {
   "currencyName": "credits",
+  "startingBalance": 100.00,
   "maxTransferAmount": 1000000.00,
   "maxAdminAdjustmentAmount": 10000000.00
 }
 ```
 
-Starting balances and transfer fees are not enabled yet; they require separate player-lifecycle and ledger design so reconnects cannot repeatedly grant funds and fee accounting remains auditable.
+Starting balance initialization is keyed by player UUID and persisted independently of wallet balance, so reconnecting or spending the entire wallet cannot trigger another grant. A zero starting balance is also marked as initialized. Economy storage schema v1 files are migrated to schema v2; existing wallet UUIDs, including zero-balance wallets, are treated as already initialized.
 ## Relationship to industry
 Factories create goods, but advanced blueprints and rare regional inputs remain exploration-gated. Automation has throughput, power, transport, and maintenance constraints so one factory cannot trivialize the economy.
 ## Implementation status
-The economy service supports persistent JSON storage with schema versioning, ordered transaction history, and atomic replacement writes. The Hytale plugin loads it from its dedicated data directory. The `/balance` command displays a player's wallet, and `/pay <player> <amount>` transfers credits to an online player. The `/eco` command provides permission-protected `give`, `take`, `set`, and `history` subcommands. Permissions are `frontierindustries.economy.admin.give`, `frontierindustries.economy.admin.take`, `frontierindustries.economy.admin.set`, and `frontierindustries.economy.admin.history`; server operators must grant the required nodes to trusted staff. The history command displays the latest 20 ledger entries. Shops, auctions, jobs, and UI remain planned.
+The economy service supports persistent JSON storage with schema versioning, ordered transaction history, atomic replacement writes, and one-time player initialization. The Hytale plugin loads the wallet and config from its data directory and initializes players during the documented asynchronous connection event. The `/balance` command displays a player's wallet, and `/pay <player> <amount>` transfers credits to an online player. The `/eco` command provides permission-protected `give`, `take`, `set`, and `history` subcommands. Permissions are `frontierindustries.economy.admin.give`, `frontierindustries.economy.admin.take`, `frontierindustries.economy.admin.set`, and `frontierindustries.economy.admin.history`; server operators must grant the required nodes to trusted staff. The history command displays the latest 20 ledger entries. Shops, auctions, jobs, and UI remain planned.
