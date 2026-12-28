@@ -3,7 +3,7 @@
   "format": "prop",
   "nodes": [
     {
-      "id": "9",
+      "id": "1",
       "name": "MachineRoot",
       "position": {
         "x": 0,
@@ -22,7 +22,7 @@
       "children": [
         {
           "id": "1",
-          "name": "Base",
+          "name": "IronFoot",
           "position": {
             "x": 0,
             "y": -13,
@@ -48,9 +48,9 @@
             },
             "settings": {
               "size": {
-                "x": 28,
+                "x": 29,
                 "y": 5,
-                "z": 28
+                "z": 27
               }
             },
             "visible": true,
@@ -130,10 +130,10 @@
         },
         {
           "id": "2",
-          "name": "LeftFrame",
+          "name": "BowlOuter",
           "position": {
-            "x": -12,
-            "y": 0,
+            "x": 0,
+            "y": -4,
             "z": 0
           },
           "orientation": {
@@ -156,9 +156,9 @@
             },
             "settings": {
               "size": {
-                "x": 4,
-                "y": 22,
-                "z": 4
+                "x": 25,
+                "y": 11,
+                "z": 25
               }
             },
             "visible": true,
@@ -168,7 +168,7 @@
             "textureLayout": {
               "top": {
                 "offset": {
-                  "x": 0,
+                  "x": 128,
                   "y": 0
                 },
                 "mirror": {
@@ -179,7 +179,7 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 0,
+                  "x": 128,
                   "y": 0
                 },
                 "mirror": {
@@ -190,7 +190,7 @@
               },
               "front": {
                 "offset": {
-                  "x": 0,
+                  "x": 128,
                   "y": 0
                 },
                 "mirror": {
@@ -201,7 +201,7 @@
               },
               "back": {
                 "offset": {
-                  "x": 0,
+                  "x": 128,
                   "y": 0
                 },
                 "mirror": {
@@ -212,7 +212,7 @@
               },
               "left": {
                 "offset": {
-                  "x": 0,
+                  "x": 128,
                   "y": 0
                 },
                 "mirror": {
@@ -223,7 +223,7 @@
               },
               "right": {
                 "offset": {
-                  "x": 0,
+                  "x": 128,
                   "y": 0
                 },
                 "mirror": {
@@ -238,11 +238,11 @@
         },
         {
           "id": "3",
-          "name": "RightFrame",
+          "name": "BowlFront",
           "position": {
-            "x": 12,
-            "y": 0,
-            "z": 0
+            "x": 0,
+            "y": -4,
+            "z": 12
           },
           "orientation": {
             "x": 0,
@@ -264,9 +264,9 @@
             },
             "settings": {
               "size": {
-                "x": 4,
-                "y": 22,
-                "z": 4
+                "x": 23,
+                "y": 9,
+                "z": 2
               }
             },
             "visible": true,
@@ -276,7 +276,7 @@
             "textureLayout": {
               "top": {
                 "offset": {
-                  "x": 0,
+                  "x": 128,
                   "y": 0
                 },
                 "mirror": {
@@ -287,7 +287,7 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 0,
+                  "x": 128,
                   "y": 0
                 },
                 "mirror": {
@@ -298,7 +298,7 @@
               },
               "front": {
                 "offset": {
-                  "x": 0,
+                  "x": 128,
                   "y": 0
                 },
                 "mirror": {
@@ -309,7 +309,7 @@
               },
               "back": {
                 "offset": {
-                  "x": 0,
+                  "x": 128,
                   "y": 0
                 },
                 "mirror": {
@@ -320,7 +320,7 @@
               },
               "left": {
                 "offset": {
-                  "x": 0,
+                  "x": 128,
                   "y": 0
                 },
                 "mirror": {
@@ -331,7 +331,7 @@
               },
               "right": {
                 "offset": {
-                  "x": 0,
+                  "x": 128,
                   "y": 0
                 },
                 "mirror": {
@@ -346,10 +346,10 @@
         },
         {
           "id": "4",
-          "name": "UpperBeam",
+          "name": "BowlInner",
           "position": {
             "x": 0,
-            "y": 12,
+            "y": 2,
             "z": 0
           },
           "orientation": {
@@ -372,9 +372,225 @@
             },
             "settings": {
               "size": {
-                "x": 30,
-                "y": 4,
-                "z": 6
+                "x": 19,
+                "y": 2,
+                "z": 19
+              }
+            },
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "standard",
+            "unwrapMode": "custom",
+            "textureLayout": {
+              "top": {
+                "offset": {
+                  "x": 384,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 384,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "front": {
+                "offset": {
+                  "x": 384,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "back": {
+                "offset": {
+                  "x": 384,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 384,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "right": {
+                "offset": {
+                  "x": 384,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "5",
+          "name": "FeedChute",
+          "position": {
+            "x": 0,
+            "y": 9,
+            "z": -8
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "settings": {
+              "size": {
+                "x": 13,
+                "y": 9,
+                "z": 10
+              }
+            },
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "standard",
+            "unwrapMode": "custom",
+            "textureLayout": {
+              "top": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "front": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "back": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "right": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "6",
+          "name": "ChuteLip",
+          "position": {
+            "x": 0,
+            "y": 14,
+            "z": -8
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "settings": {
+              "size": {
+                "x": 16,
+                "y": 2,
+                "z": 12
               }
             },
             "visible": true,
@@ -453,7 +669,7 @@
           "children": []
         },
         {
-          "id": "6",
+          "id": "10",
           "name": "GrindWheel",
           "position": {
             "x": 0,
@@ -471,8 +687,8 @@
           },
           "children": [
             {
-              "id": "5",
-              "name": "EssenceWheelMesh",
+              "id": "7",
+              "name": "GrindingStone",
               "position": {
                 "x": 0,
                 "y": 0,
@@ -498,9 +714,117 @@
                 },
                 "settings": {
                   "size": {
-                    "x": 18,
-                    "y": 6,
-                    "z": 18
+                    "x": 19,
+                    "y": 5,
+                    "z": 19
+                  }
+                },
+                "visible": true,
+                "doubleSided": false,
+                "shadingMode": "standard",
+                "unwrapMode": "custom",
+                "textureLayout": {
+                  "top": {
+                    "offset": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "front": {
+                    "offset": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "back": {
+                    "offset": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "left": {
+                    "offset": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "right": {
+                    "offset": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "8",
+              "name": "EssenceInset",
+              "position": {
+                "x": 0,
+                "y": 3,
+                "z": 0
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1,
+                  "y": 1,
+                  "z": 1
+                },
+                "settings": {
+                  "size": {
+                    "x": 8,
+                    "y": 2,
+                    "z": 8
                   }
                 },
                 "visible": true,
@@ -577,33 +901,13 @@
                 }
               },
               "children": []
-            }
-          ]
-        },
-        {
-          "id": "8",
-          "name": "CrystalHub",
-          "position": {
-            "x": 0,
-            "y": 4,
-            "z": 0
-          },
-          "orientation": {
-            "x": 0,
-            "y": 0,
-            "z": 0,
-            "w": 1
-          },
-          "shape": {
-            "type": "none"
-          },
-          "children": [
+            },
             {
-              "id": "7",
-              "name": "CrystalHubMesh",
+              "id": "9",
+              "name": "Axle",
               "position": {
                 "x": 0,
-                "y": 0,
+                "y": 7,
                 "z": 0
               },
               "orientation": {
@@ -626,9 +930,9 @@
                 },
                 "settings": {
                   "size": {
-                    "x": 6,
-                    "y": 8,
-                    "z": 6
+                    "x": 5,
+                    "y": 12,
+                    "z": 5
                   }
                 },
                 "visible": true,
@@ -638,7 +942,7 @@
                 "textureLayout": {
                   "top": {
                     "offset": {
-                      "x": 512,
+                      "x": 128,
                       "y": 0
                     },
                     "mirror": {
@@ -649,7 +953,7 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 512,
+                      "x": 128,
                       "y": 0
                     },
                     "mirror": {
@@ -660,7 +964,7 @@
                   },
                   "front": {
                     "offset": {
-                      "x": 512,
+                      "x": 128,
                       "y": 0
                     },
                     "mirror": {
@@ -671,7 +975,7 @@
                   },
                   "back": {
                     "offset": {
-                      "x": 512,
+                      "x": 128,
                       "y": 0
                     },
                     "mirror": {
@@ -682,7 +986,7 @@
                   },
                   "left": {
                     "offset": {
-                      "x": 512,
+                      "x": 128,
                       "y": 0
                     },
                     "mirror": {
@@ -693,7 +997,7 @@
                   },
                   "right": {
                     "offset": {
-                      "x": 512,
+                      "x": 128,
                       "y": 0
                     },
                     "mirror": {

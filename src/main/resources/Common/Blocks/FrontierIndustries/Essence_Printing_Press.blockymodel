@@ -3,7 +3,7 @@
   "format": "prop",
   "nodes": [
     {
-      "id": "9",
+      "id": "1",
       "name": "MachineRoot",
       "position": {
         "x": 0,
@@ -22,10 +22,10 @@
       "children": [
         {
           "id": "1",
-          "name": "Base",
+          "name": "BedBase",
           "position": {
             "x": 0,
-            "y": -13,
+            "y": -12,
             "z": 0
           },
           "orientation": {
@@ -48,9 +48,9 @@
             },
             "settings": {
               "size": {
-                "x": 28,
+                "x": 30,
                 "y": 5,
-                "z": 28
+                "z": 25
               }
             },
             "visible": true,
@@ -60,7 +60,7 @@
             "textureLayout": {
               "top": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -71,7 +71,7 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -82,7 +82,7 @@
               },
               "front": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -93,7 +93,7 @@
               },
               "back": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -104,7 +104,7 @@
               },
               "left": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -115,7 +115,7 @@
               },
               "right": {
                 "offset": {
-                  "x": 128,
+                  "x": 0,
                   "y": 0
                 },
                 "mirror": {
@@ -130,10 +130,10 @@
         },
         {
           "id": "2",
-          "name": "LeftFrame",
+          "name": "PrintBed",
           "position": {
-            "x": -12,
-            "y": 0,
+            "x": 0,
+            "y": -8,
             "z": 0
           },
           "orientation": {
@@ -156,9 +156,9 @@
             },
             "settings": {
               "size": {
-                "x": 4,
-                "y": 22,
-                "z": 4
+                "x": 25,
+                "y": 2,
+                "z": 20
               }
             },
             "visible": true,
@@ -238,11 +238,11 @@
         },
         {
           "id": "3",
-          "name": "RightFrame",
+          "name": "RailLeft",
           "position": {
-            "x": 12,
+            "x": -12,
             "y": 0,
-            "z": 0
+            "z": -2
           },
           "orientation": {
             "x": 0,
@@ -264,8 +264,332 @@
             },
             "settings": {
               "size": {
-                "x": 4,
-                "y": 22,
+                "x": 3,
+                "y": 17,
+                "z": 4
+              }
+            },
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "standard",
+            "unwrapMode": "custom",
+            "textureLayout": {
+              "top": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "front": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "back": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "right": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "4",
+          "name": "RailRight",
+          "position": {
+            "x": 12,
+            "y": 0,
+            "z": -2
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "settings": {
+              "size": {
+                "x": 3,
+                "y": 17,
+                "z": 4
+              }
+            },
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "standard",
+            "unwrapMode": "custom",
+            "textureLayout": {
+              "top": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "front": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "back": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "right": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "5",
+          "name": "RearUpright",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": -10
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "settings": {
+              "size": {
+                "x": 28,
+                "y": 18,
+                "z": 4
+              }
+            },
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "standard",
+            "unwrapMode": "custom",
+            "textureLayout": {
+              "top": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "front": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "back": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "right": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "6",
+          "name": "FeedRoller",
+          "position": {
+            "x": 0,
+            "y": -5,
+            "z": 11
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "settings": {
+              "size": {
+                "x": 23,
+                "y": 4,
                 "z": 4
               }
             },
@@ -345,12 +669,12 @@
           "children": []
         },
         {
-          "id": "4",
-          "name": "UpperBeam",
+          "id": "7",
+          "name": "EssenceLamp",
           "position": {
             "x": 0,
-            "y": 12,
-            "z": 0
+            "y": 10,
+            "z": -10
           },
           "orientation": {
             "x": 0,
@@ -372,9 +696,9 @@
             },
             "settings": {
               "size": {
-                "x": 30,
+                "x": 8,
                 "y": 4,
-                "z": 6
+                "z": 4
               }
             },
             "visible": true,
@@ -384,7 +708,7 @@
             "textureLayout": {
               "top": {
                 "offset": {
-                  "x": 128,
+                  "x": 512,
                   "y": 0
                 },
                 "mirror": {
@@ -395,7 +719,7 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 128,
+                  "x": 512,
                   "y": 0
                 },
                 "mirror": {
@@ -406,7 +730,7 @@
               },
               "front": {
                 "offset": {
-                  "x": 128,
+                  "x": 512,
                   "y": 0
                 },
                 "mirror": {
@@ -417,7 +741,7 @@
               },
               "back": {
                 "offset": {
-                  "x": 128,
+                  "x": 512,
                   "y": 0
                 },
                 "mirror": {
@@ -428,7 +752,7 @@
               },
               "left": {
                 "offset": {
-                  "x": 128,
+                  "x": 512,
                   "y": 0
                 },
                 "mirror": {
@@ -439,7 +763,7 @@
               },
               "right": {
                 "offset": {
-                  "x": 128,
+                  "x": 512,
                   "y": 0
                 },
                 "mirror": {
@@ -453,7 +777,7 @@
           "children": []
         },
         {
-          "id": "6",
+          "id": "10",
           "name": "PrintRam",
           "position": {
             "x": 0,
@@ -471,11 +795,11 @@
           },
           "children": [
             {
-              "id": "5",
-              "name": "PrintRamMesh",
+              "id": "8",
+              "name": "PressRam",
               "position": {
                 "x": 0,
-                "y": 0,
+                "y": -4,
                 "z": 0
               },
               "orientation": {
@@ -498,9 +822,9 @@
                 },
                 "settings": {
                   "size": {
-                    "x": 18,
-                    "y": 6,
-                    "z": 18
+                    "x": 20,
+                    "y": 5,
+                    "z": 17
                   }
                 },
                 "visible": true,
@@ -577,33 +901,13 @@
                 }
               },
               "children": []
-            }
-          ]
-        },
-        {
-          "id": "8",
-          "name": "FeedRoller",
-          "position": {
-            "x": 0,
-            "y": -8,
-            "z": 12
-          },
-          "orientation": {
-            "x": 0,
-            "y": 0,
-            "z": 0,
-            "w": 1
-          },
-          "shape": {
-            "type": "none"
-          },
-          "children": [
+            },
             {
-              "id": "7",
-              "name": "FeedRollerMesh",
+              "id": "9",
+              "name": "PrintingPlate",
               "position": {
                 "x": 0,
-                "y": 0,
+                "y": -8,
                 "z": 0
               },
               "orientation": {
@@ -626,9 +930,9 @@
                 },
                 "settings": {
                   "size": {
-                    "x": 22,
-                    "y": 4,
-                    "z": 4
+                    "x": 17,
+                    "y": 2,
+                    "z": 14
                   }
                 },
                 "visible": true,
@@ -638,7 +942,7 @@
                 "textureLayout": {
                   "top": {
                     "offset": {
-                      "x": 0,
+                      "x": 512,
                       "y": 0
                     },
                     "mirror": {
@@ -649,7 +953,7 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 0,
+                      "x": 512,
                       "y": 0
                     },
                     "mirror": {
@@ -660,7 +964,7 @@
                   },
                   "front": {
                     "offset": {
-                      "x": 0,
+                      "x": 512,
                       "y": 0
                     },
                     "mirror": {
@@ -671,7 +975,7 @@
                   },
                   "back": {
                     "offset": {
-                      "x": 0,
+                      "x": 512,
                       "y": 0
                     },
                     "mirror": {
@@ -682,7 +986,7 @@
                   },
                   "left": {
                     "offset": {
-                      "x": 0,
+                      "x": 512,
                       "y": 0
                     },
                     "mirror": {
@@ -693,7 +997,7 @@
                   },
                   "right": {
                     "offset": {
-                      "x": 0,
+                      "x": 512,
                       "y": 0
                     },
                     "mirror": {
