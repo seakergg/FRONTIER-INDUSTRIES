@@ -6,7 +6,7 @@
   "Authors": [{"Name": "SeakR"}],
   "Website": "https://github.com/seakergg/FRONTIER-INDUSTRIES",
   "DisabledByDefault": false,
-  "IncludesAssetPack": false,
+  "IncludesAssetPack": true,
   "Dependencies": {"Hytale:AssetModule": "*"},
   "OptionalDependencies": {},
   "ServerVersion": ">=0.8.3",

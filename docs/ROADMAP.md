@@ -7,6 +7,7 @@
 - [x] Architecture, economy, and compatibility documentation
 - [x] CI workflow
 - [ ] Verify CI against the current Hytale patchline
+- [x] Enable Hytale asset-pack packaging
 - [x] Add persistent player data
 ## 0.2.0 — Economy MVP
 - [x] Persistent balances and transaction history (atomic JSON file store; schema v2)
@@ -18,6 +19,10 @@
 - [x] Configurable currency label and transfer/admin amount limits
 - [x] Configurable one-time first-join starting balance with reconnect protection
 - [ ] Transfer fees and configurable economy sinks
+- [x] Add Zinc Ore by inheriting the vanilla iron ore and stone-ore assets
+- [x] Add an Industrial Basin item inheriting the vanilla cauldron model
+- [ ] Recolor the basin texture using the exact vanilla cauldron UV atlas
+- [ ] Add functional basin processing behavior
 - [ ] Verify permission assignment and command behavior on a running Hytale server
 ## 0.3.0 — Player marketplace
 - [ ] Player-owned shops and buy/sell offers
