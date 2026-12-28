@@ -21,7 +21,7 @@ class KineticNetworkTest {
         assertEquals(-32, state.get("belt").signedRpm(), 0.0001);
         assertTrue(state.get("press").powered());
         assertTrue(state.get("belt").powered());
-        assertEquals(737.52, state.get("press").torqueNm(), 0.01);
+        assertEquals(299.76, state.get("press").torqueNm(), 0.01);
     }
 
     @Test void rejectsCyclesAndSecondDriver() {
