@@ -34,7 +34,7 @@ Pivots are at mechanical axes or sliding origins, not at visual mesh centers. Ro
 ## Texture specification
 
 - Shared atlas: 512×128 PNG, four 128×128 material tiles.
-- Density: **2 texels per model unit** (32 model units = one Hytale block).
+- Density: **1 texel per model unit** (32 model units = one Hytale block, matching a 32×32 block-face texel grid).
 - Material tile X offsets: forged iron 0, patina bronze 128, raw oak 256, rubber/leather 384.
 - Use nearest-neighbour sampling; never blur, rescale with interpolation, or add subpixel gradients.
 - Keep bevels as one-pixel highlight/shadow bands and use restrained hue shifts rather than noise.
