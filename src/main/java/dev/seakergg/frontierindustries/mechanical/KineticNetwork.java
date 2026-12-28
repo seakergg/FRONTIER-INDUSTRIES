@@ -37,6 +37,7 @@ public final class KineticNetwork {
         Node input = requireNode(inputId);
         Node output = requireNode(outputId);
         if (input.id.equals(output.id)) throw new IllegalArgumentException("A node cannot drive itself.");
+        if (output.spec.generator()) throw new IllegalArgumentException("A generator cannot be driven by another node.");
         requirePositiveFinite(ratio, "ratio");
         if (ratio > MAX_RATIO) throw new IllegalArgumentException("Ratio exceeds " + MAX_RATIO + ".");
         requirePositiveFinite(efficiency, "efficiency");
