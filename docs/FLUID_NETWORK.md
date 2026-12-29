@@ -97,3 +97,10 @@ The canister now has a dedicated original prop model with a forged-metal body, b
 ## Essence fluid identities
 
 The first six non-placeable Frontier essence fluids are defined in FrontierEssenceCatalog and Server/Item/Block/Fluids/. They use DrawType: None, so they are intended for tanks, pipes, recipes, and canister transfer rather than world placement. See docs/STAMINA_AND_ESSENCE.md for the typed IDs and current integration boundary.
+
+
+## Powered spout output
+
+The spout now dispenses one stored volume unit into the adjacent loaded world cell every 0.25 seconds while enabled and kinetically powered. Its local +X outlet follows block rotation. Output starts in an empty cell or raises an adjacent cell containing the same fluid by one level; it never mixes different fluid IDs or overwrites a full cell. The storage volume is debited only when the world fluid update succeeds, and the affected chunk section is marked for saving.
+
+The runtime does not force-load chunks. The target section must already be loaded. The current output is a discrete one-level transfer, not a continuous visual stream. Live Hytale server testing is still required for fluid rendering, rotation conventions, and world-save behavior.
