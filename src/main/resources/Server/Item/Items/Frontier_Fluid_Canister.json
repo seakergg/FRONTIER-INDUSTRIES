@@ -3,7 +3,7 @@
     "Name": "server.items.Frontier_Fluid_Canister.name",
     "Description": "server.items.Frontier_Fluid_Canister.description"
   },
-  "Icon": "Icons/ItemsGenerated/Foundation_Machine.png",
+  "Icon": "Icons/ItemsGenerated/Frontier_Fluid_Canister.png",
   "MaxStack": 1,
   "ItemSoundSetId": "ISS_Blocks_Stone",
   "Interactions": {
