@@ -110,6 +110,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         if (!enabled) {
             stopOutput();
             overloaded = false;
+            manualInputRemainingSeconds = 0.0f;
             applyKineticState(null);
         }
     }
