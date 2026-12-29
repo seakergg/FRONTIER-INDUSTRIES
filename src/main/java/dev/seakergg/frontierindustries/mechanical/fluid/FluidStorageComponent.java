@@ -83,6 +83,29 @@ public final class FluidStorageComponent implements Component<ChunkStore> {
         volume = state.volume();
     }
 
+    public boolean hasFluid(String expectedFluidId, double amount) {
+        if (expectedFluidId == null || expectedFluidId.isBlank()
+                || !Double.isFinite(amount) || amount <= 0.0) {
+            return false;
+        }
+        return expectedFluidId.equals(fluidId) && volume + 1.0e-9 >= amount;
+    }
+
+    /** Consumes a reserved recipe amount without changing the configured node capacity. */
+    public boolean consume(String expectedFluidId, double amount) {
+        if (!isEnabledForTransfer() || !hasFluid(expectedFluidId, amount)) return false;
+        volume = Math.max(0.0, volume - amount);
+        if (volume <= 1.0e-9) {
+            volume = 0.0;
+            fluidId = "";
+        }
+        return true;
+    }
+
+    private boolean isEnabledForTransfer() {
+        return enabled && isValid();
+    }
+
     public String getKind() { return kind; }
     public String getFluidId() { return fluidId; }
     public double getVolume() { return volume; }
