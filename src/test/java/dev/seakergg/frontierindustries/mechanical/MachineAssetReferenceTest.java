@@ -389,6 +389,23 @@ class MachineAssetReferenceTest {
     }
 
     @Test
+    void deployerArmHasPoweredNativeItemBufferAndRouting() throws IOException {
+        Path itemPath = RESOURCES.resolve("Server/Item/Items/Machine_Deployer_Arm.json");
+        JsonObject item = readJson(itemPath);
+        JsonObject block = item.getAsJsonObject("BlockType");
+        JsonObject components = block.getAsJsonObject("BlockEntity").getAsJsonObject("Components");
+        assertEquals("deployer_arm",
+                components.getAsJsonObject("FrontierMachineRuntime").get("MachineId").getAsString());
+        JsonObject container = components.getAsJsonObject("ItemContainerBlock");
+        assertNotNull(container, "Deployer arm needs a native item buffer");
+        assertEquals(1, container.get("Capacity").getAsInt());
+        assertEquals(1, container.getAsJsonObject("ItemContainer").get("Capacity").getAsInt());
+        assertTrue(container.get("StayOpenWhenEmpty").getAsBoolean());
+        assertEquals("Frontier_OpenMachineContainer",
+                block.getAsJsonObject("Interactions").get("Primary").getAsString());
+    }
+
+    @Test
     void funnelAndTunnelExposeNativeDirectionalItemBuffers() throws IOException {
         Path itemsDirectory = RESOURCES.resolve("Server/Item/Items");
         for (String itemName : List.of("Machine_Funnel.json", "Machine_Tunnel.json")) {
