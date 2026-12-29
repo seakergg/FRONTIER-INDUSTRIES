@@ -46,7 +46,7 @@ class FluidStorageComponentTest {
         var component = new FluidStorageComponent();
         component.apply(new FluidNetwork.NodeState(
                 "mixer", FluidNetwork.NodeKind.MACHINE_PORT, "Fluid_Water",
-                2.5, 25.0, 4.0, 0.1));
+                2.5, 25.0, 6.0, 0.1));
 
         assertTrue(component.hasFluid("Fluid_Water", 1.0));
         assertFalse(component.hasFluid("Fluid_Milk", 1.0));
@@ -73,7 +73,7 @@ class FluidStorageComponentTest {
         var component = new FluidStorageComponent();
         component.apply(new FluidNetwork.NodeState(
                 "mixer", FluidNetwork.NodeKind.MACHINE_PORT, "Fluid_Water",
-                2.0, 25.0, 4.0, 0.08));
+                2.0, 25.0, 4.8, 0.08));
         component.setEnabled(false);
 
         assertFalse(component.hasFluid("Fluid_Water", 1.0));
