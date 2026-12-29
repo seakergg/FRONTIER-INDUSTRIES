@@ -23,3 +23,7 @@ server.items.Frontier_Gear_Blank.description = A drilled metal blank ready for f
 
 server.items.Frontier_Gear.name = Mechanical Gear
 server.items.Frontier_Gear.description = A finished mechanical gear assembled from a drilled blank and an iron plate.
+
+server.items.Frontier_Fluid_Canister.name = Industrial Fluid Canister
+server.items.Frontier_Fluid_Canister.description = A reusable 100-unit canister for transferring compatible fluids to and from Frontier Industries storage.
+server.items.Frontier_Fluid_Canister.interaction_hint = Use a fluid canister to transfer fluid
