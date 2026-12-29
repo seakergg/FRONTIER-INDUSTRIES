@@ -17,4 +17,8 @@ The recipe references Hytale's existing `Ingredient_Void_Essence` item directly.
 
 - The Waystone block item, original pedestal/crystal model, and native Workbench recipe are registered as assets.
 - The item recipe and model references are covered by automated asset tests.
-- Persistent waypoint registration, naming, discovery, cross-world/dimension validation, and player teleportation are not implemented in this asset-only slice. The block must not be described as a functional teleport destination until those server systems are implemented and tested on Hytale 0.9.0.
+- Adds a persistent server-side waypoint registry stored in `waystones.json`. It records owner UUID, unique name, world identifier, block coordinates, and creation time.
+- Enforces owner-scoped names, duplicate-location prevention, a 32-waystone per-player limit, and owner-only rename/removal.
+- Registry writes use temporary-file replacement; automated tests cover restart persistence, ownership, naming, duplicate locations, and limits.
+- The registry is a domain/storage layer only. Block placement/break event binding, discovery UI, cross-world runtime validation, safe destination checks, and player teleportation are not implemented yet.
+- The block must not be described as a functional teleport destination until the Hytale 0.9.0 interaction and teleport runtime are implemented and tested.
