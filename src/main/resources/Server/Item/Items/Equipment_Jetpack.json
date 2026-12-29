@@ -1,0 +1,18 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Equipment_Jetpack.name",
+    "Description": "server.items.Equipment_Jetpack.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Vehicle_Craft.png",
+  "Model": "Items/Frontier_Jetpack.blockymodel",
+  "Texture": "BlockTextures/FrontierIndustries/Industrial_Atlas.png",
+  "MaxStack": 1,
+  "ItemSoundSetId": "ISS_Blocks_Metal",
+  "Armor": {
+    "ArmorSlot": "Chest",
+    "BaseDamageResistance": 0.0,
+    "MovementSettings": {
+      "ExtraJumpCount": 1
+    }
+  }
+}
