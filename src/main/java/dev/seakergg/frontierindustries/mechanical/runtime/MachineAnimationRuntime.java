@@ -7,6 +7,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.concurrent.RejectedExecutionException;
 
 /**
  * Applies per-block animation speed overrides from the live kinetic state.
@@ -122,12 +123,11 @@ public final class MachineAnimationRuntime {
         World world = chunkStore.getWorld();
         try {
             world.execute(() -> applyPending(chunkStore, world, position, state));
-        } catch (RuntimeException exception) {
+        } catch (RejectedExecutionException exception) {
             synchronized (this) {
                 state.pending = false;
                 state.nextAllowedUpdateNanos = System.nanoTime() + FAILED_WRITE_RETRY_NANOS;
             }
-            throw exception;
         }
     }
 
