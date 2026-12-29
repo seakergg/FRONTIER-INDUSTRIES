@@ -16,7 +16,7 @@ class KineticShaftNetworkAdapterTest {
         int connected = KineticShaftNetworkAdapter.connectFromGenerators(
                 network,
                 List.of(
-                        link("gearbox", "wheel", 2.0, false, 0.95),
+                        link("gearbox", "wheel", 0.5, false, 0.95),
                         link("gearbox", "press", 0.25, true, 0.90)),
                 Set.of("wheel"));
 
