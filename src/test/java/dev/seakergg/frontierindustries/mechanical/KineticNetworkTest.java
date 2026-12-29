@@ -6,10 +6,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class KineticNetworkTest {
     @Test void waterwheelDrivesGearboxPressAndConveyorAsOneNetwork() {
         KineticNetwork network = new KineticNetwork();
-        network.registerNode("wheel", new KineticNetwork.NodeSpec(true, 24, 320, 0));
-        network.registerNode("gearbox", new KineticNetwork.NodeSpec(false, 64, 300, 5));
-        network.registerNode("press", new KineticNetwork.NodeSpec(false, 16, 1000, 120));
-        network.registerNode("belt", new KineticNetwork.NodeSpec(false, 64, 300, 10));
+        network.registerNode("wheel", profile("waterwheel").nodeSpec());
+        network.registerNode("gearbox", profile("gear_housing").nodeSpec());
+        network.registerNode("press", profile("mechanical_presser").nodeSpec());
+        network.registerNode("belt", profile("conveyor_belt").nodeSpec());
         network.setGeneratorOutput("wheel", 16, 256, 1);
         network.connect("wheel", "gearbox", 2.0, false, 0.95);
         network.connect("gearbox", "press", 0.25, false, 0.90);
@@ -22,6 +22,13 @@ class KineticNetworkTest {
         assertTrue(state.get("press").powered());
         assertTrue(state.get("belt").powered());
         assertEquals(299.76, state.get("press").torqueNm(), 0.01);
+    }
+
+    private static KineticMachineCatalog.MachineProfile profile(String id) {
+        return KineticMachineCatalog.MACHINES.stream()
+                .filter(machine -> machine.id().equals(id))
+                .findFirst()
+                .orElseThrow();
     }
 
     @Test void rejectsCyclesAndSecondDriver() {
