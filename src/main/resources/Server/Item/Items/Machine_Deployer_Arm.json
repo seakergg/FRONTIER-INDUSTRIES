@@ -30,8 +30,19 @@
           "OutputRpm": 0,
           "OutputTorqueNm": 0,
           "Overloaded": false
+        },
+        "ItemContainerBlock": {
+          "ItemContainer": {
+            "Id": "Simple",
+            "Capacity": 1
+          },
+          "Capacity": 1,
+          "StayOpenWhenEmpty": true
         }
       }
+    },
+    "Interactions": {
+      "Primary": "Frontier_OpenMachineContainer"
     }
   }
 }
