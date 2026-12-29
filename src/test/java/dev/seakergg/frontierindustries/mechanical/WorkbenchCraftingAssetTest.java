@@ -61,7 +61,16 @@ class WorkbenchCraftingAssetTest {
                 "Machine_Shaft_X",
                 "Machine_Shaft_Coupling",
                 "Machine_Gear_Housing",
-                "Machine_Hand_Crank")) {
+                "Machine_Hand_Crank",
+                "Machine_Shaft_Y",
+                "Machine_Shaft_Z",
+                "Machine_Millstone",
+                "Machine_Mechanical_Presser",
+                "Machine_Conveyor_Belt",
+                "Machine_Crushing_Wheels",
+                "Machine_Saw",
+                "Machine_Drill",
+                "Machine_Mixer")) {
             JsonObject item = read(ITEMS.resolve(itemId + ".json"));
             JsonObject recipe = item.getAsJsonObject("Recipe");
             assertNotNull(recipe, itemId + " must expose a native crafting recipe");
