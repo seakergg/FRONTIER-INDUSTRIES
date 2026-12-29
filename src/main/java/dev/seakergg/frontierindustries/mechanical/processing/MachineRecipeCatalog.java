@@ -48,6 +48,11 @@ public final class MachineRecipeCatalog {
                     Map.of("Frontier_Gear_Blank", 1),
                     5.0, 8.0, 10.0),
             new MachineProcessingEngine.Recipe(
+                    "frontier:assembled_gear", "crafting_grid",
+                    Map.of("Frontier_Gear_Blank", 1, "Frontier_Iron_Plate", 1),
+                    Map.of("Frontier_Gear", 1),
+                    6.0, 10.0, 20.0),
+            new MachineProcessingEngine.Recipe(
                     "frontier:mixed_mortar", "mixer",
                     Map.of("Frontier_Limestone_Powder", 2),
                     Map.of("Frontier_Mortar", 2),
