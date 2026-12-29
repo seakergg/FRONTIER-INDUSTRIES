@@ -39,9 +39,9 @@ public final class MachineRecipeCatalog {
                     5.0, 4.0, 30.0),
             new MachineProcessingEngine.Recipe(
                     "frontier:mixed_mortar", "mixer",
-                    Map.of("Frontier_Limestone_Powder", 2, "Fluid_Water", 1),
+                    Map.of("Frontier_Limestone_Powder", 2),
                     Map.of("Frontier_Mortar", 2),
-                    6.0, 8.0, 10.0)
+                    6.0, 8.0, 10.0, "Fluid_Water", 10.0)
     );
 
     public static List<MachineProcessingEngine.Recipe> forMachine(String machineId) {
