@@ -15,14 +15,25 @@ The intended Frontier Workbench recipe is:
 | Fire Essence | 1 |
 | Ice Essence | 1 |
 
-The recipe is intentionally recorded as a specification until the mod's Workbench crafting UI and recipe registration are implemented. The three non-vanilla materials (Cobalt, Thorium, and Shadoweave Scrap) must be added as Frontier Industries materials before the recipe can be enabled.
+The recipe remains a specification until the mod's Workbench crafting UI and recipe registration are implemented. Cobalt, Thorium, and Shadoweave Scrap must exist as registered materials before the recipe can be enabled.
 
 ## Block asset
 
-The initial block asset is `Machine_Chunk_Loader`. It has an original compact iron-and-essence housing, a pulsing core animation, and the shared Frontier Industries atlas.
+The block asset is `Machine_Chunk_Loader`. It has an original compact iron-and-essence housing, a pulsing core animation, and the shared Frontier Industries atlas.
 
-## Runtime scope
+## Runtime behavior
 
-The block is currently an asset prototype. It does not yet hold chunks loaded. The runtime implementation must use the Hytale 0.8 chunk-column keep-loaded lifecycle, release its keep-loaded reference when the block is disabled or removed, and avoid force-loading arbitrary neighboring chunks. Keep-loaded and ticking are separate Hytale behaviors; the first implementation should therefore promise only residency, not background machine ticking.
+The first runtime implementation targets only the column containing the placed loader:
 
-The first functional target is the containing chunk only. A wider radius should be considered only after the single-chunk lifecycle is tested on a live server.
+- An enabled loader acquires one reference-counted keep-loaded lease on its already-loaded `WorldChunk`.
+- Repeated machine ticks do not increment the reference count again.
+- Disabling the loader, breaking it as a player, or shutting down the plugin releases its lease.
+- Multiple loaders in the same column hold independent leases; removing one does not release the others.
+- The runtime uses the 0.9.0 `WorldChunk.addKeepLoaded()` / `removeKeepLoaded()` lifecycle and a loaded-only chunk lookup. It never requests, generates, or force-loads a column.
+- No neighboring columns are held.
+
+## Important boundaries
+
+Keep-loaded means column residency only. It does **not** promise background machine ticking, and the 0.9 chunk API allows sections to unload independently of their column. The first implementation therefore does not claim that every machine in the column continues processing without players nearby.
+
+The block must be live-tested on the Hytale 0.9.0 pre-release server for placement, break, disable, restart, and multiple-loader reference-count behavior. The recipe is still not craftable until Workbench recipe execution and the missing material assets are implemented.
