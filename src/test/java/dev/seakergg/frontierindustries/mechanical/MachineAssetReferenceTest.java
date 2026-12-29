@@ -254,6 +254,16 @@ class MachineAssetReferenceTest {
         assertEquals("Items/Frontier_Jetpack.blockymodel", requiredString(item, "Model", itemPath));
         assertEquals("BlockTextures/FrontierIndustries/Industrial_Atlas.png",
                 requiredString(item, "Texture", itemPath));
+        String iconPath = requiredString(item, "Icon", itemPath);
+        assertEquals("Icons/ItemsGenerated/Frontier_Jetpack.png", iconPath);
+        Path iconFile = COMMON.resolve(iconPath);
+        assertTrue(Files.isRegularFile(iconFile), "Jetpack icon must exist");
+        BufferedImage icon = ImageIO.read(iconFile.toFile());
+        assertNotNull(icon);
+        assertEquals(32, icon.getWidth());
+        assertEquals(32, icon.getHeight());
+        assertEquals(0, (icon.getRGB(0, 0) >>> 24) & 0xFF,
+                "Jetpack icon background must remain transparent");
         assertResourceExists(COMMON, item.get("Model").getAsString(), "Jetpack item model");
         assertResourceExists(COMMON, item.get("Texture").getAsString(), "Jetpack atlas");
 
