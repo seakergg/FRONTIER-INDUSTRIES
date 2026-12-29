@@ -59,3 +59,17 @@ The fluid network now persists and transfers volumes between loaded fluid blocks
 Unit tests cover powered and unpowered pumps, RPM/torque gating, passive pressure flow, pressure loss, capacity clamping, fluid mixing prevention, deterministic multiple-input handling, parallel source limits, mass conservation, invalid definitions, node removal, storage component persistence, and pump port orientation.
 
 A live Hytale 0.8.3 server test is still required to verify placed-block discovery, actual block rotations, chunk save/reload behavior, and player interaction.
+
+
+## Direct storage transfer API
+
+`FluidStorageComponent` now exposes bounded server-side `fill(fluidId, amount)` and `drain(amount)` operations.
+
+- Filling an empty node assigns its fluid ID.
+- Filling a node already containing another fluid is rejected; fluids cannot be mixed.
+- Accepted fill volume is clamped to the remaining capacity and the method returns the actual accepted amount.
+- Draining is clamped to the current volume and returns the actual drained amount.
+- Emptying a node clears its fluid ID, allowing a different fluid to be stored afterward.
+- Disabled, invalid, non-finite, zero, or negative transfer requests do not change storage.
+
+These are server-side storage primitives with unit coverage. They do not yet constitute player-facing bucket/canister interactions or a fluid-level UI; those still require an inventory-safe interaction layer.
