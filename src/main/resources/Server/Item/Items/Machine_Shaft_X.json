@@ -6,6 +6,22 @@
   "Icon": "Icons/ItemsGenerated/Foundation_Machine.png",
   "MaxStack": 64,
   "ItemSoundSetId": "ISS_Blocks_Stone",
+  "Recipe": {
+    "TimeSeconds": 2.0,
+    "Input": [
+      { "ItemId": "Frontier_Iron_Plate", "Quantity": 1 },
+      { "ItemId": "Frontier_Metal_Strip", "Quantity": 2 }
+    ],
+    "OutputQuantity": 1,
+    "BenchRequirement": [
+      {
+        "Type": "Crafting",
+        "Id": "Frontier_Workbench",
+        "Categories": ["Frontier"],
+        "RequiredTierLevel": 0
+      }
+    ]
+  },
   "BlockType": {
     "Material": "Solid",
     "DrawType": "Model",
