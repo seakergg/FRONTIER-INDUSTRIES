@@ -88,7 +88,8 @@ public final class FluidStorageComponent implements Component<ChunkStore> {
                 || !Double.isFinite(amount) || amount <= 0.0) {
             return false;
         }
-        return expectedFluidId.equals(fluidId) && volume + 1.0e-9 >= amount;
+        return enabled && isValid()
+                && expectedFluidId.equals(fluidId) && volume + 1.0e-9 >= amount;
     }
 
     /** Consumes a reserved recipe amount without changing the configured node capacity. */
