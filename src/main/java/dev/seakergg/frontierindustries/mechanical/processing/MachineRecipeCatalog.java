@@ -2,6 +2,7 @@ package dev.seakergg.frontierindustries.mechanical.processing;
 
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -59,13 +60,33 @@ public final class MachineRecipeCatalog {
                     6.0, 8.0, 10.0, "Fluid_Water", 1.0)
     );
 
-    public static List<MachineProcessingEngine.Recipe> forMachine(String machineId) {
-        return RECIPES.stream().filter(recipe -> recipe.machineId().equals(machineId)).toList();
+    private static final Map<String, List<MachineProcessingEngine.Recipe>> RECIPES_BY_MACHINE;
+    private static final Map<String, MachineProcessingEngine.Recipe> RECIPES_BY_ID;
+
+    static {
+        Map<String, List<MachineProcessingEngine.Recipe>> byMachine = new HashMap<>();
+        Map<String, MachineProcessingEngine.Recipe> byId = new HashMap<>();
+        for (MachineProcessingEngine.Recipe recipe : RECIPES) {
+            byMachine.computeIfAbsent(recipe.machineId(), ignored -> new java.util.ArrayList<>()).add(recipe);
+            byId.put(recipe.id(), recipe);
+        }
+        byMachine.replaceAll((machineId, recipes) -> List.copyOf(recipes));
+        RECIPES_BY_MACHINE = Map.copyOf(byMachine);
+        RECIPES_BY_ID = Map.copyOf(byId);
     }
 
+    /** Returns a precomputed immutable list; this method allocates nothing on the machine tick path. */
+    public static List<MachineProcessingEngine.Recipe> forMachine(String machineId) {
+        return machineId == null ? List.of() : RECIPES_BY_MACHINE.getOrDefault(machineId, List.of());
+    }
+
+    /** Returns a precomputed recipe without scanning or allocating a stream. */
     public static MachineProcessingEngine.Recipe byId(String id) {
-        return RECIPES.stream().filter(recipe -> recipe.id().equals(id))
-                .findFirst().orElseThrow(() -> new IllegalArgumentException("Unknown recipe: " + id));
+        MachineProcessingEngine.Recipe recipe = id == null ? null : RECIPES_BY_ID.get(id);
+        if (recipe == null) {
+            throw new IllegalArgumentException("Unknown recipe: " + id);
+        }
+        return recipe;
     }
 
     /** Resolve recipe item IDs against the loaded Hytale registry; unresolved recipes stay disabled. */
