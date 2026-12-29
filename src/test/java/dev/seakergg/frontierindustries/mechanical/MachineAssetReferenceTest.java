@@ -63,6 +63,30 @@ class MachineAssetReferenceTest {
 
 
     @Test
+    void everyBlockyModelHasUniqueNodeIdsAcrossItsFullHierarchy() throws IOException {
+        Path modelsDirectory = COMMON.resolve("Blocks/FrontierIndustries");
+        List<Path> models;
+        try (Stream<Path> paths = Files.list(modelsDirectory)) {
+            models = paths.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().endsWith(".blockymodel"))
+                    .sorted()
+                    .toList();
+        }
+
+        assertFalse(models.isEmpty(), "The Frontier Industries model directory must not be empty");
+        for (Path modelPath : models) {
+            JsonObject model = readJson(modelPath);
+            JsonArray nodes = model.getAsJsonArray("nodes");
+            assertNotNull(nodes, modelPath + " must declare its root nodes");
+            List<String> ids = new ArrayList<>();
+            collectNodeIds(nodes, ids, modelPath);
+            assertFalse(ids.isEmpty(), modelPath + " must contain at least one model node");
+            assertEquals(ids.size(), ids.stream().distinct().count(),
+                    modelPath + " contains duplicate node IDs; node names and animation pivots are not IDs");
+        }
+    }
+
+    @Test
     void allMachineAnimationClipsContainValidLoopingMotionTracks() throws IOException {
         Path animationsDirectory = COMMON.resolve("Blocks/Animations/FrontierIndustries");
         List<Path> animations;
@@ -577,6 +601,33 @@ class MachineAssetReferenceTest {
         for (Map.Entry<String, JsonElement> track : tracks.entrySet()) {
             assertTrue(containsNamedNode(model.get("nodes"), track.getKey()),
                     animationPath + " references missing model pivot " + track.getKey() + " in " + modelPath);
+        }
+    }
+
+    private static void collectNodeIds(JsonElement element, List<String> ids, Path modelPath) {
+        if (element == null || element.isJsonNull()) {
+            return;
+        }
+        if (element.isJsonArray()) {
+            for (JsonElement child : element.getAsJsonArray()) {
+                collectNodeIds(child, ids, modelPath);
+            }
+            return;
+        }
+        if (!element.isJsonObject()) {
+            return;
+        }
+
+        JsonObject node = element.getAsJsonObject();
+        if (node.has("id")) {
+            String id = node.get("id").getAsString();
+            assertFalse(id.isBlank(), modelPath + " contains an empty node ID");
+            ids.add(id);
+        } else if (node.has("name")) {
+            fail(modelPath + " contains a named node without an ID: " + node.get("name").getAsString());
+        }
+        if (node.has("children")) {
+            collectNodeIds(node.get("children"), ids, modelPath);
         }
     }
 
