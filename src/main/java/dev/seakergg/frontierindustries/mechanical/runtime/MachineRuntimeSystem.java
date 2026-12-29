@@ -84,7 +84,9 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
             machine.applyKineticState(null);
         }
 
-        if (processing != null) {\n            advanceProcessing(machine, processing, deltaSeconds);\n        }
+        if (processing != null) {
+            advanceProcessing(machine, processing, deltaSeconds);
+        }
     }
 
     private static void advanceProcessing(
