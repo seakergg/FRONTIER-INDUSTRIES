@@ -750,6 +750,57 @@ class MachineAssetReferenceTest {
         }
     }
 
+    @Test
+    void everyBoxModelFaceHasValidAtlasUvMetadata() throws IOException {
+        Path modelsDirectory = COMMON.resolve("Blocks/FrontierIndustries");
+        try (Stream<Path> paths = Files.walk(modelsDirectory)) {
+            List<Path> models = paths.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().endsWith(".blockymodel"))
+                    .sorted()
+                    .toList();
+            assertFalse(models.isEmpty(), "Machine BlockyModels must be present");
+            for (Path modelPath : models) {
+                JsonObject model = readJson(modelPath);
+                assertBoxTextureLayouts(model.getAsJsonArray("nodes"), modelPath);
+            }
+        }
+    }
+
+    private static void assertBoxTextureLayouts(JsonArray nodes, Path modelPath) {
+        assertNotNull(nodes, modelPath + " must declare model nodes");
+        for (JsonElement element : nodes) {
+            JsonObject node = element.getAsJsonObject();
+            if (node.has("shape") && node.get("shape").isJsonObject()) {
+                JsonObject shape = node.getAsJsonObject("shape");
+                if ("box".equals(shape.has("type") ? shape.get("type").getAsString() : "")) {
+                    JsonObject layout = shape.getAsJsonObject("textureLayout");
+                    assertNotNull(layout, modelPath + " / " + node.get("name").getAsString()
+                            + " must define custom face UV metadata");
+                    for (String face : List.of("top", "bottom", "front", "back", "left", "right")) {
+                        assertTrue(layout.has(face), modelPath + " / " + node.get("name").getAsString()
+                                + " is missing the " + face + " UV face");
+                        JsonObject faceLayout = layout.getAsJsonObject(face);
+                        JsonObject offset = faceLayout.getAsJsonObject("offset");
+                        assertNotNull(offset, modelPath + " / " + node.get("name").getAsString()
+                                + " / " + face + " is missing its atlas offset");
+                        double x = offset.get("x").getAsDouble();
+                        double y = offset.get("y").getAsDouble();
+                        assertTrue(Double.isFinite(x) && Double.isFinite(y) && x >= 0.0 && y >= 0.0,
+                                modelPath + " / " + node.get("name").getAsString()
+                                        + " / " + face + " has an invalid atlas offset");
+                        double angle = faceLayout.get("angle").getAsDouble();
+                        assertTrue(Double.isFinite(angle),
+                                modelPath + " / " + node.get("name").getAsString()
+                                        + " / " + face + " has a non-finite UV rotation");
+                    }
+                }
+            }
+            if (node.has("children")) {
+                assertBoxTextureLayouts(node.getAsJsonArray("children"), modelPath);
+            }
+        }
+    }
+
     private static void assertAnimationPivotsExist(String modelPath, String animationPath) throws IOException {
         JsonObject model = readJson(COMMON.resolve(modelPath));
         JsonObject animation = readJson(COMMON.resolve(animationPath));
