@@ -5,6 +5,7 @@ import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.ToIntFunction;
 
 /**
  * Server-agnostic, deterministic single-machine processing engine.
@@ -96,11 +97,22 @@ public final class MachineProcessingEngine {
 
         public MachineState(String machineId, int inventorySlots, int maxStackSize) {
             this.machineId = requireText(machineId, "machineId");
-            this.inventory = new Inventory(inventorySlots, maxStackSize);
+            this(machineId, inventorySlots, ignored -> maxStackSize);
+        }
+
+        public MachineState(String machineId, int inventorySlots,
+                            ToIntFunction<String> maxStackSizeForItem) {
+            this.machineId = requireText(machineId, "machineId");
+            this.inventory = new Inventory(inventorySlots, maxStackSizeForItem);
         }
 
         public MachineState(Snapshot snapshot, int inventorySlots, int maxStackSize) {
-            this(snapshot.machineId(), inventorySlots, maxStackSize);
+            this(snapshot, inventorySlots, ignored -> maxStackSize);
+        }
+
+        public MachineState(Snapshot snapshot, int inventorySlots,
+                            ToIntFunction<String> maxStackSizeForItem) {
+            this(snapshot.machineId(), inventorySlots, maxStackSizeForItem);
             this.inventory.load(snapshot.inventory());
             this.enabled = snapshot.enabled();
             this.activeRecipeId = snapshot.activeRecipeId();
@@ -134,15 +146,15 @@ public final class MachineProcessingEngine {
     /** Slot-limited inventory. Item counts are aggregated, but capacity is stack-based. */
     public static final class Inventory {
         private final int slots;
-        private final int maxStackSize;
+        private final ToIntFunction<String> maxStackSizeForItem;
         private final Map<String, Integer> items = new LinkedHashMap<>();
 
-        private Inventory(int slots, int maxStackSize) {
-            if (slots <= 0 || maxStackSize <= 0) {
-                throw new IllegalArgumentException("Inventory slots and stack size must be positive.");
+        private Inventory(int slots, ToIntFunction<String> maxStackSizeForItem) {
+            if (slots <= 0) {
+                throw new IllegalArgumentException("Inventory slots must be positive.");
             }
             this.slots = slots;
-            this.maxStackSize = maxStackSize;
+            this.maxStackSizeForItem = Objects.requireNonNull(maxStackSizeForItem, "maxStackSizeForItem");
         }
 
         public synchronized void addItems(String itemId, int amount) {
@@ -179,8 +191,13 @@ public final class MachineProcessingEngine {
         private synchronized boolean canFit(Map<String, Integer> additions) {
             Map<String, Integer> combined = new LinkedHashMap<>(items);
             additions.forEach((id, amount) -> combined.merge(id, amount, Math::addExact));
-            long requiredSlots = combined.values().stream()
-                    .mapToLong(amount -> (amount + (long) maxStackSize - 1L) / maxStackSize).sum();
+            long requiredSlots = combined.entrySet().stream().mapToLong(entry -> {
+                int stackLimit = maxStackSizeForItem.applyAsInt(entry.getKey());
+                if (stackLimit <= 0) {
+                    throw new IllegalStateException("Invalid max stack size for item " + entry.getKey());
+                }
+                return (entry.getValue() + (long) stackLimit - 1L) / stackLimit;
+            }).sum();
             return requiredSlots <= slots;
         }
 
