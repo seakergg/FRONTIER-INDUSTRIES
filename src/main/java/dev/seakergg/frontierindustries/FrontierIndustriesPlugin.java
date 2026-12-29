@@ -15,6 +15,7 @@ import dev.seakergg.frontierindustries.mechanical.runtime.MachineRuntimeSystem;
 import dev.seakergg.frontierindustries.mechanical.runtime.ShaftSegmentComponent;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingComponent;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineRecipeCatalog;
+import dev.seakergg.frontierindustries.mechanical.fluid.FluidStorageComponent;
 
 import javax.annotation.Nonnull;
 import java.util.concurrent.CompletionException;
@@ -26,6 +27,7 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
     private ComponentType<ChunkStore, MachineRuntimeComponent> machineRuntimeComponentType;
     private ComponentType<ChunkStore, ShaftSegmentComponent> shaftSegmentComponentType;
     private ComponentType<ChunkStore, MachineProcessingComponent> machineProcessingComponentType;
+    private ComponentType<ChunkStore, FluidStorageComponent> fluidStorageComponentType;
 
     public FrontierIndustriesPlugin(@Nonnull JavaPluginInit init) {
         super(init);
@@ -48,6 +50,10 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
                 MachineProcessingComponent.class,
                 MachineProcessingComponent.COMPONENT_ID,
                 MachineProcessingComponent.CODEC);
+        fluidStorageComponentType = getChunkStoreRegistry().registerComponent(
+                FluidStorageComponent.class,
+                FluidStorageComponent.COMPONENT_ID,
+                FluidStorageComponent.CODEC);
         getCommandRegistry().registerCommand(new BalanceCommand(economyService, economyConfig));
         getCommandRegistry().registerCommand(new PayCommand(economyService, economyConfig));
         getCommandRegistry().registerCommand(new EcoCommand(economyService, economyConfig));
@@ -64,7 +70,7 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
                     }
                     return event;
                 }));
-        getLogger().atInfo().log("FRONTIER INDUSTRIES economy, machine runtime, processing, and shaft components registered.");
+        getLogger().atInfo().log("FRONTIER INDUSTRIES economy, machine runtime, processing, fluid storage, and shaft components registered.");
     }
 
     @Override
@@ -77,7 +83,8 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
         getLogger().atInfo().log("Machine recipes available: "
                 + recipeValidation.availableRecipeIds().size() + "/" + MachineRecipeCatalog.RECIPES.size());
         getChunkStoreRegistry().registerSystem(new MachineRuntimeSystem(
-                machineRuntimeComponentType, shaftSegmentComponentType, machineProcessingComponentType));
+                machineRuntimeComponentType, shaftSegmentComponentType,
+                machineProcessingComponentType, fluidStorageComponentType));
         getLogger().atInfo().log("FRONTIER INDUSTRIES machine runtime system started.");
     }
 
