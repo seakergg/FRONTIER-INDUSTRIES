@@ -341,7 +341,7 @@ Required features: separated raw-material and finished-goods routes, accessible 
 | Processing recipes and complete production chains | Initial 8-recipe chain plus tested steam-cycle domain model; live-server verification pending |
 | Machine state animations and configuration UI | Animation runtime is rate-limited; configuration UI remains incomplete |
 | Vehicle movement, cargo, and multiplayer sync | Not implemented |
-| Chunk Loader | Single-column keep-loaded runtime with reference-counted leases and break/disable/shutdown cleanup; recipe registration and live-server verification pending |
+| Chunk Loader | Single-column keep-loaded runtime with reference-counted leases and break/disable/shutdown cleanup; Workbench recipe registered; live-server verification pending |
 | Built-in performance safeguards | Bounded/rate-limited network discovery, logistics, animation writes, cached recipe lookups; live profiling pending |\n| Exploration resources, ruins, and blueprints | Design scope; implementation incomplete |
 | Research and technology unlocks | Design scope; implementation incomplete |
 | Settlement logistics and permissions | Design scope; implementation incomplete |
