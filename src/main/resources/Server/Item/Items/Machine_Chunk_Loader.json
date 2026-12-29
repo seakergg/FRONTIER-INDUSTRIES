@@ -1,0 +1,37 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Machine_Chunk_Loader.name",
+    "Description": "server.items.Machine_Chunk_Loader.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Foundation_Machine.png",
+  "MaxStack": 1,
+  "ItemSoundSetId": "ISS_Blocks_Stone",
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "CustomModel": "Blocks/FrontierIndustries/Chunk_Loader.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "BlockTextures/FrontierIndustries/Industrial_Atlas.png",
+        "Weight": 1
+      }
+    ],
+    "CustomModelAnimation": "Blocks/Animations/FrontierIndustries/chunk_loader.blockyanim",
+    "CustomModelAnimationSpeed": 1,
+    "Flags": {},
+    "BlockEntity": {
+      "Components": {
+        "FrontierMachineRuntime": {
+          "MachineId": "chunk_loader",
+          "Enabled": true,
+          "SourceStrength": 0,
+          "RuntimeTicks": 0,
+          "RuntimeSeconds": 0,
+          "OutputRpm": 0,
+          "OutputTorqueNm": 0,
+          "Overloaded": false
+        }
+      }
+    }
+  }
+}
