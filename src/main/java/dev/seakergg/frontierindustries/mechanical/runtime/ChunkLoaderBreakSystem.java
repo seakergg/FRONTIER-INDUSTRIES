@@ -30,7 +30,8 @@ public final class ChunkLoaderBreakSystem extends EntityEventSystem<EntityStore,
             @Nonnull Store<EntityStore> store,
             @Nonnull CommandBuffer<EntityStore> commandBuffer,
             @Nonnull BreakBlockEvent event) {
-        if (event.getBlockType() == null
+        if (!event.getChunkGrid().isMainChunkGrid()
+                || event.getBlockType() == null
                 || !CHUNK_LOADER_BLOCK_ID.equals(event.getBlockType().getId())) {
             return;
         }
@@ -39,8 +40,8 @@ public final class ChunkLoaderBreakSystem extends EntityEventSystem<EntityStore,
         if (target == null) {
             return;
         }
-        var chunkStore = event.getChunkGrid().getStore().getExternalData();
-        if (chunkStore instanceof ChunkStore worldStore) {
+        ChunkStore worldStore = event.getChunkGrid().getStore().getExternalData();
+        if (worldStore != null) {
             runtime.release(worldStore, target.x, target.y, target.z);
         }
     }
