@@ -19,6 +19,7 @@ import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingCo
 import dev.seakergg.frontierindustries.mechanical.processing.MachineRecipeCatalog;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidStorageComponent;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidCanisterUseSystem;
+import dev.seakergg.frontierindustries.mechanical.fluid.WoodenBucketInfiniteSourceSystem;
 
 import javax.annotation.Nonnull;
 import java.util.concurrent.CompletionException;
@@ -92,7 +93,8 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
                 machineProcessingComponentType, fluidStorageComponentType));
         getEntityStoreRegistry().registerSystem(new ManualCrankUseSystem(machineRuntimeComponentType, staminaSettings));
         getEntityStoreRegistry().registerSystem(new FluidCanisterUseSystem(fluidStorageComponentType));
-        getLogger().atInfo().log("FRONTIER INDUSTRIES machine runtime, stamina-gated manual crank, and fluid canister systems started.");
+        getEntityStoreRegistry().registerSystem(new WoodenBucketInfiniteSourceSystem());
+        getLogger().atInfo().log("FRONTIER INDUSTRIES machine runtime, stamina-gated manual crank, fluid canister, and vanilla wooden bucket source systems started.");
     }
 
     public EconomyService getEconomyService() {
