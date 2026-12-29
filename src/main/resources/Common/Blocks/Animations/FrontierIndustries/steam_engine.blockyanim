@@ -73,7 +73,7 @@
           "interpolationType": "linear"
         },
         {
-          "time": 37.5,
+          "time": 38,
           "delta": {
             "x": 3,
             "y": 0,
@@ -91,7 +91,7 @@
           "interpolationType": "linear"
         },
         {
-          "time": 112.5,
+          "time": 113,
           "delta": {
             "x": -3,
             "y": 0,
