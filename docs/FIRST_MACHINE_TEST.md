@@ -28,7 +28,7 @@ If fewer than five recipes are available, the warning immediately above the coun
 - `Machine_Gear_Housing`
 - `Machine_Millstone`
 
-Use straight shafts along one axis. A coupling is only needed when the route changes axis. The shaft ends must touch the machine's block faces. Do not leave a one-block gap.
+Use straight shafts along one axis. A coupling is only needed when the route changes axis. The shaft ends must touch the machine's block faces. Do not leave a one-block gap. The gear housing's 2:1 ratio is applied by the runtime when power enters the gearbox node; the downstream shaft run carries the gearbox's resulting RPM and torque.
 
 ### Power source
 
