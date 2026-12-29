@@ -133,6 +133,32 @@ class FluidStorageComponentTest {
         assertEquals(4.0, component.getVolume(), 1e-9);
     }
 
+
+    @Test void convertsAnEntireCompatibleBatchWithoutChangingItsVolume() {
+        var component = new FluidStorageComponent();
+        component.fill("Fluid_Water", 40.0);
+
+        assertEquals(40.0, component.convertContents("Fluid_Water", "Fluid_Steam"), 1e-9);
+        assertEquals("Fluid_Steam", component.getFluidId());
+        assertEquals(40.0, component.getVolume(), 1e-9);
+    }
+
+    @Test void fluidConversionRejectsWrongFluidDisabledStorageAndEmptyBatches() {
+        var component = new FluidStorageComponent();
+        component.fill("Fluid_Water", 10.0);
+        assertEquals(0.0, component.convertContents("Fluid_Lava", "Fluid_Steam"), 1e-9);
+        assertEquals("Fluid_Water", component.getFluidId());
+
+        component.setEnabled(false);
+        assertEquals(0.0, component.convertContents("Fluid_Water", "Fluid_Steam"), 1e-9);
+        assertEquals("Fluid_Water", component.getFluidId());
+
+        component.setEnabled(true);
+        component.drain(10.0);
+        assertEquals(0.0, component.convertContents("Fluid_Water", "Fluid_Steam"), 1e-9);
+        assertEquals("", component.getFluidId());
+    }
+
     @Test void rejectsNetworkStateWithChangedCapacity() {
         var component = new FluidStorageComponent();
         assertThrows(IllegalArgumentException.class, () -> component.apply(
