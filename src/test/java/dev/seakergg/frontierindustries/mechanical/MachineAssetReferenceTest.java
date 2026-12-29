@@ -197,7 +197,7 @@ class MachineAssetReferenceTest {
                     entry.getKey() + " needs persisted processing state");
             JsonObject processing = components.getAsJsonObject("FrontierMachineProcessing");
             assertEquals("{}", requiredString(processing, "InventoryJson", itemPath));
-            assertEquals("", requiredString(processing, "ActiveRecipeId", itemPath));
+            assertEquals("", processing.get("ActiveRecipeId").getAsString());
             assertEquals(0.0, processing.get("ProgressSeconds").getAsDouble(), 0.0001);
             assertEquals(0L, processing.get("CompletedBatches").getAsLong());
             assertTrue(processing.get("Enabled").getAsBoolean());
