@@ -230,6 +230,29 @@ class MachineAssetReferenceTest {
 
 
     @Test
+    void processingMaterialItemsInheritValidBaseAssets() throws IOException {
+        Map<String, String> materials = Map.of(
+                "Frontier_Crushed_Copper_Ore.json", "Ore_Copper",
+                "Frontier_Iron_Plate.json", "Ingredient_Bar_Iron",
+                "Frontier_Limestone_Powder.json", "Rubble_Lime",
+                "Frontier_Mortar.json", "Rubble_Lime"
+        );
+        Path itemsDirectory = RESOURCES.resolve("Server/Item/Items");
+        for (Map.Entry<String, String> entry : materials.entrySet()) {
+            Path itemPath = itemsDirectory.resolve(entry.getKey());
+            JsonObject item = readJson(itemPath);
+            assertEquals(entry.getValue(), requiredString(item, "Parent", itemPath));
+            assertEquals(64, item.get("MaxStack").getAsInt());
+            JsonObject translations = item.getAsJsonObject("TranslationProperties");
+            assertNotNull(translations);
+            assertTrue(requiredString(translations, "Name", itemPath).startsWith("server.items."));
+            assertTrue(requiredString(translations, "Description", itemPath).startsWith("server.items."));
+        }
+        assertEquals(4, materials.size());
+    }
+
+
+    @Test
     void everyVehicleProfileResolvesItsModelAndAnimation() throws IOException {
         Path directory = RESOURCES.resolve("Server/Entity/VehicleProfiles");
         List<Path> profiles;
