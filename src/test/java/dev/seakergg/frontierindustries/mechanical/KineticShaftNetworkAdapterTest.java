@@ -127,8 +127,16 @@ class KineticShaftNetworkAdapterTest {
         var millstone = new MachineProcessingEngine.MachineState("millstone", 4, 64);
         millstone.inventory().addItems("Plant_Crop_Wheat_Item", 10);
         var engine = new MachineProcessingEngine();
-        var result = engine.tick(millstone, recipe, states.get("millstone"), 3.0);
 
+        var result = engine.tick(millstone, recipe, states.get("millstone"), 1.0);
+        assertEquals(MachineProcessingEngine.Status.PROCESSING, result.status());
+        assertEquals(1.0, result.progressSeconds(), 1e-9);
+
+        result = engine.tick(millstone, recipe, states.get("millstone"), 1.0);
+        assertEquals(MachineProcessingEngine.Status.PROCESSING, result.status());
+        assertEquals(2.0, result.progressSeconds(), 1e-9);
+
+        result = engine.tick(millstone, recipe, states.get("millstone"), 1.0);
         assertEquals(MachineProcessingEngine.Status.COMPLETED, result.status());
         assertEquals(0, millstone.inventory().count("Plant_Crop_Wheat_Item"));
         assertEquals(1, millstone.inventory().count("Ingredient_Flour"));
