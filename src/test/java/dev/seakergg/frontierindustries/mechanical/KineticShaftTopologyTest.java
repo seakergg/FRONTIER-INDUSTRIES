@@ -105,6 +105,19 @@ class KineticShaftTopologyTest {
     }
 
     @Test
+    void skipsPathsWhoseCombinedRatioExceedsRuntimeLimit() {
+        KineticShaftTopology topology = new KineticShaftTopology();
+        topology.addCoupling(pos(1, 0, 0), KineticShaftTopology.Axis.X, 8.0, false, 0.9);
+        topology.addCoupling(pos(2, 0, 0), KineticShaftTopology.Axis.X, 4.0, false, 0.9);
+
+        var links = topology.resolve(List.of(
+                port("a", 0, 0, 0, KineticShaftTopology.Axis.X),
+                port("b", 3, 0, 0, KineticShaftTopology.Axis.X)));
+
+        assertTrue(links.isEmpty());
+    }
+
+    @Test
     void removingSegmentBreaksTransmissionImmediately() {
         KineticShaftTopology topology = new KineticShaftTopology();
         var shaft = pos(1, 0, 0);
