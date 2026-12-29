@@ -11,7 +11,7 @@ public final class SpoutFluidTransfer {
             String storedFluidId,
             double storedVolume,
             boolean targetEmpty,
-            String targetFluidId,
+            boolean targetMatches,
             int targetLevel,
             int maxFluidLevel) {
         if (storedFluidId == null || storedFluidId.isBlank()
@@ -23,8 +23,7 @@ public final class SpoutFluidTransfer {
             if (targetLevel != 0) return null;
             return new Plan(storedFluidId, 1);
         }
-        if (!storedFluidId.equals(targetFluidId)
-                || targetLevel >= maxFluidLevel) {
+        if (!targetMatches || targetLevel >= maxFluidLevel) {
             return null;
         }
         return new Plan(storedFluidId, targetLevel + 1);
