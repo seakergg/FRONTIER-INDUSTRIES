@@ -311,11 +311,11 @@ Required features: separated raw-material and finished-goods routes, accessible 
 | Foundation machine models and item references | Assets implemented and reference-checked; runtime integration incomplete |
 | Essence machine models | Assets implemented; processing behavior incomplete |
 | Civilian vehicle models and rotor animation tracks | Assets implemented; vehicle runtime and controls incomplete |
-| Persistent waterwheel runtime component | In progress; PR #11 and CI validation required |
+| Persistent waterwheel runtime component | Merged; automated tests and main CI pass; live server verification pending |
 | Frontier Workbench model and item | Added on development branch; interaction and recipes not implemented |
 | Expanded custom ore family | Design defined; item/block definitions and recolored textures pending |
 | Silver-template ore recolor workflow | Defined; verified Silver source texture not yet available |
-| Actual water-flow sampling | Not implemented |
+| Waterwheel fluid sampling | Implemented as a conservative opposing-fluid-level gradient estimate; live-world calibration pending |
 | Kinetic network integration with Hytale block entities | Not implemented |
 | Item transport and routing | Not implemented |
 | Fluid network and steam simulation | Not implemented |
@@ -332,7 +332,7 @@ Required features: separated raw-material and finished-goods routes, accessible 
 Work in this order unless a documented technical dependency requires a change. Each milestone must compile, pass automated tests, and update this README.
 
 1. **Stabilize the runtime foundation:** fix CI, persistent machine components, safe ticking, and block-entity attachment.
-2. **Make the waterwheel real:** use verified Hytale world/block/fluid APIs to measure valid environmental input. No fake player-set power.
+2. **Validate the waterwheel fluid sampler:** read actual loaded Hytale fluid IDs and levels around the wheel, estimate a conservative horizontal level gradient, and calibrate it on a live server. Hytale's documented public reader exposes fluid IDs and levels, not a per-cell velocity vector; do not describe the estimate as exact flow speed. No fake player-set power.
 3. **Connect placed machines to the kinetic core:** build and tear down networks safely as blocks are placed, removed, loaded, or unloaded.
 4. **Complete the first mechanical chain:** waterwheel → shafts → gear housing → millstone or press, with measurable load and visible state.
 5. **Implement item logistics:** conveyor, funnel, tunnel, deployer, and robot-arm item transfer with duplication-safe persistence.
