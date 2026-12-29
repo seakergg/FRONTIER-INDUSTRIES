@@ -94,7 +94,7 @@ class MachineAssetReferenceTest {
             normalizedPaths = paths.filter(Files::isRegularFile)
                     .filter(path -> path.getFileName().toString().endsWith(".blockymodel"))
                     .map(path -> modelsDirectory.relativize(path).toString()
-                            .replace('\\\\', '/').toLowerCase(java.util.Locale.ROOT))
+                            .replace('\\', '/').toLowerCase(java.util.Locale.ROOT))
                     .sorted()
                     .toList();
         }
