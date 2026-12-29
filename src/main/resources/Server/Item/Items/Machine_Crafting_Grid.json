@@ -32,13 +32,23 @@
           "Overloaded": false
         },
         "FrontierMachineProcessing": {
-          "InventoryJson": "{}",
           "ActiveRecipeId": "",
           "ProgressSeconds": 0,
           "CompletedBatches": 0,
           "Enabled": true
+        },
+        "ItemContainerBlock": {
+          "ItemContainer": {
+            "Id": "Simple",
+            "Capacity": 4
+          },
+          "Capacity": 4,
+          "StayOpenWhenEmpty": true
         }
       }
+    },
+    "Interactions": {
+      "Primary": "Frontier_OpenMachineContainer"
     }
   }
 }
