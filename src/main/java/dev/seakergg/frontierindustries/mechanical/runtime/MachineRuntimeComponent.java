@@ -62,6 +62,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     private double outputRpm;
     private double outputTorqueNm;
     private boolean overloaded;
+    private float environmentalSampleAccumulatorSeconds;
 
     public MachineRuntimeComponent() {
     }
@@ -75,6 +76,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         outputRpm = source.outputRpm;
         outputTorqueNm = source.outputTorqueNm;
         overloaded = source.overloaded;
+        environmentalSampleAccumulatorSeconds = source.environmentalSampleAccumulatorSeconds;
     }
 
     /**
@@ -94,6 +96,22 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
             stopOutput();
             overloaded = false;
         }
+    }
+
+    /**
+     * Limits world reads to four samples per second per machine.
+     * The accumulator is transient; it is not part of the persisted machine state.
+     */
+    public boolean shouldSampleEnvironmentalInput(float deltaSeconds) {
+        if (!Float.isFinite(deltaSeconds) || deltaSeconds <= 0.0f) {
+            return false;
+        }
+        environmentalSampleAccumulatorSeconds += Math.min(deltaSeconds, 1.0f);
+        if (environmentalSampleAccumulatorSeconds < 0.25f) {
+            return false;
+        }
+        environmentalSampleAccumulatorSeconds %= 0.25f;
+        return true;
     }
 
     /** Advances only when a valid environmental source is present. */
