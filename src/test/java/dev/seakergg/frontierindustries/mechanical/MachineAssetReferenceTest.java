@@ -712,6 +712,44 @@ class MachineAssetReferenceTest {
         }
     }
 
+    @Test
+    void everyGeneratedItemIconIsReadableAndSquare() throws IOException {
+        Path iconsDirectory = COMMON.resolve("Icons/ItemsGenerated");
+        List<Path> icons;
+        try (Stream<Path> paths = Files.walk(iconsDirectory)) {
+            icons = paths.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".png"))
+                    .sorted()
+                    .toList();
+        }
+        assertFalse(icons.isEmpty(), "Generated item icons must be present");
+        for (Path iconPath : icons) {
+            BufferedImage icon = ImageIO.read(iconPath.toFile());
+            assertNotNull(icon, "Unreadable item icon: " + iconPath);
+            assertTrue(icon.getWidth() > 0 && icon.getHeight() > 0,
+                    iconPath + " must have positive dimensions");
+            assertEquals(icon.getWidth(), icon.getHeight(),
+                    iconPath + " must be square to avoid stretched inventory rendering");
+        }
+    }
+
+    @Test
+    void everyPngResourceIsReadableAndHasValidDimensions() throws IOException {
+        try (Stream<Path> paths = Files.walk(COMMON)) {
+            List<Path> pngs = paths.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".png"))
+                    .sorted()
+                    .toList();
+            assertFalse(pngs.isEmpty(), "The mod must contain PNG resources");
+            for (Path pngPath : pngs) {
+                BufferedImage image = ImageIO.read(pngPath.toFile());
+                assertNotNull(image, "Unreadable PNG resource: " + pngPath);
+                assertTrue(image.getWidth() > 0 && image.getHeight() > 0,
+                        pngPath + " must have positive dimensions");
+            }
+        }
+    }
+
     private static void assertAnimationPivotsExist(String modelPath, String animationPath) throws IOException {
         JsonObject model = readJson(COMMON.resolve(modelPath));
         JsonObject animation = readJson(COMMON.resolve(animationPath));
