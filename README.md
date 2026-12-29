@@ -189,11 +189,11 @@ The economy is a gameplay trading system, not real-money wagering or gambling. A
 
 ### 4.11 Ore and resource progression
 
-The mod must expand beyond the existing Zinc ore. Planned custom ores are Zinc, Nickel, Cobalt, Aetherium, and Volcanic Iron. Vanilla Iron, Copper, Silver, and Gold should be reused where available rather than duplicated. Ancient Components remain rare ruin/exploration loot, not a normal ore vein.
+The mod must expand beyond the existing Zinc ore. Planned custom ores are Zinc, Nickel, Aetherium, and Volcanic Iron. Vanilla Iron, Copper, Silver, Gold, and Cobalt must be reused where available rather than duplicated. Cobalt is already a vanilla resource (`Ore_Cobalt`), so FRONTIER INDUSTRIES will not register a second Cobalt ore. Ancient Components remain rare ruin/exploration loot, not a normal ore vein.
 
 **Texture rule:** use the vanilla Hytale Silver ore texture as the visual template. Duplicate it for each custom ore and recolor only the ore inclusions with hue-shifted shadows/highlights. Preserve the rock pixels, dimensions, UV layout, pixel boundaries, and texel density. No blur, resize, smoothing, or noise. The repository currently has a Zinc texture but not a verified Silver source texture; therefore the Silver-based recolor pass is explicitly pending until that source is available. Do not claim existing textures already follow this workflow.
 
-Every custom ore needs a mineable stone block, inventory item, unique recolored PNG, gathering/drop rules, localization, biome/depth distribution, and at least one meaningful recipe. See [Ore and resource progression](docs/RESOURCES_AND_ORES.md).
+Every custom ore needs a mineable stone block, inventory item, unique recolored PNG, gathering/drop rules, localization, biome/depth distribution, and at least one meaningful recipe. See [Ore and resource progression](docs/RESOURCES_AND_ORES.md). The complete vanilla-versus-mod item review is tracked in [Item asset audit](docs/ITEM_ASSET_AUDIT.md).
 
 ### 4.12 Frontier Workbench
 
