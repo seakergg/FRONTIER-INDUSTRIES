@@ -31,12 +31,6 @@
           "OutputTorqueNm": 0,
           "Overloaded": false
         },
-        "FrontierMachineProcessing": {
-          "ActiveRecipeId": "",
-          "ProgressSeconds": 0,
-          "CompletedBatches": 0,
-          "Enabled": true
-        },
         "ItemContainerBlock": {
           "ItemContainer": {
             "Id": "Simple",
@@ -44,6 +38,14 @@
           },
           "Capacity": 4,
           "StayOpenWhenEmpty": true
+        },
+        "FrontierFluidStorage": {
+          "Kind": "MACHINE_PORT",
+          "FluidId": "",
+          "Volume": 0,
+          "Capacity": 25,
+          "MaxPressure": 40,
+          "Enabled": true
         }
       }
     },
