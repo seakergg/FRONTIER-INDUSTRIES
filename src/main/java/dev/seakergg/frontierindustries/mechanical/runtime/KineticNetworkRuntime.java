@@ -5,6 +5,8 @@ import com.hypixel.hytale.component.Holder;
 import com.hypixel.hytale.server.core.universe.world.accessor.SectionReader;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import dev.seakergg.frontierindustries.mechanical.KineticMachineCatalog;
+import dev.seakergg.frontierindustries.mechanical.KineticShaftNetworkAdapter;
+import dev.seakergg.frontierindustries.mechanical.KineticShaftTopology;
 import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
 
 import java.util.ArrayDeque;
@@ -43,8 +45,10 @@ public final class KineticNetworkRuntime {
             ChunkStore worldStore,
             SectionReader reader,
             BlockPosition seed,
-            ComponentType<ChunkStore, MachineRuntimeComponent> componentType) {
-        if (worldStore == null || reader == null || seed == null || componentType == null) {
+            ComponentType<ChunkStore, MachineRuntimeComponent> componentType,
+            ComponentType<ChunkStore, ShaftSegmentComponent> shaftComponentType) {
+        if (worldStore == null || reader == null || seed == null
+                || componentType == null || shaftComponentType == null) {
             return;
         }
 
@@ -58,6 +62,9 @@ public final class KineticNetworkRuntime {
 
         Map<BlockPosition, MachineRuntimeComponent> machines =
                 discoverConnectedMachines(reader, seed, componentType);
+        ShaftNetworkRuntime.Discovery shaftDiscovery = new ShaftNetworkRuntime().discover(
+                reader, seed, componentType, shaftComponentType);
+        machines.putAll(shaftDiscovery.machines());
         if (previous != null) {
             for (BlockPosition oldPosition : previous.positions) {
                 cache.remove(oldPosition, previous);
@@ -93,7 +100,21 @@ public final class KineticNetworkRuntime {
             }
         }
 
-        connectFromActiveGenerators(network, machines, nodeIds);
+        Set<String> activeGenerators = new HashSet<>();
+        for (Map.Entry<BlockPosition, MachineRuntimeComponent> entry : machines.entrySet()) {
+            KineticMachineCatalog.MachineProfile profile = PROFILES.get(entry.getValue().getMachineId());
+            if (profile != null && profile.generator() && entry.getValue().isEnabled()
+                    && entry.getValue().getOutputRpm() > 0.0
+                    && entry.getValue().getOutputTorqueNm() > 0.0) {
+                activeGenerators.add(nodeIds.get(entry.getKey()));
+            }
+        }
+        if (!shaftDiscovery.links().isEmpty()) {
+            KineticShaftNetworkAdapter.connectFromGenerators(
+                    network, shaftDiscovery.links(), activeGenerators);
+        } else {
+            connectFromActiveGenerators(network, machines, nodeIds);
+        }
 
         Map<String, KineticNetwork.KineticState> states = network.tick();
         for (Map.Entry<String, MachineRuntimeComponent> entry : componentsByNodeId.entrySet()) {
