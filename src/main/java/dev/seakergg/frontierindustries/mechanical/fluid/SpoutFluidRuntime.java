@@ -1,6 +1,7 @@
 package dev.seakergg.frontierindustries.mechanical.fluid;
 
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.math.util.ChunkUtil;
 import com.hypixel.hytale.server.core.asset.type.fluid.Fluid;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.RotationTuple;
@@ -15,7 +16,7 @@ public final class SpoutFluidRuntime {
     private static final double DISPENSE_VOLUME = 1.0;
 
     public boolean advance(
-            ChunkStore worldStore,
+            Store<ChunkStore> worldStore,
             SectionReader reader,
             int x,
             int y,
