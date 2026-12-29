@@ -15,10 +15,11 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 
 /**
- * Persistent per-block runtime state for the first powered machine vertical slice.
+ * Persistent per-block runtime state for the machine network.
  *
- * Environmental input is deliberately zero by default. A world sampler must provide
- * a measured source strength before this machine can produce kinetic output.
+ * Environmental input is zero by default. Environmental generators require a
+ * server-side world sample; the hand crank instead receives bounded, transient
+ * power pulses from successful block interactions.
  */
 public final class MachineRuntimeComponent implements Component<ChunkStore> {
     public static final String COMPONENT_ID = "FrontierMachineRuntime";
