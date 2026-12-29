@@ -124,3 +124,10 @@ The runtime does not force-load chunks. The target section must already be loade
 A complete horizontal 2×2 square of four full-level vanilla `Water_Source` cells or four full-level vanilla `Lava_Source` cells is treated as an infinite source pool by the Frontier canister and pump intake. Collecting from one of those four cells transfers fluid to storage without clearing the world source cell. Mixed-fluid squares, flowing cells, incomplete squares, and unloaded cells do not qualify. Water and lava are checked independently; the mod does not create source blocks from empty space.
 
 The spout maps stored `Fluid_Water` and `Fluid_Lava` to the corresponding vanilla world source assets. Essence fluids remain excluded from world placement.
+
+
+## Vanilla wooden bucket and infinite water
+
+The vanilla wooden bucket (Container_Bucket) now has a dedicated pre-interaction safeguard for complete 2×2 water pools. When the player fills it from one of the four full Water_Source cells, the runtime applies the native Filled_Water item state and cancels the vanilla source-removal interaction. This preserves the pool while retaining the game's normal filled-bucket item behavior.
+
+This extension is intentionally limited to the wooden bucket's native water interaction. It does not add lava support to the vanilla wooden bucket, alter ancient decorative buckets, or change ordinary collection from incomplete/flowing water sources. The Frontier canister remains the supported container for both water and lava 2×2 pools. Live Hytale 0.9.0 pre-release verification is still required.
