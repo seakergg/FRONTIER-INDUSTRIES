@@ -28,7 +28,7 @@ class MachineProcessingEngineTest {
         var second = engine.tick(machine, PLATE, power(8, 100), 3.0);
         assertEquals(MachineProcessingEngine.Status.COMPLETED, second.status());
         assertEquals(1, machine.inventory().count("frontier:iron_plate"));
-        assertEquals(0, machine.completedBatches());
+        assertEquals(1, machine.completedBatches());
         assertNull(machine.activeRecipeId());
     }
 
@@ -81,12 +81,9 @@ class MachineProcessingEngineTest {
     @Test void rejectsRecipeForWrongMachineAndInvalidRecipeDefinitions() {
         var machine = new MachineProcessingEngine.MachineState("millstone", 4, 64);
         machine.inventory().addItems("hytale:iron_ingot", 2);
-        // Machine identity is enforced by the recipe runner, not silently ignored.
-        assertThrows(IllegalArgumentException.class, () -> {
-            if (!machine.machineId().equals(PLATE.machineId())) {
-                throw new IllegalArgumentException("Recipe machine mismatch.");
-            }
-        });
+        assertEquals(MachineProcessingEngine.Status.MACHINE_MISMATCH,
+                engine.tick(machine, PLATE, power(8, 100), 1.0).status());
+        assertEquals(2, machine.inventory().count("hytale:iron_ingot"));
         assertThrows(IllegalArgumentException.class, () -> new MachineProcessingEngine.Recipe(
                 "bad", "millstone", Map.of(), Map.of("x", 1), 1, 1, 1));
     }
