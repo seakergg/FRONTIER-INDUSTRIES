@@ -7,6 +7,10 @@ import com.hypixel.hytale.component.Component;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import dev.seakergg.frontierindustries.mechanical.KineticMachineCatalog;
 
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
 import javax.annotation.Nullable;
 
 /**
@@ -45,6 +49,10 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
                             (state, value) -> state.overloaded = value,
                             state -> state.overloaded).add()
                     .build();
+
+    private static final Map<String, KineticMachineCatalog.MachineProfile> PROFILES =
+            KineticMachineCatalog.MACHINES.stream().collect(Collectors.toUnmodifiableMap(
+                    KineticMachineCatalog.MachineProfile::id, Function.identity()));
 
     private String machineId = "waterwheel";
     private boolean enabled = true;
@@ -91,20 +99,23 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
 
     /** Advances only when a valid environmental source is present. */
     public void advance(float deltaSeconds) {
-        if (!Float.isFinite(deltaSeconds) || deltaSeconds <= 0.0f
-                || !enabled || sourceStrength <= 0.0) {
-            if (!enabled || sourceStrength <= 0.0) {
-                outputRpm = 0.0;
-                outputTorqueNm = 0.0;
-                overloaded = false;
-            }
+        if (!Float.isFinite(deltaSeconds) || deltaSeconds <= 0.0f) {
             return;
         }
 
-        KineticMachineCatalog.MachineProfile profile = KineticMachineCatalog.MACHINES.stream()
-                .filter(machine -> machine.id().equals(machineId))
-                .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Unknown machine profile: " + machineId));
+        if (!Double.isFinite(sourceStrength) || sourceStrength < 0.0 || sourceStrength > 1.0) {
+            sourceStrength = 0.0;
+        }
+        if (!enabled || sourceStrength <= 0.0) {
+            stopOutput();
+            return;
+        }
+
+        KineticMachineCatalog.MachineProfile profile = PROFILES.get(machineId);
+        if (profile == null || !profile.generator()) {
+            stopOutput();
+            return;
+        }
 
         runtimeTicks++;
         runtimeSeconds += deltaSeconds;
@@ -112,9 +123,14 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         outputTorqueNm = profile.defaultTorqueNm() * sourceStrength;
         overloaded = outputRpm > profile.maxRpm() || outputTorqueNm > profile.maxTorqueNm();
         if (overloaded) {
-            outputRpm = 0.0;
-            outputTorqueNm = 0.0;
+            stopOutput();
         }
+    }
+
+    private void stopOutput() {
+        outputRpm = 0.0;
+        outputTorqueNm = 0.0;
+        overloaded = false;
     }
 
     public String getMachineId() { return machineId; }
