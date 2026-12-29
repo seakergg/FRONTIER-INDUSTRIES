@@ -52,7 +52,7 @@ The mechanical pump requires at least 8 RPM and 10 Nm. These are initial gamepla
 
 ## Remaining integration
 
-The fluid network now persists and transfers volumes between loaded fluid blocks. The mixer recipe still consumes the current `Fluid_Water` item entry; the next processing integration step is to make the mixer consume water volume from its `MACHINE_PORT` node instead of requiring a water item in its item container. Player-facing tank fill/drain interactions and a fluid-level display are also not implemented yet.
+The fluid network now persists and transfers volumes between loaded fluid blocks. The mixer recipe consumes one unit of `Fluid_Water` from its `MACHINE_PORT` node at batch start. The reservation is persisted with recipe progress, so power pauses and output-full waits do not consume additional fluid. Player-facing tank fill/drain interactions and a fluid-level display are still not implemented.
 
 ## Verification boundary
 
