@@ -196,13 +196,36 @@ class MachineAssetReferenceTest {
             assertTrue(components.has("FrontierMachineProcessing"),
                     entry.getKey() + " needs persisted processing state");
             JsonObject processing = components.getAsJsonObject("FrontierMachineProcessing");
-            assertEquals("{}", requiredString(processing, "InventoryJson", itemPath));
             assertEquals("", processing.get("ActiveRecipeId").getAsString());
             assertEquals(0.0, processing.get("ProgressSeconds").getAsDouble(), 0.0001);
             assertEquals(0L, processing.get("CompletedBatches").getAsLong());
             assertTrue(processing.get("Enabled").getAsBoolean());
+
+            JsonObject nativeContainer = components.getAsJsonObject("ItemContainerBlock");
+            assertNotNull(nativeContainer, entry.getKey() + " needs a native Hytale container");
+            assertEquals(4, nativeContainer.get("Capacity").getAsInt());
+            assertTrue(nativeContainer.get("StayOpenWhenEmpty").getAsBoolean());
+            JsonObject itemContainer = nativeContainer.getAsJsonObject("ItemContainer");
+            assertEquals("Simple", itemContainer.get("Id").getAsString());
+            assertEquals(4, itemContainer.get("Capacity").getAsInt());
+
+            JsonObject interactions = item.getAsJsonObject("BlockType").getAsJsonObject("Interactions");
+            assertEquals("Frontier_OpenMachineContainer", interactions.get("Primary").getAsString());
         }
         assertEquals(4, recipeMachines.size());
+    }
+
+
+    @Test
+    void machineContainerRootInteractionOpensNativeBlockInventory() throws IOException {
+        Path interactionPath = RESOURCES.resolve(
+                "Server/Item/RootInteractions/Frontier_OpenMachineContainer.json");
+        JsonObject root = readJson(interactionPath);
+        JsonArray interactions = root.getAsJsonArray("Interactions");
+        assertNotNull(interactions);
+        assertEquals(1, interactions.size());
+        assertEquals("OpenContainer", interactions.get(0).getAsJsonObject()
+                .get("Type").getAsString());
     }
 
 
