@@ -31,11 +31,12 @@
           "OutputTorqueNm": 0,
           "Overloaded": false
         },
-        "FrontierMachineProcessing": {
-          "InventoryJson": "{}",
-          "ActiveRecipeId": "",
-          "ProgressSeconds": 0,
-          "CompletedBatches": 0,
+        "FrontierFluidStorage": {
+          "Kind": "MACHINE_PORT",
+          "FluidId": "",
+          "Volume": 0,
+          "Capacity": 100,
+          "MaxPressure": 20,
           "Enabled": true
         }
       }
