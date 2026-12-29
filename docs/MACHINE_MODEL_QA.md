@@ -34,6 +34,20 @@ These checks validate resource structure and references. They do not prove that 
 - Avoid coplanar decorative surfaces and overlapping faces that can cause z-fighting.
 - Keep the atlas layout and texture dimensions stable unless every affected model UV is updated in the same change.
 
+## Supporting machine and assembly assets
+
+The machine quality pass also covers the reusable workshop and transmission components that make the 30 machines connect into one system:
+
+| Asset | Added detail |
+|---|---|
+| Shaft X | Outer collar bands, keyed ridge and four radial fasteners |
+| Shaft Y | Outer collar bands, vertical key ridge and four radial fasteners |
+| Shaft Z | Outer collar bands, axial key ridge and four radial fasteners |
+| Shaft Coupling | Hub face plate, four hub bolts and three axis-specific split bands |
+| Frontier Workbench | Four tabletop edge trims, vise handle/grips, tool-board braces and apron bolts |
+| Chunk Loader | Four base bolts, four top-rim pieces, core guard bars and housing panel seams |
+
+These are support/assembly assets in addition to the 30 primary machine models. The shaft segments remain visually distinct by axis while sharing a consistent forged-metal language.
 ## Material rules
 
 - Ordinary machinery uses the restrained forged-iron, bronze, copper, oak, stone and muted leather/canvas palettes defined in ASSETS.md.
