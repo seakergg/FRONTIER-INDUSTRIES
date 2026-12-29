@@ -3,11 +3,15 @@ package dev.seakergg.frontierindustries;
 import com.hypixel.hytale.server.core.event.events.player.PlayerConnectEvent;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
+import com.hypixel.hytale.component.ComponentType;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import dev.seakergg.frontierindustries.economy.EconomyConfig;
 import dev.seakergg.frontierindustries.economy.EconomyService;
 import dev.seakergg.frontierindustries.economy.commands.BalanceCommand;
 import dev.seakergg.frontierindustries.economy.commands.EcoCommand;
 import dev.seakergg.frontierindustries.economy.commands.PayCommand;
+import dev.seakergg.frontierindustries.mechanical.runtime.MachineRuntimeComponent;
+import dev.seakergg.frontierindustries.mechanical.runtime.MachineRuntimeSystem;
 
 import javax.annotation.Nonnull;
 import java.util.concurrent.CompletionException;
@@ -16,6 +20,7 @@ import java.util.concurrent.CompletionException;
 public final class FrontierIndustriesPlugin extends JavaPlugin {
     private EconomyService economyService;
     private EconomyConfig economyConfig;
+    private ComponentType<ChunkStore, MachineRuntimeComponent> machineRuntimeComponentType;
 
     public FrontierIndustriesPlugin(@Nonnull JavaPluginInit init) {
         super(init);
@@ -26,6 +31,10 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
         // Fail startup on unreadable or corrupt economy data/configuration.
         economyService = new EconomyService(getDataDirectory().resolve("economy.json"));
         economyConfig = EconomyConfig.loadOrCreate(getDataDirectory().resolve("economy-config.json"));
+        machineRuntimeComponentType = getChunkStoreRegistry().registerComponent(
+                MachineRuntimeComponent.class,
+                MachineRuntimeComponent.COMPONENT_ID,
+                MachineRuntimeComponent.CODEC);
         getCommandRegistry().registerCommand(new BalanceCommand(economyService, economyConfig));
         getCommandRegistry().registerCommand(new PayCommand(economyService, economyConfig));
         getCommandRegistry().registerCommand(new EcoCommand(economyService, economyConfig));
@@ -42,7 +51,13 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
                     }
                     return event;
                 }));
-        getLogger().atInfo().log("FRONTIER INDUSTRIES economy storage, configuration, commands, and join initialization loaded.");
+        getLogger().atInfo().log("FRONTIER INDUSTRIES economy and machine runtime components registered.");
+    }
+
+    @Override
+    protected void start() {
+        getChunkStoreRegistry().registerSystem(new MachineRuntimeSystem(machineRuntimeComponentType));
+        getLogger().atInfo().log("FRONTIER INDUSTRIES machine runtime system started.");
     }
 
     public EconomyService getEconomyService() {

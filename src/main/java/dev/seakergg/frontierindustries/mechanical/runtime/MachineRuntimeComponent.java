@@ -1,0 +1,150 @@
+package dev.seakergg.frontierindustries.mechanical.runtime;
+
+import com.hypixel.hytale.codec.Codec;
+import com.hypixel.hytale.codec.KeyedCodec;
+import com.hypixel.hytale.codec.builder.BuilderCodec;
+import com.hypixel.hytale.component.Component;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
+import dev.seakergg.frontierindustries.mechanical.KineticMachineCatalog;
+
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import javax.annotation.Nullable;
+
+/**
+ * Persistent per-block runtime state for the first powered machine vertical slice.
+ *
+ * Environmental input is deliberately zero by default. A world sampler must provide
+ * a measured source strength before this machine can produce kinetic output.
+ */
+public final class MachineRuntimeComponent implements Component<ChunkStore> {
+    public static final String COMPONENT_ID = "FrontierMachineRuntime";
+
+    public static final BuilderCodec<MachineRuntimeComponent> CODEC =
+            BuilderCodec.builder(MachineRuntimeComponent.class, MachineRuntimeComponent::new)
+                    .append(new KeyedCodec<>("MachineId", Codec.STRING),
+                            (state, value) -> state.machineId = value,
+                            state -> state.machineId).add()
+                    .append(new KeyedCodec<>("Enabled", Codec.BOOLEAN),
+                            (state, value) -> state.enabled = value,
+                            state -> state.enabled).add()
+                    .append(new KeyedCodec<>("SourceStrength", Codec.DOUBLE),
+                            (state, value) -> state.sourceStrength = value,
+                            state -> state.sourceStrength).add()
+                    .append(new KeyedCodec<>("RuntimeTicks", Codec.LONG),
+                            (state, value) -> state.runtimeTicks = value,
+                            state -> state.runtimeTicks).add()
+                    .append(new KeyedCodec<>("RuntimeSeconds", Codec.DOUBLE),
+                            (state, value) -> state.runtimeSeconds = value,
+                            state -> state.runtimeSeconds).add()
+                    .append(new KeyedCodec<>("OutputRpm", Codec.DOUBLE),
+                            (state, value) -> state.outputRpm = value,
+                            state -> state.outputRpm).add()
+                    .append(new KeyedCodec<>("OutputTorqueNm", Codec.DOUBLE),
+                            (state, value) -> state.outputTorqueNm = value,
+                            state -> state.outputTorqueNm).add()
+                    .append(new KeyedCodec<>("Overloaded", Codec.BOOLEAN),
+                            (state, value) -> state.overloaded = value,
+                            state -> state.overloaded).add()
+                    .build();
+
+    private static final Map<String, KineticMachineCatalog.MachineProfile> PROFILES =
+            KineticMachineCatalog.MACHINES.stream().collect(Collectors.toUnmodifiableMap(
+                    KineticMachineCatalog.MachineProfile::id, Function.identity()));
+
+    private String machineId = "waterwheel";
+    private boolean enabled = true;
+    private double sourceStrength;
+    private long runtimeTicks;
+    private double runtimeSeconds;
+    private double outputRpm;
+    private double outputTorqueNm;
+    private boolean overloaded;
+
+    public MachineRuntimeComponent() {
+    }
+
+    private MachineRuntimeComponent(MachineRuntimeComponent source) {
+        machineId = source.machineId;
+        enabled = source.enabled;
+        sourceStrength = source.sourceStrength;
+        runtimeTicks = source.runtimeTicks;
+        runtimeSeconds = source.runtimeSeconds;
+        outputRpm = source.outputRpm;
+        outputTorqueNm = source.outputTorqueNm;
+        overloaded = source.overloaded;
+    }
+
+    /**
+     * Supplies a normalized environmental input (0 = no usable flow, 1 = rated flow).
+     * This is intended for the upcoming world-fluid sampler, not player configuration.
+     */
+    public void setEnvironmentalInput(double strength) {
+        if (!Double.isFinite(strength) || strength < 0.0 || strength > 1.0) {
+            throw new IllegalArgumentException("Environmental source strength must be between 0 and 1.");
+        }
+        sourceStrength = strength;
+    }
+
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+        if (!enabled) {
+            stopOutput();
+            overloaded = false;
+        }
+    }
+
+    /** Advances only when a valid environmental source is present. */
+    public void advance(float deltaSeconds) {
+        if (!Float.isFinite(deltaSeconds) || deltaSeconds <= 0.0f) {
+            return;
+        }
+
+        if (!Double.isFinite(sourceStrength) || sourceStrength < 0.0 || sourceStrength > 1.0) {
+            sourceStrength = 0.0;
+        }
+        if (!enabled || sourceStrength <= 0.0) {
+            stopOutput();
+            overloaded = false;
+            return;
+        }
+
+        KineticMachineCatalog.MachineProfile profile = PROFILES.get(machineId);
+        if (profile == null || !profile.generator()) {
+            stopOutput();
+            overloaded = false;
+            return;
+        }
+
+        runtimeTicks++;
+        runtimeSeconds += deltaSeconds;
+        outputRpm = profile.defaultRpm() * sourceStrength;
+        outputTorqueNm = profile.defaultTorqueNm() * sourceStrength;
+        overloaded = outputRpm > profile.maxRpm() || outputTorqueNm > profile.maxTorqueNm();
+        if (overloaded) {
+            stopOutput();
+        }
+    }
+
+    private void stopOutput() {
+        outputRpm = 0.0;
+        outputTorqueNm = 0.0;
+    }
+
+    public String getMachineId() { return machineId; }
+    public boolean isEnabled() { return enabled; }
+    public double getSourceStrength() { return sourceStrength; }
+    public long getRuntimeTicks() { return runtimeTicks; }
+    public double getRuntimeSeconds() { return runtimeSeconds; }
+    public double getOutputRpm() { return outputRpm; }
+    public double getOutputTorqueNm() { return outputTorqueNm; }
+    public boolean isOverloaded() { return overloaded; }
+
+    @Nullable
+    @Override
+    public Component<ChunkStore> clone() {
+        return new MachineRuntimeComponent(this);
+    }
+}

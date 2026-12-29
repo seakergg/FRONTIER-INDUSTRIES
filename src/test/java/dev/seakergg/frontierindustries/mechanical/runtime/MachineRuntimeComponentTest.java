@@ -1,0 +1,90 @@
+package dev.seakergg.frontierindustries.mechanical.runtime;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class MachineRuntimeComponentTest {
+    @Test
+    void waterwheelProducesNoPowerWithoutMeasuredEnvironmentalInput() {
+        MachineRuntimeComponent machine = new MachineRuntimeComponent();
+
+        machine.advance(0.25f);
+
+        assertEquals(0.0, machine.getOutputRpm());
+        assertEquals(0.0, machine.getOutputTorqueNm());
+        assertEquals(0L, machine.getRuntimeTicks());
+        assertEquals(0.0, machine.getRuntimeSeconds());
+    }
+
+    @Test
+    void measuredInputProducesProportionalKineticOutput() {
+        MachineRuntimeComponent machine = new MachineRuntimeComponent();
+        machine.setEnvironmentalInput(0.5);
+
+        machine.advance(0.25f);
+
+        assertEquals(8.0, machine.getOutputRpm(), 0.0001);
+        assertEquals(128.0, machine.getOutputTorqueNm(), 0.0001);
+        assertEquals(1L, machine.getRuntimeTicks());
+        assertEquals(0.25, machine.getRuntimeSeconds(), 0.0001);
+        assertFalse(machine.isOverloaded());
+    }
+
+    @Test
+    void disablingMachineStopsOutputWithoutErasingLifetimeCounters() {
+        MachineRuntimeComponent machine = new MachineRuntimeComponent();
+        machine.setEnvironmentalInput(1.0);
+        machine.advance(0.5f);
+        machine.setEnabled(false);
+        machine.advance(0.5f);
+
+        assertEquals(0.0, machine.getOutputRpm());
+        assertEquals(0.0, machine.getOutputTorqueNm());
+        assertEquals(1L, machine.getRuntimeTicks());
+        assertEquals(0.5, machine.getRuntimeSeconds(), 0.0001);
+    }
+
+    @Test
+    void environmentalInputMustBeNormalized() {
+        MachineRuntimeComponent machine = new MachineRuntimeComponent();
+
+        assertThrows(IllegalArgumentException.class, () -> machine.setEnvironmentalInput(-0.1));
+        assertThrows(IllegalArgumentException.class, () -> machine.setEnvironmentalInput(1.1));
+        assertThrows(IllegalArgumentException.class, () -> machine.setEnvironmentalInput(Double.NaN));
+    }
+
+    @Test
+    void invalidDeltaDoesNotAdvanceOrCorruptExistingOutput() {
+        MachineRuntimeComponent machine = new MachineRuntimeComponent();
+        machine.setEnvironmentalInput(0.5);
+        machine.advance(0.25f);
+
+        machine.advance(Float.NaN);
+        machine.advance(Float.POSITIVE_INFINITY);
+        machine.advance(-0.1f);
+        machine.advance(0.0f);
+
+        assertEquals(8.0, machine.getOutputRpm(), 0.0001);
+        assertEquals(128.0, machine.getOutputTorqueNm(), 0.0001);
+        assertEquals(1L, machine.getRuntimeTicks());
+        assertEquals(0.25, machine.getRuntimeSeconds(), 0.0001);
+    }
+
+    @Test
+    void clonePreservesPersistentMachineState() {
+        MachineRuntimeComponent original = new MachineRuntimeComponent();
+        original.setEnvironmentalInput(0.75);
+        original.advance(1.0f);
+
+        MachineRuntimeComponent copy = (MachineRuntimeComponent) original.clone();
+
+        assertNotNull(copy);
+        assertEquals(original.getMachineId(), copy.getMachineId());
+        assertEquals(original.getSourceStrength(), copy.getSourceStrength());
+        assertEquals(original.getOutputRpm(), copy.getOutputRpm());
+        assertEquals(original.getOutputTorqueNm(), copy.getOutputTorqueNm());
+        assertEquals(original.getRuntimeTicks(), copy.getRuntimeTicks());
+        assertEquals(original.getRuntimeSeconds(), copy.getRuntimeSeconds());
+    }
+}

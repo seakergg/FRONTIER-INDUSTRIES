@@ -60,6 +60,39 @@ class MachineAssetReferenceTest {
         }
     }
 
+
+    @Test
+    void frontierWorkbenchItemResolvesItsDedicatedModelAndAtlas() throws IOException {
+        Path itemPath = RESOURCES.resolve("Server/Item/Items/Frontier_Workbench.json");
+        JsonObject item = readJson(itemPath);
+        JsonObject block = item.getAsJsonObject("BlockType");
+        assertEquals("Blocks/FrontierIndustries/Workbench.blockymodel",
+                requiredString(block, "CustomModel", itemPath));
+        assertResourceExists(COMMON, requiredString(block, "CustomModel", itemPath), "Frontier Workbench model");
+        JsonArray textures = block.getAsJsonArray("CustomModelTexture");
+        assertNotNull(textures);
+        assertResourceExists(COMMON,
+                requiredString(textures.get(0).getAsJsonObject(), "Texture", itemPath),
+                "Frontier Workbench atlas");
+        JsonObject model = readJson(COMMON.resolve("Blocks/FrontierIndustries/Workbench.blockymodel"));
+        assertTrue(model.has("nodes"));
+        assertTrue(containsNamedNode(model.get("nodes"), "OakWorkbenchTop"));
+        assertTrue(containsNamedNode(model.get("nodes"), "ViceJaw"));
+    }
+
+    @Test
+    void waterwheelDeclaresTheRegisteredPersistentRuntimeComponent() throws IOException {
+        JsonObject item = readJson(RESOURCES.resolve("Server/Item/Items/Machine_Waterwheel.json"));
+        JsonObject blockEntity = item.getAsJsonObject("BlockType").getAsJsonObject("BlockEntity");
+        assertNotNull(blockEntity, "Waterwheel must create a block entity");
+        JsonObject components = blockEntity.getAsJsonObject("Components");
+        assertTrue(components.has("FrontierMachineRuntime"));
+        JsonObject runtime = components.getAsJsonObject("FrontierMachineRuntime");
+        assertEquals("waterwheel", runtime.get("MachineId").getAsString());
+        assertEquals(0.0, runtime.get("SourceStrength").getAsDouble(), 0.0001,
+                "A waterwheel must not generate power before environmental flow is sampled");
+    }
+
     @Test
     void everyVehicleProfileResolvesItsModelAndAnimation() throws IOException {
         Path directory = RESOURCES.resolve("Server/Entity/VehicleProfiles");
