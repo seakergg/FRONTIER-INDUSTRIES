@@ -207,6 +207,29 @@ class MachineAssetReferenceTest {
         assertImageSize(COMMON.resolve("Icons/ItemsGenerated/Vehicle_Craft.png"), 64, 64);
     }
 
+
+    @Test
+    void frontierJetpackResolvesChestArmorModelTextureAndMovementSettings() throws IOException {
+        Path itemPath = RESOURCES.resolve("Server/Item/Items/Equipment_Jetpack.json");
+        JsonObject item = readJson(itemPath);
+        assertEquals("Items/Frontier_Jetpack.blockymodel", requiredString(item, "Model", itemPath));
+        assertEquals("BlockTextures/FrontierIndustries/Industrial_Atlas.png",
+                requiredString(item, "Texture", itemPath));
+        assertResourceExists(COMMON, requiredString(item, "Model", itemPath), "Jetpack model");
+        assertResourceExists(COMMON, requiredString(item, "Texture", itemPath), "Jetpack texture");
+        JsonObject armor = item.getAsJsonObject("Armor");
+        assertNotNull(armor);
+        assertEquals("Chest", requiredString(armor, "ArmorSlot", itemPath));
+        assertEquals(1, armor.getAsJsonObject("MovementSettings").get("ExtraJumpCount").getAsInt());
+        JsonObject model = readJson(COMMON.resolve("Items/Frontier_Jetpack.blockymodel"));
+        assertTrue(containsNamedNode(model.get("nodes"), "JetpackRoot"));
+        assertTrue(containsNamedNode(model.get("nodes"), "FuelCanisterL"));
+        assertTrue(containsNamedNode(model.get("nodes"), "FuelCanisterR"));
+        assertTrue(containsNamedNode(model.get("nodes"), "NozzleL"));
+        assertTrue(containsNamedNode(model.get("nodes"), "NozzleR"));
+        assertTrue(containsNamedNode(model.get("nodes"), "ControlValve"));
+    }
+
     private static void assertAnimationPivotsExist(String modelPath, String animationPath) throws IOException {
         JsonObject model = readJson(COMMON.resolve(modelPath));
         JsonObject animation = readJson(COMMON.resolve(animationPath));
