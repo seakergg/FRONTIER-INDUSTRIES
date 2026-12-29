@@ -58,9 +58,9 @@ public final class ThermalProcessingProfile {
      * A valid crystal is a permanent catalyst and is never consumed per tick.
      */
     public enum RedCrystalSize {
-        SMALL("Frontier_Red_Crystal_Small", 1.0),
-        MEDIUM("Frontier_Red_Crystal_Medium", 2.0),
-        LARGE("Frontier_Red_Crystal_Large", 4.0);
+        SMALL("Rock_Crystal_Red_Small", 1.0),
+        MEDIUM("Rock_Crystal_Red_Medium", 2.0),
+        LARGE("Rock_Crystal_Red_Large", 4.0);
 
         private final String itemId;
         private final double outputMultiplier;
