@@ -21,7 +21,7 @@
       },
       "children": [
         {
-          "id": "1",
+          "id": "2",
           "name": "FunnelTop",
           "position": {
             "x": 0,
@@ -129,7 +129,7 @@
           "children": []
         },
         {
-          "id": "2",
+          "id": "3",
           "name": "FunnelBody",
           "position": {
             "x": 0,
@@ -237,7 +237,7 @@
           "children": []
         },
         {
-          "id": "3",
+          "id": "4",
           "name": "FunnelNeck",
           "position": {
             "x": 0,
@@ -345,7 +345,7 @@
           "children": []
         },
         {
-          "id": "6",
+          "id": "5",
           "name": "FunnelGate",
           "position": {
             "x": 0,
@@ -363,7 +363,7 @@
           },
           "children": [
             {
-              "id": "4",
+              "id": "6",
               "name": "SlideGate",
               "position": {
                 "x": 0,
@@ -471,7 +471,7 @@
               "children": []
             },
             {
-              "id": "5",
+              "id": "7",
               "name": "GateHandle",
               "position": {
                 "x": 0,
