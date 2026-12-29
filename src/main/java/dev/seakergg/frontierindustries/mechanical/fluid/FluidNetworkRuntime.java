@@ -28,6 +28,7 @@ public final class FluidNetworkRuntime {
     private static final long REFRESH_INTERVAL_NANOS = 250_000_000L;
     private static final int MAX_NETWORK_NODES = 256;
     private static final int MAX_VISITED_POSITIONS = 512;
+    private static final int MAX_PUMPS = 64;
     private static final int[][] DIRECTIONS = {
             {1, 0, 0}, {-1, 0, 0},
             {0, 1, 0}, {0, -1, 0},
@@ -111,45 +112,78 @@ public final class FluidNetworkRuntime {
             ComponentType<ChunkStore, MachineRuntimeComponent> machineComponentType) {
         Map<BlockPosition, FluidStorageComponent> nodes = new LinkedHashMap<>();
         Map<BlockPosition, MachineRuntimeComponent> pumps = new LinkedHashMap<>();
+        Map<BlockPosition, Holder<ChunkStore>> pendingHolders = new HashMap<>();
         Queue<BlockPosition> pending = new ArrayDeque<>();
         Set<BlockPosition> visited = new HashSet<>();
-        pending.add(seed);
+
+        enqueueIfRelevant(reader, seed, fluidComponentType, machineComponentType,
+                visited, pendingHolders, pending);
 
         while (!pending.isEmpty() && visited.size() < MAX_VISITED_POSITIONS
                 && nodes.size() < MAX_NETWORK_NODES) {
             BlockPosition position = pending.remove();
-            if (!visited.add(position)
-                    || !reader.hasStorageInMemory(position.x(), position.y(), position.z())) {
-                continue;
-            }
-
-            Holder<ChunkStore> holder =
-                    reader.getBlockComponentHolder(position.x(), position.y(), position.z());
+            if (!visited.add(position)) continue;
+            Holder<ChunkStore> holder = pendingHolders.remove(position);
             if (holder == null) continue;
 
             FluidStorageComponent storage = holder.getComponent(fluidComponentType);
             if (storage != null) {
-                if (!storage.isEnabled() || !storage.isValid()) continue;
                 nodes.put(position, storage);
                 for (int[] direction : DIRECTIONS) {
-                    pending.add(position.offset(direction[0], direction[1], direction[2]));
+                    enqueueIfRelevant(reader,
+                            position.offset(direction[0], direction[1], direction[2]),
+                            fluidComponentType, machineComponentType,
+                            visited, pendingHolders, pending);
                 }
                 continue;
             }
 
             MachineRuntimeComponent machine = holder.getComponent(machineComponentType);
-            if (machine == null || !machine.isEnabled() || !"pump".equals(machine.getMachineId())) {
+            if (machine == null || !machine.isEnabled() || !"pump".equals(machine.getMachineId())
+                    || pumps.size() >= MAX_PUMPS) {
                 continue;
             }
 
             pumps.put(position, machine);
-            PumpPorts ports = resolvePumpPorts(position,
-                    rotationAt(reader, position));
-            pending.add(ports.input());
-            pending.add(ports.output());
+            PumpPorts ports = resolvePumpPorts(position, rotationAt(reader, position));
+            enqueueIfRelevant(reader, ports.input(), fluidComponentType, machineComponentType,
+                    visited, pendingHolders, pending);
+            enqueueIfRelevant(reader, ports.output(), fluidComponentType, machineComponentType,
+                    visited, pendingHolders, pending);
         }
 
         return new Discovery(Map.copyOf(nodes), Map.copyOf(pumps));
+    }
+
+    private static void enqueueIfRelevant(
+            SectionReader reader,
+            BlockPosition position,
+            ComponentType<ChunkStore, FluidStorageComponent> fluidComponentType,
+            ComponentType<ChunkStore, MachineRuntimeComponent> machineComponentType,
+            Set<BlockPosition> visited,
+            Map<BlockPosition, Holder<ChunkStore>> pendingHolders,
+            Queue<BlockPosition> pending) {
+        if (visited.contains(position) || pendingHolders.containsKey(position)
+                || !reader.hasStorageInMemory(position.x(), position.y(), position.z())) {
+            return;
+        }
+
+        Holder<ChunkStore> holder =
+                reader.getBlockComponentHolder(position.x(), position.y(), position.z());
+        if (holder == null) return;
+
+        FluidStorageComponent storage = holder.getComponent(fluidComponentType);
+        if (storage != null) {
+            if (!storage.isEnabled() || !storage.isValid()) return;
+        } else {
+            MachineRuntimeComponent machine = holder.getComponent(machineComponentType);
+            if (machine == null || !machine.isEnabled() || !"pump".equals(machine.getMachineId())) {
+                return;
+            }
+        }
+
+        pendingHolders.put(position, holder);
+        pending.add(position);
     }
 
     private static void connectAdjacentNodes(
