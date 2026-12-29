@@ -90,4 +90,4 @@ The reusable `Frontier_Fluid_Canister` item now transfers fluid to and from tank
 The current interaction exposes transfer behavior, not a dedicated fluid-level screen. The canister's fill amount is stored as metadata; a polished visible fill indicator and custom canister model/icon remain separate presentation work.
 
 
-The canister now has a dedicated original prop model with a forged-metal body, bronze cap/handle details, a turquoise sight-glass panel, and a small stamped label plate. It uses the shared six-material industrial atlas; the item icon still uses the existing generated industrial icon and can be replaced in a later icon-art pass.
+The canister now has a dedicated original prop model with a forged-metal body, bronze cap/handle details, a turquoise sight-glass panel, and a small stamped label plate. It uses the shared six-material industrial atlas; the item now also has a dedicated transparent 32×32 pixel-art icon with sharp pixel edges.
