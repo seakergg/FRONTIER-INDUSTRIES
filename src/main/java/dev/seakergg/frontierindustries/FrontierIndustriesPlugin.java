@@ -12,6 +12,7 @@ import dev.seakergg.frontierindustries.economy.commands.EcoCommand;
 import dev.seakergg.frontierindustries.economy.commands.PayCommand;
 import dev.seakergg.frontierindustries.mechanical.runtime.MachineRuntimeComponent;
 import dev.seakergg.frontierindustries.mechanical.runtime.MachineRuntimeSystem;
+import dev.seakergg.frontierindustries.mechanical.runtime.ManualCrankUseSystem;
 import dev.seakergg.frontierindustries.mechanical.runtime.ShaftSegmentComponent;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingComponent;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineRecipeCatalog;
@@ -85,7 +86,8 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
         getChunkStoreRegistry().registerSystem(new MachineRuntimeSystem(
                 machineRuntimeComponentType, shaftSegmentComponentType,
                 machineProcessingComponentType, fluidStorageComponentType));
-        getLogger().atInfo().log("FRONTIER INDUSTRIES machine runtime system started.");
+        getEntityStoreRegistry().registerSystem(new ManualCrankUseSystem(machineRuntimeComponentType));
+        getLogger().atInfo().log("FRONTIER INDUSTRIES machine runtime and manual crank input systems started.");
     }
 
     public EconomyService getEconomyService() {
