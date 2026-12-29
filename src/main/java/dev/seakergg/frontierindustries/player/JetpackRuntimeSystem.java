@@ -19,6 +19,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
 import javax.annotation.Nonnull;
+import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -48,7 +49,8 @@ public final class JetpackRuntimeSystem extends EntityTickingSystem<EntityStore>
     private final Query<EntityStore> query = Query.and(
             Player.getComponentType(), ARMOR_TYPE, MOVEMENT_MANAGER_TYPE,
             MOVEMENT_STATES_TYPE, PLAYER_REF_TYPE);
-    private final Map<PlayerRef, RuntimeState> runtimeStates = new WeakHashMap<>();
+    private final Map<PlayerRef, RuntimeState> runtimeStates =
+            Collections.synchronizedMap(new WeakHashMap<>());
 
     @Override
     public Query<EntityStore> getQuery() {
