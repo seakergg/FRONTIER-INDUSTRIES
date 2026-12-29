@@ -1,0 +1,8 @@
+{
+  "Parent": "Rubble_Lime",
+  "TranslationProperties": {
+    "Name": "server.items.Frontier_Mortar.name",
+    "Description": "server.items.Frontier_Mortar.description"
+  },
+  "MaxStack": 64
+}
