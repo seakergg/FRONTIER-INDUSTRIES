@@ -16,6 +16,7 @@ import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidNetworkRuntime;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidLevelVisualRuntime;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidStorageComponent;
+import dev.seakergg.frontierindustries.mechanical.fluid.SteamMachineRuntime;
 import dev.seakergg.frontierindustries.mechanical.processing.StagedFluidReservoir;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingComponent;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingEngine;
@@ -94,6 +95,14 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                         reader, worldPosition.x, worldPosition.y, worldPosition.z));
             }
 
+            if ("steam_engine".equals(machine.getMachineId())) {
+                double steamStrength = fluidStorage == null || !fluidStorage.isEnabled()
+                        ? 0.0
+                        : SteamMachineRuntime.engineSourceStrength(
+                                fluidStorage.getFluidId(), fluidStorage.getVolume(), fluidStorage.getCapacity());
+                machine.setEnvironmentalInput(steamStrength);
+            }
+
             machine.advance(deltaSeconds);
             KineticNetworkRuntime.BlockPosition machinePosition =
                     new KineticNetworkRuntime.BlockPosition(
@@ -104,6 +113,15 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                     machinePosition,
                     componentType,
                     shaftSegmentComponentType);
+
+            if ("steam_boiler".equals(machine.getMachineId()) && fluidStorage != null
+                    && SteamMachineRuntime.boilerMayConvert(
+                            machine.isEnabled(), machine.isKineticPowered(), machine.isOverloaded(),
+                            fluidStorage.getFluidId(), fluidStorage.getVolume())) {
+                fluidStorage.convertContents(
+                        SteamMachineRuntime.WATER_FLUID_ID, SteamMachineRuntime.STEAM_FLUID_ID);
+            }
+
             fluidNetworkRuntime.refreshIfDue(
                     store.getExternalData(),
                     reader,
@@ -112,6 +130,18 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                     fluidStorageComponentType,
                     componentType,
                     deltaSeconds);
+
+            if ("steam_engine".equals(machine.getMachineId()) && fluidStorage != null
+                    && machine.getOutputRpm() > 0.0
+                    && fluidStorage.isEnabled()
+                    && SteamMachineRuntime.STEAM_FLUID_ID.equals(fluidStorage.getFluidId())) {
+                double steamConsumption = SteamMachineRuntime.engineSteamConsumption(
+                        machine.getOutputRpm(), deltaSeconds);
+                if (steamConsumption > 0.0) {
+                    fluidStorage.drain(steamConsumption);
+                }
+            }
+
             fluidLevelVisualRuntime.update(
                     store.getExternalData(), machinePosition, machine.getMachineId(), fluidStorage);
             machineAnimationRuntime.update(store.getExternalData(), machinePosition, machine);
