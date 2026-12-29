@@ -87,6 +87,24 @@ class MachineAssetReferenceTest {
     }
 
     @Test
+    void blockyModelPathsAreUniqueWithoutCaseSensitivity() throws IOException {
+        Path modelsDirectory = COMMON.resolve("Blocks/FrontierIndustries");
+        List<String> normalizedPaths;
+        try (Stream<Path> paths = Files.walk(modelsDirectory)) {
+            normalizedPaths = paths.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().endsWith(".blockymodel"))
+                    .map(path -> modelsDirectory.relativize(path).toString()
+                            .replace('\\\\', '/').toLowerCase(java.util.Locale.ROOT))
+                    .sorted()
+                    .toList();
+        }
+
+        assertFalse(normalizedPaths.isEmpty(), "The model directory must contain registered machine models");
+        assertEquals(normalizedPaths.size(), normalizedPaths.stream().distinct().count(),
+                "BlockyModel paths must not differ only by letter case; such assets collide on case-insensitive filesystems");
+    }
+
+    @Test
     void allMachineAnimationClipsContainValidLoopingMotionTracks() throws IOException {
         Path animationsDirectory = COMMON.resolve("Blocks/Animations/FrontierIndustries");
         List<Path> animations;
