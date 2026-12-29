@@ -9,6 +9,10 @@ import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
 import com.hypixel.hytale.server.core.modules.block.BlockModule;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.accessor.SectionReader;
+import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
+import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingComponent;
+import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingEngine;
+import dev.seakergg.frontierindustries.mechanical.processing.MachineRecipeCatalog;
 import org.joml.Vector3i;
 
 import javax.annotation.Nonnull;
@@ -17,15 +21,18 @@ import javax.annotation.Nonnull;
 public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> {
     private final ComponentType<ChunkStore, MachineRuntimeComponent> componentType;
     private final ComponentType<ChunkStore, ShaftSegmentComponent> shaftSegmentComponentType;
+    private final ComponentType<ChunkStore, MachineProcessingComponent> processingComponentType;
     private final ComponentType<ChunkStore, BlockModule.BlockStateInfo> blockStateInfoType;
     private final Query<ChunkStore> query;
     private final KineticNetworkRuntime kineticNetworkRuntime = new KineticNetworkRuntime();
 
     public MachineRuntimeSystem(
             ComponentType<ChunkStore, MachineRuntimeComponent> componentType,
-            ComponentType<ChunkStore, ShaftSegmentComponent> shaftSegmentComponentType) {
+            ComponentType<ChunkStore, ShaftSegmentComponent> shaftSegmentComponentType,
+            ComponentType<ChunkStore, MachineProcessingComponent> processingComponentType) {
         this.componentType = componentType;
         this.shaftSegmentComponentType = shaftSegmentComponentType;
+        this.processingComponentType = processingComponentType;
         this.blockStateInfoType = BlockModule.BlockStateInfo.getComponentType();
         this.query = Query.and(componentType, blockStateInfoType);
     }
@@ -46,6 +53,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                      @Nonnull Store<ChunkStore> store,
                      @Nonnull CommandBuffer<ChunkStore> commandBuffer) {
         MachineRuntimeComponent machine = chunk.getComponent(index, componentType);
+        MachineProcessingComponent processing = chunk.getComponent(index, processingComponentType);
         if (machine == null) {
             return;
         }
@@ -75,5 +83,53 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
             machine.advance(deltaSeconds);
             machine.applyKineticState(null);
         }
+
+        if (processing != null) {
+            advanceProcessing(machine, processing, deltaSeconds);
+        }
+    }
+
+    private static void advanceProcessing(
+            MachineRuntimeComponent machine,
+            MachineProcessingComponent processing,
+            float deltaSeconds) {
+        MachineProcessingEngine engine = new MachineProcessingEngine();
+        MachineProcessingEngine.MachineState state =
+                new MachineProcessingEngine.MachineState(
+                        processing.snapshot(machine.getMachineId()), 4, 64);
+
+        var recipes = MachineRecipeCatalog.forMachine(machine.getMachineId());
+        if (recipes.isEmpty()) return;
+
+        MachineProcessingEngine.Recipe selected = null;
+        String activeRecipeId = state.activeRecipeId();
+        if (activeRecipeId != null) {
+            for (MachineProcessingEngine.Recipe recipe : recipes) {
+                if (recipe.id().equals(activeRecipeId)) {
+                    selected = recipe;
+                    break;
+                }
+            }
+        } else {
+            for (MachineProcessingEngine.Recipe recipe : recipes) {
+                if (state.hasInputs(recipe)) {
+                    selected = recipe;
+                    break;
+                }
+            }
+        }
+        if (selected == null) return;
+
+        KineticNetwork.KineticState power = machine.isEnabled() && machine.isKineticPowered()
+                ? new KineticNetwork.KineticState(
+                        machine.getKineticRpm(),
+                        machine.getKineticDirection(),
+                        machine.getKineticTorqueNm(),
+                        true,
+                        machine.isOverloaded())
+                : KineticNetwork.KineticState.stopped();
+
+        engine.tick(state, selected, power, deltaSeconds);
+        processing.apply(state.snapshot());
     }
 }

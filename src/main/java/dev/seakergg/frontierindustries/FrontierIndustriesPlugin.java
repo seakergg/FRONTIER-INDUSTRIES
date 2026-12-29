@@ -13,6 +13,7 @@ import dev.seakergg.frontierindustries.economy.commands.PayCommand;
 import dev.seakergg.frontierindustries.mechanical.runtime.MachineRuntimeComponent;
 import dev.seakergg.frontierindustries.mechanical.runtime.MachineRuntimeSystem;
 import dev.seakergg.frontierindustries.mechanical.runtime.ShaftSegmentComponent;
+import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingComponent;
 
 import javax.annotation.Nonnull;
 import java.util.concurrent.CompletionException;
@@ -23,6 +24,7 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
     private EconomyConfig economyConfig;
     private ComponentType<ChunkStore, MachineRuntimeComponent> machineRuntimeComponentType;
     private ComponentType<ChunkStore, ShaftSegmentComponent> shaftSegmentComponentType;
+    private ComponentType<ChunkStore, MachineProcessingComponent> machineProcessingComponentType;
 
     public FrontierIndustriesPlugin(@Nonnull JavaPluginInit init) {
         super(init);
@@ -41,6 +43,10 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
                 MachineRuntimeComponent.class,
                 MachineRuntimeComponent.COMPONENT_ID,
                 MachineRuntimeComponent.CODEC);
+        machineProcessingComponentType = getChunkStoreRegistry().registerComponent(
+                MachineProcessingComponent.class,
+                MachineProcessingComponent.COMPONENT_ID,
+                MachineProcessingComponent.CODEC);
         getCommandRegistry().registerCommand(new BalanceCommand(economyService, economyConfig));
         getCommandRegistry().registerCommand(new PayCommand(economyService, economyConfig));
         getCommandRegistry().registerCommand(new EcoCommand(economyService, economyConfig));
@@ -57,13 +63,13 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
                     }
                     return event;
                 }));
-        getLogger().atInfo().log("FRONTIER INDUSTRIES economy, machine runtime, and shaft components registered.");
+        getLogger().atInfo().log("FRONTIER INDUSTRIES economy, machine runtime, processing, and shaft components registered.");
     }
 
     @Override
     protected void start() {
         getChunkStoreRegistry().registerSystem(new MachineRuntimeSystem(
-                machineRuntimeComponentType, shaftSegmentComponentType));
+                machineRuntimeComponentType, shaftSegmentComponentType, machineProcessingComponentType));
         getLogger().atInfo().log("FRONTIER INDUSTRIES machine runtime system started.");
     }
 
