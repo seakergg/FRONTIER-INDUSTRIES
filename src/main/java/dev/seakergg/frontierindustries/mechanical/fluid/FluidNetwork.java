@@ -5,7 +5,6 @@ import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
@@ -78,7 +77,7 @@ public final class FluidNetwork {
         if (connections.containsKey(key)) {
             throw new IllegalArgumentException("Fluid connection already exists: " + key);
         }
-        connections.put(key, new Connection(key, source.id, target.id, spec));
+        connections.put(key, new Connection(source.id, target.id, spec));
     }
 
     public synchronized void setPumpPower(String connectionId, KineticNetwork.KineticState power) {
@@ -296,20 +295,17 @@ public final class FluidNetwork {
     }
 
     private static final class Connection {
-        private final String id;
         private final String sourceId;
         private final String targetId;
         private final ConnectionSpec spec;
         private KineticNetwork.KineticState pumpPower = KineticNetwork.KineticState.stopped();
 
-        private Connection(String id, String sourceId, String targetId, ConnectionSpec spec) {
-            this.id = id;
+        private Connection(String sourceId, String targetId, ConnectionSpec spec) {
             this.sourceId = sourceId;
             this.targetId = targetId;
             this.spec = spec;
         }
 
-        private String id() { return id; }
         private String sourceId() { return sourceId; }
         private String targetId() { return targetId; }
     }
