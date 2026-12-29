@@ -1,0 +1,19 @@
+{
+  "Tags": {
+    "FrontierEssence": [
+      "True"
+    ],
+    "EssenceType": [
+      "Ice"
+    ]
+  },
+  "MaxFluidLevel": 8,
+  "DrawType": "None",
+  "Opacity": "Transparent",
+  "RequiresAlphaBlending": false,
+  "ParticleColor": "#70DDF2",
+  "Ticker": {
+    "Type": "Default",
+    "CanDemote": false
+  }
+}
