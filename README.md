@@ -205,7 +205,7 @@ The 24-machine Foundation catalogue and native Workbench recipes are present, bu
 - **Fluid Pipe / Tank / Pump / Spout:** network, storage, water intake, canister interaction and discrete spout transfer foundations exist; full pressure/backflow, all machine-to-machine transfer paths, and live persistence behavior need validation.
 - **Funnel / Tunnel / Conveyor:** basic adjacent-container transfer exists; filtering, routing, multi-slot throughput, and robust blocked-route behavior remain.
 - **Mechanical Crafting Grid:** one gear assembly recipe is implemented; recipe selection/configuration and a broader production catalogue remain.
-- **Steam Boiler / Steam Engine:** assets and recipes exist; a complete fuel/water-to-steam-to-kinetic runtime chain is not implemented.
+- **Steam Boiler / Steam Engine:** assets and recipes exist; a deterministic, tested water-to-steam and steam-to-kinetic balance model is implemented. Hytale storage binding, persistent steam state, kinetic generator integration, and live-server verification remain incomplete. See [Steam System](docs/STEAM_SYSTEM.md).
 - **Chunk Loader:** holds its containing column resident only; it does not guarantee section ticking or continuous processing.
 - **Gear Housing, Mechanical Presser, Millstone, Crushing Wheels, Saw, Drill and Mixer:** processing/runtime coverage is partial and needs more recipes, live input/output verification, and machine-specific failure feedback.
 - **All machines:** live Hytale 0.9.0 testing, multiplayer access controls, robust chunk unload/reload persistence, and full status/configuration UI remain incomplete.
@@ -338,7 +338,7 @@ Required features: separated raw-material and finished-goods routes, accessible 
 | Kinetic network integration with Hytale block entities | First runtime slice implemented: face-adjacent machines, bounded graph discovery, 4 Hz refresh; live-server verification pending |
 | Item transport and routing | Not implemented; conveyor currently receives rotational state only |
 | Fluid network | First runtime slice implemented: persistent storage, powered pump intake, spout output, canister transfer, 2×2 infinite vanilla water/lava source handling for the Frontier canister, and 2×2 infinite water preservation for the vanilla wooden bucket; live-server verification pending |
-| Processing recipes and complete production chains | Initial 8-recipe chain implemented with persistent machine state; live-server verification pending |
+| Processing recipes and complete production chains | Initial 8-recipe chain plus tested steam-cycle domain model; live-server verification pending |
 | Machine state animations and configuration UI | Animation runtime is rate-limited; configuration UI remains incomplete |
 | Vehicle movement, cargo, and multiplayer sync | Not implemented |
 | Chunk Loader | Single-column keep-loaded runtime with reference-counted leases and break/disable/shutdown cleanup; recipe registration and live-server verification pending |
@@ -407,7 +407,7 @@ The packaged plugin JAR is written to build/libs/.
 - [Machine runtime](docs/MACHINE_RUNTIME.md)
 - [First Foundation machine test](docs/FIRST_MACHINE_TEST.md)\n- [Shaft topology](docs/SHAFT_TOPOLOGY.md)
 - [Ore and resource progression](docs/RESOURCES_AND_ORES.md)
-- [Frontier Workbench](docs/WORKBENCH.md)\n- [Performance and optimizer compatibility](docs/PERFORMANCE.md)\n- [Chunk Loader](docs/CHUNK_LOADER.md)
+- [Frontier Workbench](docs/WORKBENCH.md)\n- [Steam System](docs/STEAM_SYSTEM.md)\n- [Performance and optimizer compatibility](docs/PERFORMANCE.md)\n- [Chunk Loader](docs/CHUNK_LOADER.md)
 - [CurseForge publishing](docs/PUBLISHING.md)
 
 ## 13. License
