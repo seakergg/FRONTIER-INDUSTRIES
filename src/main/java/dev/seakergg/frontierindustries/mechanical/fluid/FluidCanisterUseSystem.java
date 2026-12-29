@@ -26,7 +26,6 @@ public final class FluidCanisterUseSystem extends EntityEventSystem<EntityStore,
     public static final String CANISTER_ITEM_ID = "Frontier_Fluid_Canister";
     public static final String FLUID_ID_METADATA = "FrontierFluidId";
     public static final String FLUID_VOLUME_METADATA = "FrontierFluidVolume";
-    public static final double CANISTER_CAPACITY = 100.0;
     private static final double EPSILON = 1.0e-9;
 
     private final ComponentType<ChunkStore, FluidStorageComponent> fluidStorageComponentType;
@@ -66,12 +65,6 @@ public final class FluidCanisterUseSystem extends EntityEventSystem<EntityStore,
         Double storedVolumeValue = held.getFromMetadataOrNull(FLUID_VOLUME_METADATA, Codec.DOUBLE);
         String fluidId = canisterFluidId == null ? "" : canisterFluidId;
         double canisterVolume = storedVolumeValue == null ? 0.0 : storedVolumeValue;
-        if (!Double.isFinite(canisterVolume) || canisterVolume < 0.0
-                || canisterVolume > CANISTER_CAPACITY + EPSILON
-                || (canisterVolume > EPSILON && fluidId.isBlank())) {
-            return;
-        }
-
         ChunkStore chunkStore = event.getChunkGrid().getStore().getExternalData();
         if (chunkStore == null) {
             return;
@@ -90,64 +83,24 @@ public final class FluidCanisterUseSystem extends EntityEventSystem<EntityStore,
             return;
         }
 
-        if (canisterVolume <= EPSILON) {
-            drainStorageIntoCanister(hotbar, activeSlot, held, storage);
-        } else {
-            fillStorageFromCanister(hotbar, activeSlot, held, storage, fluidId, canisterVolume);
-        }
-    }
-
-    private static void drainStorageIntoCanister(
-            InventoryComponent.Hotbar hotbar,
-            byte activeSlot,
-            ItemStack originalStack,
-            FluidStorageComponent storage) {
-        if (storage.getVolume() <= EPSILON || storage.getFluidId().isBlank()) {
+        FluidCanisterTransfer.Plan plan = FluidCanisterTransfer.plan(
+                fluidId, canisterVolume,
+                storage.getFluidId(), storage.getVolume(), storage.getCapacity());
+        if (plan == null) {
             return;
         }
 
-        double transferAmount = Math.min(CANISTER_CAPACITY, storage.getVolume());
-        String transferredFluidId = storage.getFluidId();
         ItemStack updatedStack = withFluidState(
-                originalStack, transferredFluidId, transferAmount);
+                held, plan.resultingCanisterFluidId(), plan.resultingCanisterVolume());
         if (!replaceHeldStack(hotbar, activeSlot, updatedStack)) {
             return;
         }
 
-        double drained = storage.drain(transferAmount);
-        if (Math.abs(drained - transferAmount) > EPSILON) {
-            restoreHeldStack(hotbar, activeSlot, originalStack);
-        }
-    }
-
-    private static void fillStorageFromCanister(
-            InventoryComponent.Hotbar hotbar,
-            byte activeSlot,
-            ItemStack originalStack,
-            FluidStorageComponent storage,
-            String fluidId,
-            double canisterVolume) {
-        if (storage.getVolume() > EPSILON && !fluidId.equals(storage.getFluidId())) {
-            return;
-        }
-
-        double transferAmount = Math.min(
-                canisterVolume, Math.max(0.0, storage.getCapacity() - storage.getVolume()));
-        if (transferAmount <= EPSILON) {
-            return;
-        }
-
-        double remainingVolume = Math.max(0.0, canisterVolume - transferAmount);
-        String remainingFluidId = remainingVolume > EPSILON ? fluidId : "";
-        ItemStack updatedStack = withFluidState(
-                originalStack, remainingFluidId, remainingVolume);
-        if (!replaceHeldStack(hotbar, activeSlot, updatedStack)) {
-            return;
-        }
-
-        double filled = storage.fill(fluidId, transferAmount);
-        if (Math.abs(filled - transferAmount) > EPSILON) {
-            restoreHeldStack(hotbar, activeSlot, originalStack);
+        double transferred = plan.direction() == FluidCanisterTransfer.Direction.DRAIN_STORAGE
+                ? storage.drain(plan.amount())
+                : storage.fill(plan.fluidId(), plan.amount());
+        if (Math.abs(transferred - plan.amount()) > EPSILON) {
+            restoreHeldStack(hotbar, activeSlot, held);
         }
     }
 
