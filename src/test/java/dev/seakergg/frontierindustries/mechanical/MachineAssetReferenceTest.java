@@ -62,6 +62,25 @@ class MachineAssetReferenceTest {
 
 
     @Test
+    void frontierWorkbenchItemResolvesItsDedicatedModelAndAtlas() throws IOException {
+        Path itemPath = RESOURCES.resolve("Server/Item/Items/Frontier_Workbench.json");
+        JsonObject item = readJson(itemPath);
+        JsonObject block = item.getAsJsonObject("BlockType");
+        assertEquals("Blocks/FrontierIndustries/Workbench.blockymodel",
+                requiredString(block, "CustomModel", itemPath));
+        assertResourceExists(COMMON, requiredString(block, "CustomModel", itemPath), "Frontier Workbench model");
+        JsonArray textures = block.getAsJsonArray("CustomModelTexture");
+        assertNotNull(textures);
+        assertResourceExists(COMMON,
+                requiredString(textures.get(0).getAsJsonObject(), "Texture", itemPath),
+                "Frontier Workbench atlas");
+        JsonObject model = readJson(COMMON.resolve("Blocks/FrontierIndustries/Workbench.blockymodel"));
+        assertTrue(model.has("nodes"));
+        assertTrue(containsNamedNode(model.get("nodes"), "OakWorkbenchTop"));
+        assertTrue(containsNamedNode(model.get("nodes"), "ViceJaw"));
+    }
+
+    @Test
     void waterwheelDeclaresTheRegisteredPersistentRuntimeComponent() throws IOException {
         JsonObject item = readJson(RESOURCES.resolve("Server/Item/Items/Machine_Waterwheel.json"));
         JsonObject blockEntity = item.getAsJsonObject("BlockType").getAsJsonObject("BlockEntity");
