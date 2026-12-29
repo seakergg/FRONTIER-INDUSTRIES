@@ -29,7 +29,7 @@ The runtime bridge discovers machine block entities that touch face-to-face in t
 - Non-generator machines receive at most one incoming mechanical driver.
 - A disabled machine is not traversed, so it interrupts the mechanical chain.
 - Unpowered or disconnected machine nodes receive a stopped state.
-- The first transmission ratios are: gear housing 2:1 at 95% efficiency, mechanical press 1:4 at 90%, conveyor 1:1 with direction inversion at 95%. Other direct contacts currently use 1:1 at 95%.
+- Machine-internal transmission profiles are applied when power enters a machine node, regardless of whether the connection is direct contact or a physical shaft route: gear housing 2:1 at 95% efficiency, mechanical press 1:4 at 90%, conveyor 1:1 with direction inversion at 95%. Straight shaft segments and couplings add their own ratio, direction, and efficiency independently.
 
 **Current connection rule:** machines must touch directly on a block face. This is a first runtime slice, not the final shaft-routing system. Standalone shafts, orientation-aware couplings, belts, clutches, gear trains with configurable ratios, and item movement on conveyors remain future work.
 
@@ -73,6 +73,10 @@ Automated tests cover:
 
 CI compilation and tests do not establish live-server block placement, real river behavior, chunk-edge behavior, visual machine animation, or actual in-game mechanical coupling. Those require an Hytale server test.
 
+
+### Foundation first-test chain
+
+The first supported mechanical test route is waterwheel → straight shaft segments → gear housing → straight shaft segments → millstone. The gear housing's 2:1 internal ratio is applied at the machine endpoint, not only in the direct-contact fallback. The press's 1:4 ratio and conveyor direction inversion use the same target-machine transmission profile path. A controlled in-game test is documented in [First Foundation machine test](FIRST_MACHINE_TEST.md).
 
 ### Physical shaft discovery
 
