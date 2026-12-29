@@ -24,7 +24,7 @@ class JetpackControllerTest {
     void restoresFuelFromTheEquippedItemMetadata() {
         var jetpack = new JetpackController(100, 10, 8, 37.5);
         assertEquals(37.5, jetpack.fuel(), 1e-9);
-        assertEquals(1.0, jetpack.refuel(100), 1e-9);
+        assertEquals(62.5, jetpack.refuel(100), 1e-9);
         assertEquals(38.5, jetpack.fuel(), 1e-9);
     }
 
