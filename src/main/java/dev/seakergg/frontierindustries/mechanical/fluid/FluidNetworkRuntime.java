@@ -255,7 +255,7 @@ public final class FluidNetworkRuntime {
             Map<BlockPosition, String> nodeIds,
             ComponentType<ChunkStore, FluidStorageComponent> fluidComponentType,
             double elapsedSeconds) {
-        int waterFluidId = Fluid.getAssetMap().getIndexOrDefault("Fluid_Water", Fluid.UNKNOWN_ID);
+        int waterFluidId = Fluid.getAssetMap().getIndexOrDefault("Water_Source", Fluid.UNKNOWN_ID);
         if (waterFluidId == Fluid.UNKNOWN_ID || waterFluidId == Fluid.EMPTY_ID) {
             return;
         }
@@ -352,16 +352,21 @@ public final class FluidNetworkRuntime {
                 continue;
             }
 
-            int remainingLevel = plan.remainingLevel();
-            int nextFluidId = remainingLevel <= 0 ? Fluid.EMPTY_ID : waterFluidId;
-            byte nextLevel = (byte) Math.max(0, remainingLevel);
-            if (!fluidSection.setFluid(fluidIndex, nextFluidId, nextLevel)) {
-                output.drain(plan.amount());
-                setPumpFlowCredit(worldStore, pumpPosition, credit);
-                continue;
+            boolean infiniteSource = InfiniteFluidSource.isInfiniteSource(
+                    reader, source.x(), source.y(), source.z(),
+                    waterFluidId, water.getMaxFluidLevel());
+            if (!infiniteSource) {
+                int remainingLevel = plan.remainingLevel();
+                int nextFluidId = remainingLevel <= 0 ? Fluid.EMPTY_ID : waterFluidId;
+                byte nextLevel = (byte) Math.max(0, remainingLevel);
+                if (!fluidSection.setFluid(fluidIndex, nextFluidId, nextLevel)) {
+                    output.drain(plan.amount());
+                    setPumpFlowCredit(worldStore, pumpPosition, credit);
+                    continue;
+                }
+                chunkSection.markNeedsSaving();
             }
 
-            chunkSection.markNeedsSaving();
             setPumpFlowCredit(worldStore, pumpPosition, Math.max(0.0, credit - plan.amount()));
         }
     }
