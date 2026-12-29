@@ -75,6 +75,10 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     public MachineRuntimeComponent() {
     }
 
+    MachineRuntimeComponent(String machineId) {
+        this.machineId = machineId;
+    }
+
     private MachineRuntimeComponent(MachineRuntimeComponent source) {
         machineId = source.machineId;
         enabled = source.enabled;
