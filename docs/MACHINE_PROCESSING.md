@@ -1,20 +1,21 @@
 # Machine Processing Pipeline
 
-## Scope of this implementation slice
+## Implemented processing slice
 
-The processing domain is a server-agnostic Java subsystem. It does not assume or fabricate Hytale inventory APIs. It provides deterministic recipe validation, bounded inventory capacity, input consumption, kinetic power gating, processing progress, output insertion, and pause/resume behavior. A later runtime adapter must connect it to real Hytale block inventories and persistence after the exact 0.8.3 inventory API and block-container lifecycle have been verified.
+The processing engine is a deterministic Java subsystem connected to the placed-block runtime for the four machines that currently have recipes: crushing wheels, millstone, mechanical presser, and mixer.
 
-## Processing rules
+Each of those block entities now carries a persisted `FrontierMachineProcessing` component. It stores:
+- item-ID/count inventory data;
+- active recipe ID;
+- elapsed processing time;
+- completed batch count;
+- enabled state.
 
-- Every recipe declares a stable ID, machine ID, input item counts, output item counts, processing duration, minimum RPM, and minimum torque.
-- A machine cannot start without all inputs and enough kinetic power. Output capacity is checked when the batch completes, so a finished batch waits safely if the output inventory is full.
-- Inputs are consumed once when a batch starts.
-- Losing power pauses progress; it does not consume more inputs or reset progress.
-- Disabling a machine prevents progress.
-- A recipe cannot be changed while another recipe is active.
-- Completed output is inserted only when the inventory has enough stack capacity. If capacity is unavailable at completion, progress remains complete and the machine waits without duplicating output.
-- Inventory mutations validate capacity before changing item counts.
-- Delta time must be finite and positive and is capped to one second per tick to avoid large catch-up jumps.
+The machine runtime system supplies the latest kinetic RPM, torque, and powered state to the engine. A batch consumes its inputs once, pauses when power is unavailable, resumes without losing progress, and inserts outputs only when capacity is available. If output space is full at completion, the completed batch remains pending and is not duplicated.
+
+## Inventory boundary
+
+The component exposes bounded `insertItems` and `extractItems` operations for a future player interaction/UI adapter. Inventory data is currently persisted as item-ID/count pairs inside the block entity. It is not yet backed by Hytale's native player `ItemStack`/container transfer API, and there is no player-facing machine inventory or recipe screen in this slice. Therefore the engine and persistence are implemented, but ordinary players cannot yet insert or retrieve materials through an in-game UI.
 
 ## Initial recipes
 
@@ -25,8 +26,10 @@ The processing domain is a server-agnostic Java subsystem. It does not assume or
 | Pressed iron plate | Mechanical presser | 2 iron ingots | 1 iron plate | 5 s | 4 RPM / 30 Nm |
 | Mixed mortar | Mixer | 2 limestone powder + 1 water bucket | 2 mortar | 6 s | 8 RPM / 10 Nm |
 
-These are initial original Frontier Industries recipe identifiers and balancing values. Item identifiers must be reconciled with the final Hytale asset registry before the runtime adapter is enabled; no assumption is made that every listed namespace already exists in the base game.
+The item identifiers are recipe-domain IDs at this stage. They must be reconciled with the final Hytale asset registry and native item transfer layer before player-facing crafting is enabled.
 
 ## Verification boundary
 
-Unit tests exercise processing completion, input consumption, power pauses, resume, missing inputs, insufficient power, output-full blocking, disabled machines, invalid delta time, and catalog integrity. This does not yet move real Hytale inventory stacks, persist machine queues in block entities, or expose a player-facing recipe UI. Those are subsequent integration tasks, not claimed as completed behavior.
+Automated tests cover processing completion, input consumption, power pauses and resume, missing inputs, insufficient power, output-full blocking, disabled machines, invalid tick durations, persisted snapshots, inventory capacity, extraction, cloning, and asset component references.
+
+This has not yet been validated on a live Hytale server. In particular, native player-to-machine item transfer, recipe selection UI, and end-to-end in-game production chains remain to be integrated and tested.
