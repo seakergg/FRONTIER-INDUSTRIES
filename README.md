@@ -1,61 +1,372 @@
 # FRONTIER INDUSTRIES
 
-A Hytale expansion focused on balanced industrial automation, exploration, settlements, multiplayer cooperation, and a player-driven economy.
+A Hytale industrial-automation expansion built around mechanical power, production chains, exploration, rare resources, research, settlements, transport, and a player-driven economy.
 
-**Project version:** 0.1.0  
+**Version:** 0.1.0  
 **Status:** Early development / pre-release
 
-## Design pillars
+> This README is the canonical project scope and development checklist. Future implementation work must follow it. Update status whenever a system changes. A model, item definition, or design document alone does not mean a feature works in-game.
 
-- **Automation:** mechanical power, shafts, gears, conveyors, processing machines, and production lines.
-- **Exploration:** biome-specific resources, ruins, expeditions, discoveries, and machine blueprints.
-- **Economy:** player balances, a player marketplace, auctions, shops, jobs, and a transparent wealth leaderboard.
-- **Research:** a technology tree that unlocks new production capabilities.
-- **Settlements:** industrial sites, warehouses, logistics networks, and shared infrastructure.
-- **Multiplayer:** server-authoritative machine state, shared factories, permissions, and trading.
+## 1. Design goals
 
-Automation must not replace exploration. Advanced production depends on discoveries, rare regional materials, and blueprints found in the world.
+FRONTIER INDUSTRIES takes broad conceptual inspiration from mechanical factory-building games, including Create's rotational power, connected machinery, logistics, and production-line concepts. It is an independent Hytale project.
 
-## Economy design
+- All code, models, textures, animations, names, recipes, sounds, and interfaces must be original.
+- Do not copy Create source assets, models, textures, sounds, branding, or distinctive UI.
+- Preserve Hytale's visual language, proportions, block readability, and performance expectations.
+- Machines must form useful production chains, not exist only as decorative blocks.
+- Automation must support exploration, not replace it. Advanced production requires discoveries, regional materials, and blueprints.
+- Server-authoritative state, safe persistence, multiplayer correctness, and configurable balancing are mandatory.
+- Never claim live-game functionality until it has been verified on a real Hytale server.
 
-The economy takes inspiration from the player-driven server economy popularized by DonutSMP, while being designed as an original, configurable system for FRONTIER INDUSTRIES:
+## 2. Core gameplay pillars
 
-- Player balances and auditable transactions
-- Player-to-player transfers
-- Auction house with listing fees and configurable limits
-- Player-owned shops and buy/sell orders
-- Sell interfaces for eligible resources and crafted goods
-- Jobs and progression rewards for mining, exploration, manufacturing, and trading
-- Wealth leaderboard (Baltop-style)
-- Configurable taxes, sinks, and anti-inflation controls
+1. **Mechanical automation:** rotational power, shafts, gears, machines, item transport, fluids, and production lines.
+2. **Exploration:** biome-specific resources, ruins, expeditions, discoveries, and machine blueprints.
+3. **Essence industry:** rare essence processing, specialized machinery, and advanced crafting.
+4. **Transport:** player-operated and cargo-oriented civilian vehicles.
+5. **Research:** technology tiers, unlockable recipes, and discoveries.
+6. **Settlements:** workshops, factories, warehouses, logistics hubs, and shared infrastructure.
+7. **Multiplayer economy:** player balances, trading, shops, auctions, jobs, and server-configurable economic controls.
 
-The economy is intended as a gameplay trading system, not real-money wagering or gambling. Prices, fees, limits, and rewards will be configurable and balanced for each server.
+## 3. Complete machine and vehicle scope
 
-## Technology
+### Module A — Foundation machinery
 
-The plugin uses Java 25 and Gradle, following the current Hytale plugin template and Hytale Gradle tooling. Asset packs will be added alongside server-side plugin logic where needed.
+| Machine | Intended gameplay role |
+|---|---|
+| Waterwheel | Converts suitable flowing water into rotational power |
+| Hand crank | Provides low-output manual mechanical power |
+| Windmill shaft | Transfers power from wind-driven assemblies |
+| Gear housing | Changes rotational speed, torque, and direction |
+| Mechanical press | Applies mechanical force to process items |
+| Conveyor belt | Moves item stacks along a defined route |
+| Mixer | Combines ingredients in a processing vessel |
+| Industrial basin | Holds ingredients and processing fluids |
+| Millstone | Grinds suitable raw materials |
+| Crushing wheels | Performs heavier crushing and material preparation |
+| Mechanical saw | Cuts logs and other supported materials |
+| Mechanical drill | Extracts or processes supported blocks under controlled rules |
+| Encased fan | Uses directed airflow for supported processing recipes |
+| Deployer arm | Places or uses supported items as part of automation |
+| Robot arm | Transfers items between defined interaction points |
+| Fluid pipe | Connects fluid-capable machines and storage |
+| Pump | Moves fluids through a connected pipe network |
+| Fluid tank | Stores and exposes measurable fluid capacity |
+| Spout | Outputs fluids into compatible targets |
+| Funnel | Inserts or extracts items at machine interfaces |
+| Tunnel | Routes items between conveyor or logistics segments |
+| Mechanical crafting grid | Provides an interface for automated crafting |
+| Steam boiler | Produces usable steam from supported fuel and water inputs |
+| Steam engine | Converts steam supply into rotational power |
 
-## Build
+The mixer and industrial basin are separate functional parts, making 24 Foundation entries.
 
-Requires Java 25. Once the Gradle environment is configured:
+### Module B — Essence industry
 
-```bash
-gradle build
-```
+| Machine | Intended gameplay role |
+|---|---|
+| Essence grinder / dismantler | Processes eligible items into essence-related materials |
+| Flame enchanter | Applies supported essence-based item enhancements |
+| Flame forge | Produces advanced components using heat and essence |
+| Essence printing press | Manufactures patterns, plates, or research components |
+| Essence trapdoor | Provides a specialized transport or access component |
+| Essence lantern | Provides configurable illumination and an essence-powered utility function |
 
-The packaged plugin JAR is written to `build/libs/`.
+Essence machinery must use earned or discovered resources. It must not create unlimited currency or unrestricted rare materials.
 
-## Documentation
+### Module C — Civilian transport
+
+All vehicles are designed for travel, exploration, and logistics. They are not combat platforms.
+
+| Vehicle | Intended gameplay role |
+|---|---|
+| Biplane | Small fixed-wing exploration aircraft |
+| Airship | Large, slow aerial transport |
+| Pedal glider | Low-tech personal gliding craft |
+| Quadrotor | Compact powered aerial utility craft |
+| Water cargo aircraft | Civilian transport for routes involving water |
+| Sky freighter | Large non-combat aerial cargo carrier |
+
+Vehicle work includes controls, movement, collision handling, passenger rules, storage, fuel or energy balancing, persistence, and multiplayer synchronization. No weapon systems or combat equipment are part of this project.
+
+## 4. Required gameplay systems
+
+These are project requirements, not claims that all systems are already implemented.
+
+### 4.1 Rotational power and kinetic networks
+
+- Connect machines through compatible shafts, gear housings, and transmission components.
+- Track RPM, torque, direction, load, and efficiency.
+- Support gear ratios, direction changes, branching, and valid network topology.
+- Detect disconnected networks, conflicting drivers, cycles, overload, and overspeed.
+- Provide readable machine status and failure feedback.
+- Make generators respond to actual world inputs such as water flow or wind.
+- Persist machine configuration and runtime state across chunk unloads and server restarts.
+- Keep calculations deterministic and efficient; avoid per-frame world scans.
+
+### 4.2 Item logistics
+
+- Move items on conveyors and through tunnels, funnels, and robot/deployer interfaces.
+- Support insertion, extraction, filtering, routing, and machine input/output rules.
+- Prevent item duplication, loss, deadlocks, and unbounded entity creation.
+- Define behavior at chunk borders, unloaded chunks, and blocked routes.
+- Make transport throughput and processing speed configurable and testable.
+
+### 4.3 Fluids and steam
+
+- Define fluid identity, quantity, capacity, and transfer rules.
+- Connect pipes, pumps, tanks, spouts, basins, boilers, and compatible machines.
+- Support direction, flow limits, pressure or equivalent transfer constraints, and backflow rules where appropriate.
+- Persist fluid contents and avoid duplication or deletion during chunk transitions.
+- Make steam generation depend on valid inputs and balanced conversion rules.
+- Use only verified Hytale APIs; do not invent world-fluid or block-access methods.
+
+### 4.4 Processing and production chains
+
+- Implement recipes for grinding, crushing, pressing, sawing, mixing, drilling, fan processing, forging, printing, and automated crafting.
+- Support multiple input/output slots, processing duration, power demand, and fluid requirements.
+- Define by-products and failure behavior explicitly.
+- Allow several machines to form multi-stage production lines.
+- Make recipes data-driven and server-configurable.
+
+### 4.5 Machine animation and interaction
+
+- Animate meaningful moving parts: wheels, shafts, press rams, rollers, gears, fans, arms, rotors, and vehicle components.
+- Keep animation pivots aligned with model hierarchy and actual machine state.
+- Provide idle, running, blocked, disabled, and overloaded states.
+- Add interaction screens for configuration, inventory, filters, status, and safe controls.
+- Avoid excessive particles, unnecessary ticking, and expensive synchronization.
+
+### 4.6 Vehicles and moving structures
+
+- Implement spawning, ownership/access rules, controls, movement, collision, passengers, cargo, and persistence.
+- Synchronize movement and state correctly in multiplayer.
+- Build against documented Hytale APIs and stable supported entry points.
+- Bounded chunk-grid/entity capabilities may be relevant to moving structures, but unstable or development-only APIs must not be production requirements.
+- Vehicle designs remain civilian transport and logistics craft.
+
+### 4.7 Exploration, resources, and blueprints
+
+- Add biome-specific rare resources and materials.
+- Add ruins, expedition rewards, discoveries, and machine blueprints.
+- Gate advanced recipes behind exploration and research.
+- Avoid making automation the only viable progression path.
+- Keep rare resource generation controlled and server-configurable.
+
+### 4.8 Essence progression and research
+
+- Implement earned research progression, unlock prerequisites, technology tiers, and recipe availability.
+- Connect Essence machines to actual input/output recipes and progression.
+- Provide clear unlock feedback and prevent duplicate or invalid unlock state.
+
+### 4.9 Settlements and multiplayer infrastructure
+
+- Support shared factories, warehouses, transport routes, and settlement infrastructure.
+- Define permissions for machine use, configuration, storage, and ownership.
+- Ensure machine state is server-authoritative.
+- Handle chunk loading/unloading, player disconnects, server restarts, and concurrent access.
+- Protect against item duplication, economic exploits, and unauthorized machine access.
+
+### 4.10 Economy
+
+The economy takes broad inspiration from player-driven survival-server economies while remaining original and configurable:
+
+- Player balances and auditable transaction history.
+- Player-to-player transfers.
+- Auction house with listing fees, limits, and expiration.
+- Player-owned shops and buy/sell orders.
+- Selling interfaces for eligible resources and crafted goods.
+- Jobs and progression rewards for mining, exploration, manufacturing, and trading.
+- Wealth leaderboard.
+- Configurable taxes, fees, currency sinks, transfer limits, and anti-inflation controls.
+
+The economy is a gameplay trading system, not real-money wagering or gambling. Avoid unlimited currency creation and pay-to-win dependencies.
+
+## 5. Technology progression
+
+1. **Primitive** — hand-powered tools, basic transport, simple workshops.
+2. **Mechanical** — water and wind power, shafts, gears, presses, conveyors, and basic processing.
+3. **Industrial** — steam, advanced processing, fluid infrastructure, and larger factories.
+4. **Advanced** — efficient automation, specialized machines, and complex logistics.
+5. **Ancient Tech** — discoveries and rare materials from exploration, ruins, and Essence systems.
+6. **Master Engineer** — endgame factory integration, advanced transport, and high-complexity production.
+
+Higher tiers should unlock new production options, not simply inflate output values.
+
+## 6. Example factory structures
+
+These are buildable layout targets for the mod's structure system or player-built factories. They are schematic top-down plans, not finished in-game structures. Dimensions are approximate and may be adapted to Hytale block scale.
+
+### Structure 1 — Riverside Mechanical Workshop
+
+**Footprint:** approximately 15 × 11 blocks  
+**Purpose:** beginner-to-intermediate factory demonstrating water power, mechanical transmission, and a compact processing chain.
+
+Legend: W = waterwheel, S = shaft line, G = gear housing, P = press, M = millstone, C = conveyor, B = basin/mixer, I = input, O = output, # = wall.
+
+~~~text
+#################
+# I...C...M....O#
+#     C         #
+# W-S-G---S-P  #
+#     |         #
+#     +---S-B   #
+#         C     #
+#         C...O #
+#               #
+#  Workshop     #
+#################
+~~~
+
+**Functional flow**
+1. The waterwheel supplies the workshop's primary rotational input.
+2. Shafts carry power into a gear housing.
+3. The gear housing branches power to the millstone and mechanical press.
+4. Input items enter on the conveyor and are routed to the selected machine.
+5. The basin/mixer provides a second processing route for recipes requiring combined ingredients.
+6. Finished products leave through a marked output point.
+
+Required features: safe access to the water source, service space around moving machines, visible shaft routing, accessible input/output points, and a maintenance aisle. The waterwheel only runs when the world sampler confirms a valid water source.
+
+### Structure 2 — Industrial Steam and Logistics Foundry
+
+**Footprint:** approximately 23 × 17 blocks  
+**Purpose:** mid-to-late progression factory combining steam generation, bulk processing, item routing, fluid storage, and finished-goods handling.
+
+Legend: T = tank, B = boiler, E = steam engine, G = gear housing, D = drill, X = crushing wheels, P = press, F = fan, C = conveyor, H = funnel/tunnel, O = output, # = wall.
+
+~~~text
+#########################
+# RAW INPUT      STORAGE#
+# C-C-C-C-C-C-C-C-H     #
+#       |         |     #
+#      D/X        |     #
+#       |         v     #
+# C-C-C-C-C-C-C  PROCESS#
+#       |          |    #
+#       v          v    #
+#      P/F       MIXING#
+#       |          |    #
+#       +----C-----+    #
+#            |          #
+# T---B---E--G---SPLIT  #
+#            |          #
+#       POWER NETWORK   #
+#                       #
+# FINISHING       O O   #
+#########################
+~~~
+
+**Functional flow**
+1. Raw materials enter through the receiving conveyor and are routed to drilling or crushing.
+2. Prepared materials are directed to pressing, fan processing, or mixing.
+3. A tank and boiler supply the steam engine according to supported fluid and fuel rules.
+4. The engine drives the gear housing and the factory's mechanical network.
+5. Conveyors and funnels/tunnels route processed materials to finishing and storage.
+6. Finished goods move to the output and warehouse area.
+
+Required features: separated raw-material and finished-goods routes, accessible boiler/tank maintenance, safe machine clearance, visible power distribution, and room for expansion. The boiler and steam engine must not generate power without valid inputs.
+
+## 7. Asset and visual standards
+
+- Original Hytale-native .blockymodel, .blockyanim, item/entity definitions, and PNG textures.
+- Shared base texture standard: 32×32 pixel detail with consistent texel density; larger atlases may combine multiple material tiles.
+- Pixel edges must remain crisp; no blur, resampling halos, noisy gradients, or inconsistent pixel scale.
+- Use clean silhouettes, readable machine functions, accurate pivots, and a consistent animation hierarchy.
+- Maintain coherent UV layouts and material separation.
+- Shared material palette:
+  - Forged iron: #3B4048 / #23262E / #59616B
+  - Patina bronze: #9E6B43 / #663E2A / #C99563
+  - Raw oak: #7A5638 / #4D3222 / #A17750
+  - Rubber/leather: #2E292B / #1A1619 / #4A4142
+  - Essence: #2EB8AC / #1A6B70 / #78F0DC
+  - Waxed canvas: #D4C3A1 / #9C8768 / #F0E5C9
+- Use hue-shifted shading and restrained highlights consistent with Hytale's visual style.
+- Do not reuse Create models, textures, sounds, or other protected assets.
+
+## 8. Current implementation status
+
+**Modelled does not mean functional in-game.**
+
+| Area | Current status |
+|---|---|
+| Project scaffold, Java/Gradle build, CI | Implemented |
+| Economy balances, transfers, persistence, commands, first-join initialization | Implemented with automated tests; live server behavior not yet verified |
+| Kinetic network domain core | Implemented with automated tests; not connected to placed Hytale machines |
+| Foundation machine models and item references | Assets implemented and reference-checked; runtime integration incomplete |
+| Essence machine models | Assets implemented; processing behavior incomplete |
+| Civilian vehicle models and rotor animation tracks | Assets implemented; vehicle runtime and controls incomplete |
+| Persistent waterwheel runtime component | In progress; PR #11 and CI validation required |
+| Actual water-flow sampling | Not implemented |
+| Kinetic network integration with Hytale block entities | Not implemented |
+| Item transport and routing | Not implemented |
+| Fluid network and steam simulation | Not implemented |
+| Processing recipes and complete production chains | Not implemented |
+| Machine state animations and configuration UI | Not implemented |
+| Vehicle movement, cargo, and multiplayer sync | Not implemented |
+| Exploration resources, ruins, and blueprints | Design scope; implementation incomplete |
+| Research and technology unlocks | Design scope; implementation incomplete |
+| Settlement logistics and permissions | Design scope; implementation incomplete |
+| Auction house, shops, jobs, and leaderboard | Design scope; implementation incomplete |
+
+## 9. Mandatory development order
+
+Work in this order unless a documented technical dependency requires a change. Each milestone must compile, pass automated tests, and update this README.
+
+1. **Stabilize the runtime foundation:** fix CI, persistent machine components, safe ticking, and block-entity attachment.
+2. **Make the waterwheel real:** use verified Hytale world/block/fluid APIs to measure valid environmental input. No fake player-set power.
+3. **Connect placed machines to the kinetic core:** build and tear down networks safely as blocks are placed, removed, loaded, or unloaded.
+4. **Complete the first mechanical chain:** waterwheel → shafts → gear housing → millstone or press, with measurable load and visible state.
+5. **Implement item logistics:** conveyor, funnel, tunnel, deployer, and robot-arm item transfer with duplication-safe persistence.
+6. **Implement processing recipes:** millstone, crushing wheels, press, saw, mixer/basin, drill, and fan.
+7. **Implement fluids and steam:** pipe, pump, tank, spout, boiler, and steam engine.
+8. **Add machine interaction and animation:** status, configuration, inventory, filters, and moving-part animation.
+9. **Implement Essence production and research:** recipes, unlock requirements, and progression tiers.
+10. **Implement civilian vehicles:** movement, controls, cargo, persistence, and multiplayer synchronization using stable Hytale APIs.
+11. **Implement exploration and structures:** regional resources, ruins, blueprints, and the two factory structure archetypes above.
+12. **Complete settlements and multiplayer permissions:** shared factories, warehouses, ownership, and access rules.
+13. **Expand the economy:** auction house, shops, jobs, leaderboard, taxes, and anti-inflation balancing.
+14. **Balance, optimize, and release:** performance profiling, compatibility checks, server tests, documentation, and release packaging.
+
+Do not skip foundational runtime and persistence work to add more decorative assets.
+
+## 10. Engineering rules
+
+- Check current official Hytale documentation and actual dependency signatures before using an API.
+- Do not invent class names, methods, package names, or event behavior.
+- Prefer stable supported APIs; isolate experimental APIs behind clear adapters.
+- Keep domain logic testable independently of Hytale runtime integration.
+- Use server-authoritative state and validate all inputs at system boundaries.
+- Persist state safely and handle corrupt or outdated data with explicit migration behavior.
+- Avoid expensive per-block scans, unnecessary ticking, unbounded collections, and excessive network updates.
+- Add automated tests for calculations, persistence, topology, item conservation, fluid conservation, recipes, and invalid states.
+- Test live behavior on a Hytale server before marking runtime features complete.
+- Preserve existing APIs and working features; make focused changes.
+- Create a backup branch from latest main before each new development cycle, then use a feature branch and merge only after required CI checks pass.
+- Keep documentation in English.
+- Keep version 0.1.0 until a real release milestone.
+
+## 11. Build
+
+Requires Java 25 and the configured Hytale Gradle tooling.
+
+~~~bash
+gradle --no-daemon clean build
+~~~
+
+The packaged plugin JAR is written to build/libs/.
+
+## 12. Documentation
 
 - [Roadmap](docs/ROADMAP.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Economy design](docs/ECONOMY.md)
 - [Compatibility](docs/COMPATIBILITY.md)
+- [Essence geometry](docs/ESSENCE_GEOMETRY.md)
+- [Vehicle geometry](docs/VEHICLE_GEOMETRY.md)
+- [Machine runtime](docs/MACHINE_RUNTIME.md)
 
-## Development status
+## 13. License
 
-The first milestone establishes the project structure, plugin entry point, economy domain foundation, documentation, and CI. Gameplay systems are added incrementally and will be marked as implemented only after they are built and tested.
-
-## License
-
-No license has been selected yet. All rights remain with the project owner until a license is added.
+No project license has been selected yet. All rights remain with the project owner until a license is added.
