@@ -111,6 +111,13 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
         super.shutdown();
     }
 
+    public WaystoneRegistry getWaystoneRegistry() {
+        if (waystoneRegistry == null) {
+            throw new IllegalStateException("Waystone registry is not initialized yet.");
+        }
+        return waystoneRegistry;
+    }
+
     public EconomyService getEconomyService() {
         if (economyService == null) {
             throw new IllegalStateException("Economy service is not initialized yet.");
