@@ -1,6 +1,8 @@
 package dev.seakergg.frontierindustries.mechanical.processing;
 
 import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
+import dev.seakergg.frontierindustries.mechanical.fluid.FluidNetwork;
+import dev.seakergg.frontierindustries.mechanical.fluid.FluidStorageComponent;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -102,6 +104,30 @@ class MachineProcessingEngineTest {
         machine.inventory().addItems("frontier:single_stack", 2);
         assertThrows(IllegalStateException.class,
                 () -> machine.inventory().addItems("frontier:plate", 1));
+    }
+
+
+    @Test void mixerRecipeRequiresWaterFromItsFluidPortNotAnItemStack() {
+        var mixerRecipe = MachineRecipeCatalog.byId("frontier:mixed_mortar");
+        assertFalse(mixerRecipe.inputs().containsKey("Fluid_Water"));
+        var requirement = MachineRecipeCatalog.fluidInputFor(mixerRecipe);
+        assertNotNull(requirement);
+        assertEquals("Fluid_Water", requirement.fluidId());
+        assertEquals(1.0, requirement.amount(), 1e-9);
+
+        var storage = new FluidStorageComponent();
+        storage.apply(new FluidNetwork.NodeState(
+                "mixer", FluidNetwork.NodeKind.MACHINE_PORT, "Fluid_Water",
+                1.5, 25.0, 2.4, 0.06));
+        assertTrue(MachineRecipeCatalog.hasRequiredFluid(mixerRecipe, storage));
+        assertTrue(MachineRecipeCatalog.hasRequiredFluid(
+                MachineRecipeCatalog.byId("frontier:pressed_iron_plate"), null));
+
+        var insufficient = new FluidStorageComponent();
+        insufficient.apply(new FluidNetwork.NodeState(
+                "mixer", FluidNetwork.NodeKind.MACHINE_PORT, "Fluid_Water",
+                0.5, 25.0, 0.8, 0.02));
+        assertFalse(MachineRecipeCatalog.hasRequiredFluid(mixerRecipe, insufficient));
     }
 
 
