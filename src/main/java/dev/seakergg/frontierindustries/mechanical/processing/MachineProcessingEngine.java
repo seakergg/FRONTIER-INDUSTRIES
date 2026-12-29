@@ -118,6 +118,10 @@ public final class MachineProcessingEngine {
                     && inventory.contains(recipe.inputs());
         }
 
+        public void removeItems(String itemId, int amount) {
+            inventory.removeItems(itemId, amount);
+        }
+
         public String machineId() { return machineId; }
         public Inventory inventory() { return inventory; }
         public boolean enabled() { return enabled; }
@@ -180,8 +184,14 @@ public final class MachineProcessingEngine {
             return requiredSlots <= slots;
         }
 
+        public synchronized void removeItems(String itemId, int amount) {
+            String id = requireText(itemId, "itemId");
+            if (amount <= 0) throw new IllegalArgumentException("Item amount must be positive.");
+            remove(Map.of(id, amount));
+        }
+
         private synchronized void remove(Map<String, Integer> removals) {
-            if (!contains(removals)) throw new IllegalStateException("Inventory changed during recipe start.");
+            if (!contains(removals)) throw new IllegalStateException("Inventory does not contain the requested items.");
             removals.forEach((id, amount) -> {
                 int remaining = items.get(id) - amount;
                 if (remaining == 0) items.remove(id);
