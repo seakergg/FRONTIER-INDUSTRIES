@@ -69,6 +69,19 @@ class FluidStorageComponentTest {
     }
 
 
+    @Test void disabledFluidPortCannotSatisfyOrConsumeRecipeInput() {
+        var component = new FluidStorageComponent();
+        component.apply(new FluidNetwork.NodeState(
+                "mixer", FluidNetwork.NodeKind.MACHINE_PORT, "Fluid_Water",
+                2.0, 25.0, 4.0, 0.08));
+        component.setEnabled(false);
+
+        assertFalse(component.hasFluid("Fluid_Water", 1.0));
+        assertFalse(component.consume("Fluid_Water", 1.0));
+        assertEquals(2.0, component.getVolume(), 1e-9);
+    }
+
+
     @Test void rejectsNetworkStateWithChangedCapacity() {
         var component = new FluidStorageComponent();
         assertThrows(IllegalArgumentException.class, () -> component.apply(
