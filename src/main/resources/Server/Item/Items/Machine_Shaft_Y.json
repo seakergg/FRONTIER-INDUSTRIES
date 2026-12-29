@@ -1,0 +1,23 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Machine_Shaft_Y.name",
+    "Description": "server.items.Machine_Shaft_Y.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Foundation_Machine.png",
+  "MaxStack": 64,
+  "ItemSoundSetId": "ISS_Blocks_Metal",
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "CustomModel": "Blocks/FrontierIndustries/Shaft_Y.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "BlockTextures/FrontierIndustries/Industrial_Atlas.png",
+        "Weight": 1
+      }
+    ],
+    "CustomModelAnimation": "Blocks/Animations/FrontierIndustries/shaft_y.blockyanim",
+    "CustomModelAnimationSpeed": 1,
+    "Flags": {}
+  }
+}
