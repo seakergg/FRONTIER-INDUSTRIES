@@ -123,6 +123,50 @@ class WorkbenchCraftingAssetTest {
 
 
     @Test
+    void frontierWorkbenchHasARealTierTwoUpgradeForEnchanting() throws IOException {
+        JsonObject item = read(ITEMS.resolve("Frontier_Workbench.json"));
+        JsonObject bench = item.getAsJsonObject("BlockType").getAsJsonObject("Bench");
+        JsonArray tiers = bench.getAsJsonArray("TierLevels");
+        assertNotNull(tiers, "Frontier Workbench must define its upgrade tiers");
+        assertEquals(1, tiers.size(), "One upgrade entry advances the base bench to Tier 2");
+
+        JsonObject tierTwo = tiers.get(0).getAsJsonObject();
+        assertTrue(tierTwo.get("CraftingTimeReductionModifier").getAsDouble() > 0.0);
+        JsonObject upgrade = tierTwo.getAsJsonObject("UpgradeRequirement");
+        assertTrue(upgrade.get("TimeSeconds").getAsDouble() > 0.0);
+        JsonArray materials = upgrade.getAsJsonArray("Material");
+        assertTrue(materials.size() >= 3);
+        assertTrue(materials.toString().contains("Ingredient_Void_Essence"),
+                "Tier 2 upgrade must reuse vanilla Void Essence");
+
+        boolean enchantingCategory = false;
+        for (var category : bench.getAsJsonArray("Categories")) {
+            if ("Frontier_Enchanting".equals(
+                    category.getAsJsonObject().get("Id").getAsString())) {
+                enchantingCategory = true;
+                break;
+            }
+        }
+        assertTrue(enchantingCategory, "Tier 2 workbench must expose the Essence Enchanting tab");
+
+        for (String itemId : List.of(
+                "Frontier_Enchanting_Focus",
+                "Frontier_Enchanting_Inscription",
+                "Frontier_Enchanting_Seal")) {
+            JsonObject recipe = read(ITEMS.resolve(itemId + ".json")).getAsJsonObject("Recipe");
+            assertEquals("Frontier_Workbench",
+                    recipe.getAsJsonArray("BenchRequirement").get(0)
+                            .getAsJsonObject().get("Id").getAsString(), itemId);
+            assertEquals(2, recipe.getAsJsonArray("BenchRequirement").get(0)
+                    .getAsJsonObject().get("RequiredTierLevel").getAsInt(), itemId);
+            assertEquals("Frontier_Enchanting",
+                    recipe.getAsJsonArray("BenchRequirement").get(0)
+                            .getAsJsonObject().getAsJsonArray("Categories").get(0).getAsString(),
+                    itemId);
+        }
+    }
+
+    @Test
     void starterPowerSourcesDoNotRequireTheirOwnOutputToBeCrafted() throws IOException {
         for (String itemId : List.of("Machine_Hand_Crank", "Machine_Waterwheel")) {
             JsonObject recipe = read(ITEMS.resolve(itemId + ".json")).getAsJsonObject("Recipe");
