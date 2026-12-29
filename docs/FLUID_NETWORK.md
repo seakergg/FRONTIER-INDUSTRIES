@@ -101,7 +101,7 @@ The first six non-placeable Frontier essence fluids are defined in FrontierEssen
 
 ## Powered pump intake from world water
 
-A mechanical pump can now draw from a vanilla `Water_Source` cell at its local inlet when no Frontier fluid-storage node occupies that inlet. The pump must be enabled, powered, and meet the catalog RPM/torque threshold. The outlet must connect directly to an enabled Frontier fluid-storage block with compatible fluid and free capacity.
+A mechanical pump can now draw from a vanilla `Water_Source` cell at its local inlet when no Frontier fluid-storage node occupies that inlet. The pump resolves the world-fluid asset as `Water_Source` and stores the result under the canister/tank identity `Fluid_Water`. The pump must be enabled, powered, and meet the catalog RPM/torque threshold. The outlet must connect directly to an enabled Frontier fluid-storage block with compatible fluid and free capacity.
 
 - Intake follows the pump's rotation-aware local `-X` inlet and `+X` outlet.
 - The pump consumes discrete fluid-level steps from loaded water cells and transfers the matching volume into its adjacent outlet storage.
@@ -114,7 +114,7 @@ Vanilla water and lava are both supported as source inputs. Essence fluids remai
 
 ## Powered spout output
 
-The spout dispenses one stored volume unit into the adjacent loaded world cell every 0.25 seconds while enabled and kinetically powered. Its local +X outlet follows block rotation. Output starts in an empty cell or raises a cell containing the same fluid by one level; it never mixes different fluid IDs or overwrites a full cell. Storage is debited only when the world fluid update succeeds, and the changed chunk section is marked for saving.
+The spout maps stored `Fluid_Water` and `Fluid_Lava` to the vanilla `Water_Source` and `Lava_Source` world-fluid assets, then dispenses one stored volume unit into the adjacent loaded world cell every 0.25 seconds while enabled and kinetically powered. Its local +X outlet follows block rotation. Output starts in an empty cell or raises a cell containing the same fluid by one level; it never mixes different fluid IDs or overwrites a full cell. Storage is debited only when the world fluid update succeeds, and the changed chunk section is marked for saving.
 
 The runtime does not force-load chunks. The target section must already be loaded. Output is a discrete one-level transfer, not a continuous stream. Essence fluids remain storage/recipe fluids and are deliberately excluded from world dispensing. Live Hytale 0.8.3 server testing is still required for fluid rendering, rotation conventions, and world-save behavior.
 
