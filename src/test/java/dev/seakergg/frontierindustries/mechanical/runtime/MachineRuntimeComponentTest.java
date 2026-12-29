@@ -168,8 +168,7 @@ class MachineRuntimeComponentTest {
 
     @Test
     void handCrankProducesPowerOnlyForARecentManualInputPulse() {
-        MachineRuntimeComponent machine = new MachineRuntimeComponent();
-        machine.setMachineIdForTest("hand_crank");
+        MachineRuntimeComponent machine = new MachineRuntimeComponent("hand_crank");
 
         assertFalse(machine.pulseManualInput());
         machine.advance(0.10f);
@@ -191,8 +190,7 @@ class MachineRuntimeComponentTest {
 
     @Test
     void repeatedHandCrankInputsExtendButCannotExceedThePulseLimit() {
-        MachineRuntimeComponent machine = new MachineRuntimeComponent();
-        machine.setMachineIdForTest("hand_crank");
+        MachineRuntimeComponent machine = new MachineRuntimeComponent("hand_crank");
 
         assertTrue(machine.pulseManualInput());
         assertTrue(machine.pulseManualInput());
@@ -206,8 +204,7 @@ class MachineRuntimeComponentTest {
 
     @Test
     void disablingHandCrankImmediatelyClearsItsManualDrivePulse() {
-        MachineRuntimeComponent machine = new MachineRuntimeComponent();
-        machine.setMachineIdForTest("hand_crank");
+        MachineRuntimeComponent machine = new MachineRuntimeComponent("hand_crank");
         assertTrue(machine.pulseManualInput());
 
         machine.setEnabled(false);
