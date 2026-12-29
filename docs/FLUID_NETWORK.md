@@ -99,19 +99,18 @@ The canister now has a dedicated original prop model with a forged-metal body, b
 The first six non-placeable Frontier essence fluids are defined in FrontierEssenceCatalog and Server/Item/Block/Fluids/. They use DrawType: None, so they are intended for tanks, pipes, recipes, and canister transfer rather than world placement. See docs/STAMINA_AND_ESSENCE.md for the typed IDs and current integration boundary.
 
 
-## Powered pump intake from world water and lava
+## Powered pump intake from world water
 
-A mechanical pump can draw from a vanilla `Water_Source` or `Lava_Source` cell at its local inlet when no Frontier fluid-storage node occupies that inlet. The pump resolves the world-fluid asset through `WorldFluidSourceCatalog` and stores the result under the matching canister/tank identity (`Fluid_Water` or `Fluid_Lava`). The pump must be enabled, powered, and meet the catalog RPM/torque threshold. The outlet must connect directly to an enabled Frontier fluid-storage block with compatible fluid and free capacity.
+A mechanical pump can now draw from a vanilla `Water_Source` cell at its local inlet when no Frontier fluid-storage node occupies that inlet. The pump resolves the world-fluid asset as `Water_Source` and stores the result under the canister/tank identity `Fluid_Water`. The pump must be enabled, powered, and meet the catalog RPM/torque threshold. The outlet must connect directly to an enabled Frontier fluid-storage block with compatible fluid and free capacity.
 
 - Intake follows the pump's rotation-aware local `-X` inlet and `+X` outlet.
-- The pump consumes discrete fluid-level steps from loaded water or lava cells and transfers the matching volume into its adjacent outlet storage.
-- An outlet containing a different fluid rejects intake; an empty outlet adopts the source fluid identity. Water and lava are never mixed.
+- The pump consumes discrete fluid-level steps from loaded water cells and transfers the matching volume into its adjacent outlet storage.
 - Flow credit accumulates at the catalog pump flow rate, so the pump does not extract a whole cell instantaneously.
-- Partial water and lava cells are supported; each successful transfer reduces the source cell's level, and an emptied cell is cleared.
+- Partial water cells are supported; each successful transfer reduces the source cell's level, and an emptied cell is cleared.
 - The fluid section's changed-position tracking is retained and its owning chunk section is marked for saving.
 - The runtime never forces unloaded chunks to load. A full or incompatible outlet, missing source cell, or insufficient pump power stops intake.
 
-Vanilla water and lava are both supported as source inputs. A complete horizontal 2×2 pool of full source cells is not depleted by pump intake; ordinary incomplete or flowing source cells are depleted by the transferred amount. Essence fluids remain storage-only and are not treated as world source blocks.
+Vanilla water and lava are both supported as source inputs. Essence fluids remain storage-only and are not treated as world source blocks.
 
 ## Powered spout output
 
