@@ -30,6 +30,14 @@
           "OutputRpm": 0,
           "OutputTorqueNm": 0,
           "Overloaded": false
+        },
+        "FrontierFluidStorage": {
+          "Kind": "MACHINE_PORT",
+          "FluidId": "",
+          "Volume": 0,
+          "Capacity": 100,
+          "MaxPressure": 80,
+          "Enabled": true
         }
       }
     }

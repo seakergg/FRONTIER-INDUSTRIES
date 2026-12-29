@@ -9,6 +9,9 @@ public final class FluidMachineCatalog {
     public static final double STANDARD_PIPE_MAX_PRESSURE = 60.0;
     public static final double TANK_CAPACITY = 1_000.0;
     public static final double TANK_MAX_PRESSURE = 40.0;
+    public static final double PASSIVE_FLOW_RATE = 12.0;
+    public static final double PASSIVE_PRESSURE_LOSS = 1.0;
+    public static final double PUMP_PRESSURE_LOSS = 1.0;
 
     public static final FluidNetwork.PumpSpec MECHANICAL_PUMP =
             new FluidNetwork.PumpSpec(20.0, 50.0, 8.0, 10.0, 0.90);

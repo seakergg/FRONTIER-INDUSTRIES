@@ -253,6 +253,58 @@ class MachineAssetReferenceTest {
 
 
     @Test
+    void mechanicalPumpModelExposesFlowPortsOnItsRuntimeAxis() throws IOException {
+        Path modelPath = COMMON.resolve("Blocks/FrontierIndustries/Pump.blockymodel");
+        JsonObject model = readJson(modelPath);
+        JsonArray nodes = model.getAsJsonArray("nodes");
+        assertTrue(containsNamedNode(nodes, "InletPort"));
+        assertTrue(containsNamedNode(nodes, "OutletPort"));
+        assertTrue(containsNamedNode(nodes, "PumpCylinderL"));
+        assertTrue(containsNamedNode(nodes, "PumpCylinderR"));
+    }
+
+
+    @Test
+    void fluidMachineBlocksDeclarePersistentStorageProfiles() throws IOException {
+        Map<String, String> fluidMachines = Map.of(
+                "Machine_Fluid_Pipe.json", "PIPE",
+                "Machine_Tank.json", "TANK",
+                "Machine_Mixer.json", "MACHINE_PORT",
+                "Machine_Basin.json", "MACHINE_PORT",
+                "Machine_Spout.json", "MACHINE_PORT",
+                "Machine_Funnel.json", "MACHINE_PORT",
+                "Machine_Steam_Boiler.json", "MACHINE_PORT",
+                "Machine_Steam_Engine.json", "MACHINE_PORT"
+        );
+        Map<String, Double> capacities = Map.of(
+                "Machine_Fluid_Pipe.json", 25.0,
+                "Machine_Tank.json", 1000.0,
+                "Machine_Mixer.json", 25.0,
+                "Machine_Basin.json", 100.0,
+                "Machine_Spout.json", 10.0,
+                "Machine_Funnel.json", 10.0,
+                "Machine_Steam_Boiler.json", 100.0,
+                "Machine_Steam_Engine.json", 25.0
+        );
+        Path itemsDirectory = RESOURCES.resolve("Server/Item/Items");
+        for (Map.Entry<String, String> entry : fluidMachines.entrySet()) {
+            Path itemPath = itemsDirectory.resolve(entry.getKey());
+            JsonObject item = readJson(itemPath);
+            JsonObject components = item.getAsJsonObject("BlockType")
+                    .getAsJsonObject("BlockEntity").getAsJsonObject("Components");
+            assertTrue(components.has("FrontierFluidStorage"), entry.getKey() + " needs fluid storage");
+            JsonObject fluid = components.getAsJsonObject("FrontierFluidStorage");
+            assertEquals(entry.getValue(), requiredString(fluid, "Kind", itemPath));
+            assertEquals("", fluid.get("FluidId").getAsString());
+            assertEquals(0.0, fluid.get("Volume").getAsDouble(), 0.0001);
+            assertEquals(capacities.get(entry.getKey()), fluid.get("Capacity").getAsDouble(), 0.0001);
+            assertTrue(fluid.get("Enabled").getAsBoolean());
+        }
+        assertEquals(8, fluidMachines.size());
+    }
+
+
+    @Test
     void everyVehicleProfileResolvesItsModelAndAnimation() throws IOException {
         Path directory = RESOURCES.resolve("Server/Entity/VehicleProfiles");
         List<Path> profiles;

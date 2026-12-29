@@ -110,6 +110,33 @@ class MachineRuntimeComponentTest {
     }
 
     @Test
+    void kineticOverloadClearsWhenNetworkRecovers() {
+        MachineRuntimeComponent machine = new MachineRuntimeComponent();
+        machine.applyKineticState(new KineticNetwork.KineticState(16.0, 1, 52.8, true, true));
+        assertTrue(machine.isOverloaded());
+
+        machine.applyKineticState(new KineticNetwork.KineticState(16.0, 1, 52.8, true, false));
+
+        assertFalse(machine.isOverloaded());
+        assertTrue(machine.isKineticPowered());
+    }
+
+
+    @Test
+    void disablingMachineImmediatelyClearsTransientKineticState() {
+        MachineRuntimeComponent machine = new MachineRuntimeComponent();
+        machine.applyKineticState(new KineticNetwork.KineticState(16.0, 1, 52.8, true, true));
+
+        machine.setEnabled(false);
+
+        assertFalse(machine.isKineticPowered());
+        assertFalse(machine.isOverloaded());
+        assertEquals(0.0, machine.getKineticRpm(), 1e-9);
+        assertEquals(0.0, machine.getKineticTorqueNm(), 1e-9);
+    }
+
+
+    @Test
     void clonePreservesPersistentMachineState() {
         MachineRuntimeComponent original = new MachineRuntimeComponent();
         original.setEnvironmentalInput(0.75);

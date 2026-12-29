@@ -67,6 +67,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     private double kineticTorqueNm;
     private int kineticDirection;
     private boolean kineticPowered;
+    private boolean kineticOverloaded;
     private float environmentalSampleAccumulatorSeconds;
 
     public MachineRuntimeComponent() {
@@ -85,6 +86,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         kineticTorqueNm = source.kineticTorqueNm;
         kineticDirection = source.kineticDirection;
         kineticPowered = source.kineticPowered;
+        kineticOverloaded = source.kineticOverloaded;
         environmentalSampleAccumulatorSeconds = source.environmentalSampleAccumulatorSeconds;
     }
 
@@ -104,6 +106,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         if (!enabled) {
             stopOutput();
             overloaded = false;
+            applyKineticState(null);
         }
     }
 
@@ -135,6 +138,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         if (!enabled || sourceStrength <= 0.0) {
             stopOutput();
             overloaded = false;
+            if (!enabled) applyKineticState(null);
             return;
         }
 
@@ -162,13 +166,14 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
             kineticTorqueNm = 0.0;
             kineticDirection = 0;
             kineticPowered = false;
+            kineticOverloaded = false;
             return;
         }
         kineticRpm = state.rpm();
         kineticTorqueNm = state.torqueNm();
         kineticDirection = state.direction();
         kineticPowered = state.powered();
-        overloaded = overloaded || state.overloaded();
+        kineticOverloaded = state.overloaded();
     }
 
     private void stopOutput() {
@@ -183,7 +188,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     public double getRuntimeSeconds() { return runtimeSeconds; }
     public double getOutputRpm() { return outputRpm; }
     public double getOutputTorqueNm() { return outputTorqueNm; }
-    public boolean isOverloaded() { return overloaded; }
+    public boolean isOverloaded() { return overloaded || kineticOverloaded; }
     public double getKineticRpm() { return kineticRpm; }
     public double getKineticTorqueNm() { return kineticTorqueNm; }
     public int getKineticDirection() { return kineticDirection; }
