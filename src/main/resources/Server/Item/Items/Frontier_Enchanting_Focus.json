@@ -1,0 +1,33 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Frontier_Enchanting_Focus.name",
+    "Description": "server.items.Frontier_Enchanting_Focus.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Essence_Machine.png",
+  "MaxStack": 32,
+  "ItemSoundSetId": "ISS_Blocks_Metal",
+  "Recipe": {
+    "TimeSeconds": 6,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Void_Essence",
+        "Quantity": 2
+      },
+      {
+        "ItemId": "Frontier_Gear",
+        "Quantity": 1
+      }
+    ],
+    "OutputQuantity": 1,
+    "BenchRequirement": [
+      {
+        "Type": "Crafting",
+        "Id": "Frontier_Workbench",
+        "Categories": [
+          "Frontier_Enchanting"
+        ],
+        "RequiredTierLevel": 2
+      }
+    ]
+  }
+}
