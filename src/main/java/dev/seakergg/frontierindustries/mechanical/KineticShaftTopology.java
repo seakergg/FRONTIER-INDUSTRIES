@@ -12,14 +12,6 @@ import java.util.Objects;
 import java.util.Queue;
 import java.util.Set;
 
-/**
- * Server-agnostic resolver for physical shaft runs between machine ports.
- *
- * Straight shafts transmit only along their declared axis. Couplings may turn
- * the run onto another axis and can apply a fixed ratio, direction inversion,
- * and efficiency loss. This class resolves topology; world block discovery and
- * feeding the resulting links into KineticNetwork remain runtime responsibilities.
- */
 public final class KineticShaftTopology {
     public static final int MAX_SHAFT_SEGMENTS = 4096;
 
@@ -28,6 +20,11 @@ public final class KineticShaftTopology {
                     .thenComparingInt(BlockPosition::y)
                     .thenComparingInt(BlockPosition::z);
 
+    private static final Comparator<MachinePort> PORT_ORDER =
+            Comparator.comparing(MachinePort::id)
+                    .thenComparing(port -> port.position(), POSITION_ORDER)
+                    .thenComparing(MachinePort::axis);
+
     private final Map<BlockPosition, ShaftSegment> segments = new LinkedHashMap<>();
 
     public synchronized void addShaft(BlockPosition position, Axis axis) {
@@ -35,11 +32,7 @@ public final class KineticShaftTopology {
     }
 
     public synchronized void addCoupling(
-            BlockPosition position,
-            Axis inputAxis,
-            double ratio,
-            boolean reverse,
-            double efficiency) {
+            BlockPosition position, Axis inputAxis, double ratio, boolean reverse, double efficiency) {
         addSegment(position, new ShaftSegment(inputAxis, true, ratio, reverse, efficiency));
     }
 
@@ -94,21 +87,17 @@ public final class KineticShaftTopology {
                                 adjacent.z() - path.position().z())) {
                             String key = source.id() + "\u0000" + target.id();
                             links.putIfAbsent(key, new ShaftLink(
-                                    source.id(),
-                                    target.id(),
-                                    path.ratio(),
-                                    path.reverse(),
-                                    path.efficiency(),
-                                    path.segmentCount()));
+                                    source.id(), target.id(), path.ratio(), path.reverse(),
+                                    path.efficiency(), path.segmentCount()));
                         }
                     }
 
                     ShaftSegment next = segments.get(adjacent);
                     if (next == null || visited.contains(adjacent)
                             || !canTraverse(segments.get(path.position()), next,
-                                    adjacent.x() - path.position().x(),
-                                    adjacent.y() - path.position().y(),
-                                    adjacent.z() - path.position().z())) {
+                            adjacent.x() - path.position().x(),
+                            adjacent.y() - path.position().y(),
+                            adjacent.z() - path.position().z())) {
                         continue;
                     }
                     PathState extended = path.extend(adjacent, next);
@@ -136,32 +125,31 @@ public final class KineticShaftTopology {
     }
 
     private static List<MachinePort> validateAndSortPorts(List<MachinePort> machinePorts) {
-        Set<String> ids = new HashSet<>();
-        Set<BlockPosition> positions = new HashSet<>();
+        Map<String, BlockPosition> machinePositions = new HashMap<>();
+        Set<String> uniquePorts = new HashSet<>();
         List<MachinePort> sorted = new ArrayList<>(machinePorts.size());
         for (MachinePort port : machinePorts) {
             Objects.requireNonNull(port, "machine port");
-            if (!ids.add(port.id())) {
-                throw new IllegalArgumentException("Duplicate machine port ID: " + port.id());
+            BlockPosition existing = machinePositions.putIfAbsent(port.id(), port.position());
+            if (existing != null && !existing.equals(port.position())) {
+                throw new IllegalArgumentException("Machine " + port.id() + " has ports at multiple positions.");
             }
-            if (!positions.add(port.position())) {
-                throw new IllegalArgumentException("Multiple machine ports occupy " + port.position() + ".");
+            String key = port.id() + "\u0000" + port.axis();
+            if (!uniquePorts.add(key)) {
+                throw new IllegalArgumentException("Duplicate machine port axis: " + port.id() + "/" + port.axis());
             }
             sorted.add(port);
         }
-        sorted.sort(Comparator.comparing(MachinePort::id));
+        sorted.sort(PORT_ORDER);
         return List.copyOf(sorted);
     }
 
-    private static boolean canConnect(
-            Axis portAxis, ShaftSegment segment, int dx, int dy, int dz) {
-        return segment != null
-                && aligned(portAxis, dx, dy, dz)
+    private static boolean canConnect(Axis portAxis, ShaftSegment segment, int dx, int dy, int dz) {
+        return segment != null && aligned(portAxis, dx, dy, dz)
                 && (segment.coupling() || segment.axis() == portAxis);
     }
 
-    private static boolean canTraverse(
-            ShaftSegment current, ShaftSegment next, int dx, int dy, int dz) {
+    private static boolean canTraverse(ShaftSegment current, ShaftSegment next, int dx, int dy, int dz) {
         return (current.coupling() || aligned(current.axis(), dx, dy, dz))
                 && (next.coupling() || aligned(next.axis(), dx, dy, dz));
     }
@@ -185,20 +173,11 @@ public final class KineticShaftTopology {
     }
 
     public enum Axis {
-        X(1, 0, 0),
-        Y(0, 1, 0),
-        Z(0, 0, 1);
-
+        X(1, 0, 0), Y(0, 1, 0), Z(0, 0, 1);
         private final int dx;
         private final int dy;
         private final int dz;
-
-        Axis(int dx, int dy, int dz) {
-            this.dx = dx;
-            this.dy = dy;
-            this.dz = dz;
-        }
-
+        Axis(int dx, int dy, int dz) { this.dx = dx; this.dy = dy; this.dz = dz; }
         public int dx() { return dx; }
         public int dy() { return dy; }
         public int dz() { return dz; }
@@ -216,27 +195,16 @@ public final class KineticShaftTopology {
             Objects.requireNonNull(position, "position");
             Objects.requireNonNull(axis, "axis");
             id = id.trim();
-            if (id.isEmpty()) {
-                throw new IllegalArgumentException("Machine port ID cannot be blank.");
-            }
+            if (id.isEmpty()) throw new IllegalArgumentException("Machine port ID cannot be blank.");
         }
     }
 
     public record ShaftLink(
-            String machineA,
-            String machineB,
-            double ratio,
-            boolean reverse,
-            double efficiency,
-            int segmentCount) {
+            String machineA, String machineB, double ratio, boolean reverse,
+            double efficiency, int segmentCount) {
     }
 
-    private record ShaftSegment(
-            Axis axis,
-            boolean coupling,
-            double ratio,
-            boolean reverse,
-            double efficiency) {
+    private record ShaftSegment(Axis axis, boolean coupling, double ratio, boolean reverse, double efficiency) {
         private ShaftSegment {
             Objects.requireNonNull(axis, "axis");
             if (!Double.isFinite(ratio) || ratio <= 0.0 || ratio > 16.0) {
@@ -252,29 +220,17 @@ public final class KineticShaftTopology {
     }
 
     private record PathState(
-            BlockPosition position,
-            double ratio,
-            boolean reverse,
-            double efficiency,
-            int segmentCount) {
+            BlockPosition position, double ratio, boolean reverse, double efficiency, int segmentCount) {
         private static PathState start(BlockPosition position, ShaftSegment segment) {
-            return new PathState(
-                    position, segment.ratio(), segment.reverse(), segment.efficiency(), 1);
+            return new PathState(position, segment.ratio(), segment.reverse(), segment.efficiency(), 1);
         }
-
         private PathState extend(BlockPosition nextPosition, ShaftSegment segment) {
             double nextRatio = ratio * segment.ratio();
             double nextEfficiency = efficiency * segment.efficiency();
             if (!Double.isFinite(nextRatio) || nextRatio > 16.0
-                    || !Double.isFinite(nextEfficiency) || nextEfficiency <= 0.0) {
-                return null;
-            }
-            return new PathState(
-                    nextPosition,
-                    nextRatio,
-                    reverse ^ segment.reverse(),
-                    nextEfficiency,
-                    segmentCount + 1);
+                    || !Double.isFinite(nextEfficiency) || nextEfficiency <= 0.0) return null;
+            return new PathState(nextPosition, nextRatio, reverse ^ segment.reverse(),
+                    nextEfficiency, segmentCount + 1);
         }
     }
 }
