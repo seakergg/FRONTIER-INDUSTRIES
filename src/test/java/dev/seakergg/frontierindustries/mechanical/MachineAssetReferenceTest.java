@@ -610,6 +610,108 @@ class MachineAssetReferenceTest {
         assertImageSize(COMMON.resolve("Icons/ItemsGenerated/Vehicle_Craft.png"), 64, 64);
     }
 
+    @Test
+    void allBlockyModelsAndAnimationsContainFiniteTransformsAndPositiveGeometry() throws IOException {
+        Path modelsDirectory = COMMON.resolve("Blocks/FrontierIndustries");
+        List<Path> models;
+        try (Stream<Path> paths = Files.walk(modelsDirectory)) {
+            models = paths.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().endsWith(".blockymodel"))
+                    .sorted()
+                    .toList();
+        }
+        assertFalse(models.isEmpty(), "At least one machine model must be present");
+        for (Path modelPath : models) {
+            JsonObject model = readJson(modelPath);
+            assertFiniteNumbers(model, modelPath.toString());
+            assertValidModelNodes(model.getAsJsonArray("nodes"), modelPath);
+        }
+
+        Path animationsDirectory = COMMON.resolve("Blocks/Animations/FrontierIndustries");
+        List<Path> animations;
+        try (Stream<Path> paths = Files.walk(animationsDirectory)) {
+            animations = paths.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().endsWith(".blockyanim"))
+                    .sorted()
+                    .toList();
+        }
+        assertFalse(animations.isEmpty(), "At least one machine animation must be present");
+        for (Path animationPath : animations) {
+            JsonObject animation = readJson(animationPath);
+            assertFiniteNumbers(animation, animationPath.toString());
+            JsonObject nodeAnimations = animation.getAsJsonObject("nodeAnimations");
+            assertNotNull(nodeAnimations, animationPath + " must contain node animation tracks");
+            for (Map.Entry<String, JsonElement> node : nodeAnimations.entrySet()) {
+                JsonObject tracks = node.getValue().getAsJsonObject();
+                if (tracks.has("orientation")) {
+                    for (JsonElement keyframe : tracks.getAsJsonArray("orientation")) {
+                        assertUnitQuaternion(keyframe.getAsJsonObject().getAsJsonObject("delta"),
+                                animationPath + " / " + node.getKey());
+                    }
+                }
+            }
+        }
+    }
+
+    private static void assertValidModelNodes(JsonArray nodes, Path modelPath) {
+        assertNotNull(nodes, modelPath + " must declare nodes");
+        for (JsonElement element : nodes) {
+            JsonObject node = element.getAsJsonObject();
+            if (node.has("orientation")) {
+                assertUnitQuaternion(node.getAsJsonObject("orientation"), modelPath + " / " + node.get("name").getAsString());
+            }
+            if (node.has("shape") && node.get("shape").isJsonObject()) {
+                JsonObject shape = node.getAsJsonObject("shape");
+                if ("box".equals(shape.has("type") ? shape.get("type").getAsString() : "")) {
+                    JsonObject size = shape.getAsJsonObject("settings").getAsJsonObject("size");
+                    for (String axis : List.of("x", "y", "z")) {
+                        assertTrue(size.get(axis).getAsDouble() > 0.0,
+                                modelPath + " / " + node.get("name").getAsString()
+                                        + " has non-positive box size on " + axis);
+                    }
+                }
+            }
+            if (node.has("children")) {
+                assertValidModelNodes(node.getAsJsonArray("children"), modelPath);
+            }
+        }
+    }
+
+    private static void assertUnitQuaternion(JsonObject quaternion, String source) {
+        assertNotNull(quaternion, source + " has a missing quaternion");
+        double x = quaternion.get("x").getAsDouble();
+        double y = quaternion.get("y").getAsDouble();
+        double z = quaternion.get("z").getAsDouble();
+        double w = quaternion.get("w").getAsDouble();
+        double length = Math.sqrt(x * x + y * y + z * z + w * w);
+        assertTrue(Double.isFinite(length) && Math.abs(length - 1.0) <= 0.001,
+                source + " has a non-normalized quaternion (length=" + length + ")");
+    }
+
+    private static void assertFiniteNumbers(JsonElement element, String source) {
+        if (element == null || element.isJsonNull()) {
+            return;
+        }
+        if (element.isJsonPrimitive()) {
+            if (element.getAsJsonPrimitive().isNumber()) {
+                assertTrue(Double.isFinite(element.getAsDouble()),
+                        source + " contains a non-finite numeric value");
+            }
+            return;
+        }
+        if (element.isJsonArray()) {
+            for (JsonElement child : element.getAsJsonArray()) {
+                assertFiniteNumbers(child, source);
+            }
+            return;
+        }
+        if (element.isJsonObject()) {
+            for (Map.Entry<String, JsonElement> entry : element.getAsJsonObject().entrySet()) {
+                assertFiniteNumbers(entry.getValue(), source + " / " + entry.getKey());
+            }
+        }
+    }
+
     private static void assertAnimationPivotsExist(String modelPath, String animationPath) throws IOException {
         JsonObject model = readJson(COMMON.resolve(modelPath));
         JsonObject animation = readJson(COMMON.resolve(animationPath));
