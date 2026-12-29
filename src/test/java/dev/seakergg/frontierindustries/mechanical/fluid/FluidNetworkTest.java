@@ -265,7 +265,7 @@ class FluidNetworkTest {
                 "pipe", "source", "target", FluidNetwork.ConnectionSpec.passive(2, 0)));
         assertThrows(IllegalArgumentException.class, () -> network.connect(
                 "self", "source", "source", FluidNetwork.ConnectionSpec.passive(2, 0)));
-        assertEquals(1, network.tick(1.0).nodes().size());
+        assertEquals(2, network.tick(1.0).nodes().size());
         assertEquals(0.0, network.tick(1.0).transferredVolume(), 1e-9);
     }
 
