@@ -111,3 +111,14 @@ When testing on a live server, record:
 - Any server log errors:
 
 Do not mark the first test as passed until the above behavior has been observed on a running Hytale server.
+
+
+### Powered pump source-intake check
+
+1. Place a pump with its local `-X` inlet facing a full or partially filled vanilla water cell.
+2. Connect its local `+X` outlet to a fluid pipe and tank. Ensure the tank has enough free capacity and contains either no fluid or water.
+3. Supply the pump with its required kinetic input through the shaft network.
+4. Verify that the source cell's fluid level decreases gradually and the outlet pipe/tank volume increases by the same amount.
+5. Disable the pump or remove kinetic power; intake must stop. Fill the outlet or replace its contents with another fluid; intake must also stop.
+
+Record the pump RPM/torque, source level before/after, and storage volume before/after. This path is automated-test covered at the transfer-planning layer; actual fluid replication and persistence require a live server.
