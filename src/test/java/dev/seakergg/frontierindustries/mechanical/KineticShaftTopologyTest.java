@@ -39,15 +39,28 @@ class KineticShaftTopologyTest {
     }
 
     @Test
-    void couplingTurnsShaftAndAppliesRatioDirectionAndEfficiency() {
+    void parallelSideBySideShaftsDoNotAccidentallyConnect() {
         KineticShaftTopology topology = new KineticShaftTopology();
         topology.addShaft(pos(1, 0, 0), KineticShaftTopology.Axis.X);
-        topology.addCoupling(pos(1, 1, 0), KineticShaftTopology.Axis.X, 2.0, true, 0.9);
-        topology.addShaft(pos(1, 2, 0), KineticShaftTopology.Axis.Y);
+        topology.addShaft(pos(1, 1, 0), KineticShaftTopology.Axis.X);
 
         var links = topology.resolve(List.of(
                 port("engine", 0, 0, 0, KineticShaftTopology.Axis.X),
-                port("mill", 1, 3, 0, KineticShaftTopology.Axis.Y)));
+                port("machine", 1, 2, 0, KineticShaftTopology.Axis.X)));
+
+        assertTrue(links.isEmpty());
+    }
+
+    @Test
+    void couplingTurnsShaftAndAppliesRatioDirectionAndEfficiency() {
+        KineticShaftTopology topology = new KineticShaftTopology();
+        topology.addShaft(pos(1, 0, 0), KineticShaftTopology.Axis.X);
+        topology.addCoupling(pos(2, 0, 0), KineticShaftTopology.Axis.X, 2.0, true, 0.9);
+        topology.addShaft(pos(2, 1, 0), KineticShaftTopology.Axis.Y);
+
+        var links = topology.resolve(List.of(
+                port("engine", 0, 0, 0, KineticShaftTopology.Axis.X),
+                port("mill", 2, 2, 0, KineticShaftTopology.Axis.Y)));
 
         assertEquals(1, links.size());
         var link = links.getFirst();
