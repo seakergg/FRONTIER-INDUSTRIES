@@ -17,7 +17,7 @@ class SpoutFluidTransferTest {
     @Test
     void raisesAnAdjacentMatchingFluidByOneLevel() {
         SpoutFluidTransfer.Plan plan = SpoutFluidTransfer.plan(
-                "Fluid_Water", 4.0, false, "Fluid_Water", 3, 8);
+                "Fluid_Water", 4.0, false, true, 3, 8);
         assertNotNull(plan);
         assertEquals(4, plan.resultingLevel());
     }
@@ -25,13 +25,13 @@ class SpoutFluidTransferTest {
     @Test
     void refusesToMixDifferentFluids() {
         assertNull(SpoutFluidTransfer.plan(
-                "Fluid_Water", 4.0, false, "Fluid_Lava", 2, 8));
+                "Fluid_Water", 4.0, false, false, 2, 8));
     }
 
     @Test
     void refusesToOverfillAFullCell() {
         assertNull(SpoutFluidTransfer.plan(
-                "Fluid_Water", 4.0, false, "Fluid_Water", 8, 8));
+                "Fluid_Water", 4.0, false, true, 8, 8));
     }
 
     @Test
