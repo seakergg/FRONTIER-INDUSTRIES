@@ -118,7 +118,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                     && fluidStorage != null
                     && machine.shouldTransferPoweredLogistics(deltaSeconds)) {
                 spoutFluidRuntime.advance(
-                        store.getExternalData(),
+                        store,
                         reader,
                         worldPosition.x, worldPosition.y, worldPosition.z,
                         fluidStorage);
