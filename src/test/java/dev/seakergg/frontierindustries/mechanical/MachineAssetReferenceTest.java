@@ -214,6 +214,27 @@ class MachineAssetReferenceTest {
         }
     }
 
+
+    @Test
+    void fluidCanisterUsesItsDedicatedOriginalItemModelAndAtlas() throws IOException {
+        Path itemPath = RESOURCES.resolve("Server/Item/Items/Frontier_Fluid_Canister.json");
+        JsonObject item = readJson(itemPath);
+        String modelPath = requiredString(item, "Model", itemPath);
+        String texturePath = requiredString(item, "Texture", itemPath);
+
+        assertEquals("Items/Frontier_Fluid_Canister.blockymodel", modelPath);
+        assertResourceExists(COMMON, modelPath, "Fluid canister item model");
+        assertResourceExists(COMMON, texturePath, "Fluid canister atlas");
+
+        JsonObject model = readJson(COMMON.resolve(modelPath));
+        assertEquals("prop", model.get("format").getAsString());
+        assertTrue(containsNamedNode(model.get("nodes"), "CanisterRoot"));
+        assertTrue(containsNamedNode(model.get("nodes"), "CanisterBody"));
+        assertTrue(containsNamedNode(model.get("nodes"), "FluidSightGlass"));
+        assertTrue(containsNamedNode(model.get("nodes"), "HandleGrip"));
+        assertTrue(containsNamedNode(model.get("nodes"), "Cap"));
+    }
+
     @Test
     void waterwheelDeclaresTheRegisteredPersistentRuntimeComponent() throws IOException {
         JsonObject item = readJson(RESOURCES.resolve("Server/Item/Items/Machine_Waterwheel.json"));
