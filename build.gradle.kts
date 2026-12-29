@@ -32,6 +32,10 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.4")
 }
+// The Hytale Gradle plugin supplies server APIs as compile-only dependencies.
+configurations.testCompileClasspath {
+    extendsFrom(configurations.compileOnly.get())
+}
 tasks.withType<Test>().configureEach { useJUnitPlatform() }
 tasks.withType<Jar>().configureEach {
     archiveBaseName.set(providers.gradleProperty("mod_name").get())
