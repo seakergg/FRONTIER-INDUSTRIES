@@ -1,33 +1,58 @@
 {
   "formatVersion": 1,
-  "duration": 40,
+  "duration": 120,
   "holdLastKeyframe": false,
   "nodeAnimations": {
     "FlameCore": {
       "position": [],
-      "orientation": [
+      "orientation": [],
+      "shapeStretch": [
         {
           "time": 0,
           "delta": {
-            "x": 0,
-            "y": 0,
-            "z": 0,
-            "w": 1
+            "x": 1,
+            "y": 1,
+            "z": 1
           },
-          "interpolationType": "linear"
+          "interpolationType": "smooth"
         },
         {
-          "time": 40,
+          "time": 30,
           "delta": {
-            "x": 0,
-            "y": 0,
-            "z": 0.707107,
-            "w": 0.707107
+            "x": 1.04,
+            "y": 1.08,
+            "z": 1.04
           },
-          "interpolationType": "linear"
+          "interpolationType": "smooth"
+        },
+        {
+          "time": 60,
+          "delta": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "interpolationType": "smooth"
+        },
+        {
+          "time": 90,
+          "delta": {
+            "x": 0.98,
+            "y": 0.96,
+            "z": 0.98
+          },
+          "interpolationType": "smooth"
+        },
+        {
+          "time": 120,
+          "delta": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "interpolationType": "smooth"
         }
       ],
-      "shapeStretch": [],
       "shapeVisible": [],
       "shapeUvOffset": []
     }
