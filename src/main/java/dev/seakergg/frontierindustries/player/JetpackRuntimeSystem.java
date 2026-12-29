@@ -92,13 +92,14 @@ public final class JetpackRuntimeSystem extends EntityTickingSystem<EntityStore>
             return;
         }
 
+        double storedFuel = readFuel(equippedStack);
         RuntimeState state = runtimeStates.get(playerRef);
-        if (state == null || state.slot != jetpackSlot) {
-            double initialFuel = readFuel(equippedStack);
+        if (state == null || state.slot != jetpackSlot
+                || Math.abs(storedFuel - state.lastPersistedFuel) > EPSILON) {
             state = new RuntimeState(
-                    new JetpackController(FUEL_CAPACITY, FUEL_PER_SECOND, VERTICAL_FLY_SPEED, initialFuel),
+                    new JetpackController(FUEL_CAPACITY, FUEL_PER_SECOND, VERTICAL_FLY_SPEED, storedFuel),
                     jetpackSlot,
-                    initialFuel);
+                    storedFuel);
             runtimeStates.put(playerRef, state);
         }
 
