@@ -140,4 +140,26 @@ class FluidStorageComponentTest {
                         "pipe", FluidNetwork.NodeKind.PIPE, "Fluid_Water",
                         5.0, 50.0, 12.0, 0.1)));
     }
+
+    @Test void rejectsInvalidNetworkSnapshotsWithoutMutatingExistingStorage() {
+        var component = new FluidStorageComponent();
+        component.fill("Fluid_Water", 4.0);
+
+        assertThrows(IllegalArgumentException.class, () -> component.apply(
+                new FluidNetwork.NodeState("pipe", FluidNetwork.NodeKind.PIPE,
+                        "Fluid_Water", Double.NaN, 25.0, 0.0, 0.0)));
+        assertThrows(IllegalArgumentException.class, () -> component.apply(
+                new FluidNetwork.NodeState("pipe", FluidNetwork.NodeKind.TANK,
+                        "Fluid_Water", 5.0, 25.0, 12.0, 0.2)));
+        assertThrows(IllegalArgumentException.class, () -> component.apply(
+                new FluidNetwork.NodeState("pipe", FluidNetwork.NodeKind.PIPE,
+                        "", 5.0, 25.0, 12.0, 0.2)));
+        assertThrows(IllegalArgumentException.class, () -> component.apply(
+                new FluidNetwork.NodeState("pipe", FluidNetwork.NodeKind.PIPE,
+                        "Fluid_Water", 5.0, 25.0, 12.0, 0.9)));
+
+        assertEquals(4.0, component.getVolume(), 1e-9);
+        assertEquals("Fluid_Water", component.getFluidId());
+        assertTrue(component.isValid());
+    }
 }
