@@ -5,10 +5,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class StaminaPolicyTest {
     @Test void crankRequiresEnoughStaminaAboveTheStatMinimum() {
-        assertTrue(StaminaPolicy.canSpend(30, 0, 8));
-        assertTrue(StaminaPolicy.canSpend(8, 0, 8));
-        assertFalse(StaminaPolicy.canSpend(7.99, 0, 8));
-        assertFalse(StaminaPolicy.canSpend(10, 5, 6));
+        assertTrue(StaminaPolicy.canSpend(10, 0, 1));
+        assertTrue(StaminaPolicy.canSpend(1, 0, 1));
+        assertFalse(StaminaPolicy.canSpend(0.99, 0, 1));
+        assertFalse(StaminaPolicy.canSpend(3, 3, 1));
     }
 
     @Test void rejectsInvalidSpendInputs() {
@@ -18,8 +18,8 @@ class StaminaPolicyTest {
     }
 
     @Test void jetpackDrainIsTimeBasedAndCappedAgainstLongServerPauses() {
-        assertEquals(5.0, StaminaPolicy.jetpackDrain(0.5, 10), 1e-9);
-        assertEquals(10.0, StaminaPolicy.jetpackDrain(3.0, 10), 1e-9);
+        assertEquals(1.0, StaminaPolicy.jetpackDrain(0.5, 2), 1e-9);
+        assertEquals(2.0, StaminaPolicy.jetpackDrain(3.0, 2), 1e-9);
         assertEquals(0.0, StaminaPolicy.jetpackDrain(Float.NaN, 10), 1e-9);
         assertEquals(0.0, StaminaPolicy.jetpackDrain(1, -1), 1e-9);
     }
