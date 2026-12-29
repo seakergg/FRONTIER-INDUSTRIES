@@ -66,6 +66,8 @@ Expected checks:
 | Crushing wheels | `Rubble_Lime` ×1 | `Frontier_Limestone_Powder` ×2 | 8 RPM / 10 Nm | 3 s |
 | Mechanical presser | `Ingredient_Bar_Iron` ×2 | `Frontier_Iron_Plate` ×1 | 4 RPM / 30 Nm | 5 s |
 | Mixer | Limestone powder ×2 + 1 unit network water | Frontier Mortar ×2 | 8 RPM / 10 Nm | 6 s |
+| Saw | `Frontier_Iron_Plate` ×1 | `Frontier_Metal_Strip` ×2 | 8 RPM / 8 Nm | 4 s |
+| Drill | `Frontier_Metal_Strip` ×2 | `Frontier_Gear_Blank` ×1 | 8 RPM / 10 Nm | 5 s |
 
 The mixer is not part of the first test because player-facing tank fill/drain interactions are not implemented yet. Its fluid-port recipe integration is automated-test covered, but it is not yet possible to fill the port through a supported player interaction.
 
