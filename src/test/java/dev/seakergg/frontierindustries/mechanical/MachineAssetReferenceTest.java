@@ -219,6 +219,24 @@ class MachineAssetReferenceTest {
 
 
     @Test
+    void conveyorHasNativeSingleSlotInventoryAndOpenInteraction() throws IOException {
+        Path itemPath = RESOURCES.resolve("Server/Item/Items/Machine_Conveyor_Belt.json");
+        JsonObject item = readJson(itemPath);
+        JsonObject components = item.getAsJsonObject("BlockType")
+                .getAsJsonObject("BlockEntity").getAsJsonObject("Components");
+        assertTrue(components.has("FrontierMachineRuntime"));
+        assertTrue(components.has("ItemContainerBlock"));
+        assertFalse(components.has("FrontierMachineProcessing"));
+        JsonObject container = components.getAsJsonObject("ItemContainerBlock");
+        assertEquals(1, container.get("Capacity").getAsInt());
+        assertEquals(1, container.getAsJsonObject("ItemContainer").get("Capacity").getAsInt());
+        assertTrue(container.get("StayOpenWhenEmpty").getAsBoolean());
+        assertEquals("Frontier_OpenMachineContainer",
+                item.getAsJsonObject("BlockType").getAsJsonObject("Interactions")
+                        .get("Primary").getAsString());
+    }
+
+    @Test
     void machineContainerRootInteractionOpensNativeBlockInventory() throws IOException {
         Path interactionPath = RESOURCES.resolve(
                 "Server/Item/RootInteractions/Frontier_OpenMachineContainer.json");
