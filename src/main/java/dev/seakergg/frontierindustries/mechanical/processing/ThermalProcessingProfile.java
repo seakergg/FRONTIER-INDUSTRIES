@@ -2,24 +2,38 @@ package dev.seakergg.frontierindustries.mechanical.processing;
 
 /**
  * Balanced, server-independent rules for thermal fan processing and reusable
- * red-crystal boiler catalysts. Runtime adapters must validate the matching
- * fluid/item assets before enabling a recipe.
+ * red-crystal boiler catalysts. Runtime adapters must validate fluid/item assets
+ * before enabling a mode or accepting a catalyst.
  */
 public final class ThermalProcessingProfile {
     private ThermalProcessingProfile() {
     }
 
     public enum FanMode {
-        FIRE(1.0, 0.0),
-        LAVA(2.0, 0.0),
-        ICE(0.0, 1.0);
+        FIRE("Fluid_Fire_Essence", 1.0, 0.0),
+        LAVA(null, 2.0, 0.0),
+        ICE("Fluid_Ice_Essence", 0.0, 1.0);
 
+        private final String fluidId;
         private final double heatMultiplier;
         private final double coolingMultiplier;
 
-        FanMode(double heatMultiplier, double coolingMultiplier) {
+        FanMode(String fluidId, double heatMultiplier, double coolingMultiplier) {
+            this.fluidId = fluidId;
             this.heatMultiplier = heatMultiplier;
             this.coolingMultiplier = coolingMultiplier;
+        }
+
+        /**
+         * Null means the Hytale 0.9.0 lava fluid identifier is not yet verified.
+         * Never substitute Fire Essence for lava.
+         */
+        public String fluidId() {
+            return fluidId;
+        }
+
+        public boolean hasVerifiedFluidAsset() {
+            return fluidId != null;
         }
 
         public double heatMultiplier() {
@@ -29,6 +43,14 @@ public final class ThermalProcessingProfile {
         public double coolingMultiplier() {
             return coolingMultiplier;
         }
+
+        /** Positive values heat; negative values cool. */
+        public double signedThermalEffect(double baseEffect) {
+            if (!Double.isFinite(baseEffect) || baseEffect < 0.0) {
+                throw new IllegalArgumentException("Base effect must be finite and non-negative.");
+            }
+            return baseEffect * (heatMultiplier - coolingMultiplier);
+        }
     }
 
     /**
@@ -36,14 +58,20 @@ public final class ThermalProcessingProfile {
      * A valid crystal is a permanent catalyst and is never consumed per tick.
      */
     public enum RedCrystalSize {
-        SMALL(1.0),
-        MEDIUM(2.0),
-        LARGE(4.0);
+        SMALL("Frontier_Red_Crystal_Small", 1.0),
+        MEDIUM("Frontier_Red_Crystal_Medium", 2.0),
+        LARGE("Frontier_Red_Crystal_Large", 4.0);
 
+        private final String itemId;
         private final double outputMultiplier;
 
-        RedCrystalSize(double outputMultiplier) {
+        RedCrystalSize(String itemId, double outputMultiplier) {
+            this.itemId = itemId;
             this.outputMultiplier = outputMultiplier;
+        }
+
+        public String itemId() {
+            return itemId;
         }
 
         public double outputMultiplier() {
