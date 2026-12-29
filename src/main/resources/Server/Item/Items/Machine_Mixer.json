@@ -30,6 +30,13 @@
           "OutputRpm": 0,
           "OutputTorqueNm": 0,
           "Overloaded": false
+        },
+        "FrontierMachineProcessing": {
+          "InventoryJson": "{}",
+          "ActiveRecipeId": "",
+          "ProgressSeconds": 0,
+          "CompletedBatches": 0,
+          "Enabled": true
         }
       }
     }
