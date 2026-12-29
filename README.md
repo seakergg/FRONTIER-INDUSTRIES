@@ -183,6 +183,20 @@ The economy takes broad inspiration from player-driven survival-server economies
 
 The economy is a gameplay trading system, not real-money wagering or gambling. Avoid unlimited currency creation and pay-to-win dependencies.
 
+### 4.11 Ore and resource progression
+
+The mod must expand beyond the existing Zinc ore. Planned custom ores are Zinc, Nickel, Cobalt, Aetherium, and Volcanic Iron. Vanilla Iron, Copper, Silver, and Gold should be reused where available rather than duplicated. Ancient Components remain rare ruin/exploration loot, not a normal ore vein.
+
+**Texture rule:** use the vanilla Hytale Silver ore texture as the visual template. Duplicate it for each custom ore and recolor only the ore inclusions with hue-shifted shadows/highlights. Preserve the rock pixels, dimensions, UV layout, pixel boundaries, and texel density. No blur, resize, smoothing, or noise. The repository currently has a Zinc texture but not a verified Silver source texture; therefore the Silver-based recolor pass is explicitly pending until that source is available. Do not claim existing textures already follow this workflow.
+
+Every custom ore needs a mineable stone block, inventory item, unique recolored PNG, gathering/drop rules, localization, biome/depth distribution, and at least one meaningful recipe. See [Ore and resource progression](docs/RESOURCES_AND_ORES.md).
+
+### 4.12 Frontier Workbench
+
+Add a dedicated **Frontier Workbench** as the basic mod-specific crafting station. It is separate from the Mechanical Crafting Grid, which remains an automated production machine. The Workbench has its own model and item, timber/forged-iron/bronze visual identity, and a future server-authoritative recipe UI.
+
+It must support unlocked Frontier Industries recipes, ingredient/output previews, technology/research requirements, and transactional inventory validation. It must not replace or duplicate all vanilla crafting. The model/item asset is being added; interactive UI and recipe execution are not yet implemented. See [Frontier Workbench](docs/WORKBENCH.md).
+
 ## 5. Technology progression
 
 1. **Primitive** — hand-powered tools, basic transport, simple workshops.
@@ -298,6 +312,9 @@ Required features: separated raw-material and finished-goods routes, accessible 
 | Essence machine models | Assets implemented; processing behavior incomplete |
 | Civilian vehicle models and rotor animation tracks | Assets implemented; vehicle runtime and controls incomplete |
 | Persistent waterwheel runtime component | In progress; PR #11 and CI validation required |
+| Frontier Workbench model and item | Added on development branch; interaction and recipes not implemented |
+| Expanded custom ore family | Design defined; item/block definitions and recolored textures pending |
+| Silver-template ore recolor workflow | Defined; verified Silver source texture not yet available |
 | Actual water-flow sampling | Not implemented |
 | Kinetic network integration with Hytale block entities | Not implemented |
 | Item transport and routing | Not implemented |
@@ -321,13 +338,15 @@ Work in this order unless a documented technical dependency requires a change. E
 5. **Implement item logistics:** conveyor, funnel, tunnel, deployer, and robot-arm item transfer with duplication-safe persistence.
 6. **Implement processing recipes:** millstone, crushing wheels, press, saw, mixer/basin, drill, and fan.
 7. **Implement fluids and steam:** pipe, pump, tank, spout, boiler, and steam engine.
-8. **Add machine interaction and animation:** status, configuration, inventory, filters, and moving-part animation.
-9. **Implement Essence production and research:** recipes, unlock requirements, and progression tiers.
-10. **Implement civilian vehicles:** movement, controls, cargo, persistence, and multiplayer synchronization using stable Hytale APIs.
-11. **Implement exploration and structures:** regional resources, ruins, blueprints, and the two factory structure archetypes above.
-12. **Complete settlements and multiplayer permissions:** shared factories, warehouses, ownership, and access rules.
-13. **Expand the economy:** auction house, shops, jobs, leaderboard, taxes, and anti-inflation balancing.
-14. **Balance, optimize, and release:** performance profiling, compatibility checks, server tests, documentation, and release packaging.
+8. **Add the Frontier Workbench:** recipe catalog, dedicated UI, server-side inventory transactions, and progression gates.
+9. **Add custom ore content:** Silver-template recolors, ore blocks/items, biome/depth distribution, drops, and recipes.
+10. **Add machine interaction and animation:** status, configuration, inventory, filters, and moving-part animation.
+11. **Implement Essence production and research:** recipes, unlock requirements, and progression tiers.
+12. **Implement civilian vehicles:** movement, controls, cargo, persistence, and multiplayer synchronization using stable Hytale APIs.
+13. **Implement exploration and structures:** regional resources, ruins, blueprints, and the two factory structure archetypes above.
+14. **Complete settlements and multiplayer permissions:** shared factories, warehouses, ownership, and access rules.
+15. **Expand the economy:** auction house, shops, jobs, leaderboard, taxes, and anti-inflation balancing.
+16. **Balance, optimize, and release:** performance profiling, compatibility checks, server tests, documentation, and release packaging.
 
 Do not skip foundational runtime and persistence work to add more decorative assets.
 
@@ -366,6 +385,8 @@ The packaged plugin JAR is written to build/libs/.
 - [Essence geometry](docs/ESSENCE_GEOMETRY.md)
 - [Vehicle geometry](docs/VEHICLE_GEOMETRY.md)
 - [Machine runtime](docs/MACHINE_RUNTIME.md)
+- [Ore and resource progression](docs/RESOURCES_AND_ORES.md)
+- [Frontier Workbench](docs/WORKBENCH.md)
 
 ## 13. License
 
