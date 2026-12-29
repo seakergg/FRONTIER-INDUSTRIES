@@ -50,5 +50,5 @@ Color is only one part of the material identity. Industrial textures must also u
 - Keep seams and directional grain consistent with the corresponding model face orientation and UV mapping.
 - Do not place high-contrast detail across tile borders. Keep all wear inside its material tile.
 - Use clustered pixels and deliberate shapes rather than random single-pixel noise. Vary cluster size by material: fine grain for metal, broader shapes for wood and stone.
-- Preserve the existing Hytale-native essence/crystal tile and all special-material textures, including their established patterns. Do not reinterpret them as ordinary industrial surfaces.
+- The Frontier Industries blue atlas tile uses subdued diagonal brushed bands and is an industrial accent surface, not a replacement for any Hytale-native crystal or Void Essence asset. Keep all vanilla crystal, Void Essence, and other special-resource textures unchanged.
 - Inventory icons must inherit the same material language as their corresponding block textures; do not add unrelated glow, gradients, or decorative noise.
