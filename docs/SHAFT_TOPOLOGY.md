@@ -29,3 +29,10 @@ Automated tests cover straight runs, disconnected axes, axis-changing couplings,
 The first physical shaft asset pass adds three axis-specific straight shaft blocks (X, Y, Z) and one three-axis coupling hub. Each has an original .blockymodel, a static animation resource, a dedicated item definition, and English localization. The models use the existing industrial atlas and hard-edged forged-metal geometry.
 
 These are currently **placeable visual assets only**. They are not yet registered as persistent shaft block entities, do not store placed orientation in the world, and are not yet discovered by the runtime. The tested KineticShaftTopology and KineticShaftNetworkAdapter remain domain-side foundations until the Hytale block-state/orientation API is integrated and verified.
+
+
+## Persistent shaft block metadata
+
+The shaft X/Y/Z and three-axis coupling item definitions now create block entities carrying the registered `FrontierShaftSegment` ChunkStore component. The component persists kind, nominal axis, transmission ratio, direction inversion, and modeled efficiency. Straight shafts are constrained to 1:1, non-reversing transmission; the coupling is represented as an axis-changing hub with a neutral 1:1 default profile. Component cloning preserves all persisted fields.
+
+This stage registers and attaches the metadata component and validates the item declarations in automated tests. It does **not** yet discover shaft blocks in the live world or feed them into `KineticShaftTopology`. Placement-facing/orientation behavior and end-to-end network discovery remain separate follow-up work; no live-server behavior is claimed.

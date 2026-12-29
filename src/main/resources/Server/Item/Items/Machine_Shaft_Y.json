@@ -18,6 +18,17 @@
     ],
     "CustomModelAnimation": "Blocks/Animations/FrontierIndustries/shaft_y.blockyanim",
     "CustomModelAnimationSpeed": 1,
-    "Flags": {}
+    "Flags": {},
+    "BlockEntity": {
+      "Components": {
+        "FrontierShaftSegment": {
+          "Kind": "shaft",
+          "Axis": "Y",
+          "Ratio": 1,
+          "Reverse": false,
+          "Efficiency": 0.99
+        }
+      }
+    }
   }
 }
