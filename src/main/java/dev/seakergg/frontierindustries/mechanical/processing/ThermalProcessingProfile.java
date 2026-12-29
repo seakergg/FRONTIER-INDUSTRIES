@@ -11,7 +11,7 @@ public final class ThermalProcessingProfile {
 
     public enum FanMode {
         FIRE("Fluid_Fire_Essence", 1.0, 0.0),
-        LAVA(null, 2.0, 0.0),
+        LAVA("Lava_Source", 2.0, 0.0),
         ICE("Fluid_Ice_Essence", 0.0, 1.0);
 
         private final String fluidId;
