@@ -152,8 +152,13 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         return true;
     }
 
-    /** Limits native conveyor transfers to four item moves per second per belt. */
+    /** Backwards-compatible conveyor transfer cadence. */
     public boolean shouldTransferConveyor(float deltaSeconds) {
+        return shouldTransferPoweredLogistics(deltaSeconds);
+    }
+
+    /** Limits powered logistics machines to four native item moves per second. */
+    public boolean shouldTransferPoweredLogistics(float deltaSeconds) {
         if (!enabled || !kineticPowered || overloaded || kineticOverloaded
                 || !Float.isFinite(deltaSeconds) || deltaSeconds <= 0.0f) {
             return false;
