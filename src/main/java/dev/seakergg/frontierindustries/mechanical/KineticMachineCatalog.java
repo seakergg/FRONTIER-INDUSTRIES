@@ -27,7 +27,7 @@ public final class KineticMachineCatalog {
   new MachineProfile("funnel","Machine_Funnel",Module.FOUNDATION,false,64,300,8,0,0,"FunnelGate","0,-8,0","MachineRoot > Frame > FunnelGate"),
   new MachineProfile("tunnel","Machine_Tunnel",Module.FOUNDATION,false,64,300,8,0,0,"TunnelGate","0,0,0","MachineRoot > Frame > TunnelGate"),
   new MachineProfile("crafting_grid","Machine_Crafting_Grid",Module.FOUNDATION,false,64,300,8,0,0,"GridPress","0,6,0","MachineRoot > Frame > GridPress"),
-  new MachineProfile("steam_boiler","Machine_Steam_Boiler",Module.FOUNDATION,true,96,640,0,8,180,"PressureValve","0,14,0","MachineRoot > Frame > PressureValve"),
+  new MachineProfile("steam_boiler","Machine_Steam_Boiler",Module.FOUNDATION,false,64,300,12,0,0,"PressureValve","0,14,0","MachineRoot > Frame > PressureValve"),
   new MachineProfile("steam_engine","Machine_Steam_Engine",Module.FOUNDATION,true,96,640,0,24,280,"PistonRod","-12,0,0","MachineRoot > Frame > PistonRod"),
   new MachineProfile("essence_grinder","Essence_Mechanical_Grinder",Module.ESSENCE,false,64,300,8,0,0,"GrindWheel","0,8,0","MachineRoot > Frame > GrindWheel"),
   new MachineProfile("flame_enchanter","Essence_Flame_Enchanter",Module.ESSENCE,false,64,300,8,0,0,"FlameCore","0,8,0","MachineRoot > Frame > FlameCore"),
