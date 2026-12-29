@@ -752,6 +752,13 @@ class MachineAssetReferenceTest {
 
     @Test
     void everyBoxModelFaceHasValidAtlasUvMetadata() throws IOException {
+        Path atlasPath = COMMON.resolve("BlockTextures/FrontierIndustries/Industrial_Atlas.png");
+        BufferedImage atlas = ImageIO.read(atlasPath.toFile());
+        assertNotNull(atlas, "The industrial atlas must be a readable PNG");
+        int atlasWidth = atlas.getWidth();
+        int atlasHeight = atlas.getHeight();
+        assertTrue(atlasWidth > 0 && atlasHeight > 0, "The industrial atlas must have positive dimensions");
+
         Path modelsDirectory = COMMON.resolve("Blocks/FrontierIndustries");
         try (Stream<Path> paths = Files.walk(modelsDirectory)) {
             List<Path> models = paths.filter(Files::isRegularFile)
@@ -761,12 +768,13 @@ class MachineAssetReferenceTest {
             assertFalse(models.isEmpty(), "Machine BlockyModels must be present");
             for (Path modelPath : models) {
                 JsonObject model = readJson(modelPath);
-                assertBoxTextureLayouts(model.getAsJsonArray("nodes"), modelPath);
+                assertBoxTextureLayouts(model.getAsJsonArray("nodes"), modelPath, atlasWidth, atlasHeight);
             }
         }
     }
 
-    private static void assertBoxTextureLayouts(JsonArray nodes, Path modelPath) {
+    private static void assertBoxTextureLayouts(
+            JsonArray nodes, Path modelPath, int atlasWidth, int atlasHeight) {
         assertNotNull(nodes, modelPath + " must declare model nodes");
         for (JsonElement element : nodes) {
             JsonObject node = element.getAsJsonObject();
@@ -777,26 +785,39 @@ class MachineAssetReferenceTest {
                     assertNotNull(layout, modelPath + " / " + node.get("name").getAsString()
                             + " must define custom face UV metadata");
                     for (String face : List.of("top", "bottom", "front", "back", "left", "right")) {
-                        assertTrue(layout.has(face), modelPath + " / " + node.get("name").getAsString()
-                                + " is missing the " + face + " UV face");
+                        String context = modelPath + " / " + node.get("name").getAsString() + " / " + face;
+                        assertTrue(layout.has(face), context + " is missing its UV face");
                         JsonObject faceLayout = layout.getAsJsonObject(face);
                         JsonObject offset = faceLayout.getAsJsonObject("offset");
-                        assertNotNull(offset, modelPath + " / " + node.get("name").getAsString()
-                                + " / " + face + " is missing its atlas offset");
+                        assertNotNull(offset, context + " is missing its atlas offset");
                         double x = offset.get("x").getAsDouble();
                         double y = offset.get("y").getAsDouble();
                         assertTrue(Double.isFinite(x) && Double.isFinite(y) && x >= 0.0 && y >= 0.0,
-                                modelPath + " / " + node.get("name").getAsString()
-                                        + " / " + face + " has an invalid atlas offset");
+                                context + " has an invalid atlas offset");
+                        assertTrue(x < atlasWidth && y < atlasHeight,
+                                context + " starts outside the industrial texture atlas");
+                        assertEquals(0.0, x % 128.0, 0.000001,
+                                context + " must start on a 128-pixel atlas tile boundary");
+                        assertEquals(0.0, y % 128.0, 0.000001,
+                                context + " must start on a 128-pixel atlas tile boundary");
+                        assertTrue(x + 128.0 <= atlasWidth && y + 128.0 <= atlasHeight,
+                                context + " references a tile that extends beyond the atlas bounds");
+
+                        JsonObject mirror = faceLayout.getAsJsonObject("mirror");
+                        assertNotNull(mirror, context + " must declare UV mirror flags");
+                        assertTrue(mirror.has("x") && mirror.get("x").isJsonPrimitive()
+                                        && mirror.get("x").getAsJsonPrimitive().isBoolean(),
+                                context + " must declare a boolean horizontal mirror flag");
+                        assertTrue(mirror.has("y") && mirror.get("y").isJsonPrimitive()
+                                        && mirror.get("y").getAsJsonPrimitive().isBoolean(),
+                                context + " must declare a boolean vertical mirror flag");
                         double angle = faceLayout.get("angle").getAsDouble();
-                        assertTrue(Double.isFinite(angle),
-                                modelPath + " / " + node.get("name").getAsString()
-                                        + " / " + face + " has a non-finite UV rotation");
+                        assertTrue(Double.isFinite(angle), context + " has a non-finite UV rotation");
                     }
                 }
             }
             if (node.has("children")) {
-                assertBoxTextureLayouts(node.getAsJsonArray("children"), modelPath);
+                assertBoxTextureLayouts(node.getAsJsonArray("children"), modelPath, atlasWidth, atlasHeight);
             }
         }
     }
