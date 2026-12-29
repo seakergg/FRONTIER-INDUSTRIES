@@ -179,6 +179,34 @@ class MachineAssetReferenceTest {
     }
 
     @Test
+    void recipeMachinesDeclarePersistentProcessingState() throws IOException {
+        Map<String, String> recipeMachines = Map.of(
+                "Machine_Crushing_Wheels.json", "crushing_wheels",
+                "Machine_Millstone.json", "millstone",
+                "Machine_Mechanical_Presser.json", "mechanical_presser",
+                "Machine_Mixer.json", "mixer"
+        );
+        Path itemsDirectory = RESOURCES.resolve("Server/Item/Items");
+        for (Map.Entry<String, String> entry : recipeMachines.entrySet()) {
+            Path itemPath = itemsDirectory.resolve(entry.getKey());
+            JsonObject item = readJson(itemPath);
+            JsonObject components = item.getAsJsonObject("BlockType")
+                    .getAsJsonObject("BlockEntity").getAsJsonObject("Components");
+            assertTrue(components.has("FrontierMachineRuntime"), entry.getKey() + " needs machine runtime");
+            assertTrue(components.has("FrontierMachineProcessing"),
+                    entry.getKey() + " needs persisted processing state");
+            JsonObject processing = components.getAsJsonObject("FrontierMachineProcessing");
+            assertEquals("{}", requiredString(processing, "InventoryJson", itemPath));
+            assertEquals("", requiredString(processing, "ActiveRecipeId", itemPath));
+            assertEquals(0.0, processing.get("ProgressSeconds").getAsDouble(), 0.0001);
+            assertEquals(0L, processing.get("CompletedBatches").getAsLong());
+            assertTrue(processing.get("Enabled").getAsBoolean());
+        }
+        assertEquals(4, recipeMachines.size());
+    }
+
+
+    @Test
     void everyVehicleProfileResolvesItsModelAndAnimation() throws IOException {
         Path directory = RESOURCES.resolve("Server/Entity/VehicleProfiles");
         List<Path> profiles;
