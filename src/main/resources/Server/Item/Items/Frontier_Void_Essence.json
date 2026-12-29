@@ -1,9 +1,0 @@
-{
-  "TranslationProperties": {
-    "Name": "server.items.Frontier_Void_Essence.name",
-    "Description": "server.items.Frontier_Void_Essence.description"
-  },
-  "Icon": "Icons/ItemsGenerated/Essence_Machine.png",
-  "MaxStack": 99,
-  "ItemSoundSetId": "ISS_Blocks_Stone"
-}
