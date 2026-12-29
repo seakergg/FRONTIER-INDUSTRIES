@@ -56,7 +56,7 @@ Recipes are declared in the corresponding item assets using Hytale's `Recipe` / 
 | Steam Engine | 4 Iron Plates, 2 Gears, 1 Shaft X, 2 Metal Strips, 1 Steam Boiler | 10 s |
 | Chunk Loader | 4 Iron Plates, 4 Gears, 2 Shaft X, 4 Metal Strips | 12 s |
 
-All 16 machine/component recipes require the `Frontier_Workbench` crafting bench and `Frontier` category.
+All 29 machine/component recipes require the `Frontier_Workbench` crafting bench and `Frontier` category.
 
 ## Starter progression
 
