@@ -21,7 +21,7 @@
       },
       "children": [
         {
-          "id": "1",
+          "id": "2",
           "name": "BaseFoot",
           "position": {
             "x": 0,
@@ -129,7 +129,7 @@
           "children": []
         },
         {
-          "id": "2",
+          "id": "3",
           "name": "BedPlate",
           "position": {
             "x": 0,
@@ -237,7 +237,7 @@
           "children": []
         },
         {
-          "id": "3",
+          "id": "4",
           "name": "LeftColumn",
           "position": {
             "x": -12,
@@ -345,7 +345,7 @@
           "children": []
         },
         {
-          "id": "4",
+          "id": "5",
           "name": "RightColumn",
           "position": {
             "x": 12,
@@ -453,7 +453,7 @@
           "children": []
         },
         {
-          "id": "5",
+          "id": "6",
           "name": "TopCrossbar",
           "position": {
             "x": 0,
@@ -561,7 +561,7 @@
           "children": []
         },
         {
-          "id": "6",
+          "id": "7",
           "name": "PressDie",
           "position": {
             "x": 0,
@@ -669,7 +669,7 @@
           "children": []
         },
         {
-          "id": "10",
+          "id": "8",
           "name": "Flywheel",
           "position": {
             "x": -16,
@@ -687,7 +687,7 @@
           },
           "children": [
             {
-              "id": "7",
+              "id": "9",
               "name": "FlywheelDisc",
               "position": {
                 "x": 0,
@@ -795,7 +795,7 @@
               "children": []
             },
             {
-              "id": "8",
+              "id": "10",
               "name": "FlywheelHub",
               "position": {
                 "x": 0,
@@ -903,7 +903,7 @@
               "children": []
             },
             {
-              "id": "9",
+              "id": "11",
               "name": "CrankPin",
               "position": {
                 "x": 0,
@@ -1013,7 +1013,7 @@
           ]
         },
         {
-          "id": "13",
+          "id": "12",
           "name": "PressRam",
           "position": {
             "x": 0,
@@ -1031,7 +1031,7 @@
           },
           "children": [
             {
-              "id": "11",
+              "id": "13",
               "name": "RamStem",
               "position": {
                 "x": 0,
@@ -1139,7 +1139,7 @@
               "children": []
             },
             {
-              "id": "12",
+              "id": "14",
               "name": "RamHead",
               "position": {
                 "x": 0,
