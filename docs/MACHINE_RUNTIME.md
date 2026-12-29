@@ -95,3 +95,21 @@ The machine tick now passes the registered shaft component type into the kinetic
 - The runtime checks that the block supports animation, does not force chunk loads, retries unavailable writes, and bounds its per-world cache.
 
 The current implementation controls playback speed only. It does not yet reverse visual direction, synchronize standalone shafts or vehicles, or trigger passive gates and fluid visuals from individual transfer events.
+
+
+## Manual hand-crank input
+
+The hand crank is now a player-driven generator rather than an environmental generator.
+
+- Its block exposes a dedicated primary interaction.
+- The `UseBlockEvent.Post` event handler resolves the target block's registered `FrontierMachineRuntime` component from the already-loaded chunk section.
+- A successful interaction adds a 0.45-second manual-drive pulse. Repeated interactions extend the pulse up to a 1.5-second cap.
+- The hand crank produces its catalog-rated 12 RPM and 48 Nm only while that transient input remains active.
+- Disabling the machine clears the pulse immediately.
+- The pulse timer is transient and is not persisted across restarts.
+
+The event system is attached to the player entity store; block component access remains in the target world's chunk store. The handler never loads an unloaded section.
+
+## Windmill input boundary
+
+The windmill shaft is still not an active generator. The public weather API exposes weather state and visual weather assets, but the verified API surface used here does not provide a wind-speed or wind-direction measurement suitable for a physically grounded rotor input. It remains at zero output until a supported wind/environment measurement is identified. No constant or fabricated wind power is applied.
