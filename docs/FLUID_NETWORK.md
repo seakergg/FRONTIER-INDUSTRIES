@@ -88,7 +88,7 @@ The reusable `Frontier_Fluid_Canister` item now transfers fluid to and from tank
 - The active hotbar stack is updated with a native item-container transaction. Storage changes are committed only after the inventory update succeeds; unexpected transfer mismatches roll the item stack back.
 - The interaction reads only already-loaded target block storage and does not force chunk loads.
 
-The current interaction exposes transfer behavior, not a dedicated fluid-level screen. The canister's fill amount is stored as metadata; a polished visible fill indicator remains separate presentation work.
+The current interaction exposes transfer behavior, not a dedicated fluid-level screen. Tank storage now drives a moving sight-glass marker, and the industrial basin drives a liquid-surface height marker. These are world-model visuals; a polished numeric HUD remains separate presentation work.
 
 
 The canister now has a dedicated original prop model with a forged-metal body, bronze cap/handle details, a turquoise sight-glass panel, and a small stamped label plate. It uses the shared six-material industrial atlas; the item now also has a dedicated transparent 32×32 pixel-art icon with sharp pixel edges.
