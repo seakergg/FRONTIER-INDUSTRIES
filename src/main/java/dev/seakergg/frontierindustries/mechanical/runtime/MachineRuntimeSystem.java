@@ -121,7 +121,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
             ItemContainerBlock itemContainerBlock,
             FluidStorageComponent fluidStorage,
             float deltaSeconds) {
-        if (processing.getActiveRecipeId() == null && processing.getReservedFluidAmount() > 0.0) {
+        if (processing.getActiveRecipeId() == null) {
             processing.clearFluidReservation();
         }
 
