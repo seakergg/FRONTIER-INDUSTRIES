@@ -94,6 +94,51 @@ public final class FluidStorageComponent implements Component<ChunkStore>, Fluid
                 && expectedFluidId.equals(fluidId) && volume + 1.0e-9 >= amount;
     }
 
+    /**
+     * Adds a compatible fluid amount and returns the volume accepted.
+     * Mixing different fluid IDs is rejected; overfilling is clamped to capacity.
+     */
+    public double fill(String incomingFluidId, double amount) {
+        if (!enabled || !isValid() || incomingFluidId == null || incomingFluidId.isBlank()
+                || !Double.isFinite(amount) || amount <= 0.0) {
+            return 0.0;
+        }
+        if (volume > 1.0e-9 && !incomingFluidId.equals(fluidId)) {
+            return 0.0;
+        }
+
+        double accepted = Math.min(amount, Math.max(0.0, capacity - volume));
+        if (accepted <= 1.0e-9) {
+            return 0.0;
+        }
+        if (volume <= 1.0e-9) {
+            fluidId = incomingFluidId;
+            volume = 0.0;
+        }
+        volume = Math.min(capacity, volume + accepted);
+        return accepted;
+    }
+
+    /**
+     * Removes fluid from this port and returns the actual drained volume.
+     * Empty storage clears its fluid ID so it can accept a different fluid later.
+     */
+    public double drain(double amount) {
+        if (!enabled || !isValid() || !Double.isFinite(amount) || amount <= 0.0) {
+            return 0.0;
+        }
+        double drained = Math.min(amount, volume);
+        if (drained <= 1.0e-9) {
+            return 0.0;
+        }
+        volume = Math.max(0.0, volume - drained);
+        if (volume <= 1.0e-9) {
+            volume = 0.0;
+            fluidId = "";
+        }
+        return drained;
+    }
+
     /** Consumes a reserved recipe amount without changing the configured node capacity. */
     @Override
     public boolean consume(String expectedFluidId, double amount) {
