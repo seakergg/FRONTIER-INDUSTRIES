@@ -32,14 +32,14 @@ class WaystoneAssetTest {
             inputs.addProperty(key, input.get("Quantity").getAsInt());
         });
         assertEquals(20, inputs.get("Rock").getAsInt());
-        assertEquals(5, inputs.get("Frontier_Void_Essence").getAsInt());
+        assertEquals(5, inputs.get("Ingredient_Void_Essence").getAsInt());
         assertEquals(1, inputs.get("Ingredient_Bar_Iron").getAsInt());
 
         JsonObject requirement = recipe.getAsJsonArray("BenchRequirement")
                 .get(0).getAsJsonObject();
         assertEquals("Frontier_Workbench", requirement.get("Id").getAsString());
         assertEquals("Frontier", requirement.getAsJsonArray("Categories").get(0).getAsString());
-        assertTrue(Files.isRegularFile(ITEMS.resolve("Frontier_Void_Essence.json")));
+        assertFalse(Files.exists(ITEMS.resolve("Frontier_Void_Essence.json")));
     }
 
     private static JsonObject read(Path path) throws IOException {
