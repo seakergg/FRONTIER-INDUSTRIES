@@ -21,11 +21,10 @@ The repository currently has a Zinc ore texture, but does not yet contain a veri
 |---|---|---|---|
 | Zinc | Mechanical | Brass-like alloys, machine fittings, corrosion-control recipes | Existing mod ore; refine texture to match the Silver-template workflow |
 | Nickel | Industrial | Durable alloy components, machine bearings, fluid fittings | Cool pale metal inclusions |
-| Cobalt | Advanced | High-performance mechanical components and advanced tool parts | Deep blue inclusions |
 | Aetherium | Ancient Tech | Essence conductors, advanced machine cores, research components | Turquoise/teal inclusions with restrained glow accents |
 | Volcanic Iron | Industrial / regional | Heat-resistant parts, boiler and forge upgrades | Dark iron with ember-orange inclusions |
 
-Vanilla ores such as Iron, Copper, Silver, and Gold should be reused as base-game resources where available instead of duplicated under new mod IDs. Confirm the exact installed Hytale asset IDs before wiring recipes.
+Vanilla ores Iron, Copper, Silver, Gold, and Cobalt must be reused as base-game resources instead of duplicated under new mod IDs. Cobalt is the vanilla `Ore_Cobalt` asset and is removed from the custom ore list. Confirm IDs against the installed Hytale 0.9.0 Assets.zip before wiring recipes. The current item-by-item decision log is in [Item asset audit](ITEM_ASSET_AUDIT.md).
 
 ## Ore content requirements
 
