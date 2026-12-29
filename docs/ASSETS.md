@@ -30,3 +30,25 @@ Do not recolor Hytale-native special materials, crystals, Void Essence, or other
 - Use nearest-neighbour pixel edges; never blur, smooth, or resample pixel-art textures.
 - Apply hue-shifted shadows and highlights within each family. Avoid pure black outlines and flat single-color fills.
 - Hytale-native crystals and special resources are exempt from the industrial color restriction and must retain their vanilla visual language.
+
+## Surface-pattern language
+
+Color is only one part of the material identity. Industrial textures must also use distinct, readable pixel patterns. Do not solve material variety by recoloring one repeated noise pattern.
+
+### Required pattern treatments
+
+- **Forged iron and steel:** broad dark plates, deliberate panel breaks, occasional rivet pairs, short directional grind marks, and sparse edge wear. Keep scratches aligned to the plate surface; avoid uniform diagonal noise.
+- **Aged bronze:** cast-metal mottling in large, low-contrast patches, darker oxidation gathered in seams and recesses, narrow polished edges, and occasional hammered facets. Do not use turquoise patina as a default.
+- **Warm copper:** visible rolled or hammered bands, alternating broad warm mid-tone regions, small dark oxidation spots, and bright wear only on exposed corners. The pattern must not resemble bronze by simply changing its hue.
+- **Natural oak:** long, irregular grain lines following the plank direction, a few darker knots, end-grain marks at cut faces, and clear plank seams. Avoid evenly spaced barcode-like stripes.
+- **Stone and mortar:** irregular block faces, sparse mineral flecks, chipped corners, shallow cracks, and varied aggregate sizes. Avoid a regular brick grid unless the model is explicitly brickwork.
+- **Canvas and leather:** woven crosshatch for canvas; broad folded creases, stitched borders, and restrained scuffing for leather. Keep these two surface patterns visually distinct.
+
+### Atlas and model consistency
+
+- Give each 128×128 atlas tile a clear primary pattern and a restrained secondary detail. The pattern must remain readable at the in-game block scale.
+- Keep seams and directional grain consistent with the corresponding model face orientation and UV mapping.
+- Do not place high-contrast detail across tile borders. Keep all wear inside its material tile.
+- Use clustered pixels and deliberate shapes rather than random single-pixel noise. Vary cluster size by material: fine grain for metal, broader shapes for wood and stone.
+- Preserve the existing Hytale-native essence/crystal tile and all special-material textures, including their established patterns. Do not reinterpret them as ordinary industrial surfaces.
+- Inventory icons must inherit the same material language as their corresponding block textures; do not add unrelated glow, gradients, or decorative noise.
