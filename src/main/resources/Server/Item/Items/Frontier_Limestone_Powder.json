@@ -1,0 +1,8 @@
+{
+  "Parent": "Rubble_Lime",
+  "TranslationProperties": {
+    "Name": "server.items.Frontier_Limestone_Powder.name",
+    "Description": "server.items.Frontier_Limestone_Powder.description"
+  },
+  "MaxStack": 64
+}

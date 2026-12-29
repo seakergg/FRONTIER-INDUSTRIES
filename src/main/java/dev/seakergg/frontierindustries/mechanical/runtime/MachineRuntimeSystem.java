@@ -6,6 +6,7 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
+import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.hypixel.hytale.server.core.modules.block.BlockModule;
 import com.hypixel.hytale.server.core.modules.block.components.ItemContainerBlock;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
@@ -110,7 +111,11 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
         MachineProcessingEngine.MachineState state =
                 new MachineProcessingEngine.MachineState(
                         processing.snapshot(machine.getMachineId(), inventory),
-                        inventoryContainer.getCapacity(), 64);
+                        inventoryContainer.getCapacity(),
+                        itemId -> {
+                            Item item = Item.getAssetMap().getAsset(itemId);
+                            return item == null ? 1 : Math.max(1, item.getMaxStack());
+                        });
 
         var recipes = MachineRecipeCatalog.forMachine(machine.getMachineId());
         if (recipes.isEmpty()) return;
@@ -119,14 +124,14 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
         String activeRecipeId = state.activeRecipeId();
         if (activeRecipeId != null) {
             for (MachineProcessingEngine.Recipe recipe : recipes) {
-                if (recipe.id().equals(activeRecipeId)) {
+                if (MachineRecipeCatalog.isAvailable(recipe) && recipe.id().equals(activeRecipeId)) {
                     selected = recipe;
                     break;
                 }
             }
         } else {
             for (MachineProcessingEngine.Recipe recipe : recipes) {
-                if (state.hasInputs(recipe)) {
+                if (MachineRecipeCatalog.isAvailable(recipe) && state.hasInputs(recipe)) {
                     selected = recipe;
                     break;
                 }
