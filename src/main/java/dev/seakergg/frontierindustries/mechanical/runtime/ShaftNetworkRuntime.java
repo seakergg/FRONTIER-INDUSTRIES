@@ -81,6 +81,7 @@ final class ShaftNetworkRuntime {
                     machines.put(neighbour.position(), endpoint);
                     ports.computeIfAbsent(neighbour.position(), ignored -> new HashSet<>())
                             .add(axisOf(neighbour.dx(), neighbour.dy(), neighbour.dz()));
+                    pending.add(neighbour.position());
                 } else if (neighbourHolder.getComponent(shaftType) != null) {
                     pending.add(neighbour.position());
                 }
