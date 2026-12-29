@@ -20,6 +20,7 @@ import com.hypixel.hytale.server.core.inventory.transaction.ItemStackSlotTransac
 import com.hypixel.hytale.server.core.universe.world.accessor.SectionReader;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.ChunkSection;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.FluidSection;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import org.joml.Vector3i;
 
@@ -109,10 +110,11 @@ public final class FluidCanisterUseSystem extends EntityEventSystem<EntityStore,
             return;
         }
 
-        collectWorldFluidSource(reader, target, hotbar, activeSlot, held, fluidId, canisterVolume);
+        collectWorldFluidSource(worldStore, reader, target, hotbar, activeSlot, held, fluidId, canisterVolume);
     }
 
     private static void collectWorldFluidSource(
+            Store<ChunkStore> worldStore,
             SectionReader reader,
             Vector3i target,
             InventoryComponent.Hotbar hotbar,
@@ -160,7 +162,7 @@ public final class FluidCanisterUseSystem extends EntityEventSystem<EntityStore,
         int localY = Math.floorMod(target.y, ChunkUtil.SIZE);
         int localZ = Math.floorMod(target.z, ChunkUtil.SIZE);
         int fluidIndex = ChunkUtil.indexBlock(localX, localY, localZ);
-        if (fluidSection.getFluidId(fluidIndex) != waterFluidId
+        if (fluidSection.getFluidId(fluidIndex) != sourceFluidId
                 || Byte.toUnsignedInt(fluidSection.getFluidLevel(fluidIndex)) != worldFluidLevel) {
             return;
         }
