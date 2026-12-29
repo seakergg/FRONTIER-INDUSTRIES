@@ -91,8 +91,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
         if (!enabled) {
-            outputRpm = 0.0;
-            outputTorqueNm = 0.0;
+            stopOutput();
             overloaded = false;
         }
     }
@@ -108,12 +107,14 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         }
         if (!enabled || sourceStrength <= 0.0) {
             stopOutput();
+            overloaded = false;
             return;
         }
 
         KineticMachineCatalog.MachineProfile profile = PROFILES.get(machineId);
         if (profile == null || !profile.generator()) {
             stopOutput();
+            overloaded = false;
             return;
         }
 
@@ -130,7 +131,6 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     private void stopOutput() {
         outputRpm = 0.0;
         outputTorqueNm = 0.0;
-        overloaded = false;
     }
 
     public String getMachineId() { return machineId; }
