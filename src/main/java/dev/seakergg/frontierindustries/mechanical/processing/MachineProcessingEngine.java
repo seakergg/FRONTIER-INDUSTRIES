@@ -31,6 +31,16 @@ public final class MachineProcessingEngine {
 
         if (machine.activeRecipeId == null) {
             if (!machine.inventory.contains(recipe.inputs())) return result(machine, Status.MISSING_INPUT);
+            if (!machine.inventory.canFit(recipe.outputs())) return result(machine, Status.OUTPUT_BLOCKED);
+            if (recipe.fluidInputId() != null) {
+                if (fluidReservoir == null
+                        || !fluidReservoir.hasFluid(recipe.fluidInputId(), recipe.fluidInputAmount())) {
+                    return result(machine, Status.MISSING_FLUID);
+                }
+                if (!fluidReservoir.consume(recipe.fluidInputId(), recipe.fluidInputAmount())) {
+                    return result(machine, Status.MISSING_FLUID);
+                }
+            }
             machine.inventory.remove(recipe.inputs());
             machine.activeRecipeId = recipe.id();
             machine.progressSeconds = 0.0;
