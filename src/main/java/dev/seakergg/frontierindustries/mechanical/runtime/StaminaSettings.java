@@ -14,10 +14,10 @@ import java.nio.file.AtomicMoveNotSupportedException;
 /** Server-editable stamina costs shared by manual machinery and the jetpack adapter. */
 public final class StaminaSettings {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private double manualCrankCost = 8.0;
-    private double jetpackActivationCost = 12.0;
-    private double jetpackDrainPerSecond = 10.0;
-    private double jetpackMinimumStartStamina = 15.0;
+    private double manualCrankCost = 1.0;
+    private double jetpackActivationCost = 1.0;
+    private double jetpackDrainPerSecond = 2.0;
+    private double jetpackMinimumStartStamina = 3.0;
 
     public static StaminaSettings defaults() {
         return new StaminaSettings();
