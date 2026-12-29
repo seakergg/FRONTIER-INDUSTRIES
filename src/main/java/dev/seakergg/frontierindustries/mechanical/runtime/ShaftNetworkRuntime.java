@@ -5,6 +5,7 @@ import com.hypixel.hytale.component.Holder;
 import com.hypixel.hytale.server.core.universe.world.accessor.SectionReader;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import dev.seakergg.frontierindustries.mechanical.KineticShaftTopology;
+import dev.seakergg.frontierindustries.mechanical.KineticMachineCatalog;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -24,6 +25,9 @@ import java.util.Set;
  */
 final class ShaftNetworkRuntime {
     private static final int MAX_DISCOVERED_BLOCKS = 256;
+    private static final Set<String> MACHINE_IDS = KineticMachineCatalog.MACHINES.stream()
+            .map(KineticMachineCatalog.MachineProfile::id)
+            .collect(java.util.stream.Collectors.toUnmodifiableSet());
     private static final int[][] DIRECTIONS = {
             {1, 0, 0}, {-1, 0, 0}, {0, 1, 0},
             {0, -1, 0}, {0, 0, 1}, {0, 0, -1}
@@ -57,7 +61,7 @@ final class ShaftNetworkRuntime {
             MachineRuntimeComponent machine = holder.getComponent(machineType);
             ShaftSegmentComponent segment = holder.getComponent(shaftType);
 
-            if (machine != null) {
+            if (machine != null && MACHINE_IDS.contains(machine.getMachineId())) {
                 machines.put(position, machine);
                 // One stable port per machine until machine-side port metadata exists.
                 List<Neighbour> shaftNeighbours = neighbours(position).stream()
@@ -91,7 +95,7 @@ final class ShaftNetworkRuntime {
                     continue;
                 }
                 MachineRuntimeComponent endpoint = neighbourHolder.getComponent(machineType);
-                if (endpoint != null) {
+                if (endpoint != null && MACHINE_IDS.contains(endpoint.getMachineId())) {
                     machines.put(neighbour.position(), endpoint);
                     ports.putIfAbsent(neighbour.position(),
                             axisOf(neighbour.dx(), neighbour.dy(), neighbour.dz()));
