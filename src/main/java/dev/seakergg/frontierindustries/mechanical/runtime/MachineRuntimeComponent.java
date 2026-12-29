@@ -121,6 +121,22 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     }
 
     /**
+     * Adds a short manual-drive pulse. Repeated interactions extend the crank run,
+     * but the timer is bounded so one interaction cannot create permanent power.
+     */
+    public boolean pulseManualInput() {
+        if (!enabled || !"hand_crank".equals(machineId)) {
+            return false;
+        }
+        manualInputRemainingSeconds = Math.min(1.5f, manualInputRemainingSeconds + 0.45f);
+        return true;
+    }
+
+    public float getManualInputRemainingSeconds() {
+        return manualInputRemainingSeconds;
+    }
+
+    /**
      * Limits world reads to four samples per second per machine.
      * The accumulator is transient; it is not part of the persisted machine state.
      */
