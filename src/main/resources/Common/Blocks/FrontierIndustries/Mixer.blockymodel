@@ -21,7 +21,7 @@
       },
       "children": [
         {
-          "id": "1",
+          "id": "2",
           "name": "VatBottom",
           "position": {
             "x": 0,
@@ -129,7 +129,7 @@
           "children": []
         },
         {
-          "id": "2",
+          "id": "3",
           "name": "VatWallL",
           "position": {
             "x": -12,
@@ -237,7 +237,7 @@
           "children": []
         },
         {
-          "id": "3",
+          "id": "4",
           "name": "VatWallR",
           "position": {
             "x": 12,
@@ -345,7 +345,7 @@
           "children": []
         },
         {
-          "id": "4",
+          "id": "5",
           "name": "VatWallFront",
           "position": {
             "x": 0,
@@ -453,7 +453,7 @@
           "children": []
         },
         {
-          "id": "5",
+          "id": "6",
           "name": "VatWallBack",
           "position": {
             "x": 0,
@@ -561,7 +561,7 @@
           "children": []
         },
         {
-          "id": "6",
+          "id": "7",
           "name": "Rim",
           "position": {
             "x": 0,
@@ -669,7 +669,7 @@
           "children": []
         },
         {
-          "id": "10",
+          "id": "8",
           "name": "MixerShaft",
           "position": {
             "x": 0,
@@ -687,7 +687,7 @@
           },
           "children": [
             {
-              "id": "7",
+              "id": "9",
               "name": "MixerShaft",
               "position": {
                 "x": 0,
@@ -795,7 +795,7 @@
               "children": []
             },
             {
-              "id": "8",
+              "id": "10",
               "name": "PaddleA",
               "position": {
                 "x": 0,
@@ -903,7 +903,7 @@
               "children": []
             },
             {
-              "id": "9",
+              "id": "11",
               "name": "PaddleB",
               "position": {
                 "x": 0,
