@@ -18,7 +18,8 @@ resource or function, and keep mod-owned IDs only for genuinely new content.
 | `Ingredient_Bar_Iron` | Iron input for plate processing | Reuse as recipe input and item parent |
 | `Rubble_Lime` | Limestone processing base | Reuse as parent/input where appropriate |
 | `Fluid_Water` | Fluid processing input | Reuse vanilla water |
-| `Fluid_Lava` → `Lava_Source` | Encased Fan lava environment input | The vanilla placeable item is `Fluid_Lava`; its interaction places the world source `Lava_Source`. Runtime fluid lookup must use the world-fluid key, not the item ID |
+| `Fluid_Water` → `Water_Source` | Water canister, pump, and spout | The vanilla placeable item is `Fluid_Water`; its interaction places the world source `Water_Source`. Runtime fluid lookup uses the world-fluid key, while storage metadata uses the item ID |
+| `Fluid_Lava` → `Lava_Source` | Lava canister and spout | The vanilla placeable item is `Fluid_Lava`; its interaction places the world source `Lava_Source`. Runtime fluid lookup uses the world-fluid key, while storage metadata uses the item ID |
 
 The three red crystal sizes and Cobalt are not mod-owned assets. Do not add
 JSON definitions, custom textures, custom recipes, or replacement IDs for
