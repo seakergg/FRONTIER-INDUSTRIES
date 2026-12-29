@@ -31,14 +31,18 @@
           "OutputTorqueNm": 0,
           "Overloaded": false
         },
-        "FrontierMachineProcessing": {
-          "InventoryJson": "{}",
-          "ActiveRecipeId": "",
-          "ProgressSeconds": 0,
-          "CompletedBatches": 0,
-          "Enabled": true
+        "ItemContainerBlock": {
+          "ItemContainer": {
+            "Id": "Simple",
+            "Capacity": 1
+          },
+          "Capacity": 1,
+          "StayOpenWhenEmpty": true
         }
       }
+    },
+    "Interactions": {
+      "Primary": "Frontier_OpenMachineContainer"
     }
   }
 }
