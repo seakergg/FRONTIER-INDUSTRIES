@@ -197,9 +197,9 @@ Every custom ore needs a mineable stone block, inventory item, unique recolored 
 
 ### 4.12 Frontier Workbench
 
-Add a dedicated **Frontier Workbench** as the basic mod-specific crafting station. It is separate from the Mechanical Crafting Grid, which remains an automated production machine. The Workbench has its own model and item, timber/forged-iron/bronze visual identity, and a future server-authoritative recipe UI.
+Add a dedicated **Frontier Workbench** as the basic mod-specific crafting station. It is separate from the Mechanical Crafting Grid, which remains an automated production machine. The Workbench has its own model and item, timber/forged-iron/bronze visual identity, and uses Hytale's native CraftingBench and SimpleCrafting systems.
 
-It must support unlocked Frontier Industries recipes, ingredient/output previews, technology/research requirements, and transactional inventory validation. It must not replace or duplicate all vanilla crafting. The model/item asset is being added; interactive UI and recipe execution are not yet implemented. See [Frontier Workbench](docs/WORKBENCH.md).
+The native bench definition, open interaction, station recipe, and 16 machine/component recipes are implemented as item assets. Starter Hand Crank and Waterwheel recipes use vanilla gathering resources and Iron Bars so the first power source does not depend on an already-powered production chain. Research gates, a custom UI, recipe balance validation, and live server verification remain pending. See [Frontier Workbench](docs/WORKBENCH.md).
 
 ## 5. Technology progression
 
@@ -316,7 +316,7 @@ Required features: separated raw-material and finished-goods routes, accessible 
 | Essence machine models | Assets implemented; processing behavior incomplete |
 | Civilian vehicle models and rotor animation tracks | Assets implemented; vehicle runtime and controls incomplete |
 | Persistent machine runtime components | Attached to all 24 Foundation and 6 Essence machine blocks; CI verification pending for this branch |
-| Frontier Workbench | Native CraftingBench, SimpleCrafting interaction, craftable station recipe, and four initial mechanical recipes implemented; research gates and live-server verification pending |
+| Frontier Workbench | Native CraftingBench, SimpleCrafting interaction, craftable station recipe, and 16 machine/component recipes implemented; research gates and live-server verification pending |
 | Expanded custom ore family | Design defined; item/block definitions and recolored textures pending |
 | Silver-template ore recolor workflow | Defined; verified Silver source texture not yet available |
 | Waterwheel fluid sampling | Implemented as a conservative opposing-fluid-level gradient estimate; live-world calibration pending |
@@ -343,7 +343,7 @@ Work in this order unless a documented technical dependency requires a change. E
 5. **Implement item logistics:** conveyor, funnel, tunnel, deployer, and robot-arm item transfer with duplication-safe persistence.
 6. **Implement processing recipes:** millstone, crushing wheels, press, saw, mixer/basin, drill, and fan.
 7. **Complete fluids and steam:** verify 2×2 infinite `Water_Source`/`Lava_Source` behavior on a live server, then connect boiler and steam-engine conversion with validated inputs.
-8. **Complete the Frontier Workbench:** expand native crafting recipes, add research/blueprint gates, and verify multiplayer crafting.
+8. **Complete the Frontier Workbench:** add research/blueprint gates, review recipe balance, and verify multiplayer crafting.
 9. **Add custom ore content:** Silver-template recolors, ore blocks/items, biome/depth distribution, drops, and recipes.
 10. **Add machine interaction and animation:** status, configuration, inventory, filters, and moving-part animation.
 11. **Implement Essence production and research:** recipes, unlock requirements, and progression tiers.
