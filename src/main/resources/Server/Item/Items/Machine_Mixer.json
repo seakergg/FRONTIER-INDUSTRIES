@@ -46,6 +46,12 @@
           "Capacity": 25,
           "MaxPressure": 40,
           "Enabled": true
+        },
+        "FrontierMachineProcessing": {
+          "ActiveRecipeId": "",
+          "ProgressSeconds": 0,
+          "CompletedBatches": 0,
+          "Enabled": true
         }
       }
     },
