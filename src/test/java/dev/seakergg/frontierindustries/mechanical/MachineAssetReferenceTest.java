@@ -186,7 +186,8 @@ class MachineAssetReferenceTest {
                 "Machine_Mechanical_Presser.json", "mechanical_presser",
                 "Machine_Mixer.json", "mixer",
                 "Machine_Saw.json", "saw",
-                "Machine_Drill.json", "drill"
+                "Machine_Drill.json", "drill",
+                "Machine_Crafting_Grid.json", "crafting_grid"
         );
         Path itemsDirectory = RESOURCES.resolve("Server/Item/Items");
         for (Map.Entry<String, String> entry : recipeMachines.entrySet()) {
@@ -214,7 +215,7 @@ class MachineAssetReferenceTest {
             JsonObject interactions = item.getAsJsonObject("BlockType").getAsJsonObject("Interactions");
             assertEquals("Frontier_OpenMachineContainer", interactions.get("Primary").getAsString());
         }
-        assertEquals(6, recipeMachines.size());
+        assertEquals(7, recipeMachines.size());
     }
 
 
@@ -262,6 +263,24 @@ class MachineAssetReferenceTest {
     }
 
     @Test
+    void industrialBasinHasItemAndFluidStorageTogether() throws IOException {
+        Path itemPath = RESOURCES.resolve("Server/Item/Items/Machine_Basin.json");
+        JsonObject item = readJson(itemPath);
+        JsonObject components = item.getAsJsonObject("BlockType")
+                .getAsJsonObject("BlockEntity").getAsJsonObject("Components");
+        assertTrue(components.has("FrontierFluidStorage"));
+        assertTrue(components.has("ItemContainerBlock"));
+        JsonObject fluid = components.getAsJsonObject("FrontierFluidStorage");
+        assertEquals(100, fluid.get("Capacity").getAsInt());
+        JsonObject inventory = components.getAsJsonObject("ItemContainerBlock");
+        assertEquals(4, inventory.get("Capacity").getAsInt());
+        assertEquals(4, inventory.getAsJsonObject("ItemContainer").get("Capacity").getAsInt());
+        assertEquals("Frontier_OpenMachineContainer",
+                item.getAsJsonObject("BlockType").getAsJsonObject("Interactions")
+                        .get("Primary").getAsString());
+    }
+
+    @Test
     void machineContainerRootInteractionOpensNativeBlockInventory() throws IOException {
         Path interactionPath = RESOURCES.resolve(
                 "Server/Item/RootInteractions/Frontier_OpenMachineContainer.json");
@@ -282,7 +301,8 @@ class MachineAssetReferenceTest {
                 "Frontier_Limestone_Powder.json", "Rubble_Lime",
                 "Frontier_Mortar.json", "Rubble_Lime",
                 "Frontier_Metal_Strip.json", "Frontier_Iron_Plate",
-                "Frontier_Gear_Blank.json", "Frontier_Iron_Plate"
+                "Frontier_Gear_Blank.json", "Frontier_Iron_Plate",
+                "Frontier_Gear.json", "Frontier_Gear_Blank"
         );
         Path itemsDirectory = RESOURCES.resolve("Server/Item/Items");
         for (Map.Entry<String, String> entry : materials.entrySet()) {
@@ -295,7 +315,7 @@ class MachineAssetReferenceTest {
             assertTrue(requiredString(translations, "Name", itemPath).startsWith("server.items."));
             assertTrue(requiredString(translations, "Description", itemPath).startsWith("server.items."));
         }
-        assertEquals(6, materials.size());
+        assertEquals(7, materials.size());
     }
 
 
