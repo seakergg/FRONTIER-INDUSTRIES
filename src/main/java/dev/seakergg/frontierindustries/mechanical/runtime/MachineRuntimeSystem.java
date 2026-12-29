@@ -15,7 +15,7 @@ import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidNetworkRuntime;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidStorageComponent;
-import dev.seakergg.frontierindustries.mechanical.processing.FluidReservoir;
+import dev.seakergg.frontierindustries.mechanical.processing.StagedFluidReservoir;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingComponent;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingEngine;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineItemContainerAdapter;
@@ -184,43 +184,6 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
         }
 
         processing.apply(updated);
-    }
-
-    /** Defers real fluid mutation until the staged item-container update has succeeded. */
-    private static final class StagedFluidReservoir implements FluidReservoir {
-        private final FluidReservoir backing;
-        private String reservedFluidId;
-        private double reservedAmount;
-
-        private StagedFluidReservoir(FluidReservoir backing) {
-            this.backing = backing;
-        }
-
-        @Override
-        public boolean hasFluid(String fluidId, double amount) {
-            if (fluidId == null || fluidId.isBlank()
-                    || !Double.isFinite(amount) || amount <= 0.0
-                    || (reservedFluidId != null && !reservedFluidId.equals(fluidId))) {
-                return false;
-            }
-            return backing.hasFluid(fluidId, reservedAmount + amount);
-        }
-
-        @Override
-        public boolean consume(String fluidId, double amount) {
-            if (!hasFluid(fluidId, amount)) return false;
-            reservedFluidId = fluidId;
-            reservedAmount += amount;
-            return true;
-        }
-
-        private boolean hasPendingConsumption() {
-            return reservedFluidId != null && reservedAmount > 0.0;
-        }
-
-        private boolean commit() {
-            return !hasPendingConsumption() || backing.consume(reservedFluidId, reservedAmount);
-        }
     }
 
 }
