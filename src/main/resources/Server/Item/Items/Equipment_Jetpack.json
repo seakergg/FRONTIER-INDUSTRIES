@@ -7,7 +7,7 @@
   "Model": "Items/Frontier_Jetpack.blockymodel",
   "Texture": "BlockTextures/FrontierIndustries/Industrial_Atlas.png",
   "MaxStack": 1,
-  "ItemSoundSetId": "ISS_Blocks_Metal",
+  "ItemSoundSetId": "ISS_Blocks_Stone",
   "Armor": {
     "ArmorSlot": "Chest",
     "BaseDamageResistance": 0.0,
