@@ -25,6 +25,22 @@ JSON definitions, custom textures, custom recipes, or replacement IDs for
 them. The crystals are reusable catalysts; their intended 1×/2×/4× output
 multipliers do not consume the vanilla crystal.
 
+## Mod-owned essence fluid assets (6)
+
+These are custom essence-specific fluids under
+`Server/Item/Block/Fluids/`, not replacements for vanilla Water or Lava:
+
+- `Fluid_Fire_Essence`
+- `Fluid_HP_Essence`
+- `Fluid_Ice_Essence`
+- `Fluid_Life_Essence`
+- `Fluid_Stamina_Essence`
+- `Fluid_Void_Essence`
+
+The names are distinct from the vanilla `Fluid_Water` and `Fluid_Lava`
+items. The Fire/Ice Essence fluids are mod-specific thermal media; vanilla
+Lava remains the world-fluid source `Lava_Source`.
+
 ## Mod-owned item IDs reviewed
 
 ### Foundation machines and mechanical components (29)
