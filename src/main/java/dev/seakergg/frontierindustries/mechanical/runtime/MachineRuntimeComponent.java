@@ -6,6 +6,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.component.Component;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import dev.seakergg.frontierindustries.mechanical.KineticMachineCatalog;
+import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
 
 import java.util.Map;
 import java.util.function.Function;
@@ -62,6 +63,10 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     private double outputRpm;
     private double outputTorqueNm;
     private boolean overloaded;
+    private double kineticRpm;
+    private double kineticTorqueNm;
+    private int kineticDirection;
+    private boolean kineticPowered;
     private float environmentalSampleAccumulatorSeconds;
 
     public MachineRuntimeComponent() {
@@ -76,6 +81,10 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         outputRpm = source.outputRpm;
         outputTorqueNm = source.outputTorqueNm;
         overloaded = source.overloaded;
+        kineticRpm = source.kineticRpm;
+        kineticTorqueNm = source.kineticTorqueNm;
+        kineticDirection = source.kineticDirection;
+        kineticPowered = source.kineticPowered;
         environmentalSampleAccumulatorSeconds = source.environmentalSampleAccumulatorSeconds;
     }
 
@@ -146,6 +155,22 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         }
     }
 
+    /** Applies the latest graph state; these values are recalculated and not persisted. */
+    public void applyKineticState(KineticNetwork.KineticState state) {
+        if (state == null) {
+            kineticRpm = 0.0;
+            kineticTorqueNm = 0.0;
+            kineticDirection = 0;
+            kineticPowered = false;
+            return;
+        }
+        kineticRpm = state.rpm();
+        kineticTorqueNm = state.torqueNm();
+        kineticDirection = state.direction();
+        kineticPowered = state.powered();
+        overloaded = overloaded || state.overloaded();
+    }
+
     private void stopOutput() {
         outputRpm = 0.0;
         outputTorqueNm = 0.0;
@@ -159,6 +184,10 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     public double getOutputRpm() { return outputRpm; }
     public double getOutputTorqueNm() { return outputTorqueNm; }
     public boolean isOverloaded() { return overloaded; }
+    public double getKineticRpm() { return kineticRpm; }
+    public double getKineticTorqueNm() { return kineticTorqueNm; }
+    public int getKineticDirection() { return kineticDirection; }
+    public boolean isKineticPowered() { return kineticPowered; }
 
     @Nullable
     @Override
