@@ -1,0 +1,19 @@
+{
+  "Tags": {
+    "FrontierEssence": [
+      "True"
+    ],
+    "EssenceType": [
+      "Fire"
+    ]
+  },
+  "MaxFluidLevel": 8,
+  "DrawType": "None",
+  "Opacity": "Transparent",
+  "RequiresAlphaBlending": false,
+  "ParticleColor": "#F08A38",
+  "Ticker": {
+    "Type": "Default",
+    "CanDemote": false
+  }
+}
