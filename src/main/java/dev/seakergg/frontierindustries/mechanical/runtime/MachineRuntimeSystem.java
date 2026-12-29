@@ -164,6 +164,9 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
             ItemContainerBlock itemContainerBlock,
             FluidStorageComponent fluidStorage,
             float deltaSeconds) {
+        var recipes = MachineRecipeCatalog.forMachine(machine.getMachineId());
+        if (recipes.isEmpty()) return;
+
         ItemContainer inventoryContainer = itemContainerBlock.getItemContainer();
         Map<String, Integer> inventory = ITEM_CONTAINER_ADAPTER.read(inventoryContainer);
         MachineProcessingEngine.MachineState state =
@@ -174,9 +177,6 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                             Item item = Item.getAssetMap().getAsset(itemId);
                             return item == null ? 1 : Math.max(1, item.getMaxStack());
                         });
-
-        var recipes = MachineRecipeCatalog.forMachine(machine.getMachineId());
-        if (recipes.isEmpty()) return;
 
         MachineProcessingEngine.Recipe selected = null;
         String activeRecipeId = state.activeRecipeId();
