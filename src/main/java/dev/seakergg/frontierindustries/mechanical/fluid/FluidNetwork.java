@@ -2,16 +2,13 @@ package dev.seakergg.frontierindustries.mechanical.fluid;
 
 import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.TreeMap;
-import java.util.TreeSet;
 
 /**
  * Deterministic, server-agnostic fluid graph.
@@ -89,7 +86,13 @@ public final class FluidNetwork {
         if (connection.spec.pump() == null) {
             throw new IllegalStateException("Connection has no pump: " + connectionId);
         }
-        connection.pumpPower = Objects.requireNonNull(power, "power");
+        Objects.requireNonNull(power, "power");
+        if (!Double.isFinite(power.rpm()) || power.rpm() < 0.0
+                || !Double.isFinite(power.torqueNm()) || power.torqueNm() < 0.0) {
+            throw new IllegalArgumentException("Pump kinetic input must have finite non-negative RPM and torque.");
+        }
+        connection.pumpPower = power.powered() && !power.overloaded()
+                ? power : KineticNetwork.KineticState.stopped();
     }
 
     /** Applies all transfers from a single start-of-tick snapshot, conserving total fluid volume. */
