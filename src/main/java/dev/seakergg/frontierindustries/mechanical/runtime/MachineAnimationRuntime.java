@@ -17,6 +17,7 @@ import java.util.WeakHashMap;
 public final class MachineAnimationRuntime {
     private static final long MIN_UPDATE_INTERVAL_NANOS = 100_000_000L;
     private static final long FAILED_WRITE_RETRY_NANOS = 250_000_000L;
+    private static final long APPLIED_SPEED_REFRESH_NANOS = 5_000_000_000L;
     private static final float SPEED_EPSILON = 0.025f;
     private static final int MAX_TRACKED_BLOCKS_PER_WORLD = 8192;
 
@@ -86,6 +87,12 @@ public final class MachineAnimationRuntime {
             LinkedHashMap<KineticNetworkRuntime.BlockPosition, AnimationState> cache =
                     worlds.computeIfAbsent(chunkStore, ignored -> new LinkedHashMap<>(128, 0.75f, true));
             state = cache.computeIfAbsent(position, ignored -> new AnimationState());
+            if (!machine.getMachineId().equals(state.machineId)) {
+                state.machineId = machine.getMachineId();
+                state.pending = false;
+                state.hasAppliedSpeed = false;
+                state.nextAllowedUpdateNanos = 0L;
+            }
             if (state.pending) {
                 state.pendingSpeed = targetSpeed;
                 return;
@@ -93,11 +100,11 @@ public final class MachineAnimationRuntime {
 
             float referenceSpeed = state.hasAppliedSpeed ? state.appliedSpeed : Float.NaN;
             if (Float.isFinite(referenceSpeed)
-                    && Math.abs(referenceSpeed - targetSpeed) < SPEED_EPSILON) {
+                    && Math.abs(referenceSpeed - targetSpeed) < SPEED_EPSILON
+                    && now - state.lastAppliedNanos < APPLIED_SPEED_REFRESH_NANOS) {
                 return;
             }
-            if (now - state.lastAttemptNanos < MIN_UPDATE_INTERVAL_NANOS
-                    && targetSpeed != 0.0f
+            if (now < state.nextAllowedUpdateNanos
                     && (!Float.isFinite(referenceSpeed)
                     || Math.abs(referenceSpeed - targetSpeed) < 0.10f)) {
                 return;
@@ -105,6 +112,7 @@ public final class MachineAnimationRuntime {
 
             state.pending = true;
             state.pendingSpeed = targetSpeed;
+            state.nextAllowedUpdateNanos = now + MIN_UPDATE_INTERVAL_NANOS;
             while (cache.size() > MAX_TRACKED_BLOCKS_PER_WORLD) {
                 KineticNetworkRuntime.BlockPosition eldest = cache.keySet().iterator().next();
                 cache.remove(eldest);
@@ -117,7 +125,7 @@ public final class MachineAnimationRuntime {
         } catch (RuntimeException exception) {
             synchronized (this) {
                 state.pending = false;
-                state.lastAttemptNanos = System.nanoTime();
+                state.nextAllowedUpdateNanos = System.nanoTime() + FAILED_WRITE_RETRY_NANOS;
             }
             throw exception;
         }
@@ -149,16 +157,16 @@ public final class MachineAnimationRuntime {
         } finally {
             synchronized (this) {
                 LinkedHashMap<KineticNetworkRuntime.BlockPosition, AnimationState> cache = worlds.get(chunkStore);
-                if (cache == null || cache.get(position) != state) {
-                    return;
-                }
-                state.pending = false;
-                state.lastAttemptNanos = System.nanoTime();
-                if (accepted) {
-                    state.appliedSpeed = speed;
-                    state.hasAppliedSpeed = true;
-                } else {
-                    state.lastAttemptNanos += FAILED_WRITE_RETRY_NANOS - MIN_UPDATE_INTERVAL_NANOS;
+                if (cache != null && cache.get(position) == state) {
+                    state.pending = false;
+                    long now = System.nanoTime();
+                    state.nextAllowedUpdateNanos = now
+                            + (accepted ? MIN_UPDATE_INTERVAL_NANOS : FAILED_WRITE_RETRY_NANOS);
+                    if (accepted) {
+                        state.appliedSpeed = speed;
+                        state.hasAppliedSpeed = true;
+                        state.lastAppliedNanos = now;
+                    }
                 }
             }
         }
@@ -203,10 +211,12 @@ public final class MachineAnimationRuntime {
     }
 
     private static final class AnimationState {
+        private String machineId = "";
         private boolean pending;
         private float pendingSpeed;
         private boolean hasAppliedSpeed;
         private float appliedSpeed;
-        private long lastAttemptNanos;
+        private long lastAppliedNanos;
+        private long nextAllowedUpdateNanos;
     }
 }
