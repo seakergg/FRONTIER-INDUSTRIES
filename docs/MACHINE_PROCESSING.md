@@ -31,7 +31,8 @@ The seven custom processing materials are original Frontier Industries item asse
 - `Frontier_Limestone_Powder`
 - `Frontier_Mortar`
 - `Frontier_Metal_Strip`
-- `Frontier_Gear_Blank`\n- `Frontier_Gear`
+- `Frontier_Gear_Blank`
+- `Frontier_Gear`
 
 They currently inherit their base appearance from compatible Hytale material assets and override their names, descriptions, and stack size. Dedicated original item icons and models remain a visual polish task.
 
