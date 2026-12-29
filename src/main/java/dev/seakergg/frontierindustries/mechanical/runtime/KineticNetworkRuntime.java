@@ -111,11 +111,11 @@ public final class KineticNetworkRuntime {
         }
         Map<String, KineticShaftTopology.ShaftLink> combinedLinks = new LinkedHashMap<>();
         for (KineticShaftTopology.ShaftLink link : collectDirectAdjacencyLinks(machines, nodeIds)) {
-            combinedLinks.put(link.machineA() + "\\u0000" + link.machineB(), link);
+            combinedLinks.put(link.machineA() + "->" + link.machineB(), link);
         }
         // Physical shafts take precedence over a direct-contact approximation for the same pair.
         for (KineticShaftTopology.ShaftLink link : shaftDiscovery.links()) {
-            combinedLinks.put(link.machineA() + "\\u0000" + link.machineB(), link);
+            combinedLinks.put(link.machineA() + "->" + link.machineB(), link);
         }
         KineticShaftNetworkAdapter.connectFromGenerators(
                 network, List.copyOf(combinedLinks.values()), activeGenerators);
