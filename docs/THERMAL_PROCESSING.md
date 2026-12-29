@@ -28,7 +28,7 @@ consumer remain necessary; the boiler cannot create steam from nothing.
 ## Implementation boundary
 
 The deterministic profile and unit tests are implemented. The three crystal
-item assets, their recipes, fan fluid intake/processing, and Boiler-to-Engine
-steam transfer are not yet runtime-enabled. Their IDs are defined here as
-stable design identifiers but must not be registered or consumed until matching
-item assets and exact Hytale 0.9.0 APIs are added and validated.
+items are vanilla Hytale assets and must be referenced, not re-created or
+registered by this mod. Fan fluid intake/processing and Boiler-to-Engine steam
+transfer are not yet runtime-enabled. Validate these vanilla IDs against the
+Hytale 0.9.0 runtime registry before enabling catalyst processing.
