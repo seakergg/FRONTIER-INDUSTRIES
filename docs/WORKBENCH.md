@@ -58,6 +58,28 @@ Recipes are declared in the corresponding item assets using Hytale's `Recipe` / 
 
 All 29 machine/component recipes require the `Frontier_Workbench` crafting bench and `Frontier` category.
 
+## Tier 2 — Essence Enchanting
+
+The Frontier Workbench now has a native Tier 2 upgrade path. The upgrade consumes 12 Copper Bars, 8 Iron Bars and 2 vanilla Void Essence over 12 seconds. Tier 2 grants one additional input slot, one additional output slot and a 15% crafting-time reduction.
+
+Tier 2 adds the **Essence Enchanting** category. Its first three progression components are:
+
+| Component | Inputs | Time |
+|---|---|---:|
+| Essence Enchanting Focus | 2 vanilla Void Essence, 1 Frontier Gear | 6 s |
+| Runic Inscription Plate | 1 Frontier Iron Plate, 2 Frontier Metal Strips, 1 Frontier Gear Blank | 5 s |
+| Essence Binding Seal | 1 Essence Enchanting Focus, 1 Runic Inscription Plate, 1 vanilla Void Essence | 8 s |
+
+All three recipes require Frontier_Workbench, category Frontier_Enchanting, and RequiredTierLevel 2. The recipes use the existing vanilla Ingredient_Void_Essence; no duplicate essence item is registered.
+
+### Enchantment scope and implementation boundary
+
+The intended first enchantments are limited to utility effects:
+- Prospector I–II: improves eligible resource discovery.
+- Durability I–II: slows tool durability loss.
+- Efficient Mining I–II: improves eligible mining speed.
+
+This pass implements the native Tier 2 bench upgrade, its dedicated category, the three reusable enchanting components and automated asset tests. It does not yet apply enchantments to existing items or implement their gameplay effects. That requires an item-enchantment API/application flow and server-side effect hooks; those are the next implementation stage, not something the component recipes alone claim to provide.
 ## Starter progression
 
 The Hand Crank and Waterwheel recipes intentionally use only vanilla gathering resources and Iron Bars. Neither requires a Frontier processed component or another machine. This avoids a progression deadlock where the player would need an already-powered production chain to craft the first power source.
