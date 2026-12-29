@@ -41,5 +41,37 @@
         }
       }
     }
+  },
+  "Recipe": {
+    "TimeSeconds": 10,
+    "Input": [
+      {
+        "ItemId": "Frontier_Iron_Plate",
+        "Quantity": 6
+      },
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 4
+      },
+      {
+        "ItemId": "Frontier_Gear",
+        "Quantity": 2
+      },
+      {
+        "ItemId": "Machine_Tank",
+        "Quantity": 1
+      }
+    ],
+    "OutputQuantity": 1,
+    "BenchRequirement": [
+      {
+        "Type": "Crafting",
+        "Id": "Frontier_Workbench",
+        "Categories": [
+          "Frontier"
+        ],
+        "RequiredTierLevel": 0
+      }
+    ]
   }
 }
