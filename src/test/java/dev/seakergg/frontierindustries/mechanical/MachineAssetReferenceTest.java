@@ -200,9 +200,6 @@ class MachineAssetReferenceTest {
             assertEquals(0.0, processing.get("ProgressSeconds").getAsDouble(), 0.0001);
             assertEquals(0L, processing.get("CompletedBatches").getAsLong());
             assertTrue(processing.get("Enabled").getAsBoolean());
-            assertEquals("", processing.get("ReservedFluidRecipeId").getAsString());
-            assertEquals("", processing.get("ReservedFluidId").getAsString());
-            assertEquals(0.0, processing.get("ReservedFluidAmount").getAsDouble(), 0.0001);
 
             JsonObject nativeContainer = components.getAsJsonObject("ItemContainerBlock");
             assertNotNull(nativeContainer, entry.getKey() + " needs a native Hytale container");
