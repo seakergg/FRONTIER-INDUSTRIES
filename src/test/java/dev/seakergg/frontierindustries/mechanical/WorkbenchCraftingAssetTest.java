@@ -1,0 +1,88 @@
+package dev.seakergg.frontierindustries.mechanical;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class WorkbenchCraftingAssetTest {
+    private static final Path ITEMS = Path.of("src/main/resources/Server/Item/Items");
+    private static final Path ROOT_INTERACTIONS =
+            Path.of("src/main/resources/Server/Item/RootInteractions");
+
+    @Test
+    void frontierWorkbenchIsAConfiguredNativeCraftingBench() throws IOException {
+        JsonObject item = read(ITEMS.resolve("Frontier_Workbench.json"));
+        JsonObject recipe = item.getAsJsonObject("Recipe");
+        JsonObject block = item.getAsJsonObject("BlockType");
+        JsonObject bench = block.getAsJsonObject("Bench");
+
+        assertEquals("Crafting", bench.get("Type").getAsString());
+        assertEquals("Frontier_Workbench", bench.get("Id").getAsString());
+        assertEquals("Frontier", bench.getAsJsonArray("Categories")
+                .get(0).getAsJsonObject().get("Id").getAsString());
+
+        JsonObject requirement = recipe.getAsJsonArray("BenchRequirement")
+                .get(0).getAsJsonObject();
+        assertEquals("Fieldcraft", requirement.get("Id").getAsString());
+        assertEquals("Crafting", requirement.get("Type").getAsString());
+        assertEquals("Wood_Trunk", recipe.getAsJsonArray("Input")
+                .get(0).getAsJsonObject().get("ResourceTypeId").getAsString());
+        assertEquals("Rock", recipe.getAsJsonArray("Input")
+                .get(1).getAsJsonObject().get("ResourceTypeId").getAsString());
+
+        JsonObject interactions = block.getAsJsonObject("Interactions");
+        assertEquals("Frontier_OpenWorkbench", interactions.get("Primary").getAsString());
+        JsonObject root = read(ROOT_INTERACTIONS.resolve("Frontier_OpenWorkbench.json"));
+        JsonArray steps = root.getAsJsonArray("Interactions");
+        assertEquals(1, steps.size());
+        assertEquals("OpenBenchPage", steps.get(0).getAsJsonObject().get("Type").getAsString());
+        assertEquals("SimpleCrafting", steps.get(0).getAsJsonObject().get("Page").getAsString());
+    }
+
+    @Test
+    void starterMechanicalPartsHaveRecipesBoundToTheFrontierWorkbench() throws IOException {
+        for (String itemId : List.of(
+                "Machine_Shaft_X",
+                "Machine_Shaft_Coupling",
+                "Machine_Gear_Housing",
+                "Machine_Hand_Crank")) {
+            JsonObject item = read(ITEMS.resolve(itemId + ".json"));
+            JsonObject recipe = item.getAsJsonObject("Recipe");
+            assertNotNull(recipe, itemId + " must expose a native crafting recipe");
+            assertTrue(recipe.get("TimeSeconds").getAsDouble() > 0.0, itemId);
+            assertTrue(recipe.getAsJsonArray("Input").size() >= 2, itemId);
+            assertEquals(1, recipe.get("OutputQuantity").getAsInt(), itemId);
+
+            JsonObject requirement = recipe.getAsJsonArray("BenchRequirement")
+                    .get(0).getAsJsonObject();
+            assertEquals("Crafting", requirement.get("Type").getAsString(), itemId);
+            assertEquals("Frontier_Workbench", requirement.get("Id").getAsString(), itemId);
+            assertTrue(requirement.getAsJsonArray("Categories").asList().stream()
+                    .anyMatch(value -> "Frontier".equals(value.getAsString())), itemId);
+
+            for (var inputElement : recipe.getAsJsonArray("Input")) {
+                JsonObject input = inputElement.getAsJsonObject();
+                if (input.has("ItemId")) {
+                    String inputId = input.get("ItemId").getAsString();
+                    if (inputId.startsWith("Frontier_") || inputId.startsWith("Machine_")) {
+                        assertTrue(Files.isRegularFile(ITEMS.resolve(inputId + ".json")),
+                                itemId + " references missing mod item " + inputId);
+                    }
+                }
+            }
+        }
+    }
+
+    private static JsonObject read(Path path) throws IOException {
+        assertTrue(Files.isRegularFile(path), "Missing asset: " + path);
+        return JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+    }
+}
