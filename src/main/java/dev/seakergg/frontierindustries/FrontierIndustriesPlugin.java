@@ -18,6 +18,7 @@ import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingCo
 import dev.seakergg.frontierindustries.mechanical.processing.MachineRecipeCatalog;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidStorageComponent;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidCanisterUseSystem;
+import dev.seakergg.frontierindustries.player.JetpackRuntimeSystem;
 
 import javax.annotation.Nonnull;
 import java.util.concurrent.CompletionException;
@@ -89,7 +90,8 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
                 machineProcessingComponentType, fluidStorageComponentType));
         getEntityStoreRegistry().registerSystem(new ManualCrankUseSystem(machineRuntimeComponentType));
         getEntityStoreRegistry().registerSystem(new FluidCanisterUseSystem(fluidStorageComponentType));
-        getLogger().atInfo().log("FRONTIER INDUSTRIES machine runtime, manual crank, and fluid canister systems started.");
+        getEntityStoreRegistry().registerSystem(new JetpackRuntimeSystem());
+        getLogger().atInfo().log("FRONTIER INDUSTRIES machine runtime, manual crank, fluid canister, and jetpack systems started.");
     }
 
     public EconomyService getEconomyService() {
