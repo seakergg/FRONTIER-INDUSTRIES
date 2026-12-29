@@ -7,11 +7,11 @@ The Frontier Waystone is an original stone-and-void-crystal landmark asset inten
 Craft one Waystone at the Frontier Workbench:
 
 - 20 Rock (any stone resource represented by Hytale's generic `Rock` resource type)
-- 5 Frontier Void Essence
+- 5 Hytale's vanilla Void Essence
 - 1 Iron Bar
 - Craft time: 12 seconds
 
-`Frontier_Void_Essence` is the condensed item ingredient. It is distinct from the existing `Fluid_Void_Essence` fluid identity; native SimpleCrafting recipes consume inventory items, not fluid stored inside machine tanks.
+The recipe references Hytale's existing `Ingredient_Void_Essence` item directly. The mod does not register or duplicate this vanilla item.
 
 ## Current implementation boundary
 
