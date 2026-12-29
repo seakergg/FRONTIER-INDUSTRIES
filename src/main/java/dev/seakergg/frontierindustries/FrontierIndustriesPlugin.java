@@ -13,7 +13,8 @@ import dev.seakergg.frontierindustries.economy.commands.PayCommand;
 import dev.seakergg.frontierindustries.mechanical.runtime.MachineRuntimeComponent;
 import dev.seakergg.frontierindustries.mechanical.runtime.MachineRuntimeSystem;
 import dev.seakergg.frontierindustries.mechanical.runtime.ManualCrankUseSystem;
-import dev.seakergg.frontierindustries.mechanical.runtime.ShaftSegmentComponent;\nimport dev.seakergg.frontierindustries.mechanical.runtime.StaminaSettings;
+import dev.seakergg.frontierindustries.mechanical.runtime.ShaftSegmentComponent;
+import dev.seakergg.frontierindustries.mechanical.runtime.StaminaSettings;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingComponent;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineRecipeCatalog;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidStorageComponent;
@@ -25,7 +26,8 @@ import java.util.concurrent.CompletionException;
 /** Server-side entry point for FRONTIER INDUSTRIES. */
 public final class FrontierIndustriesPlugin extends JavaPlugin {
     private EconomyService economyService;
-    private EconomyConfig economyConfig;\n    private StaminaSettings staminaSettings;
+    private EconomyConfig economyConfig;
+    private StaminaSettings staminaSettings;
     private ComponentType<ChunkStore, MachineRuntimeComponent> machineRuntimeComponentType;
     private ComponentType<ChunkStore, ShaftSegmentComponent> shaftSegmentComponentType;
     private ComponentType<ChunkStore, MachineProcessingComponent> machineProcessingComponentType;
@@ -39,7 +41,8 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
     protected void setup() {
         // Fail startup on unreadable or corrupt economy data/configuration.
         economyService = new EconomyService(getDataDirectory().resolve("economy.json"));
-        economyConfig = EconomyConfig.loadOrCreate(getDataDirectory().resolve("economy-config.json"));\n        staminaSettings = StaminaSettings.loadOrCreate(getDataDirectory().resolve("stamina-config.json"));
+        economyConfig = EconomyConfig.loadOrCreate(getDataDirectory().resolve("economy-config.json"));
+        staminaSettings = StaminaSettings.loadOrCreate(getDataDirectory().resolve("stamina-config.json"));
         shaftSegmentComponentType = getChunkStoreRegistry().registerComponent(
                 ShaftSegmentComponent.class,
                 ShaftSegmentComponent.COMPONENT_ID,
