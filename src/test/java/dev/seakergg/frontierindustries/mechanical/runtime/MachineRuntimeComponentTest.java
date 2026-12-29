@@ -55,6 +55,23 @@ class MachineRuntimeComponentTest {
     }
 
     @Test
+    void invalidDeltaDoesNotAdvanceOrCorruptExistingOutput() {
+        MachineRuntimeComponent machine = new MachineRuntimeComponent();
+        machine.setEnvironmentalInput(0.5);
+        machine.advance(0.25f);
+
+        machine.advance(Float.NaN);
+        machine.advance(Float.POSITIVE_INFINITY);
+        machine.advance(-0.1f);
+        machine.advance(0.0f);
+
+        assertEquals(8.0, machine.getOutputRpm(), 0.0001);
+        assertEquals(128.0, machine.getOutputTorqueNm(), 0.0001);
+        assertEquals(1L, machine.getRuntimeTicks());
+        assertEquals(0.25, machine.getRuntimeSeconds(), 0.0001);
+    }
+
+    @Test
     void clonePreservesPersistentMachineState() {
         MachineRuntimeComponent original = new MachineRuntimeComponent();
         original.setEnvironmentalInput(0.75);
