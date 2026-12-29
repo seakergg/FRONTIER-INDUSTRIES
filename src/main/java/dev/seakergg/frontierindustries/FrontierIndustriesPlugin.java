@@ -12,6 +12,7 @@ import dev.seakergg.frontierindustries.economy.commands.EcoCommand;
 import dev.seakergg.frontierindustries.economy.commands.PayCommand;
 import dev.seakergg.frontierindustries.mechanical.runtime.MachineRuntimeComponent;
 import dev.seakergg.frontierindustries.mechanical.runtime.MachineRuntimeSystem;
+import dev.seakergg.frontierindustries.mechanical.runtime.ShaftSegmentComponent;
 
 import javax.annotation.Nonnull;
 import java.util.concurrent.CompletionException;
@@ -21,6 +22,7 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
     private EconomyService economyService;
     private EconomyConfig economyConfig;
     private ComponentType<ChunkStore, MachineRuntimeComponent> machineRuntimeComponentType;
+    private ComponentType<ChunkStore, ShaftSegmentComponent> shaftSegmentComponentType;
 
     public FrontierIndustriesPlugin(@Nonnull JavaPluginInit init) {
         super(init);
@@ -31,6 +33,10 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
         // Fail startup on unreadable or corrupt economy data/configuration.
         economyService = new EconomyService(getDataDirectory().resolve("economy.json"));
         economyConfig = EconomyConfig.loadOrCreate(getDataDirectory().resolve("economy-config.json"));
+        shaftSegmentComponentType = getChunkStoreRegistry().registerComponent(
+                ShaftSegmentComponent.class,
+                ShaftSegmentComponent.COMPONENT_ID,
+                ShaftSegmentComponent.CODEC);
         machineRuntimeComponentType = getChunkStoreRegistry().registerComponent(
                 MachineRuntimeComponent.class,
                 MachineRuntimeComponent.COMPONENT_ID,
@@ -51,7 +57,7 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
                     }
                     return event;
                 }));
-        getLogger().atInfo().log("FRONTIER INDUSTRIES economy and machine runtime components registered.");
+        getLogger().atInfo().log("FRONTIER INDUSTRIES economy, machine runtime, and shaft components registered.");
     }
 
     @Override

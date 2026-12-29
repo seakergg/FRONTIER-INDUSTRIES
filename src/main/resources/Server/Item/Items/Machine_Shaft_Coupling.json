@@ -18,6 +18,17 @@
     ],
     "CustomModelAnimation": "Blocks/Animations/FrontierIndustries/shaft_coupling.blockyanim",
     "CustomModelAnimationSpeed": 1,
-    "Flags": {}
+    "Flags": {},
+    "BlockEntity": {
+      "Components": {
+        "FrontierShaftSegment": {
+          "Kind": "coupling",
+          "Axis": "X",
+          "Ratio": 1,
+          "Reverse": false,
+          "Efficiency": 0.97
+        }
+      }
+    }
   }
 }
