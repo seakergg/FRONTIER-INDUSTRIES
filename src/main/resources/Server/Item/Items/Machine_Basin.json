@@ -50,7 +50,9 @@
       }
     },
     "Interactions": {
-      "Primary": "Frontier_OpenMachineContainer"
-    }
+      "Primary": "Frontier_OpenMachineContainer",
+      "Use": "Frontier_FluidStorageUse"
+    },
+    "InteractionHint": "server.items.Frontier_Fluid_Canister.interaction_hint"
   }
 }
