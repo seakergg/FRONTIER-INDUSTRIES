@@ -71,6 +71,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
         MachineRuntimeComponent machine = chunk.getComponent(index, componentType);
         MachineProcessingComponent processing = chunk.getComponent(index, processingComponentType);
         ItemContainerBlock itemContainerBlock = chunk.getComponent(index, itemContainerComponentType);
+        FluidStorageComponent fluidStorage = chunk.getComponent(index, fluidStorageComponentType);
         if (machine == null) {
             return;
         }
@@ -110,7 +111,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
         }
 
         if (processing != null && itemContainerBlock != null) {
-            advanceProcessing(machine, processing, itemContainerBlock, deltaSeconds);
+            advanceProcessing(machine, processing, itemContainerBlock, fluidStorage, deltaSeconds);
         }
     }
 
@@ -118,7 +119,12 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
             MachineRuntimeComponent machine,
             MachineProcessingComponent processing,
             ItemContainerBlock itemContainerBlock,
+            FluidStorageComponent fluidStorage,
             float deltaSeconds) {
+        if (processing.getActiveRecipeId() == null && processing.getReservedFluidAmount() > 0.0) {
+            processing.clearFluidReservation();
+        }
+
         MachineProcessingEngine engine = new MachineProcessingEngine();
         ItemContainer inventoryContainer = itemContainerBlock.getItemContainer();
         Map<String, Integer> inventory = ITEM_CONTAINER_ADAPTER.read(inventoryContainer);
@@ -145,7 +151,9 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
             }
         } else {
             for (MachineProcessingEngine.Recipe recipe : recipes) {
-                if (MachineRecipeCatalog.isAvailable(recipe) && state.hasInputs(recipe)) {
+                if (MachineRecipeCatalog.isAvailable(recipe)
+                        && state.hasInputs(recipe)
+                        && MachineRecipeCatalog.hasRequiredFluid(recipe, fluidStorage)) {
                     selected = recipe;
                     break;
                 }
@@ -162,12 +170,36 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                         machine.isOverloaded())
                 : KineticNetwork.KineticState.stopped();
 
-        engine.tick(state, selected, power, deltaSeconds);
+        boolean wasActive = state.activeRecipeId() != null;
+        MachineProcessingEngine.Snapshot before = state.snapshot();
+        MachineProcessingEngine.TickResult result = engine.tick(state, selected, power, deltaSeconds);
         MachineProcessingEngine.Snapshot updated = state.snapshot();
+        boolean startedThisTick = !wasActive
+                && (updated.activeRecipeId() != null
+                || result.status() == MachineProcessingEngine.Status.COMPLETED);
+
         if (!updated.inventory().equals(inventory)
                 && !ITEM_CONTAINER_ADAPTER.replaceContents(inventoryContainer, updated.inventory())) {
             return;
         }
+
+        if (startedThisTick) {
+            MachineRecipeCatalog.FluidRequirement requirement =
+                    MachineRecipeCatalog.fluidInputFor(selected);
+            if (requirement != null) {
+                if (fluidStorage == null
+                        || !fluidStorage.consume(requirement.fluidId(), requirement.amount())) {
+                    ITEM_CONTAINER_ADAPTER.replaceContents(inventoryContainer, before.inventory());
+                    return;
+                }
+                processing.reserveFluid(selected.id(), requirement.fluidId(), requirement.amount());
+            }
+        }
+
+        if (result.status() == MachineProcessingEngine.Status.COMPLETED) {
+            processing.clearFluidReservation();
+        }
         processing.apply(updated);
     }
+
 }
