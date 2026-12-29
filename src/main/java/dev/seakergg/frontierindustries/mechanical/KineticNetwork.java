@@ -149,7 +149,7 @@ public final class KineticNetwork {
     }
 
     public record KineticState(double rpm, int direction, double torqueNm, boolean powered, boolean overloaded) {
-        static KineticState stopped() { return new KineticState(0, 0, 0, false, false); }
+        public static KineticState stopped() { return new KineticState(0, 0, 0, false, false); }
         public double signedRpm() { return rpm * direction; }
     }
 
