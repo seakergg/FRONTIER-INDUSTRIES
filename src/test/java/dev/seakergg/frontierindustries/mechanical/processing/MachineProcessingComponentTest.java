@@ -36,6 +36,22 @@ class MachineProcessingComponentTest {
         assertEquals(2, clone.getCompletedBatches());
     }
 
+    @Test void fluidReservationPersistsAcrossCloneAndCanBeCleared() {
+        var original = new MachineProcessingComponent();
+        original.reserveFluid("frontier:mixed_mortar", "Fluid_Water", 1.0);
+
+        var clone = (MachineProcessingComponent) original.clone();
+        assertTrue(clone.hasFluidReservationFor("frontier:mixed_mortar"));
+        assertEquals("Fluid_Water", clone.getReservedFluidId());
+        assertEquals(1.0, clone.getReservedFluidAmount(), 1e-9);
+
+        clone.clearFluidReservation();
+        assertTrue(original.hasFluidReservationFor("frontier:mixed_mortar"));
+        assertFalse(clone.hasFluidReservationFor("frontier:mixed_mortar"));
+        assertEquals(0.0, clone.getReservedFluidAmount(), 1e-9);
+    }
+
+
     @Test void emptyActiveRecipeIsRepresentedAsNullInEngineSnapshot() {
         var component = new MachineProcessingComponent();
         var snapshot = component.snapshot("mixer", Map.of());
