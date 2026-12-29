@@ -53,14 +53,11 @@ public final class SpoutFluidRuntime {
         int currentFluidId = reader.getFluidId(targetX, targetY, targetZ);
         int currentLevel = Byte.toUnsignedInt(reader.getFluidLevel(targetX, targetY, targetZ));
         boolean targetEmpty = currentFluidId == Fluid.EMPTY_ID;
-        String targetFluidId = targetEmpty ? "" : Fluid.getAssetMap().getAsset(currentFluidId) == null
-                ? "" : Fluid.getAssetMap().getAsset(currentFluidId).getId();
-
         SpoutFluidTransfer.Plan plan = SpoutFluidTransfer.plan(
                 storage.getFluidId(),
                 storage.getVolume(),
                 targetEmpty,
-                targetFluidId,
+                currentFluidId == fluidAssetId,
                 currentLevel,
                 fluid.getMaxFluidLevel());
         if (plan == null) {
