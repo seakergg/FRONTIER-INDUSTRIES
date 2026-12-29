@@ -7,12 +7,17 @@ import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
 import com.hypixel.hytale.server.core.modules.block.BlockModule;
+import com.hypixel.hytale.server.core.modules.block.components.ItemContainerBlock;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.accessor.SectionReader;
+import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingComponent;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingEngine;
+import dev.seakergg.frontierindustries.mechanical.processing.MachineItemContainerAdapter;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineRecipeCatalog;
+
+import java.util.Map;
 import org.joml.Vector3i;
 
 import javax.annotation.Nonnull;
@@ -22,7 +27,11 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
     private final ComponentType<ChunkStore, MachineRuntimeComponent> componentType;
     private final ComponentType<ChunkStore, ShaftSegmentComponent> shaftSegmentComponentType;
     private final ComponentType<ChunkStore, MachineProcessingComponent> processingComponentType;
+    private final ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType =
+            ItemContainerBlock.getComponentType();
     private final ComponentType<ChunkStore, BlockModule.BlockStateInfo> blockStateInfoType;
+    private static final MachineItemContainerAdapter ITEM_CONTAINER_ADAPTER =
+            new MachineItemContainerAdapter();
     private final Query<ChunkStore> query;
     private final KineticNetworkRuntime kineticNetworkRuntime = new KineticNetworkRuntime();
 
@@ -54,6 +63,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                      @Nonnull CommandBuffer<ChunkStore> commandBuffer) {
         MachineRuntimeComponent machine = chunk.getComponent(index, componentType);
         MachineProcessingComponent processing = chunk.getComponent(index, processingComponentType);
+        ItemContainerBlock itemContainerBlock = chunk.getComponent(index, itemContainerComponentType);
         if (machine == null) {
             return;
         }
@@ -84,19 +94,23 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
             machine.applyKineticState(null);
         }
 
-        if (processing != null) {
-            advanceProcessing(machine, processing, deltaSeconds);
+        if (processing != null && itemContainerBlock != null) {
+            advanceProcessing(machine, processing, itemContainerBlock, deltaSeconds);
         }
     }
 
     private static void advanceProcessing(
             MachineRuntimeComponent machine,
             MachineProcessingComponent processing,
+            ItemContainerBlock itemContainerBlock,
             float deltaSeconds) {
         MachineProcessingEngine engine = new MachineProcessingEngine();
+        ItemContainer inventoryContainer = itemContainerBlock.getItemContainer();
+        Map<String, Integer> inventory = ITEM_CONTAINER_ADAPTER.read(inventoryContainer);
         MachineProcessingEngine.MachineState state =
                 new MachineProcessingEngine.MachineState(
-                        processing.snapshot(machine.getMachineId()), 4, 64);
+                        processing.snapshot(machine.getMachineId(), inventory),
+                        inventoryContainer.getCapacity(), 64);
 
         var recipes = MachineRecipeCatalog.forMachine(machine.getMachineId());
         if (recipes.isEmpty()) return;
@@ -130,6 +144,11 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                 : KineticNetwork.KineticState.stopped();
 
         engine.tick(state, selected, power, deltaSeconds);
-        processing.apply(state.snapshot());
+        MachineProcessingEngine.Snapshot updated = state.snapshot();
+        if (!updated.inventory().equals(inventory)
+                && !ITEM_CONTAINER_ADAPTER.replaceContents(inventoryContainer, updated.inventory())) {
+            return;
+        }
+        processing.apply(updated);
     }
 }
