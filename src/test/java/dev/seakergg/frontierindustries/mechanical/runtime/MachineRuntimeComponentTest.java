@@ -168,9 +168,10 @@ class MachineRuntimeComponentTest {
 
     @Test
     void handCrankProducesPowerOnlyForARecentManualInputPulse() {
-        MachineRuntimeComponent machine = new MachineRuntimeComponent("hand_crank");
+        MachineRuntimeComponent idleWaterwheel = new MachineRuntimeComponent();
+        assertFalse(idleWaterwheel.pulseManualInput());
 
-        assertFalse(machine.pulseManualInput());
+        MachineRuntimeComponent machine = new MachineRuntimeComponent("hand_crank");
         machine.advance(0.10f);
         assertEquals(0.0, machine.getOutputRpm());
 
