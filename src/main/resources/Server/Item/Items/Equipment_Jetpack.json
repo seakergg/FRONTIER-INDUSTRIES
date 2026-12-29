@@ -3,14 +3,14 @@
     "Name": "server.items.Equipment_Jetpack.name",
     "Description": "server.items.Equipment_Jetpack.description"
   },
-  "Icon": "Icons/ItemsGenerated/Vehicle_Craft.png",
+  "Icon": "Icons/ItemsGenerated/Frontier_Jetpack.png",
   "Model": "Items/Frontier_Jetpack.blockymodel",
   "Texture": "BlockTextures/FrontierIndustries/Industrial_Atlas.png",
   "MaxStack": 1,
   "ItemSoundSetId": "ISS_Blocks_Stone",
   "Armor": {
     "ArmorSlot": "Chest",
-    "BaseDamageResistance": 0.0,
+    "BaseDamageResistance": 0,
     "MovementSettings": {
       "ExtraJumpCount": 1
     }
