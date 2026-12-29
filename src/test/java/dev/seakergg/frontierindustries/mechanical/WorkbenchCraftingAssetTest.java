@@ -70,7 +70,10 @@ class WorkbenchCraftingAssetTest {
                 "Machine_Crushing_Wheels",
                 "Machine_Saw",
                 "Machine_Drill",
-                "Machine_Mixer")) {
+                "Machine_Mixer",
+                "Machine_Basin",
+                "Machine_Waterwheel",
+                "Machine_Windmill_Shaft")) {
             JsonObject item = read(ITEMS.resolve(itemId + ".json"));
             JsonObject recipe = item.getAsJsonObject("Recipe");
             assertNotNull(recipe, itemId + " must expose a native crafting recipe");
@@ -93,6 +96,25 @@ class WorkbenchCraftingAssetTest {
                         assertTrue(Files.isRegularFile(ITEMS.resolve(inputId + ".json")),
                                 itemId + " references missing mod item " + inputId);
                     }
+                }
+            }
+        }
+    }
+
+
+    @Test
+    void starterPowerSourcesDoNotRequireTheirOwnOutputToBeCrafted() throws IOException {
+        for (String itemId : List.of("Machine_Hand_Crank", "Machine_Waterwheel")) {
+            JsonObject recipe = read(ITEMS.resolve(itemId + ".json")).getAsJsonObject("Recipe");
+            assertNotNull(recipe, itemId);
+            for (var inputElement : recipe.getAsJsonArray("Input")) {
+                JsonObject input = inputElement.getAsJsonObject();
+                if (input.has("ItemId")) {
+                    String inputId = input.get("ItemId").getAsString();
+                    assertFalse(inputId.startsWith("Machine_"), itemId
+                            + " must not require another machine to craft its starter power source");
+                    assertFalse(inputId.startsWith("Frontier_"), itemId
+                            + " must not require a processed Frontier component to craft its starter power source");
                 }
             }
         }
