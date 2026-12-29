@@ -1,0 +1,71 @@
+name: Publish to CurseForge
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+      CURSEFORGE_API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
+      RELEASE_BODY: ${{ github.event.release.body }}
+      RELEASE_PRERELEASE: ${{ github.event.release.prerelease }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+
+      - name: Build and test release
+        run: gradle --no-daemon clean build
+
+      - name: Skip upload until CurseForge credentials are configured
+        if: ${{ env.CURSEFORGE_PROJECT_ID == '' || env.CURSEFORGE_API_TOKEN == '' }}
+        run: |
+          echo "::notice::CurseForge upload skipped. Configure CURSEFORGE_PROJECT_ID as a repository variable and CURSEFORGE_API_TOKEN as a repository secret."
+
+      - name: Upload plugin JAR to CurseForge
+        if: ${{ env.CURSEFORGE_PROJECT_ID != '' && env.CURSEFORGE_API_TOKEN != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          JAR_PATH="$(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' | sort | head -n 1)"
+          if [[ -z "$JAR_PATH" ]]; then
+            echo "::error::No plugin JAR was produced by the Gradle build."
+            exit 1
+          fi
+
+          RELEASE_TYPE="release"
+          if [[ "$RELEASE_PRERELEASE" == "true" ]]; then
+            RELEASE_TYPE="alpha"
+          fi
+
+          METADATA="$(jq -cn \
+            --arg changelog "$RELEASE_BODY" \
+            --arg displayName "FRONTIER INDUSTRIES ${GITHUB_REF_NAME}" \
+            --arg releaseType "$RELEASE_TYPE" \
+            '{changelog:$changelog,changelogType:"markdown",displayName:$displayName,releaseType:$releaseType}')"
+
+          RESPONSE="$(curl --fail-with-body --silent --show-error --retry 3 \
+            -H "X-Api-Token: $CURSEFORGE_API_TOKEN" \
+            -F "metadata=$METADATA" \
+            -F "file=@$JAR_PATH" \
+            "https://www.curseforge.com/api/projects/$CURSEFORGE_PROJECT_ID/upload-file")"
+
+          echo "$RESPONSE" | jq -e '.id' >/dev/null
+          echo "CurseForge accepted the upload request: $RESPONSE"
