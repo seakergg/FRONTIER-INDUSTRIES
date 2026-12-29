@@ -1,44 +1,43 @@
 # Frontier Workbench
 
-The **Frontier Workbench** is the mod's own basic crafting station. It is separate from the existing Mechanical Crafting Grid, which is intended for automated production.
+The **Frontier Workbench** is the mod's basic crafting station. It is separate from the Mechanical Crafting Grid, which remains an automated production machine.
 
 ## Visual identity
 
 - Dedicated original `Workbench.blockymodel` with a timber work surface, sturdy legs, metal corner braces, a rear tool board, and a small bench vice.
-- Use the existing industrial atlas and shared forged-iron, bronze, and raw-oak palette.
-- Keep the silhouette readable and the model aligned to Hytale block proportions.
-- Use the same crisp pixel edges and consistent texel density as the rest of the mod.
-- Do not reuse the vanilla crafting-table model or texture.
+- Uses the industrial atlas and shared forged-iron, bronze, and raw-oak palette.
+- Keeps a readable Hytale-scale silhouette, crisp pixel edges, consistent texel density, and a clean model hierarchy.
+- Does not reuse the vanilla crafting-table model or texture.
 
-## Intended gameplay
+## Native crafting integration
 
-The Workbench is the first mod-specific crafting station and unlocks the industrial progression:
+The Workbench now uses Hytale's native `CraftingBench` block configuration:
 
-- Craft and assemble early mechanical components.
-- Prepare machine frames, shafts, gear blanks, and simple fittings.
-- Craft basic machine items once their recipes are unlocked.
-- Provide a dedicated recipe category for Frontier Industries.
-- Display required ingredients, output, and progression requirements.
-- Keep crafting server-authoritative and validate ingredients before consuming them.
+- Bench ID: `Frontier_Workbench`
+- Bench category: `Frontier`
+- Page: `SimpleCrafting`
+- Primary interaction: `Frontier_OpenWorkbench`
+- The Workbench itself is craftable at the vanilla `Fieldcraft` bench using 6 Wood Trunks, 4 Rock resources, and 2 Iron Bars.
+- The initial Frontier category contains recipes for a shaft segment, shaft coupling, gear housing, and hand crank.
 
-The Workbench must not duplicate every vanilla crafting recipe. Vanilla crafting remains available through the base game.
+Recipes are declared in the corresponding item assets using Hytale's `Recipe` / `BenchRequirement` schema. This keeps recipe discovery and inventory transactions in the native server crafting system instead of introducing a parallel custom inventory implementation.
 
-## Planned interaction
+## Initial recipes
 
-1. Player interacts with the placed Workbench.
-2. A dedicated Workbench UI opens.
-3. The UI lists only unlocked Frontier Industries recipes.
-4. Selecting a recipe displays ingredients, output, and any research/technology requirement.
-5. Crafting is committed server-side after validating inventory and unlock state.
-6. Invalid, stale, or repeated requests cannot duplicate outputs or consume ingredients twice.
+| Output | Inputs | Craft time |
+|---|---|---:|
+| Shaft Segment X | 1 Iron Plate, 2 Metal Strips | 2 s |
+| Shaft Coupling | 2 Iron Plates, 1 Gear Blank | 3 s |
+| Gear Housing | 4 Iron Plates, 2 Mechanical Gears, 2 Iron Bars | 5 s |
+| Hand Crank | 1 Shaft Segment X, 1 Mechanical Gear, 2 Metal Strips | 4 s |
 
-## Recipe progression
+All four recipes require the `Frontier_Workbench` crafting bench and `Frontier` category.
 
-- Primitive: basic brackets, shafts, handles, and machine frames.
-- Mechanical: gear blanks, bearings, bronze fittings, and machine components.
-- Industrial: reinforced parts and steam-system components.
-- Advanced and later: only recipes explicitly assigned to the Workbench; specialist Essence machinery uses its own stations.
+## Remaining progression work
 
-## Implementation status
+- Add the remaining basic machine assembly recipes and balanced material costs.
+- Add research/blueprint unlock requirements after the research system exists.
+- Add further Workbench tiers and upgrade materials only when those materials are registered.
+- Live-test opening the bench, recipe visibility, crafting, inventory capacity, and multiplayer behavior on Hytale 0.9.0 pre-release.
 
-The dedicated model/item asset is being added. The interactive recipe UI, recipe service, inventory transaction handling, research gates, and live-server behavior remain unimplemented until their Hytale APIs are verified.
+The current implementation uses the built-in Simple Crafting page; it is not a custom Frontier UI. Recipe and interaction asset validation is automated in `WorkbenchCraftingAssetTest`.
