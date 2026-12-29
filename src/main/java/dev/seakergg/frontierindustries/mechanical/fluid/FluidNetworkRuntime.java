@@ -34,6 +34,7 @@ public final class FluidNetworkRuntime {
     private static final int MAX_NETWORK_NODES = 256;
     private static final int MAX_VISITED_POSITIONS = 512;
     private static final int MAX_PUMPS = 64;
+    private static final int MAX_TRACKED_PUMP_CREDITS_PER_WORLD = 1024;
     private static final int[][] DIRECTIONS = {
             {1, 0, 0}, {-1, 0, 0},
             {0, 1, 0}, {0, -1, 0},
@@ -368,7 +369,7 @@ public final class FluidNetworkRuntime {
     private double getPumpFlowCredit(ChunkStore worldStore, BlockPosition pumpPosition) {
         synchronized (pumpFlowCredits) {
             return pumpFlowCredits
-                    .computeIfAbsent(worldStore, ignored -> new HashMap<>())
+                    .computeIfAbsent(worldStore, ignored -> new LinkedHashMap<>())
                     .getOrDefault(pumpPosition, 0.0);
         }
     }
@@ -377,11 +378,15 @@ public final class FluidNetworkRuntime {
             ChunkStore worldStore, BlockPosition pumpPosition, double credit) {
         synchronized (pumpFlowCredits) {
             Map<BlockPosition, Double> credits =
-                    pumpFlowCredits.computeIfAbsent(worldStore, ignored -> new HashMap<>());
+                    pumpFlowCredits.computeIfAbsent(worldStore, ignored -> new LinkedHashMap<>());
             if (!Double.isFinite(credit) || credit <= 1.0e-9) {
                 credits.remove(pumpPosition);
             } else {
                 credits.put(pumpPosition, Math.min(100.0, credit));
+                while (credits.size() > MAX_TRACKED_PUMP_CREDITS_PER_WORLD) {
+                    BlockPosition eldest = credits.keySet().iterator().next();
+                    credits.remove(eldest);
+                }
             }
         }
     }
