@@ -326,7 +326,7 @@ Required features: separated raw-material and finished-goods routes, accessible 
 | Processing recipes and complete production chains | Initial 8-recipe chain implemented with persistent machine state; live-server verification pending |
 | Machine state animations and configuration UI | Animation runtime is rate-limited; configuration UI remains incomplete |
 | Vehicle movement, cargo, and multiplayer sync | Not implemented |
-| Chunk Loader | Initial block asset and recipe specification on PR #50; chunk residency runtime and craft registration incomplete |
+| Chunk Loader | Single-column keep-loaded runtime with reference-counted leases and break/disable/shutdown cleanup; recipe registration and live-server verification pending |
 | Built-in performance safeguards | Bounded/rate-limited network discovery, logistics, animation writes, cached recipe lookups; live profiling pending |\n| Exploration resources, ruins, and blueprints | Design scope; implementation incomplete |
 | Research and technology unlocks | Design scope; implementation incomplete |
 | Settlement logistics and permissions | Design scope; implementation incomplete |
@@ -373,7 +373,7 @@ Do not skip foundational runtime and persistence work to add more decorative ass
 
 ## 11. Build
 
-Requires Java 25 and the configured Hytale Gradle tooling.
+Requires Java 27 and the configured Hytale Gradle tooling.
 
 ~~~bash
 gradle --no-daemon clean build
