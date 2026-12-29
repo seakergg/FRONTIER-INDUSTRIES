@@ -1,6 +1,7 @@
 package dev.seakergg.frontierindustries.mechanical.processing;
 
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
+import dev.seakergg.frontierindustries.mechanical.fluid.FluidStorageComponent;
 
 import java.util.HashSet;
 import java.util.List;
@@ -39,10 +40,34 @@ public final class MachineRecipeCatalog {
                     5.0, 4.0, 30.0),
             new MachineProcessingEngine.Recipe(
                     "frontier:mixed_mortar", "mixer",
-                    Map.of("Frontier_Limestone_Powder", 2, "Fluid_Water", 1),
+                    Map.of("Frontier_Limestone_Powder", 2),
                     Map.of("Frontier_Mortar", 2),
                     6.0, 8.0, 10.0)
     );
+
+    private static final Map<String, FluidRequirement> FLUID_INPUTS = Map.of(
+            "frontier:mixed_mortar", new FluidRequirement("Fluid_Water", 1.0)
+    );
+
+    public static FluidRequirement fluidInputFor(MachineProcessingEngine.Recipe recipe) {
+        return recipe == null ? null : FLUID_INPUTS.get(recipe.id());
+    }
+
+    public static boolean hasRequiredFluid(
+            MachineProcessingEngine.Recipe recipe, FluidStorageComponent storage) {
+        FluidRequirement requirement = fluidInputFor(recipe);
+        return requirement == null || (storage != null
+                && storage.hasFluid(requirement.fluidId(), requirement.amount()));
+    }
+
+    public record FluidRequirement(String fluidId, double amount) {
+        public FluidRequirement {
+            if (fluidId == null || fluidId.isBlank()
+                    || !Double.isFinite(amount) || amount <= 0.0) {
+                throw new IllegalArgumentException("Fluid requirements need a valid ID and positive amount.");
+            }
+        }
+    }
 
     public static List<MachineProcessingEngine.Recipe> forMachine(String machineId) {
         return RECIPES.stream().filter(recipe -> recipe.machineId().equals(machineId)).toList();
