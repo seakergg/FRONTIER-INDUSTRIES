@@ -307,7 +307,7 @@ Required features: separated raw-material and finished-goods routes, accessible 
 |---|---|
 | Project scaffold, Java/Gradle build, CI | Implemented |
 | Economy balances, transfers, persistence, commands, first-join initialization | Implemented with automated tests; live server behavior not yet verified |
-| Kinetic network domain core | Implemented with automated tests; runtime bridge connects face-adjacent machine block entities |
+| Kinetic network domain core | Implemented with automated tests; runtime bridge connects face-adjacent machine block entities; shaft/coupling path resolver added but not yet connected to live blocks |
 | Foundation machine models and item references | Assets implemented and reference-checked; runtime integration incomplete |
 | Essence machine models | Assets implemented; processing behavior incomplete |
 | Civilian vehicle models and rotor animation tracks | Assets implemented; vehicle runtime and controls incomplete |
@@ -384,7 +384,7 @@ The packaged plugin JAR is written to build/libs/.
 - [Compatibility](docs/COMPATIBILITY.md)
 - [Essence geometry](docs/ESSENCE_GEOMETRY.md)
 - [Vehicle geometry](docs/VEHICLE_GEOMETRY.md)
-- [Machine runtime](docs/MACHINE_RUNTIME.md)
+- [Machine runtime](docs/MACHINE_RUNTIME.md)\n- [Shaft topology](docs/SHAFT_TOPOLOGY.md)
 - [Ore and resource progression](docs/RESOURCES_AND_ORES.md)
 - [Frontier Workbench](docs/WORKBENCH.md)
 - [CurseForge publishing](docs/PUBLISHING.md)

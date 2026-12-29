@@ -5,7 +5,7 @@
 - [x] Persistent economy MVP
 
 ## 0.5.0 — Industrial machine park
-- [x] Shared deterministic kinetic graph and 36-profile catalog
+- [x] Shared deterministic kinetic graph and 36-profile catalog\n- [x] Server-agnostic straight-shaft and axis-changing coupling topology resolver (runtime block integration pending)
 - [x] Module I: 24 foundation machines
 - [x] Module II: six essence-industry machines
 - [x] Module III: six original non-combat transport vehicles
