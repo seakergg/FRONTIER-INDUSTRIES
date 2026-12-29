@@ -79,7 +79,7 @@ The saw and drill now have native four-slot containers and the same persistent r
 - Waterwheel input needs live-server calibration against actual river layouts.
 - Kinetic network and shaft discovery are bounded and only inspect loaded chunk storage.
 - The current machine runtime recalculates networks at up to 4 Hz.
-- Conveyors currently receive kinetic state but do not transport items.
+- Powered conveyors move one item per transfer interval between the adjacent native block inventories along their rotated local +X axis. They only inspect already-loaded neighbouring block storage; each belt has a one-slot buffer.
 - Machine animation playback is asset-defined; a complete server-driven running/idle animation-state controller is not yet implemented.
 - Hand crank and windmill environmental input are not yet connected to a player/world input source.
 - Tank fill/drain interactions and a fluid-level display are not yet implemented.
