@@ -15,6 +15,7 @@ import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidNetworkRuntime;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidStorageComponent;
+import dev.seakergg.frontierindustries.mechanical.processing.FluidReservoir;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingComponent;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingEngine;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineItemContainerAdapter;
@@ -121,10 +122,6 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
             ItemContainerBlock itemContainerBlock,
             FluidStorageComponent fluidStorage,
             float deltaSeconds) {
-        if (processing.getActiveRecipeId() == null) {
-            processing.clearFluidReservation();
-        }
-
         MachineProcessingEngine engine = new MachineProcessingEngine();
         ItemContainer inventoryContainer = itemContainerBlock.getItemContainer();
         Map<String, Integer> inventory = ITEM_CONTAINER_ADAPTER.read(inventoryContainer);
@@ -151,9 +148,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
             }
         } else {
             for (MachineProcessingEngine.Recipe recipe : recipes) {
-                if (MachineRecipeCatalog.isAvailable(recipe)
-                        && state.hasInputs(recipe)
-                        && MachineRecipeCatalog.hasRequiredFluid(recipe, fluidStorage)) {
+                if (MachineRecipeCatalog.isAvailable(recipe) && state.hasInputs(recipe)) {
                     selected = recipe;
                     break;
                 }
@@ -170,36 +165,62 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                         machine.isOverloaded())
                 : KineticNetwork.KineticState.stopped();
 
-        boolean wasActive = state.activeRecipeId() != null;
+        StagedFluidReservoir stagedFluid = fluidStorage == null
+                ? null : new StagedFluidReservoir(fluidStorage);
         MachineProcessingEngine.Snapshot before = state.snapshot();
-        MachineProcessingEngine.TickResult result = engine.tick(state, selected, power, deltaSeconds);
+        engine.tick(state, selected, power, deltaSeconds, stagedFluid);
         MachineProcessingEngine.Snapshot updated = state.snapshot();
-        boolean startedThisTick = !wasActive
-                && (updated.activeRecipeId() != null
-                || result.status() == MachineProcessingEngine.Status.COMPLETED);
 
         if (!updated.inventory().equals(inventory)
                 && !ITEM_CONTAINER_ADAPTER.replaceContents(inventoryContainer, updated.inventory())) {
             return;
         }
 
-        if (startedThisTick) {
-            MachineRecipeCatalog.FluidRequirement requirement =
-                    MachineRecipeCatalog.fluidInputFor(selected);
-            if (requirement != null) {
-                if (fluidStorage == null
-                        || !fluidStorage.consume(requirement.fluidId(), requirement.amount())) {
-                    ITEM_CONTAINER_ADAPTER.replaceContents(inventoryContainer, before.inventory());
-                    return;
-                }
-                processing.reserveFluid(selected.id(), requirement.fluidId(), requirement.amount());
+        if (stagedFluid != null && stagedFluid.hasPendingConsumption() && !stagedFluid.commit()) {
+            if (!ITEM_CONTAINER_ADAPTER.replaceContents(inventoryContainer, before.inventory())) {
+                throw new IllegalStateException("Failed to roll back machine inventory after fluid commit failure.");
             }
+            return;
         }
 
-        if (result.status() == MachineProcessingEngine.Status.COMPLETED) {
-            processing.clearFluidReservation();
-        }
         processing.apply(updated);
+    }
+
+    /** Defers real fluid mutation until the staged item-container update has succeeded. */
+    private static final class StagedFluidReservoir implements FluidReservoir {
+        private final FluidReservoir backing;
+        private String reservedFluidId;
+        private double reservedAmount;
+
+        private StagedFluidReservoir(FluidReservoir backing) {
+            this.backing = backing;
+        }
+
+        @Override
+        public boolean hasFluid(String fluidId, double amount) {
+            if (fluidId == null || fluidId.isBlank()
+                    || !Double.isFinite(amount) || amount <= 0.0
+                    || (reservedFluidId != null && !reservedFluidId.equals(fluidId))) {
+                return false;
+            }
+            return backing.hasFluid(fluidId, reservedAmount + amount);
+        }
+
+        @Override
+        public boolean consume(String fluidId, double amount) {
+            if (!hasFluid(fluidId, amount)) return false;
+            reservedFluidId = fluidId;
+            reservedAmount += amount;
+            return true;
+        }
+
+        private boolean hasPendingConsumption() {
+            return reservedFluidId != null && reservedAmount > 0.0;
+        }
+
+        private boolean commit() {
+            return !hasPendingConsumption() || backing.consume(reservedFluidId, reservedAmount);
+        }
     }
 
 }
