@@ -78,6 +78,24 @@ public final class MachineProcessingComponent implements Component<ChunkStore> {
         enabled = snapshot.enabled();
     }
 
+    public synchronized void insertItems(String machineId, String itemId, int amount) {
+        MachineProcessingEngine.MachineState state =
+                new MachineProcessingEngine.MachineState(snapshot(machineId), 4, 64);
+        state.inventory().addItems(itemId, amount);
+        apply(state.snapshot());
+    }
+
+    public synchronized void extractItems(String machineId, String itemId, int amount) {
+        MachineProcessingEngine.MachineState state =
+                new MachineProcessingEngine.MachineState(snapshot(machineId), 4, 64);
+        state.removeItems(itemId, amount);
+        apply(state.snapshot());
+    }
+
+    public synchronized Map<String, Integer> getInventory(String machineId) {
+        return snapshot(machineId).inventory();
+    }
+
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
     }
