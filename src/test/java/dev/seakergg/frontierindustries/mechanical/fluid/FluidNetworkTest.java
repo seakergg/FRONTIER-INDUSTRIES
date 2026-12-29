@@ -70,7 +70,7 @@ class FluidNetworkTest {
         network.connect("pipe-a", "source", "target",
                 FluidNetwork.ConnectionSpec.passive(20.0, 6.0));
 
-        assertEquals(0.0, network.tick(1.0).transferredVolume());
+        assertEquals(0.0, network.tick(1.0).transferredVolume(), 1e-9);
     }
 
     @Test void refusesToMixDifferentFluidsInOneNode() {
@@ -87,13 +87,13 @@ class FluidNetworkTest {
     @Test void differentIncomingFluidsCannotMixDuringSameTick() {
         var network = new FluidNetwork();
         network.registerNode("water-source", tank(100, 40));
-        network.registerNode("lava-source", tank(100, 40));
+        network.registerNode("milk-source", tank(100, 40));
         network.registerNode("target", tank(100, 40));
         network.fill("water-source", "Fluid_Water", 100);
-        network.fill("lava-source", "Fluid_Milk", 100);
+        network.fill("milk-source", "Fluid_Milk", 100);
         network.connect("a-water", "water-source", "target",
                 FluidNetwork.ConnectionSpec.passive(10, 0));
-        network.connect("b-lava", "lava-source", "target",
+        network.connect("b-milk", "milk-source", "target",
                 FluidNetwork.ConnectionSpec.passive(10, 0));
 
         var result = network.tick(1.0);
@@ -178,13 +178,13 @@ class FluidNetworkTest {
         network.registerNode("source", tank(100, 40));
         network.registerNode("target", tank(100, 40));
         network.fill("source", "Fluid_Water", 25);
-        assertEquals(10.0, network.drain("source", "Fluid_Water", 10));
-        assertEquals(0.0, network.drain("source", "Fluid_Milk", 5));
+        assertEquals(10.0, network.drain("source", "Fluid_Water", 10), 1e-9);
+        assertEquals(0.0, network.drain("source", "Fluid_Milk", 5), 1e-9);
         network.connect("pipe-a", "source", "target",
                 FluidNetwork.ConnectionSpec.passive(5, 0));
         network.removeNode("target");
 
-        assertEquals(15.0, network.snapshot().get("source").volume());
+        assertEquals(15.0, network.snapshot().get("source").volume(), 1e-9);
         assertEquals(0.0, network.tick(1.0).transferredVolume(), 1e-9);
     }
 
