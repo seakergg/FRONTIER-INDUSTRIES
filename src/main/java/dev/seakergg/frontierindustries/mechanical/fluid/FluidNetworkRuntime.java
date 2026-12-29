@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Queue;
 import java.util.Set;
 import java.util.TreeSet;
@@ -143,16 +144,10 @@ public final class FluidNetworkRuntime {
             }
 
             pumps.put(position, machine);
-            Vector3i outputDirection = new Vector3i(1, 0, 0);
-            int rotationIndex = reader.getRotationIndex(position.x(), position.y(), position.z());
-            RotationTuple rotation = rotationIndex >= 0 && rotationIndex < RotationTuple.VALUES.length
-                    ? RotationTuple.get(rotationIndex) : RotationTuple.NONE;
-            rotation.applyRotationTo(outputDirection);
-
-            pending.add(position.offset(
-                    -outputDirection.x, -outputDirection.y, -outputDirection.z));
-            pending.add(position.offset(
-                    outputDirection.x, outputDirection.y, outputDirection.z));
+            PumpPorts ports = resolvePumpPorts(position,
+                    rotationAt(reader, position));
+            pending.add(ports.input());
+            pending.add(ports.output());
         }
 
         return new Discovery(Map.copyOf(nodes), Map.copyOf(pumps));
@@ -186,18 +181,9 @@ public final class FluidNetworkRuntime {
             Map<BlockPosition, String> nodeIds) {
         for (Map.Entry<BlockPosition, MachineRuntimeComponent> entry : pumps.entrySet()) {
             BlockPosition position = entry.getKey();
-            Vector3i outputDirection = new Vector3i(1, 0, 0);
-            int rotationIndex = reader.getRotationIndex(position.x(), position.y(), position.z());
-            RotationTuple rotation = rotationIndex >= 0 && rotationIndex < RotationTuple.VALUES.length
-                    ? RotationTuple.get(rotationIndex) : RotationTuple.NONE;
-            rotation.applyRotationTo(outputDirection);
-
-            BlockPosition inputPosition = position.offset(
-                    -outputDirection.x, -outputDirection.y, -outputDirection.z);
-            BlockPosition outputPosition = position.offset(
-                    outputDirection.x, outputDirection.y, outputDirection.z);
-            String inputId = nodeIds.get(inputPosition);
-            String outputId = nodeIds.get(outputPosition);
+            PumpPorts ports = resolvePumpPorts(position, rotationAt(reader, position));
+            String inputId = nodeIds.get(ports.input());
+            String outputId = nodeIds.get(ports.output());
             if (inputId == null || outputId == null) continue;
 
             String connectionId = "pump:" + position.toNodeId();
@@ -219,6 +205,22 @@ public final class FluidNetworkRuntime {
         }
     }
 
+    private static RotationTuple rotationAt(SectionReader reader, BlockPosition position) {
+        int rotationIndex = reader.getRotationIndex(position.x(), position.y(), position.z());
+        return rotationIndex >= 0 && rotationIndex < RotationTuple.VALUES.length
+                ? RotationTuple.get(rotationIndex) : RotationTuple.NONE;
+    }
+
+    static PumpPorts resolvePumpPorts(BlockPosition position, RotationTuple rotation) {
+        Objects.requireNonNull(position, "position");
+        Objects.requireNonNull(rotation, "rotation");
+        Vector3i outputDirection = new Vector3i(1, 0, 0);
+        rotation.applyRotationTo(outputDirection);
+        return new PumpPorts(
+                position.offset(-outputDirection.x, -outputDirection.y, -outputDirection.z),
+                position.offset(outputDirection.x, outputDirection.y, outputDirection.z));
+    }
+
     private static double clamp(double value, double minimum, double maximum) {
         if (!Double.isFinite(value)) return minimum;
         return Math.max(minimum, Math.min(maximum, value));
@@ -230,6 +232,9 @@ public final class FluidNetworkRuntime {
     }
 
     private record RefreshState(long refreshedAtNanos, Set<BlockPosition> positions) {
+    }
+
+    record PumpPorts(BlockPosition input, BlockPosition output) {
     }
 
     public record BlockPosition(int x, int y, int z) {
