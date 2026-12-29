@@ -97,7 +97,8 @@ class MachineProcessingEngineTest {
     }
 
     @Test void catalogContainsOnlyRecipesForTheirDeclaredMachine() {
-        assertEquals(4, MachineRecipeCatalog.RECIPES.size());
+        assertEquals(5, MachineRecipeCatalog.RECIPES.size());
+        assertEquals(2, MachineRecipeCatalog.forMachine("crushing_wheels").size());
         assertEquals(1, MachineRecipeCatalog.forMachine("millstone").size());
         assertEquals("frontier:pressed_iron_plate",
                 MachineRecipeCatalog.byId("frontier:pressed_iron_plate").id());
