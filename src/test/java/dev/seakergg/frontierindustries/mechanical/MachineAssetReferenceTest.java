@@ -33,7 +33,7 @@ class MachineAssetReferenceTest {
                     .toList();
         }
 
-        assertEquals(40, items.size(), "The three modules and four shaft components must expose all 40 items");
+        assertEquals(41, items.size(), "The three modules, four shaft components, and Chunk Loader must expose all 41 items");
 
         for (Path itemPath : items) {
             JsonObject item = readJson(itemPath);
@@ -73,7 +73,7 @@ class MachineAssetReferenceTest {
                     .toList();
         }
 
-        assertEquals(40, animations.size(), "All 40 machine and vehicle assets must have animation clips");
+        assertEquals(41, animations.size(), "All 41 machine and vehicle assets must have animation clips");
         for (Path animationPath : animations) {
             JsonObject animation = readJson(animationPath);
             int duration = animation.get("duration").getAsInt();
@@ -265,6 +265,7 @@ class MachineAssetReferenceTest {
                 Map.entry("Machine_Basin.json", "industrial_basin"),
                 Map.entry("Machine_Conveyor_Belt.json", "conveyor_belt"),
                 Map.entry("Machine_Crafting_Grid.json", "crafting_grid"),
+                Map.entry("Machine_Chunk_Loader.json", "chunk_loader"),
                 Map.entry("Machine_Crushing_Wheels.json", "crushing_wheels"),
                 Map.entry("Machine_Deployer_Arm.json", "deployer_arm"),
                 Map.entry("Machine_Drill.json", "drill"),
@@ -308,7 +309,7 @@ class MachineAssetReferenceTest {
                     components.getAsJsonObject("FrontierMachineRuntime").get("MachineId").getAsString(),
                     expected.getKey() + " has the wrong machine profile");
         }
-        assertEquals(30, expectedProfiles.size());
+        assertEquals(31, expectedProfiles.size());
     }
 
     @Test
