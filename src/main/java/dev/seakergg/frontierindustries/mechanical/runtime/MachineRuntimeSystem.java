@@ -39,6 +39,8 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
     private final ComponentType<ChunkStore, BlockModule.BlockStateInfo> blockStateInfoType;
     private static final MachineItemContainerAdapter ITEM_CONTAINER_ADAPTER =
             new MachineItemContainerAdapter();
+    private static final MachineProcessingEngine PROCESSING_ENGINE =
+            new MachineProcessingEngine();
     private final Query<ChunkStore> query;
     private final KineticNetworkRuntime kineticNetworkRuntime = new KineticNetworkRuntime();
     private final FluidNetworkRuntime fluidNetworkRuntime = new FluidNetworkRuntime();
@@ -46,16 +48,29 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
     private final SpoutFluidRuntime spoutFluidRuntime = new SpoutFluidRuntime();
     private final ConveyorTransportRuntime conveyorTransportRuntime = new ConveyorTransportRuntime();
     private final MachineAnimationRuntime machineAnimationRuntime = new MachineAnimationRuntime();
+    private final ChunkLoaderRuntime chunkLoaderRuntime;
 
     public MachineRuntimeSystem(
             ComponentType<ChunkStore, MachineRuntimeComponent> componentType,
             ComponentType<ChunkStore, ShaftSegmentComponent> shaftSegmentComponentType,
             ComponentType<ChunkStore, MachineProcessingComponent> processingComponentType,
             ComponentType<ChunkStore, FluidStorageComponent> fluidStorageComponentType) {
+        this(componentType, shaftSegmentComponentType, processingComponentType,
+                fluidStorageComponentType, new ChunkLoaderRuntime());
+    }
+
+    public MachineRuntimeSystem(
+            ComponentType<ChunkStore, MachineRuntimeComponent> componentType,
+            ComponentType<ChunkStore, ShaftSegmentComponent> shaftSegmentComponentType,
+            ComponentType<ChunkStore, MachineProcessingComponent> processingComponentType,
+            ComponentType<ChunkStore, FluidStorageComponent> fluidStorageComponentType,
+            ChunkLoaderRuntime chunkLoaderRuntime) {
         this.componentType = componentType;
         this.shaftSegmentComponentType = shaftSegmentComponentType;
         this.processingComponentType = processingComponentType;
         this.fluidStorageComponentType = fluidStorageComponentType;
+        this.chunkLoaderRuntime = chunkLoaderRuntime == null
+                ? new ChunkLoaderRuntime() : chunkLoaderRuntime;
         this.blockStateInfoType = BlockModule.BlockStateInfo.getComponentType();
         this.query = Query.and(componentType, blockStateInfoType);
     }
@@ -89,6 +104,12 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                 && blockStateInfo.fillWorldPos(store, worldPosition);
 
         if (hasWorldPosition) {
+            if ("chunk_loader".equals(machine.getMachineId())) {
+                chunkLoaderRuntime.update(
+                        store.getExternalData(),
+                        worldPosition.x, worldPosition.y, worldPosition.z,
+                        machine.isEnabled());
+            }
             SectionReader reader = new SectionReader(store.getExternalData());
             if ("waterwheel".equals(machine.getMachineId())
                     && machine.shouldSampleEnvironmentalInput(deltaSeconds)) {
@@ -127,7 +148,8 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                     store.getExternalData(), machinePosition, machine.getMachineId(), fluidStorage);
             machineAnimationRuntime.update(store.getExternalData(), machinePosition, machine);
             if (("conveyor_belt".equals(machine.getMachineId())
-                    || "robot_arm".equals(machine.getMachineId()))
+                    || "robot_arm".equals(machine.getMachineId())
+                    || "deployer_arm".equals(machine.getMachineId()))
                     && itemContainerBlock != null
                     && machine.shouldTransferPoweredLogistics(deltaSeconds)) {
                 conveyorTransportRuntime.advance(
@@ -162,7 +184,9 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
             ItemContainerBlock itemContainerBlock,
             FluidStorageComponent fluidStorage,
             float deltaSeconds) {
-        MachineProcessingEngine engine = new MachineProcessingEngine();
+        var recipes = MachineRecipeCatalog.forMachine(machine.getMachineId());
+        if (recipes.isEmpty()) return;
+
         ItemContainer inventoryContainer = itemContainerBlock.getItemContainer();
         Map<String, Integer> inventory = ITEM_CONTAINER_ADAPTER.read(inventoryContainer);
         MachineProcessingEngine.MachineState state =
@@ -173,9 +197,6 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                             Item item = Item.getAssetMap().getAsset(itemId);
                             return item == null ? 1 : Math.max(1, item.getMaxStack());
                         });
-
-        var recipes = MachineRecipeCatalog.forMachine(machine.getMachineId());
-        if (recipes.isEmpty()) return;
 
         MachineProcessingEngine.Recipe selected = null;
         String activeRecipeId = state.activeRecipeId();
@@ -208,7 +229,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
         StagedFluidReservoir stagedFluid = fluidStorage == null
                 ? null : new StagedFluidReservoir(fluidStorage);
         MachineProcessingEngine.Snapshot before = state.snapshot();
-        engine.tick(state, selected, power, deltaSeconds, stagedFluid);
+        PROCESSING_ENGINE.tick(state, selected, power, deltaSeconds, stagedFluid);
         MachineProcessingEngine.Snapshot updated = state.snapshot();
 
         if (!updated.inventory().equals(inventory)

@@ -21,7 +21,7 @@
       },
       "children": [
         {
-          "id": "1",
+          "id": "2",
           "name": "MountBase",
           "position": {
             "x": 0,
@@ -129,7 +129,7 @@
           "children": []
         },
         {
-          "id": "2",
+          "id": "3",
           "name": "MountColumn",
           "position": {
             "x": 0,
@@ -237,7 +237,7 @@
           "children": []
         },
         {
-          "id": "6",
+          "id": "4",
           "name": "DeployPivot",
           "position": {
             "x": 0,
@@ -255,7 +255,7 @@
           },
           "children": [
             {
-              "id": "3",
+              "id": "5",
               "name": "UpperArm",
               "position": {
                 "x": 7,
@@ -363,7 +363,7 @@
               "children": []
             },
             {
-              "id": "4",
+              "id": "6",
               "name": "Wrist",
               "position": {
                 "x": 15,
@@ -471,7 +471,7 @@
               "children": []
             },
             {
-              "id": "5",
+              "id": "7",
               "name": "ToolSocket",
               "position": {
                 "x": 20,

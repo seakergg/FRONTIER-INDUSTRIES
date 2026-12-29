@@ -12,6 +12,8 @@ import javax.annotation.Nullable;
 /** Persistent fluid volume attached to tanks, pipes, and machine fluid ports. */
 public final class FluidStorageComponent implements Component<ChunkStore>, FluidReservoir {
     public static final String COMPONENT_ID = "FrontierFluidStorage";
+    private static final double EPSILON = 1.0e-9;
+    private static final double STATE_TOLERANCE = 1.0e-6;
 
     public static final BuilderCodec<FluidStorageComponent> CODEC =
             BuilderCodec.builder(FluidStorageComponent.class, FluidStorageComponent::new)
@@ -66,7 +68,7 @@ public final class FluidStorageComponent implements Component<ChunkStore>, Fluid
         } catch (IllegalArgumentException ex) {
             return false;
         }
-        return volume <= 1.0e-9 || !fluidId.isBlank();
+        return volume <= EPSILON || !fluidId.isBlank();
     }
 
     public FluidNetwork.NodeSpec nodeSpec() {
@@ -75,13 +77,49 @@ public final class FluidStorageComponent implements Component<ChunkStore>, Fluid
                 FluidNetwork.NodeKind.valueOf(kind), capacity, maxPressure);
     }
 
+    /**
+     * Applies a network snapshot only when every persisted storage invariant matches.
+     * Validation is completed before mutation so rejected snapshots cannot corrupt state.
+     */
     public void apply(FluidNetwork.NodeState state) {
         if (state == null) throw new IllegalArgumentException("Fluid node state cannot be null.");
-        if (Math.abs(state.capacity() - capacity) > 1.0e-6) {
+        if (!Double.isFinite(state.capacity()) || state.capacity() <= 0.0
+                || Math.abs(state.capacity() - capacity) > STATE_TOLERANCE) {
             throw new IllegalArgumentException("Fluid node capacity changed during runtime.");
         }
-        fluidId = state.fluidId() == null ? "" : state.fluidId();
-        volume = state.volume();
+        if (state.kind() == null || !state.kind().name().equals(kind)) {
+            throw new IllegalArgumentException("Fluid node kind changed during runtime.");
+        }
+        if (!Double.isFinite(state.volume()) || state.volume() < 0.0
+                || state.volume() > capacity + STATE_TOLERANCE) {
+            throw new IllegalArgumentException("Fluid node volume is outside storage capacity.");
+        }
+
+        String nextFluidId = state.fluidId();
+        if (state.volume() > EPSILON) {
+            if (nextFluidId == null || nextFluidId.isBlank()) {
+                throw new IllegalArgumentException("Non-empty fluid storage requires a fluid ID.");
+            }
+        } else {
+            if (nextFluidId != null && !nextFluidId.isBlank()) {
+                throw new IllegalArgumentException("Empty fluid storage cannot retain a fluid ID.");
+            }
+            nextFluidId = "";
+        }
+
+        double expectedRatio = state.volume() / capacity;
+        double expectedPressure = maxPressure * expectedRatio;
+        if (!Double.isFinite(state.fillRatio()) || state.fillRatio() < -STATE_TOLERANCE
+                || state.fillRatio() > 1.0 + STATE_TOLERANCE
+                || Math.abs(state.fillRatio() - expectedRatio) > STATE_TOLERANCE
+                || !Double.isFinite(state.pressure()) || state.pressure() < 0.0
+                || state.pressure() > maxPressure + STATE_TOLERANCE
+                || Math.abs(state.pressure() - expectedPressure) > STATE_TOLERANCE) {
+            throw new IllegalArgumentException("Fluid node pressure snapshot is inconsistent.");
+        }
+
+        fluidId = nextFluidId;
+        volume = Math.min(capacity, state.volume());
     }
 
     @Override
@@ -91,27 +129,22 @@ public final class FluidStorageComponent implements Component<ChunkStore>, Fluid
             return false;
         }
         return enabled && isValid()
-                && expectedFluidId.equals(fluidId) && volume + 1.0e-9 >= amount;
+                && expectedFluidId.equals(fluidId) && volume + EPSILON >= amount;
     }
 
-    /**
-     * Adds a compatible fluid amount and returns the volume accepted.
-     * Mixing different fluid IDs is rejected; overfilling is clamped to capacity.
-     */
+    /** Adds compatible fluid and returns the accepted volume, clamped to capacity. */
     public double fill(String incomingFluidId, double amount) {
         if (!enabled || !isValid() || incomingFluidId == null || incomingFluidId.isBlank()
                 || !Double.isFinite(amount) || amount <= 0.0) {
             return 0.0;
         }
-        if (volume > 1.0e-9 && !incomingFluidId.equals(fluidId)) {
+        if (volume > EPSILON && !incomingFluidId.equals(fluidId)) {
             return 0.0;
         }
 
         double accepted = Math.min(amount, Math.max(0.0, capacity - volume));
-        if (accepted <= 1.0e-9) {
-            return 0.0;
-        }
-        if (volume <= 1.0e-9) {
+        if (accepted <= EPSILON) return 0.0;
+        if (volume <= EPSILON) {
             fluidId = incomingFluidId;
             volume = 0.0;
         }
@@ -119,20 +152,15 @@ public final class FluidStorageComponent implements Component<ChunkStore>, Fluid
         return accepted;
     }
 
-    /**
-     * Removes fluid from this port and returns the actual drained volume.
-     * Empty storage clears its fluid ID so it can accept a different fluid later.
-     */
+    /** Removes fluid and clears its identity when the storage becomes empty. */
     public double drain(double amount) {
         if (!enabled || !isValid() || !Double.isFinite(amount) || amount <= 0.0) {
             return 0.0;
         }
         double drained = Math.min(amount, volume);
-        if (drained <= 1.0e-9) {
-            return 0.0;
-        }
+        if (drained <= EPSILON) return 0.0;
         volume = Math.max(0.0, volume - drained);
-        if (volume <= 1.0e-9) {
+        if (volume <= EPSILON) {
             volume = 0.0;
             fluidId = "";
         }
@@ -144,7 +172,7 @@ public final class FluidStorageComponent implements Component<ChunkStore>, Fluid
     public boolean consume(String expectedFluidId, double amount) {
         if (!isEnabledForTransfer() || !hasFluid(expectedFluidId, amount)) return false;
         volume = Math.max(0.0, volume - amount);
-        if (volume <= 1.0e-9) {
+        if (volume <= EPSILON) {
             volume = 0.0;
             fluidId = "";
         }

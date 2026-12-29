@@ -21,7 +21,7 @@
       },
       "children": [
         {
-          "id": "1",
+          "id": "2",
           "name": "Floor",
           "position": {
             "x": 0,
@@ -129,7 +129,7 @@
           "children": []
         },
         {
-          "id": "2",
+          "id": "3",
           "name": "LeftPost",
           "position": {
             "x": -12,
@@ -237,7 +237,7 @@
           "children": []
         },
         {
-          "id": "3",
+          "id": "4",
           "name": "RightPost",
           "position": {
             "x": 12,
@@ -345,7 +345,7 @@
           "children": []
         },
         {
-          "id": "4",
+          "id": "5",
           "name": "Roof",
           "position": {
             "x": 0,
@@ -453,7 +453,7 @@
           "children": []
         },
         {
-          "id": "7",
+          "id": "6",
           "name": "TunnelGate",
           "position": {
             "x": 0,
@@ -471,7 +471,7 @@
           },
           "children": [
             {
-              "id": "5",
+              "id": "7",
               "name": "GateBar",
               "position": {
                 "x": 0,
@@ -579,7 +579,7 @@
               "children": []
             },
             {
-              "id": "6",
+              "id": "8",
               "name": "GateLatch",
               "position": {
                 "x": 0,

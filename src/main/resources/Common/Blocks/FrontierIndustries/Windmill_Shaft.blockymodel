@@ -21,7 +21,7 @@
       },
       "children": [
         {
-          "id": "1",
+          "id": "2",
           "name": "Mast",
           "position": {
             "x": 0,
@@ -129,7 +129,7 @@
           "children": []
         },
         {
-          "id": "9",
+          "id": "3",
           "name": "WindRotor",
           "position": {
             "x": 0,
@@ -147,7 +147,7 @@
           },
           "children": [
             {
-              "id": "2",
+              "id": "4",
               "name": "Hub",
               "position": {
                 "x": 0,
@@ -255,7 +255,7 @@
               "children": []
             },
             {
-              "id": "3",
+              "id": "5",
               "name": "SailNorth",
               "position": {
                 "x": 0,
@@ -363,7 +363,7 @@
               "children": []
             },
             {
-              "id": "4",
+              "id": "6",
               "name": "SailSouth",
               "position": {
                 "x": 0,
@@ -471,7 +471,7 @@
               "children": []
             },
             {
-              "id": "5",
+              "id": "7",
               "name": "SailEast",
               "position": {
                 "x": 12,
@@ -579,7 +579,7 @@
               "children": []
             },
             {
-              "id": "6",
+              "id": "8",
               "name": "SailWest",
               "position": {
                 "x": -12,
@@ -687,7 +687,7 @@
               "children": []
             },
             {
-              "id": "7",
+              "id": "9",
               "name": "BraceA",
               "position": {
                 "x": 0,
@@ -795,7 +795,7 @@
               "children": []
             },
             {
-              "id": "8",
+              "id": "10",
               "name": "BraceB",
               "position": {
                 "x": 0,

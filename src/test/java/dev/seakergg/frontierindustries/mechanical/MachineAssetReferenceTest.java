@@ -33,7 +33,7 @@ class MachineAssetReferenceTest {
                     .toList();
         }
 
-        assertEquals(40, items.size(), "The three modules and four shaft components must expose all 40 items");
+        assertEquals(41, items.size(), "The three modules, four shaft components, and Chunk Loader must expose all 41 items");
 
         for (Path itemPath : items) {
             JsonObject item = readJson(itemPath);
@@ -63,6 +63,48 @@ class MachineAssetReferenceTest {
 
 
     @Test
+    void everyBlockyModelHasUniqueNodeIdsAcrossItsFullHierarchy() throws IOException {
+        Path modelsDirectory = COMMON.resolve("Blocks/FrontierIndustries");
+        List<Path> models;
+        try (Stream<Path> paths = Files.list(modelsDirectory)) {
+            models = paths.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().endsWith(".blockymodel"))
+                    .sorted()
+                    .toList();
+        }
+
+        assertFalse(models.isEmpty(), "The Frontier Industries model directory must not be empty");
+        for (Path modelPath : models) {
+            JsonObject model = readJson(modelPath);
+            JsonArray nodes = model.getAsJsonArray("nodes");
+            assertNotNull(nodes, modelPath + " must declare its root nodes");
+            List<String> ids = new ArrayList<>();
+            collectNodeIds(nodes, ids, modelPath);
+            assertFalse(ids.isEmpty(), modelPath + " must contain at least one model node");
+            assertEquals(ids.size(), ids.stream().distinct().count(),
+                    modelPath + " contains duplicate node IDs; node names and animation pivots are not IDs");
+        }
+    }
+
+    @Test
+    void blockyModelPathsAreUniqueWithoutCaseSensitivity() throws IOException {
+        Path modelsDirectory = COMMON.resolve("Blocks/FrontierIndustries");
+        List<String> normalizedPaths;
+        try (Stream<Path> paths = Files.walk(modelsDirectory)) {
+            normalizedPaths = paths.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().endsWith(".blockymodel"))
+                    .map(path -> modelsDirectory.relativize(path).toString()
+                            .replace('\\', '/').toLowerCase(java.util.Locale.ROOT))
+                    .sorted()
+                    .toList();
+        }
+
+        assertFalse(normalizedPaths.isEmpty(), "The model directory must contain registered machine models");
+        assertEquals(normalizedPaths.size(), normalizedPaths.stream().distinct().count(),
+                "BlockyModel paths must not differ only by letter case; such assets collide on case-insensitive filesystems");
+    }
+
+    @Test
     void allMachineAnimationClipsContainValidLoopingMotionTracks() throws IOException {
         Path animationsDirectory = COMMON.resolve("Blocks/Animations/FrontierIndustries");
         List<Path> animations;
@@ -73,7 +115,7 @@ class MachineAssetReferenceTest {
                     .toList();
         }
 
-        assertEquals(40, animations.size(), "All 40 machine and vehicle assets must have animation clips");
+        assertEquals(41, animations.size(), "All 41 machine and vehicle assets must have animation clips");
         for (Path animationPath : animations) {
             JsonObject animation = readJson(animationPath);
             int duration = animation.get("duration").getAsInt();
@@ -265,6 +307,7 @@ class MachineAssetReferenceTest {
                 Map.entry("Machine_Basin.json", "industrial_basin"),
                 Map.entry("Machine_Conveyor_Belt.json", "conveyor_belt"),
                 Map.entry("Machine_Crafting_Grid.json", "crafting_grid"),
+                Map.entry("Machine_Chunk_Loader.json", "chunk_loader"),
                 Map.entry("Machine_Crushing_Wheels.json", "crushing_wheels"),
                 Map.entry("Machine_Deployer_Arm.json", "deployer_arm"),
                 Map.entry("Machine_Drill.json", "drill"),
@@ -308,7 +351,7 @@ class MachineAssetReferenceTest {
                     components.getAsJsonObject("FrontierMachineRuntime").get("MachineId").getAsString(),
                     expected.getKey() + " has the wrong machine profile");
         }
-        assertEquals(30, expectedProfiles.size());
+        assertEquals(31, expectedProfiles.size());
     }
 
     @Test
@@ -380,6 +423,23 @@ class MachineAssetReferenceTest {
                 components.getAsJsonObject("FrontierMachineRuntime").get("MachineId").getAsString());
         JsonObject container = components.getAsJsonObject("ItemContainerBlock");
         assertNotNull(container, "Robot arm needs a native item buffer");
+        assertEquals(1, container.get("Capacity").getAsInt());
+        assertEquals(1, container.getAsJsonObject("ItemContainer").get("Capacity").getAsInt());
+        assertTrue(container.get("StayOpenWhenEmpty").getAsBoolean());
+        assertEquals("Frontier_OpenMachineContainer",
+                block.getAsJsonObject("Interactions").get("Primary").getAsString());
+    }
+
+    @Test
+    void deployerArmHasPoweredNativeItemBufferAndRouting() throws IOException {
+        Path itemPath = RESOURCES.resolve("Server/Item/Items/Machine_Deployer_Arm.json");
+        JsonObject item = readJson(itemPath);
+        JsonObject block = item.getAsJsonObject("BlockType");
+        JsonObject components = block.getAsJsonObject("BlockEntity").getAsJsonObject("Components");
+        assertEquals("deployer_arm",
+                components.getAsJsonObject("FrontierMachineRuntime").get("MachineId").getAsString());
+        JsonObject container = components.getAsJsonObject("ItemContainerBlock");
+        assertNotNull(container, "Deployer arm needs a native item buffer");
         assertEquals(1, container.get("Capacity").getAsInt());
         assertEquals(1, container.getAsJsonObject("ItemContainer").get("Capacity").getAsInt());
         assertTrue(container.get("StayOpenWhenEmpty").getAsBoolean());
@@ -550,6 +610,218 @@ class MachineAssetReferenceTest {
         assertImageSize(COMMON.resolve("Icons/ItemsGenerated/Vehicle_Craft.png"), 64, 64);
     }
 
+    @Test
+    void allBlockyModelsAndAnimationsContainFiniteTransformsAndPositiveGeometry() throws IOException {
+        Path modelsDirectory = COMMON.resolve("Blocks/FrontierIndustries");
+        List<Path> models;
+        try (Stream<Path> paths = Files.walk(modelsDirectory)) {
+            models = paths.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().endsWith(".blockymodel"))
+                    .sorted()
+                    .toList();
+        }
+        assertFalse(models.isEmpty(), "At least one machine model must be present");
+        for (Path modelPath : models) {
+            JsonObject model = readJson(modelPath);
+            assertFiniteNumbers(model, modelPath.toString());
+            assertValidModelNodes(model.getAsJsonArray("nodes"), modelPath);
+        }
+
+        Path animationsDirectory = COMMON.resolve("Blocks/Animations/FrontierIndustries");
+        List<Path> animations;
+        try (Stream<Path> paths = Files.walk(animationsDirectory)) {
+            animations = paths.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().endsWith(".blockyanim"))
+                    .sorted()
+                    .toList();
+        }
+        assertFalse(animations.isEmpty(), "At least one machine animation must be present");
+        for (Path animationPath : animations) {
+            JsonObject animation = readJson(animationPath);
+            assertFiniteNumbers(animation, animationPath.toString());
+            JsonObject nodeAnimations = animation.getAsJsonObject("nodeAnimations");
+            assertNotNull(nodeAnimations, animationPath + " must contain node animation tracks");
+            for (Map.Entry<String, JsonElement> node : nodeAnimations.entrySet()) {
+                JsonObject tracks = node.getValue().getAsJsonObject();
+                if (tracks.has("orientation")) {
+                    for (JsonElement keyframe : tracks.getAsJsonArray("orientation")) {
+                        assertUnitQuaternion(keyframe.getAsJsonObject().getAsJsonObject("delta"),
+                                animationPath + " / " + node.getKey());
+                    }
+                }
+            }
+        }
+    }
+
+    private static void assertValidModelNodes(JsonArray nodes, Path modelPath) {
+        assertNotNull(nodes, modelPath + " must declare nodes");
+        for (JsonElement element : nodes) {
+            JsonObject node = element.getAsJsonObject();
+            if (node.has("orientation")) {
+                assertUnitQuaternion(node.getAsJsonObject("orientation"), modelPath + " / " + node.get("name").getAsString());
+            }
+            if (node.has("shape") && node.get("shape").isJsonObject()) {
+                JsonObject shape = node.getAsJsonObject("shape");
+                if ("box".equals(shape.has("type") ? shape.get("type").getAsString() : "")) {
+                    JsonObject size = shape.getAsJsonObject("settings").getAsJsonObject("size");
+                    for (String axis : List.of("x", "y", "z")) {
+                        assertTrue(size.get(axis).getAsDouble() > 0.0,
+                                modelPath + " / " + node.get("name").getAsString()
+                                        + " has non-positive box size on " + axis);
+                    }
+                }
+            }
+            if (node.has("children")) {
+                assertValidModelNodes(node.getAsJsonArray("children"), modelPath);
+            }
+        }
+    }
+
+    private static void assertUnitQuaternion(JsonObject quaternion, String source) {
+        assertNotNull(quaternion, source + " has a missing quaternion");
+        double x = quaternion.get("x").getAsDouble();
+        double y = quaternion.get("y").getAsDouble();
+        double z = quaternion.get("z").getAsDouble();
+        double w = quaternion.get("w").getAsDouble();
+        double length = Math.sqrt(x * x + y * y + z * z + w * w);
+        assertTrue(Double.isFinite(length) && Math.abs(length - 1.0) <= 0.001,
+                source + " has a non-normalized quaternion (length=" + length + ")");
+    }
+
+    private static void assertFiniteNumbers(JsonElement element, String source) {
+        if (element == null || element.isJsonNull()) {
+            return;
+        }
+        if (element.isJsonPrimitive()) {
+            if (element.getAsJsonPrimitive().isNumber()) {
+                assertTrue(Double.isFinite(element.getAsDouble()),
+                        source + " contains a non-finite numeric value");
+            }
+            return;
+        }
+        if (element.isJsonArray()) {
+            for (JsonElement child : element.getAsJsonArray()) {
+                assertFiniteNumbers(child, source);
+            }
+            return;
+        }
+        if (element.isJsonObject()) {
+            for (Map.Entry<String, JsonElement> entry : element.getAsJsonObject().entrySet()) {
+                assertFiniteNumbers(entry.getValue(), source + " / " + entry.getKey());
+            }
+        }
+    }
+
+    @Test
+    void everyGeneratedItemIconIsReadableAndSquare() throws IOException {
+        Path iconsDirectory = COMMON.resolve("Icons/ItemsGenerated");
+        List<Path> icons;
+        try (Stream<Path> paths = Files.walk(iconsDirectory)) {
+            icons = paths.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".png"))
+                    .sorted()
+                    .toList();
+        }
+        assertFalse(icons.isEmpty(), "Generated item icons must be present");
+        for (Path iconPath : icons) {
+            BufferedImage icon = ImageIO.read(iconPath.toFile());
+            assertNotNull(icon, "Unreadable item icon: " + iconPath);
+            assertTrue(icon.getWidth() > 0 && icon.getHeight() > 0,
+                    iconPath + " must have positive dimensions");
+            assertEquals(icon.getWidth(), icon.getHeight(),
+                    iconPath + " must be square to avoid stretched inventory rendering");
+        }
+    }
+
+    @Test
+    void everyPngResourceIsReadableAndHasValidDimensions() throws IOException {
+        try (Stream<Path> paths = Files.walk(COMMON)) {
+            List<Path> pngs = paths.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".png"))
+                    .sorted()
+                    .toList();
+            assertFalse(pngs.isEmpty(), "The mod must contain PNG resources");
+            for (Path pngPath : pngs) {
+                BufferedImage image = ImageIO.read(pngPath.toFile());
+                assertNotNull(image, "Unreadable PNG resource: " + pngPath);
+                assertTrue(image.getWidth() > 0 && image.getHeight() > 0,
+                        pngPath + " must have positive dimensions");
+            }
+        }
+    }
+
+    @Test
+    void everyBoxModelFaceHasValidAtlasUvMetadata() throws IOException {
+        Path atlasPath = COMMON.resolve("BlockTextures/FrontierIndustries/Industrial_Atlas.png");
+        BufferedImage atlas = ImageIO.read(atlasPath.toFile());
+        assertNotNull(atlas, "The industrial atlas must be a readable PNG");
+        int atlasWidth = atlas.getWidth();
+        int atlasHeight = atlas.getHeight();
+        assertTrue(atlasWidth > 0 && atlasHeight > 0, "The industrial atlas must have positive dimensions");
+
+        Path modelsDirectory = COMMON.resolve("Blocks/FrontierIndustries");
+        try (Stream<Path> paths = Files.walk(modelsDirectory)) {
+            List<Path> models = paths.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().endsWith(".blockymodel"))
+                    .sorted()
+                    .toList();
+            assertFalse(models.isEmpty(), "Machine BlockyModels must be present");
+            for (Path modelPath : models) {
+                JsonObject model = readJson(modelPath);
+                assertBoxTextureLayouts(model.getAsJsonArray("nodes"), modelPath, atlasWidth, atlasHeight);
+            }
+        }
+    }
+
+    private static void assertBoxTextureLayouts(
+            JsonArray nodes, Path modelPath, int atlasWidth, int atlasHeight) {
+        assertNotNull(nodes, modelPath + " must declare model nodes");
+        for (JsonElement element : nodes) {
+            JsonObject node = element.getAsJsonObject();
+            if (node.has("shape") && node.get("shape").isJsonObject()) {
+                JsonObject shape = node.getAsJsonObject("shape");
+                if ("box".equals(shape.has("type") ? shape.get("type").getAsString() : "")) {
+                    JsonObject layout = shape.getAsJsonObject("textureLayout");
+                    assertNotNull(layout, modelPath + " / " + node.get("name").getAsString()
+                            + " must define custom face UV metadata");
+                    for (String face : List.of("top", "bottom", "front", "back", "left", "right")) {
+                        String context = modelPath + " / " + node.get("name").getAsString() + " / " + face;
+                        assertTrue(layout.has(face), context + " is missing its UV face");
+                        JsonObject faceLayout = layout.getAsJsonObject(face);
+                        JsonObject offset = faceLayout.getAsJsonObject("offset");
+                        assertNotNull(offset, context + " is missing its atlas offset");
+                        double x = offset.get("x").getAsDouble();
+                        double y = offset.get("y").getAsDouble();
+                        assertTrue(Double.isFinite(x) && Double.isFinite(y) && x >= 0.0 && y >= 0.0,
+                                context + " has an invalid atlas offset");
+                        assertTrue(x < atlasWidth && y < atlasHeight,
+                                context + " starts outside the industrial texture atlas");
+                        assertEquals(0.0, x % 128.0, 0.000001,
+                                context + " must start on a 128-pixel atlas tile boundary");
+                        assertEquals(0.0, y % 128.0, 0.000001,
+                                context + " must start on a 128-pixel atlas tile boundary");
+                        assertTrue(x + 128.0 <= atlasWidth && y + 128.0 <= atlasHeight,
+                                context + " references a tile that extends beyond the atlas bounds");
+
+                        JsonObject mirror = faceLayout.getAsJsonObject("mirror");
+                        assertNotNull(mirror, context + " must declare UV mirror flags");
+                        assertTrue(mirror.has("x") && mirror.get("x").isJsonPrimitive()
+                                        && mirror.get("x").getAsJsonPrimitive().isBoolean(),
+                                context + " must declare a boolean horizontal mirror flag");
+                        assertTrue(mirror.has("y") && mirror.get("y").isJsonPrimitive()
+                                        && mirror.get("y").getAsJsonPrimitive().isBoolean(),
+                                context + " must declare a boolean vertical mirror flag");
+                        double angle = faceLayout.get("angle").getAsDouble();
+                        assertTrue(Double.isFinite(angle), context + " has a non-finite UV rotation");
+                    }
+                }
+            }
+            if (node.has("children")) {
+                assertBoxTextureLayouts(node.getAsJsonArray("children"), modelPath, atlasWidth, atlasHeight);
+            }
+        }
+    }
+
     private static void assertAnimationPivotsExist(String modelPath, String animationPath) throws IOException {
         JsonObject model = readJson(COMMON.resolve(modelPath));
         JsonObject animation = readJson(COMMON.resolve(animationPath));
@@ -559,6 +831,33 @@ class MachineAssetReferenceTest {
         for (Map.Entry<String, JsonElement> track : tracks.entrySet()) {
             assertTrue(containsNamedNode(model.get("nodes"), track.getKey()),
                     animationPath + " references missing model pivot " + track.getKey() + " in " + modelPath);
+        }
+    }
+
+    private static void collectNodeIds(JsonElement element, List<String> ids, Path modelPath) {
+        if (element == null || element.isJsonNull()) {
+            return;
+        }
+        if (element.isJsonArray()) {
+            for (JsonElement child : element.getAsJsonArray()) {
+                collectNodeIds(child, ids, modelPath);
+            }
+            return;
+        }
+        if (!element.isJsonObject()) {
+            return;
+        }
+
+        JsonObject node = element.getAsJsonObject();
+        if (node.has("id")) {
+            String id = node.get("id").getAsString();
+            assertFalse(id.isBlank(), modelPath + " contains an empty node ID");
+            ids.add(id);
+        } else if (node.has("name")) {
+            fail(modelPath + " contains a named node without an ID: " + node.get("name").getAsString());
+        }
+        if (node.has("children")) {
+            collectNodeIds(node.get("children"), ids, modelPath);
         }
     }
 

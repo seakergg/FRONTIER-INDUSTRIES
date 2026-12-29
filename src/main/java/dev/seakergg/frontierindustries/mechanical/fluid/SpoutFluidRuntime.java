@@ -29,8 +29,13 @@ public final class SpoutFluidRuntime {
             return false;
         }
 
+        WorldFluidSourceCatalog.Source source = WorldFluidSourceCatalog
+                .findByStorageFluidId(storage.getFluidId()).orElse(null);
+        if (source == null) {
+            return false;
+        }
         int fluidAssetId = Fluid.getAssetMap().getIndexOrDefault(
-                storage.getFluidId(), Fluid.UNKNOWN_ID);
+                source.worldFluidId(), Fluid.UNKNOWN_ID);
         if (fluidAssetId == Fluid.UNKNOWN_ID || fluidAssetId == Fluid.EMPTY_ID) {
             return false;
         }

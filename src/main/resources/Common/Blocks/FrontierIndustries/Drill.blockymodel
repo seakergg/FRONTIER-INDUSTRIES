@@ -21,7 +21,7 @@
       },
       "children": [
         {
-          "id": "1",
+          "id": "2",
           "name": "Base",
           "position": {
             "x": 0,
@@ -129,7 +129,7 @@
           "children": []
         },
         {
-          "id": "2",
+          "id": "3",
           "name": "Column",
           "position": {
             "x": -10,
@@ -237,7 +237,7 @@
           "children": []
         },
         {
-          "id": "3",
+          "id": "4",
           "name": "TopArm",
           "position": {
             "x": 0,
@@ -345,7 +345,7 @@
           "children": []
         },
         {
-          "id": "4",
+          "id": "5",
           "name": "WorkTable",
           "position": {
             "x": 0,
@@ -453,7 +453,7 @@
           "children": []
         },
         {
-          "id": "8",
+          "id": "6",
           "name": "DrillSpindle",
           "position": {
             "x": 0,
@@ -471,7 +471,7 @@
           },
           "children": [
             {
-              "id": "5",
+              "id": "7",
               "name": "Spindle",
               "position": {
                 "x": 0,
@@ -579,7 +579,7 @@
               "children": []
             },
             {
-              "id": "6",
+              "id": "8",
               "name": "Chuck",
               "position": {
                 "x": 0,
@@ -687,7 +687,7 @@
               "children": []
             },
             {
-              "id": "7",
+              "id": "9",
               "name": "DrillBit",
               "position": {
                 "x": 0,

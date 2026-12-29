@@ -21,7 +21,7 @@
       },
       "children": [
         {
-          "id": "5",
+          "id": "2",
           "name": "PipeRoot",
           "position": {
             "x": 0,
@@ -39,7 +39,7 @@
           },
           "children": [
             {
-              "id": "1",
+              "id": "3",
               "name": "PipeBody",
               "position": {
                 "x": 0,
@@ -147,7 +147,7 @@
               "children": []
             },
             {
-              "id": "2",
+              "id": "4",
               "name": "CollarA",
               "position": {
                 "x": -11,
@@ -255,7 +255,7 @@
               "children": []
             },
             {
-              "id": "3",
+              "id": "5",
               "name": "CollarB",
               "position": {
                 "x": 11,
@@ -363,7 +363,7 @@
               "children": []
             },
             {
-              "id": "4",
+              "id": "6",
               "name": "FlowSight",
               "position": {
                 "x": 0,

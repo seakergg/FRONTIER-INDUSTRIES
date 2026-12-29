@@ -1,0 +1,81 @@
+{
+  "lod": "auto",
+  "format": "prop",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "WaystoneRoot",
+      "position": {"x": 0, "y": 0, "z": 0},
+      "orientation": {"x": 0, "y": 0, "z": 0, "w": 1},
+      "shape": {"type": "none"},
+      "children": [
+        {
+          "id": "2",
+          "name": "StonePedestal",
+          "position": {"x": 0, "y": -6, "z": 0},
+          "orientation": {"x": 0, "y": 0, "z": 0, "w": 1},
+          "shape": {
+            "type": "box", "offset": {"x": 0, "y": 0, "z": 0},
+            "stretch": {"x": 1, "y": 1, "z": 1},
+            "settings": {"size": {"x": 14, "y": 12, "z": 14}},
+            "visible": true, "doubleSided": false, "shadingMode": "standard",
+            "unwrapMode": "custom",
+            "textureLayout": {
+              "top": {"offset": {"x": 0, "y": 0}, "mirror": {"x": false, "y": false}, "angle": 0},
+              "bottom": {"offset": {"x": 0, "y": 0}, "mirror": {"x": false, "y": false}, "angle": 0},
+              "front": {"offset": {"x": 0, "y": 0}, "mirror": {"x": false, "y": false}, "angle": 0},
+              "back": {"offset": {"x": 0, "y": 0}, "mirror": {"x": false, "y": false}, "angle": 0},
+              "left": {"offset": {"x": 0, "y": 0}, "mirror": {"x": false, "y": false}, "angle": 0},
+              "right": {"offset": {"x": 0, "y": 0}, "mirror": {"x": false, "y": false}, "angle": 0}
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "3",
+          "name": "VoidCrystal",
+          "position": {"x": 0, "y": 5, "z": 0},
+          "orientation": {"x": 0, "y": 0, "z": 0, "w": 1},
+          "shape": {
+            "type": "box", "offset": {"x": 0, "y": 0, "z": 0},
+            "stretch": {"x": 0.55, "y": 1, "z": 0.55},
+            "settings": {"size": {"x": 7, "y": 13, "z": 7}},
+            "visible": true, "doubleSided": false, "shadingMode": "standard",
+            "unwrapMode": "custom",
+            "textureLayout": {
+              "top": {"offset": {"x": 128, "y": 0}, "mirror": {"x": false, "y": false}, "angle": 0},
+              "bottom": {"offset": {"x": 128, "y": 0}, "mirror": {"x": false, "y": false}, "angle": 0},
+              "front": {"offset": {"x": 128, "y": 0}, "mirror": {"x": false, "y": false}, "angle": 0},
+              "back": {"offset": {"x": 128, "y": 0}, "mirror": {"x": false, "y": false}, "angle": 0},
+              "left": {"offset": {"x": 128, "y": 0}, "mirror": {"x": false, "y": false}, "angle": 0},
+              "right": {"offset": {"x": 128, "y": 0}, "mirror": {"x": false, "y": false}, "angle": 0}
+            }
+          },
+          "children": []
+        },
+        {
+          "id": "4",
+          "name": "CrystalCrown",
+          "position": {"x": 0, "y": 14, "z": 0},
+          "orientation": {"x": 0, "y": 0, "z": 0, "w": 1},
+          "shape": {
+            "type": "box", "offset": {"x": 0, "y": 0, "z": 0},
+            "stretch": {"x": 1, "y": 1, "z": 1},
+            "settings": {"size": {"x": 11, "y": 2, "z": 11}},
+            "visible": true, "doubleSided": false, "shadingMode": "standard",
+            "unwrapMode": "custom",
+            "textureLayout": {
+              "top": {"offset": {"x": 128, "y": 0}, "mirror": {"x": false, "y": false}, "angle": 0},
+              "bottom": {"offset": {"x": 128, "y": 0}, "mirror": {"x": false, "y": false}, "angle": 0},
+              "front": {"offset": {"x": 128, "y": 0}, "mirror": {"x": false, "y": false}, "angle": 0},
+              "back": {"offset": {"x": 128, "y": 0}, "mirror": {"x": false, "y": false}, "angle": 0},
+              "left": {"offset": {"x": 128, "y": 0}, "mirror": {"x": false, "y": false}, "angle": 0},
+              "right": {"offset": {"x": 128, "y": 0}, "mirror": {"x": false, "y": false}, "angle": 0}
+            }
+          },
+          "children": []
+        }
+      ]
+    }
+  ]
+}

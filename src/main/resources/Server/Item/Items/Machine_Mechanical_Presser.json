@@ -50,5 +50,37 @@
     "Interactions": {
       "Primary": "Frontier_OpenMachineContainer"
     }
+  },
+  "Recipe": {
+    "TimeSeconds": 8,
+    "Input": [
+      {
+        "ItemId": "Frontier_Iron_Plate",
+        "Quantity": 4
+      },
+      {
+        "ItemId": "Frontier_Gear",
+        "Quantity": 2
+      },
+      {
+        "ItemId": "Machine_Shaft_X",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 2
+      }
+    ],
+    "OutputQuantity": 1,
+    "BenchRequirement": [
+      {
+        "Type": "Crafting",
+        "Id": "Frontier_Workbench",
+        "Categories": [
+          "Frontier"
+        ],
+        "RequiredTierLevel": 0
+      }
+    ]
   }
 }

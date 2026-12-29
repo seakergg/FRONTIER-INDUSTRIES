@@ -21,7 +21,7 @@
       },
       "children": [
         {
-          "id": "1",
+          "id": "2",
           "name": "MountBase",
           "position": {
             "x": 0,
@@ -129,7 +129,7 @@
           "children": []
         },
         {
-          "id": "4",
+          "id": "3",
           "name": "ShoulderPivot",
           "position": {
             "x": -8,
@@ -147,7 +147,7 @@
           },
           "children": [
             {
-              "id": "2",
+              "id": "4",
               "name": "Shoulder",
               "position": {
                 "x": 0,
@@ -255,7 +255,7 @@
               "children": []
             },
             {
-              "id": "3",
+              "id": "5",
               "name": "UpperArm",
               "position": {
                 "x": 8,
@@ -365,7 +365,7 @@
           ]
         },
         {
-          "id": "8",
+          "id": "6",
           "name": "ElbowJoint",
           "position": {
             "x": 8,
@@ -383,7 +383,7 @@
           },
           "children": [
             {
-              "id": "5",
+              "id": "7",
               "name": "Elbow",
               "position": {
                 "x": 0,
@@ -491,7 +491,7 @@
               "children": []
             },
             {
-              "id": "6",
+              "id": "8",
               "name": "Forearm",
               "position": {
                 "x": 7,
@@ -599,7 +599,7 @@
               "children": []
             },
             {
-              "id": "7",
+              "id": "9",
               "name": "Gripper",
               "position": {
                 "x": 15,

@@ -12,6 +12,8 @@ import dev.seakergg.frontierindustries.economy.commands.EcoCommand;
 import dev.seakergg.frontierindustries.economy.commands.PayCommand;
 import dev.seakergg.frontierindustries.mechanical.runtime.MachineRuntimeComponent;
 import dev.seakergg.frontierindustries.mechanical.runtime.MachineRuntimeSystem;
+import dev.seakergg.frontierindustries.mechanical.runtime.ChunkLoaderRuntime;
+import dev.seakergg.frontierindustries.mechanical.runtime.ChunkLoaderBreakSystem;
 import dev.seakergg.frontierindustries.mechanical.runtime.ManualCrankUseSystem;
 import dev.seakergg.frontierindustries.mechanical.runtime.ShaftSegmentComponent;
 import dev.seakergg.frontierindustries.mechanical.runtime.StaminaSettings;
@@ -19,6 +21,8 @@ import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingCo
 import dev.seakergg.frontierindustries.mechanical.processing.MachineRecipeCatalog;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidStorageComponent;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidCanisterUseSystem;
+import dev.seakergg.frontierindustries.mechanical.fluid.WoodenBucketInfiniteSourceSystem;
+import dev.seakergg.frontierindustries.mechanical.waystone.WaystoneRegistry;
 
 import javax.annotation.Nonnull;
 import java.util.concurrent.CompletionException;
@@ -28,6 +32,8 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
     private EconomyService economyService;
     private EconomyConfig economyConfig;
     private StaminaSettings staminaSettings;
+    private WaystoneRegistry waystoneRegistry;
+    private final ChunkLoaderRuntime chunkLoaderRuntime = new ChunkLoaderRuntime();
     private ComponentType<ChunkStore, MachineRuntimeComponent> machineRuntimeComponentType;
     private ComponentType<ChunkStore, ShaftSegmentComponent> shaftSegmentComponentType;
     private ComponentType<ChunkStore, MachineProcessingComponent> machineProcessingComponentType;
@@ -43,6 +49,7 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
         economyService = new EconomyService(getDataDirectory().resolve("economy.json"));
         economyConfig = EconomyConfig.loadOrCreate(getDataDirectory().resolve("economy-config.json"));
         staminaSettings = StaminaSettings.loadOrCreate(getDataDirectory().resolve("stamina-config.json"));
+        waystoneRegistry = new WaystoneRegistry(getDataDirectory().resolve("waystones.json"));
         shaftSegmentComponentType = getChunkStoreRegistry().registerComponent(
                 ShaftSegmentComponent.class,
                 ShaftSegmentComponent.COMPONENT_ID,
@@ -75,7 +82,7 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
                     }
                     return event;
                 }));
-        getLogger().atInfo().log("FRONTIER INDUSTRIES economy, machine runtime, processing, fluid storage, and shaft components registered.");
+        getLogger().atInfo().log("FRONTIER INDUSTRIES economy, machine runtime, processing, fluid storage, shaft components, and persistent Waystone registry registered.");
     }
 
     @Override
@@ -89,10 +96,26 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
                 + recipeValidation.availableRecipeIds().size() + "/" + MachineRecipeCatalog.RECIPES.size());
         getChunkStoreRegistry().registerSystem(new MachineRuntimeSystem(
                 machineRuntimeComponentType, shaftSegmentComponentType,
-                machineProcessingComponentType, fluidStorageComponentType));
+                machineProcessingComponentType, fluidStorageComponentType,
+                chunkLoaderRuntime));
         getEntityStoreRegistry().registerSystem(new ManualCrankUseSystem(machineRuntimeComponentType, staminaSettings));
         getEntityStoreRegistry().registerSystem(new FluidCanisterUseSystem(fluidStorageComponentType));
-        getLogger().atInfo().log("FRONTIER INDUSTRIES machine runtime, stamina-gated manual crank, and fluid canister systems started.");
+        getEntityStoreRegistry().registerSystem(new WoodenBucketInfiniteSourceSystem());
+        getEntityStoreRegistry().registerSystem(new ChunkLoaderBreakSystem(chunkLoaderRuntime));
+        getLogger().atInfo().log("FRONTIER INDUSTRIES machine runtime, stamina-gated manual crank, fluid canister, and vanilla wooden bucket source systems started.");
+    }
+
+    @Override
+    public void shutdown() {
+        chunkLoaderRuntime.releaseAll();
+        super.shutdown();
+    }
+
+    public WaystoneRegistry getWaystoneRegistry() {
+        if (waystoneRegistry == null) {
+            throw new IllegalStateException("Waystone registry is not initialized yet.");
+        }
+        return waystoneRegistry;
     }
 
     public EconomyService getEconomyService() {

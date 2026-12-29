@@ -21,7 +21,7 @@
       },
       "children": [
         {
-          "id": "1",
+          "id": "2",
           "name": "RailLeft",
           "position": {
             "x": -12,
@@ -129,7 +129,7 @@
           "children": []
         },
         {
-          "id": "2",
+          "id": "3",
           "name": "RailRight",
           "position": {
             "x": 12,
@@ -237,7 +237,7 @@
           "children": []
         },
         {
-          "id": "3",
+          "id": "4",
           "name": "BeltTop",
           "position": {
             "x": 0,
@@ -345,7 +345,7 @@
           "children": []
         },
         {
-          "id": "4",
+          "id": "5",
           "name": "BeltReturn",
           "position": {
             "x": 0,
@@ -453,7 +453,7 @@
           "children": []
         },
         {
-          "id": "7",
+          "id": "6",
           "name": "DriveRoller",
           "position": {
             "x": -14,
@@ -471,7 +471,7 @@
           },
           "children": [
             {
-              "id": "5",
+              "id": "7",
               "name": "DriveRoller",
               "position": {
                 "x": 0,
@@ -579,7 +579,7 @@
               "children": []
             },
             {
-              "id": "6",
+              "id": "8",
               "name": "DriveCap",
               "position": {
                 "x": 0,
@@ -707,7 +707,7 @@
           },
           "children": [
             {
-              "id": "8",
+              "id": "10",
               "name": "ReturnRoller",
               "position": {
                 "x": 0,

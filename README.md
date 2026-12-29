@@ -2,7 +2,7 @@
 
 A Hytale industrial-automation expansion built around mechanical power, production chains, exploration, rare resources, research, settlements, transport, and a player-driven economy.
 
-**Version:** 0.1.0  
+**Version:** 0.9.0  
 **Status:** Early development / pre-release
 
 > This README is the canonical project scope and development checklist. Future implementation work must follow it. Update status whenever a system changes. A model, item definition, or design document alone does not mean a feature works in-game.
@@ -107,7 +107,7 @@ These are project requirements, not claims that all systems are already implemen
 
 ### 4.2 Item logistics
 
-**Implemented first slice:** powered conveyor transfer and passive funnel/tunnel transfer use bounded one-slot native inventories. See [Logistics transport](docs/LOGISTICS_TRANSPORT.md) for placement rules and current limits.
+**Implemented first slice:** powered conveyor, robot-arm, and deployer-arm item hand-offs plus passive funnel/tunnel transfer use bounded one-slot native inventories. The deployer is currently a powered item relay; world-block placement and item-use automation are not implemented. See [Logistics transport](docs/LOGISTICS_TRANSPORT.md) for placement rules and current limits.
 
 - Move items on conveyors and through tunnels, funnels, and robot/deployer interfaces.
 - Support insertion, extraction, filtering, routing, and machine input/output rules.
@@ -189,17 +189,32 @@ The economy is a gameplay trading system, not real-money wagering or gambling. A
 
 ### 4.11 Ore and resource progression
 
-The mod must expand beyond the existing Zinc ore. Planned custom ores are Zinc, Nickel, Cobalt, Aetherium, and Volcanic Iron. Vanilla Iron, Copper, Silver, and Gold should be reused where available rather than duplicated. Ancient Components remain rare ruin/exploration loot, not a normal ore vein.
+The mod must expand beyond the existing Zinc ore. Planned custom ores are Zinc, Nickel, Aetherium, and Volcanic Iron. Vanilla Iron, Copper, Silver, Gold, and Cobalt must be reused where available rather than duplicated. Cobalt is already a vanilla resource (`Ore_Cobalt`), so FRONTIER INDUSTRIES will not register a second Cobalt ore. Ancient Components remain rare ruin/exploration loot, not a normal ore vein.
 
 **Texture rule:** use the vanilla Hytale Silver ore texture as the visual template. Duplicate it for each custom ore and recolor only the ore inclusions with hue-shifted shadows/highlights. Preserve the rock pixels, dimensions, UV layout, pixel boundaries, and texel density. No blur, resize, smoothing, or noise. The repository currently has a Zinc texture but not a verified Silver source texture; therefore the Silver-based recolor pass is explicitly pending until that source is available. Do not claim existing textures already follow this workflow.
 
-Every custom ore needs a mineable stone block, inventory item, unique recolored PNG, gathering/drop rules, localization, biome/depth distribution, and at least one meaningful recipe. See [Ore and resource progression](docs/RESOURCES_AND_ORES.md).
+Every custom ore needs a mineable stone block, inventory item, unique recolored PNG, gathering/drop rules, localization, biome/depth distribution, and at least one meaningful recipe. See [Ore and resource progression](docs/RESOURCES_AND_ORES.md). The complete vanilla-versus-mod item review is tracked in [Item asset audit](docs/ITEM_ASSET_AUDIT.md).
+
+### 4.13 Current Foundation machine implementation gaps
+
+The 24-machine Foundation catalogue and native Workbench recipes are present, but implementation is uneven:
+
+- **Encased Fan:** model/animation and recipe exist; airflow-based processing and world interaction are not implemented.
+- **Deployer Arm:** currently performs powered item relay between adjacent containers; actual item use and block placement are not implemented.
+- **Robot Arm:** currently performs bounded powered container-to-container transfer; configurable pickup/drop positions and filters are not implemented.
+- **Fluid Pipe / Tank / Pump / Spout:** network, storage, water intake, canister interaction and discrete spout transfer foundations exist; full pressure/backflow, all machine-to-machine transfer paths, and live persistence behavior need validation.
+- **Funnel / Tunnel / Conveyor:** basic adjacent-container transfer exists; filtering, routing, multi-slot throughput, and robust blocked-route behavior remain.
+- **Mechanical Crafting Grid:** one gear assembly recipe is implemented; recipe selection/configuration and a broader production catalogue remain.
+- **Steam Boiler / Steam Engine:** assets and recipes exist; a deterministic, tested water-to-steam and steam-to-kinetic balance model is implemented. Hytale storage binding, persistent steam state, kinetic generator integration, and live-server verification remain incomplete. See [Steam System](docs/STEAM_SYSTEM.md).
+- **Chunk Loader:** holds its containing column resident only; it does not guarantee section ticking or continuous processing.
+- **Gear Housing, Mechanical Presser, Millstone, Crushing Wheels, Saw, Drill and Mixer:** processing/runtime coverage is partial and needs more recipes, live input/output verification, and machine-specific failure feedback.
+- **All machines:** live Hytale 0.9.0 testing, multiplayer access controls, robust chunk unload/reload persistence, and full status/configuration UI remain incomplete.
 
 ### 4.12 Frontier Workbench
 
-Add a dedicated **Frontier Workbench** as the basic mod-specific crafting station. It is separate from the Mechanical Crafting Grid, which remains an automated production machine. The Workbench has its own model and item, timber/forged-iron/bronze visual identity, and a future server-authoritative recipe UI.
+Add a dedicated **Frontier Workbench** as the basic mod-specific crafting station. It is separate from the Mechanical Crafting Grid, which remains an automated production machine. The Workbench has its own model and item, timber/forged-iron/bronze visual identity, and uses Hytale's native CraftingBench and SimpleCrafting systems.
 
-It must support unlocked Frontier Industries recipes, ingredient/output previews, technology/research requirements, and transactional inventory validation. It must not replace or duplicate all vanilla crafting. The model/item asset is being added; interactive UI and recipe execution are not yet implemented. See [Frontier Workbench](docs/WORKBENCH.md).
+The native bench definition, open interaction, station recipe, and 29 machine/component recipes are implemented as item assets. This includes the remaining Foundation utilities (fan, deployer/robot arms, pipe, pump, tank, spout, funnel, tunnel), the mechanical crafting grid, steam boiler/engine, and Chunk Loader. Starter Hand Crank and Waterwheel recipes use vanilla gathering resources and Iron Bars so the first power source does not depend on an already-powered production chain. Research gates, a custom UI, recipe balance validation, and live server verification remain pending. A registered recipe does not imply the corresponding machine's runtime behavior is complete; see the remaining gaps below and [Frontier Workbench](docs/WORKBENCH.md). See [Frontier Workbench](docs/WORKBENCH.md).
 
 ## 5. Technology progression
 
@@ -316,17 +331,18 @@ Required features: separated raw-material and finished-goods routes, accessible 
 | Essence machine models | Assets implemented; processing behavior incomplete |
 | Civilian vehicle models and rotor animation tracks | Assets implemented; vehicle runtime and controls incomplete |
 | Persistent machine runtime components | Attached to all 24 Foundation and 6 Essence machine blocks; CI verification pending for this branch |
-| Frontier Workbench model and item | Added on development branch; interaction and recipes not implemented |
+| Frontier Workbench | Native CraftingBench, SimpleCrafting interaction, craftable station recipe, and 29 machine/component recipes implemented; research gates and live-server verification pending |
 | Expanded custom ore family | Design defined; item/block definitions and recolored textures pending |
 | Silver-template ore recolor workflow | Defined; verified Silver source texture not yet available |
 | Waterwheel fluid sampling | Implemented as a conservative opposing-fluid-level gradient estimate; live-world calibration pending |
 | Kinetic network integration with Hytale block entities | First runtime slice implemented: face-adjacent machines, bounded graph discovery, 4 Hz refresh; live-server verification pending |
 | Item transport and routing | Not implemented; conveyor currently receives rotational state only |
-| Fluid network and steam simulation | Not implemented |
-| Processing recipes and complete production chains | Not implemented |
-| Machine state animations and configuration UI | Not implemented |
+| Fluid network | First runtime slice implemented: persistent storage, powered pump intake, spout output, canister transfer, 2×2 infinite water-source handling for the Frontier canister, and 2×2 infinite water preservation for the vanilla wooden bucket; live-server verification pending |
+| Processing recipes and complete production chains | Initial 8-recipe chain plus tested steam-cycle domain model; live-server verification pending |
+| Machine state animations and configuration UI | Animation runtime is rate-limited; configuration UI remains incomplete |
 | Vehicle movement, cargo, and multiplayer sync | Not implemented |
-| Exploration resources, ruins, and blueprints | Design scope; implementation incomplete |
+| Chunk Loader | Single-column keep-loaded runtime with reference-counted leases and break/disable/shutdown cleanup; Workbench recipe registered; live-server verification pending |
+| Built-in performance safeguards | Bounded/rate-limited network discovery, logistics, animation writes, cached recipe lookups; live profiling pending |\n| Exploration resources, ruins, and blueprints | Design scope; implementation incomplete |
 | Research and technology unlocks | Design scope; implementation incomplete |
 | Settlement logistics and permissions | Design scope; implementation incomplete |
 | Auction house, shops, jobs, and leaderboard | Design scope; implementation incomplete |
@@ -335,24 +351,22 @@ Required features: separated raw-material and finished-goods routes, accessible 
 
 Work in this order unless a documented technical dependency requires a change. Each milestone must compile, pass automated tests, and update this README.
 
-1. **Stabilize the runtime foundation:** fix CI, persistent machine components, safe ticking, and block-entity attachment.
-2. **Validate the waterwheel fluid sampler:** read actual loaded Hytale fluid IDs and levels around the wheel, estimate a conservative horizontal level gradient, and calibrate it on a live server. Hytale's documented public reader exposes fluid IDs and levels, not a per-cell velocity vector; do not describe the estimate as exact flow speed. No fake player-set power.
-3. **Connect placed machines to the kinetic core:** build and tear down networks safely as blocks are placed, removed, loaded, or unloaded.
-4. **Complete the first mechanical chain:** waterwheel → shafts → gear housing → millstone or press, with measurable load and visible state.
-5. **Implement item logistics:** conveyor, funnel, tunnel, deployer, and robot-arm item transfer with duplication-safe persistence.
-6. **Implement processing recipes:** millstone, crushing wheels, press, saw, mixer/basin, drill, and fan.
-7. **Implement fluids and steam:** pipe, pump, tank, spout, boiler, and steam engine.
-8. **Add the Frontier Workbench:** recipe catalog, dedicated UI, server-side inventory transactions, and progression gates.
-9. **Add custom ore content:** Silver-template recolors, ore blocks/items, biome/depth distribution, drops, and recipes.
-10. **Add machine interaction and animation:** status, configuration, inventory, filters, and moving-part animation.
-11. **Implement Essence production and research:** recipes, unlock requirements, and progression tiers.
-12. **Implement civilian vehicles:** movement, controls, cargo, persistence, and multiplayer synchronization using stable Hytale APIs.
-13. **Implement exploration and structures:** regional resources, ruins, blueprints, and the two factory structure archetypes above.
-14. **Complete settlements and multiplayer permissions:** shared factories, warehouses, ownership, and access rules.
-15. **Expand the economy:** auction house, shops, jobs, leaderboard, taxes, and anti-inflation balancing.
-16. **Balance, optimize, and release:** performance profiling, compatibility checks, server tests, documentation, and release packaging.
+1. **Complete the existing asset-quality pass:** audit every BlockyModel, BlockyAnim, PNG texture, atlas, item icon, UV layout, pivot, node hierarchy, animation target, and asset reference. Fix missing, malformed, visually inconsistent, or case-colliding assets before adding new gameplay systems.
+2. **Verify vanilla asset reuse:** compare registered mod items, blocks, resources, and visual assets against Hytale's existing content. Reuse vanilla assets where appropriate; never create duplicate vanilla resources.
+3. **Validate the complete asset pack:** run automated model, animation, texture, and reference checks, then perform an in-game visual review on Hytale 0.9.0. Preserve crisp pixel edges and consistent texel density.
+4. **Stabilize the runtime foundation:** fix CI, persistent machine components, safe ticking, and block-entity attachment.
+5. **Connect and validate placed machines:** complete kinetic networks, shafts/couplings, item logistics, processing, fluids, steam, and machine-specific interactions with conservation and persistence tests.
+6. **Complete the Frontier Workbench:** add research/blueprint gates, review recipe balance, and verify multiplayer crafting.
+7. **Add custom ore content:** Silver-template recolors, ore blocks/items, biome/depth distribution, drops, and recipes.
+8. **Implement Essence production and research:** recipes, unlock requirements, and progression tiers.
+9. **Implement civilian vehicles:** movement, controls, cargo, persistence, and multiplayer synchronization using stable Hytale APIs.
+10. **Implement exploration and structures:** regional resources, ruins, blueprints, and the two factory structure archetypes above.
+11. **Implement Minecraft-style animal breeding:** only after the existing model, texture, animation, and asset-reference work is complete. Start with sheep: each adult sheep separately accepts Wheat, two eligible sheep produce one lamb, and breeding cooldowns and lamb growth are persisted. Build this as a reusable, server-authoritative species/food mapping for later animal support, using verified Hytale 0.9.0 entity APIs.
+12. **Complete settlements and multiplayer permissions:** shared factories, warehouses, ownership, and access rules.
+13. **Expand the economy:** auction house, shops, jobs, leaderboard, taxes, and anti-inflation balancing.
+14. **Balance, optimize, and release:** performance profiling, compatibility checks, server tests, documentation, and release packaging.
 
-Do not skip foundational runtime and persistence work to add more decorative assets.
+Do not start deferred animal breeding or add decorative asset volume while existing required assets remain incomplete. Asset completeness and quality take priority.
 
 ## 10. Engineering rules
 
@@ -368,11 +382,11 @@ Do not skip foundational runtime and persistence work to add more decorative ass
 - Preserve existing APIs and working features; make focused changes.
 - Create a backup branch from latest main before each new development cycle, then use a feature branch and merge only after required CI checks pass.
 - Keep documentation in English.
-- Keep version 0.1.0 until a real release milestone.
+- Use version 0.9.0 for the current pre-release development series; reserve 1.0.0 for the first stable release.
 
 ## 11. Build
 
-Requires Java 25 and the configured Hytale Gradle tooling.
+Requires Java 27 and the configured Hytale Gradle tooling.
 
 ~~~bash
 gradle --no-daemon clean build
@@ -391,7 +405,7 @@ The packaged plugin JAR is written to build/libs/.
 - [Machine runtime](docs/MACHINE_RUNTIME.md)
 - [First Foundation machine test](docs/FIRST_MACHINE_TEST.md)\n- [Shaft topology](docs/SHAFT_TOPOLOGY.md)
 - [Ore and resource progression](docs/RESOURCES_AND_ORES.md)
-- [Frontier Workbench](docs/WORKBENCH.md)
+- [Frontier Workbench](docs/WORKBENCH.md)\n- [Steam System](docs/STEAM_SYSTEM.md)\n- [Performance and optimizer compatibility](docs/PERFORMANCE.md)\n- [Chunk Loader](docs/CHUNK_LOADER.md)
 - [CurseForge publishing](docs/PUBLISHING.md)
 
 ## 13. License

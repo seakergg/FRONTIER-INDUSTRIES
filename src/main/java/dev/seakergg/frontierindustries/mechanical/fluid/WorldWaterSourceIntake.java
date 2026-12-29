@@ -1,9 +1,7 @@
 package dev.seakergg.frontierindustries.mechanical.fluid;
 
-/** Validates collection of one finite, full-level vanilla water source cell. */
+/** Backward-compatible water-specific facade for world-fluid source intake validation. */
 public final class WorldWaterSourceIntake {
-    private static final double EPSILON = 1.0e-9;
-
     private WorldWaterSourceIntake() {
     }
 
@@ -14,14 +12,8 @@ public final class WorldWaterSourceIntake {
             int maxFluidLevel,
             String canisterFluidId,
             double canisterVolume) {
-        String currentFluid = canisterFluidId == null ? "" : canisterFluidId;
-        return fluidId == waterFluidId
-                && waterFluidId >= 0
-                && maxFluidLevel > 0
-                && fluidLevel == maxFluidLevel
-                && currentFluid.isBlank()
-                && Double.isFinite(canisterVolume)
-                && canisterVolume <= EPSILON
-                && canisterVolume >= 0.0;
+        return WorldFluidSourceIntake.canCollect(
+                fluidId, waterFluidId, fluidLevel, maxFluidLevel,
+                canisterFluidId, canisterVolume);
     }
 }

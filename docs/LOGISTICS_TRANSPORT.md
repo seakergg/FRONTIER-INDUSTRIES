@@ -30,3 +30,15 @@ Conveyors and robot arms require enabled, non-overloaded kinetic power. Funnels 
 - Filtering, split lanes, junctions, vertical lifts, and multi-output routing are not implemented.
 - Each block has a one-slot buffer, intentionally keeping storage bounded.
 - Live Hytale server testing is still required for rotation conventions, container interactions, and multi-block route behavior.
+
+## Deployer arm — first runtime slice
+
+The Deployer Arm now has a native one-slot item buffer and uses the same bounded,
+rotation-aware powered logistics cadence as the conveyor and robot arm. When its
+buffer is empty it pulls one item from the adjacent rear container; when occupied
+it attempts to move that item into the adjacent front container. It does not force
+chunk loads and pauses when it has no valid kinetic power.
+
+This is a logistics hand-off foundation, not yet world-block placement or item-use
+automation. Those actions require a separately verified Hytale server interaction
+API and will be added without bypassing normal item-use rules.

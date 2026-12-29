@@ -33,5 +33,37 @@
         }
       }
     }
+  },
+  "Recipe": {
+    "TimeSeconds": 6,
+    "Input": [
+      {
+        "ItemId": "Frontier_Iron_Plate",
+        "Quantity": 2
+      },
+      {
+        "ItemId": "Frontier_Gear",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Machine_Shaft_X",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Frontier_Metal_Strip",
+        "Quantity": 2
+      }
+    ],
+    "OutputQuantity": 1,
+    "BenchRequirement": [
+      {
+        "Type": "Crafting",
+        "Id": "Frontier_Workbench",
+        "Categories": [
+          "Frontier"
+        ],
+        "RequiredTierLevel": 0
+      }
+    ]
   }
 }

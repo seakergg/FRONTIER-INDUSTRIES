@@ -81,7 +81,7 @@ The reusable `Frontier_Fluid_Canister` item now transfers fluid to and from tank
 
 - The canister holds up to 100 fluid units and stores its fluid ID and volume in item-stack metadata.
 - Using an empty canister on a non-empty tank or basin drains up to 100 units into the canister.
-- Using an empty canister on a full-level vanilla `Fluid_Water` source cell collects 100 units and removes that source cell from the world. Partial/flowing water cells are rejected; the fluid section is updated and marked for saving.
+- Using an empty canister on a full-level vanilla `Water_Source` or `Lava_Source` cell collects 100 units. Partial/flowing cells are rejected. The canister stores the corresponding item identity (`Fluid_Water` or `Fluid_Lava`), while world reads/writes use the distinct source-fluid asset IDs.
 - Using a filled canister on compatible storage transfers as much as the destination can accept.
 - A storage block containing a different fluid rejects the transfer; no fluid mixing occurs.
 - Partial transfers preserve the remaining canister volume. Fully emptied canisters clear their fluid ID and can be reused.
@@ -101,7 +101,7 @@ The first six non-placeable Frontier essence fluids are defined in FrontierEssen
 
 ## Powered pump intake from world water
 
-A mechanical pump can now draw from a vanilla water-fluid cell at its local inlet when no Frontier fluid-storage node occupies that inlet. The pump must be enabled, powered, and meet the catalog RPM/torque threshold. The outlet must connect directly to an enabled Frontier fluid-storage block with compatible fluid and free capacity.
+A mechanical pump can now draw from a vanilla `Water_Source` cell at its local inlet when no Frontier fluid-storage node occupies that inlet. The pump resolves the world-fluid asset as `Water_Source` and stores the result under the canister/tank identity `Fluid_Water`. The pump must be enabled, powered, and meet the catalog RPM/torque threshold. The outlet must connect directly to an enabled Frontier fluid-storage block with compatible fluid and free capacity.
 
 - Intake follows the pump's rotation-aware local `-X` inlet and `+X` outlet.
 - The pump consumes discrete fluid-level steps from loaded water cells and transfers the matching volume into its adjacent outlet storage.
@@ -110,10 +110,24 @@ A mechanical pump can now draw from a vanilla water-fluid cell at its local inle
 - The fluid section's changed-position tracking is retained and its owning chunk section is marked for saving.
 - The runtime never forces unloaded chunks to load. A full or incompatible outlet, missing source cell, or insufficient pump power stops intake.
 
-The first implementation supports vanilla `Fluid_Water` only. Other world-fluid sources require explicit fluid-specific handling and balancing.
+Vanilla water and lava are both supported as source inputs. Essence fluids remain storage-only and are not treated as world source blocks.
 
 ## Powered spout output
 
-The spout dispenses one stored volume unit into the adjacent loaded world cell every 0.25 seconds while enabled and kinetically powered. Its local +X outlet follows block rotation. Output starts in an empty cell or raises a cell containing the same fluid by one level; it never mixes different fluid IDs or overwrites a full cell. Storage is debited only when the world fluid update succeeds, and the changed chunk section is marked for saving.
+The spout maps stored `Fluid_Water` and `Fluid_Lava` to the vanilla `Water_Source` and `Lava_Source` world-fluid assets, then dispenses one stored volume unit into the adjacent loaded world cell every 0.25 seconds while enabled and kinetically powered. Its local +X outlet follows block rotation. Output starts in an empty cell or raises a cell containing the same fluid by one level; it never mixes different fluid IDs or overwrites a full cell. Storage is debited only when the world fluid update succeeds, and the changed chunk section is marked for saving.
 
 The runtime does not force-load chunks. The target section must already be loaded. Output is a discrete one-level transfer, not a continuous stream. Essence fluids remain storage/recipe fluids and are deliberately excluded from world dispensing. Live Hytale 0.8.3 server testing is still required for fluid rendering, rotation conventions, and world-save behavior.
+
+
+## Infinite 2×2 water and lava sources
+
+A complete horizontal 2×2 square of four full-level vanilla `Water_Source` cells or four full-level vanilla `Lava_Source` cells is treated as an infinite source pool by the Frontier canister and pump intake. Collecting from one of those four cells transfers fluid to storage without clearing the world source cell. Mixed-fluid squares, flowing cells, incomplete squares, and unloaded cells do not qualify. Water and lava are checked independently; the mod does not create source blocks from empty space.
+
+The spout maps stored `Fluid_Water` and `Fluid_Lava` to the corresponding vanilla world source assets. Essence fluids remain excluded from world placement.
+
+
+## Vanilla wooden bucket and infinite water
+
+The vanilla wooden bucket (Container_Bucket) now has a dedicated pre-interaction safeguard for complete 2×2 water pools. When the player fills it from one of the four full Water_Source cells, the runtime applies the native Filled_Water item state and cancels the vanilla source-removal interaction. This preserves the pool while retaining the game's normal filled-bucket item behavior.
+
+This extension is intentionally limited to the wooden bucket's native water interaction. It does not add lava support to the vanilla wooden bucket, alter ancient decorative buckets, or change ordinary collection from incomplete/flowing water sources. The Frontier canister remains the supported container for both water and lava 2×2 pools. Live Hytale 0.9.0 pre-release verification is still required.

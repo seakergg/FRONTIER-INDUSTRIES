@@ -201,4 +201,72 @@ class FluidNetworkTest {
                 () -> network.connect("bad", "tank", "missing",
                         FluidNetwork.ConnectionSpec.passive(1, 0)));
     }
+
+    @Test void simultaneousInputsCannotOverfillPartiallyFilledTarget() {
+        var network = new FluidNetwork();
+        network.registerNode("source-a", tank(100, 40));
+        network.registerNode("source-b", tank(100, 40));
+        network.registerNode("target", tank(10, 40));
+        network.fill("source-a", "Fluid_Water", 100);
+        network.fill("source-b", "Fluid_Water", 100);
+        network.fill("target", "Fluid_Water", 8);
+        network.connect("a", "source-a", "target",
+                FluidNetwork.ConnectionSpec.passive(10, 0));
+        network.connect("b", "source-b", "target",
+                FluidNetwork.ConnectionSpec.passive(10, 0));
+
+        var result = network.tick(1.0);
+
+        assertEquals(10.0, result.nodes().get("target").volume(), 1e-9);
+        assertEquals(2.0, result.transferredVolume(), 1e-9);
+        assertEquals(198.0, result.nodes().get("source-a").volume()
+                + result.nodes().get("source-b").volume(), 1e-9);
+    }
+
+    @Test void transfersUseStartOfTickSnapshotRatherThanCascadingThroughMultipleEdges() {
+        var network = new FluidNetwork();
+        network.registerNode("source", tank(100, 50));
+        network.registerNode("middle", tank(100, 50));
+        network.registerNode("sink", tank(100, 50));
+        network.fill("source", "Fluid_Water", 100);
+        network.connect("source-middle", "source", "middle",
+                FluidNetwork.ConnectionSpec.passive(20, 0));
+        network.connect("middle-sink", "middle", "sink",
+                FluidNetwork.ConnectionSpec.passive(20, 0));
+
+        var result = network.tick(1.0);
+
+        assertEquals(20.0, result.transferredVolume(), 1e-9);
+        assertEquals(80.0, result.nodes().get("source").volume(), 1e-9);
+        assertEquals(20.0, result.nodes().get("middle").volume(), 1e-9);
+        assertEquals(0.0, result.nodes().get("sink").volume(), 1e-9);
+    }
+
+    @Test void tickResultSnapshotCannotMutateNetworkState() {
+        var network = new FluidNetwork();
+        network.registerNode("tank", tank(10, 20));
+        network.fill("tank", "Fluid_Water", 4.0);
+
+        var result = network.tick(0.25);
+
+        assertThrows(UnsupportedOperationException.class,
+                () -> result.nodes().clear());
+        assertEquals(4.0, network.snapshot().get("tank").volume(), 1e-9);
+    }
+
+    @Test void duplicateAndSelfConnectionsAreRejectedWithoutChangingExistingGraph() {
+        var network = new FluidNetwork();
+        network.registerNode("source", tank(10, 20));
+        network.registerNode("target", tank(10, 20));
+        network.connect("pipe", "source", "target",
+                FluidNetwork.ConnectionSpec.passive(2, 0));
+
+        assertThrows(IllegalArgumentException.class, () -> network.connect(
+                "pipe", "source", "target", FluidNetwork.ConnectionSpec.passive(2, 0)));
+        assertThrows(IllegalArgumentException.class, () -> network.connect(
+                "self", "source", "source", FluidNetwork.ConnectionSpec.passive(2, 0)));
+        assertEquals(2, network.tick(1.0).nodes().size());
+        assertEquals(0.0, network.tick(1.0).transferredVolume(), 1e-9);
+    }
+
 }

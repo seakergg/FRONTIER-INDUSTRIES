@@ -1,0 +1,69 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Machine_Chunk_Loader.name",
+    "Description": "server.items.Machine_Chunk_Loader.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Foundation_Machine.png",
+  "MaxStack": 1,
+  "ItemSoundSetId": "ISS_Blocks_Stone",
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "CustomModel": "Blocks/FrontierIndustries/Chunk_Loader.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "BlockTextures/FrontierIndustries/Industrial_Atlas.png",
+        "Weight": 1
+      }
+    ],
+    "CustomModelAnimation": "Blocks/Animations/FrontierIndustries/chunk_loader.blockyanim",
+    "CustomModelAnimationSpeed": 1,
+    "Flags": {},
+    "BlockEntity": {
+      "Components": {
+        "FrontierMachineRuntime": {
+          "MachineId": "chunk_loader",
+          "Enabled": true,
+          "SourceStrength": 0,
+          "RuntimeTicks": 0,
+          "RuntimeSeconds": 0,
+          "OutputRpm": 0,
+          "OutputTorqueNm": 0,
+          "Overloaded": false
+        }
+      }
+    }
+  },
+  "Recipe": {
+    "TimeSeconds": 12,
+    "Input": [
+      {
+        "ItemId": "Frontier_Iron_Plate",
+        "Quantity": 4
+      },
+      {
+        "ItemId": "Frontier_Gear",
+        "Quantity": 4
+      },
+      {
+        "ItemId": "Machine_Shaft_X",
+        "Quantity": 2
+      },
+      {
+        "ItemId": "Frontier_Metal_Strip",
+        "Quantity": 4
+      }
+    ],
+    "OutputQuantity": 1,
+    "BenchRequirement": [
+      {
+        "Type": "Crafting",
+        "Id": "Frontier_Workbench",
+        "Categories": [
+          "Frontier"
+        ],
+        "RequiredTierLevel": 0
+      }
+    ]
+  }
+}
