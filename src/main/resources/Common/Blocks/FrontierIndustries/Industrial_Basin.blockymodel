@@ -21,7 +21,7 @@
       },
       "children": [
         {
-          "id": "1",
+          "id": "2",
           "name": "VatFloor",
           "position": {
             "x": 0,
@@ -129,7 +129,7 @@
           "children": []
         },
         {
-          "id": "2",
+          "id": "3",
           "name": "WallNorth",
           "position": {
             "x": 0,
@@ -237,7 +237,7 @@
           "children": []
         },
         {
-          "id": "3",
+          "id": "4",
           "name": "WallSouth",
           "position": {
             "x": 0,
@@ -345,7 +345,7 @@
           "children": []
         },
         {
-          "id": "4",
+          "id": "5",
           "name": "WallEast",
           "position": {
             "x": 12,
@@ -453,7 +453,7 @@
           "children": []
         },
         {
-          "id": "5",
+          "id": "6",
           "name": "WallWest",
           "position": {
             "x": -12,
@@ -561,7 +561,7 @@
           "children": []
         },
         {
-          "id": "6",
+          "id": "7",
           "name": "BronzeRim",
           "position": {
             "x": 0,
@@ -669,7 +669,7 @@
           "children": []
         },
         {
-          "id": "7",
+          "id": "8",
           "name": "Drain",
           "position": {
             "x": 0,
@@ -777,7 +777,7 @@
           "children": []
         },
         {
-          "id": "8",
+          "id": "9",
           "name": "DrainCollar",
           "position": {
             "x": 0,
@@ -885,7 +885,7 @@
           "children": []
         },
         {
-          "id": "98",
+          "id": "10",
           "name": "BasinBody",
           "position": {
             "x": 0,
@@ -903,7 +903,7 @@
           },
           "children": [
             {
-              "id": "99",
+              "id": "11",
               "name": "BasinDrainAssembly",
               "position": {
                 "x": 0,
