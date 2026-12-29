@@ -1,0 +1,164 @@
+package dev.seakergg.frontierindustries.mechanical.fluid;
+
+import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class FluidNetworkTest {
+    private static FluidNetwork.NodeSpec tank(double capacity, double pressure) {
+        return new FluidNetwork.NodeSpec(FluidNetwork.NodeKind.TANK, capacity, pressure);
+    }
+
+    private static FluidNetwork.PumpSpec pump() {
+        return new FluidNetwork.PumpSpec(20.0, 50.0, 8.0, 10.0, 0.9);
+    }
+
+    private static KineticNetwork.KineticState powered(double rpm, double torque) {
+        return new KineticNetwork.KineticState(rpm, 1, torque, true, false);
+    }
+
+    @Test void poweredPumpTransfersFluidWithinFlowAndCapacityLimits() {
+        var network = new FluidNetwork();
+        network.registerNode("source", tank(100, 40));
+        network.registerNode("pipe", new FluidNetwork.NodeSpec(FluidNetwork.NodeKind.PIPE, 10, 60));
+        network.fill("source", "Fluid_Water", 100);
+        network.connect("pump-a", "source", "pipe",
+                FluidNetwork.ConnectionSpec.pumped(30, 2, pump()));
+        network.setPumpPower("pump-a", powered(16, 40));
+
+        var result = network.tick(1.0);
+        assertEquals(10.0, result.transferredVolume(), 1e-9);
+        assertEquals(90.0, result.nodes().get("source").volume(), 1e-9);
+        assertEquals(10.0, result.nodes().get("pipe").volume(), 1e-9);
+        assertEquals("Fluid_Water", result.nodes().get("pipe").fluidId());
+    }
+
+    @Test void unpoweredPumpDoesNotMoveFluid() {
+        var network = new FluidNetwork();
+        network.registerNode("source", tank(100, 40));
+        network.registerNode("target", tank(100, 40));
+        network.fill("source", "Fluid_Water", 100);
+        network.connect("pump-a", "source", "target",
+                FluidNetwork.ConnectionSpec.pumped(20, 0, pump()));
+
+        var result = network.tick(1.0);
+        assertEquals(0.0, result.transferredVolume());
+        assertEquals(100.0, result.nodes().get("source").volume());
+        assertEquals(0.0, result.nodes().get("target").volume());
+    }
+
+    @Test void passiveFlowUsesPressureGradientAndFlowRateLimit() {
+        var network = new FluidNetwork();
+        network.registerNode("full", tank(100, 40));
+        network.registerNode("empty", tank(100, 40));
+        network.fill("full", "Fluid_Water", 100);
+        network.connect("pipe-a", "full", "empty",
+                FluidNetwork.ConnectionSpec.passive(5.0, 0.0));
+
+        var result = network.tick(1.0);
+        assertEquals(5.0, result.transferredVolume(), 1e-9);
+        assertEquals(95.0, result.nodes().get("full").volume(), 1e-9);
+        assertEquals(5.0, result.nodes().get("empty").volume(), 1e-9);
+    }
+
+    @Test void pressureLossCanStopPassiveFlow() {
+        var network = new FluidNetwork();
+        network.registerNode("source", tank(100, 10));
+        network.registerNode("target", tank(100, 10));
+        network.fill("source", "Fluid_Water", 50);
+        network.connect("pipe-a", "source", "target",
+                FluidNetwork.ConnectionSpec.passive(20.0, 6.0));
+
+        assertEquals(0.0, network.tick(1.0).transferredVolume());
+    }
+
+    @Test void refusesToMixDifferentFluidsInOneNode() {
+        var network = new FluidNetwork();
+        network.registerNode("tank", tank(100, 20));
+        network.fill("tank", "Fluid_Water", 20);
+
+        assertThrows(IllegalStateException.class,
+                () -> network.fill("tank", "Fluid_Lava", 1));
+        assertEquals(20.0, network.snapshot().get("tank").volume());
+        assertEquals("Fluid_Water", network.snapshot().get("tank").fluidId());
+    }
+
+    @Test void differentIncomingFluidsCannotMixDuringSameTick() {
+        var network = new FluidNetwork();
+        network.registerNode("water-source", tank(100, 40));
+        network.registerNode("lava-source", tank(100, 40));
+        network.registerNode("target", tank(100, 40));
+        network.fill("water-source", "Fluid_Water", 100);
+        network.fill("lava-source", "Fluid_Lava", 100);
+        network.connect("a-water", "water-source", "target",
+                FluidNetwork.ConnectionSpec.passive(10, 0));
+        network.connect("b-lava", "lava-source", "target",
+                FluidNetwork.ConnectionSpec.passive(10, 0));
+
+        var result = network.tick(1.0);
+        assertEquals(10.0, result.nodes().get("target").volume(), 1e-9);
+        assertEquals("Fluid_Water", result.nodes().get("target").fluidId());
+        assertEquals(10.0, result.transferredVolume(), 1e-9);
+    }
+
+    @Test void conservesMassAcrossMultiEdgeNetworkAndCapsLargeTickDelta() {
+        var network = new FluidNetwork();
+        network.registerNode("tank-a", tank(100, 50));
+        network.registerNode("pipe", new FluidNetwork.NodeSpec(FluidNetwork.NodeKind.PIPE, 50, 50));
+        network.registerNode("tank-b", tank(100, 50));
+        network.fill("tank-a", "Fluid_Water", 100);
+        network.connect("a-pipe", "tank-a", "pipe",
+                FluidNetwork.ConnectionSpec.passive(10, 0));
+        network.connect("pipe-b", "pipe", "tank-b",
+                FluidNetwork.ConnectionSpec.passive(10, 0));
+
+        var result = network.tick(30.0);
+        double total = result.nodes().values().stream().mapToDouble(FluidNetwork.NodeState::volume).sum();
+        assertEquals(100.0, total, 1e-9);
+        assertEquals(10.0, result.transferredVolume(), 1e-9);
+        assertEquals(10.0, result.nodes().get("pipe").volume(), 1e-9);
+        assertEquals(0.0, result.nodes().get("tank-b").volume(), 1e-9);
+    }
+
+    @Test void pumpRequiresMinimumRpmAndTorque() {
+        var network = new FluidNetwork();
+        network.registerNode("source", tank(100, 40));
+        network.registerNode("target", tank(100, 40));
+        network.fill("source", "Fluid_Water", 100);
+        network.connect("pump-a", "source", "target",
+                FluidNetwork.ConnectionSpec.pumped(20, 0, pump()));
+        network.setPumpPower("pump-a", powered(4, 100));
+
+        assertEquals(0.0, network.tick(1.0).transferredVolume());
+    }
+
+    @Test void drainingAndRemovingNodesPreservesValidNetworkState() {
+        var network = new FluidNetwork();
+        network.registerNode("source", tank(100, 40));
+        network.registerNode("target", tank(100, 40));
+        network.fill("source", "Fluid_Water", 25);
+        assertEquals(10.0, network.drain("source", "Fluid_Water", 10));
+        assertEquals(0.0, network.drain("source", "Fluid_Lava", 5));
+        network.connect("pipe-a", "source", "target",
+                FluidNetwork.ConnectionSpec.passive(5, 0));
+        network.removeNode("target");
+
+        assertEquals(15.0, network.snapshot().get("source").volume());
+        assertEquals(0, network.tick(1.0).transferredVolume());
+    }
+
+    @Test void rejectsInvalidNetworkDefinitionsAndTickDurations() {
+        var network = new FluidNetwork();
+        assertThrows(IllegalArgumentException.class,
+                () -> network.registerNode("bad", new FluidNetwork.NodeSpec(
+                        FluidNetwork.NodeKind.TANK, 0, 10)));
+        network.registerNode("tank", tank(10, 10));
+        assertThrows(IllegalArgumentException.class, () -> network.tick(Double.NaN));
+        assertThrows(IllegalArgumentException.class,
+                () -> network.fill("tank", "Fluid_Water", Double.POSITIVE_INFINITY));
+        assertThrows(IllegalArgumentException.class,
+                () -> network.connect("bad", "tank", "missing",
+                        FluidNetwork.ConnectionSpec.passive(1, 0)));
+    }
+}
