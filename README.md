@@ -126,6 +126,8 @@ These are project requirements, not claims that all systems are already implemen
 
 ### 4.4 Processing and production chains
 
+**Implemented first slice:** the mechanical crafting grid assembles a drilled gear blank and iron plate into a finished Frontier Gear. See [Machine processing](docs/MACHINE_PROCESSING.md) for the current recipe list.
+
 - Implement recipes for grinding, crushing, pressing, sawing, mixing, drilling, fan processing, forging, printing, and automated crafting.
 - Support multiple input/output slots, processing duration, power demand, and fluid requirements.
 - Define by-products and failure behavior explicitly.

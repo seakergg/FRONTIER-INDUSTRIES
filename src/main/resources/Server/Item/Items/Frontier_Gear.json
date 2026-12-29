@@ -1,0 +1,8 @@
+{
+  "Parent": "Frontier_Gear_Blank",
+  "TranslationProperties": {
+    "Name": "server.items.Frontier_Gear.name",
+    "Description": "server.items.Frontier_Gear.description"
+  },
+  "MaxStack": 64
+}

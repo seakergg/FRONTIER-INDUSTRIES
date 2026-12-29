@@ -2,7 +2,7 @@
 
 ## Implemented processing slice
 
-The processing engine is connected to the placed-block runtime for six machine types: crushing wheels, millstone, mechanical presser, saw, drill, and mixer.
+The processing engine is connected to the placed-block runtime for seven machine types: crushing wheels, millstone, mechanical presser, saw, drill, crafting grid, and mixer.
 
 Each recipe machine has two block-entity components:
 - `FrontierMachineProcessing`: persists the active recipe, elapsed time, completed batches, and enabled state.
@@ -22,15 +22,17 @@ Processing uses live kinetic RPM, torque, and powered state. A batch consumes it
 | Pressed iron plate | Mechanical presser | 2 `Ingredient_Bar_Iron` | 1 Frontier Iron Plate | 5 s | 4 RPM / 30 Nm |
 | Cut iron strips | Saw | 1 Frontier Iron Plate | 2 Frontier Metal Strips | 4 s | 8 RPM / 8 Nm |
 | Drilled gear blank | Drill | 2 Frontier Metal Strips | 1 Frontier Gear Blank | 5 s | 8 RPM / 10 Nm |
+| Assembled gear | Mechanical crafting grid | 1 Frontier Gear Blank + 1 Frontier Iron Plate | 1 Frontier Gear | 6 s | 10 RPM / 20 Nm |
 | Mixed mortar | Mixer | 2 Frontier Limestone Powder + 1 unit `Fluid_Water` from its fluid port | 2 Frontier Mortar | 6 s | 8 RPM / 10 Nm |
 
-The six custom processing materials are original Frontier Industries item assets:
+The seven custom processing materials are original Frontier Industries item assets:
 - `Frontier_Crushed_Copper_Ore`
 - `Frontier_Iron_Plate`
 - `Frontier_Limestone_Powder`
 - `Frontier_Mortar`
 - `Frontier_Metal_Strip`
 - `Frontier_Gear_Blank`
+- `Frontier_Gear`
 
 They currently inherit their base appearance from compatible Hytale material assets and override their names, descriptions, and stack size. Dedicated original item icons and models remain a visual polish task.
 

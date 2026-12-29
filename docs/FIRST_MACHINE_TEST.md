@@ -15,9 +15,9 @@ Copy the plugin JAR from `build/libs/` into the Hytale server's plugin directory
 On startup, check the plugin log for:
 
 - `FRONTIER INDUSTRIES machine runtime system started.`
-- `Machine recipes available: 7/7`
+- `Machine recipes available: 8/8`
 
-If fewer than seven recipes are available, the warning immediately above the count lists the unresolved Hytale item IDs. Those recipes are disabled individually; do not treat them as working until the IDs are corrected against the server's actual item registry.
+If fewer than eight recipes are available, the warning immediately above the count lists the unresolved Hytale item IDs. Those recipes are disabled individually; do not treat them as working until the IDs are corrected against the server's actual item registry.
 
 ## 2. First test: waterwheel → shaft → gear housing → millstone
 
@@ -68,11 +68,14 @@ Expected checks:
 | Mixer | Limestone powder ×2 + 1 unit network water | Frontier Mortar ×2 | 8 RPM / 10 Nm | 6 s |
 | Saw | `Frontier_Iron_Plate` ×1 | `Frontier_Metal_Strip` ×2 | 8 RPM / 8 Nm | 4 s |
 | Drill | `Frontier_Metal_Strip` ×2 | `Frontier_Gear_Blank` ×1 | 8 RPM / 10 Nm | 5 s |
+| Crafting grid | `Frontier_Gear_Blank` ×1 + `Frontier_Iron_Plate` ×1 | `Frontier_Gear` ×1 | 10 RPM / 20 Nm | 6 s |
 
 The mixer is not part of the first test because player-facing tank fill/drain interactions are not implemented yet. Its fluid-port recipe integration is automated-test covered, but it is not yet possible to fill the port through a supported player interaction.
 
 
-The saw and drill now have native four-slot containers and the same persistent recipe-progress component as the millstone and presser. They can be tested as a second powered production line: presser → saw → drill. Their output item assets inherit the existing Frontier iron-plate material appearance.
+The saw and drill now have native four-slot containers and the same persistent recipe-progress component as the millstone and presser. They can be tested as a powered production line: presser → saw → drill → crafting grid. The crafting grid assembles the drilled blank and an iron plate into a finished Frontier Gear. Their output item assets inherit the existing Frontier iron-plate material appearance.
+
+The Industrial Basin now exposes both a four-slot native item inventory and its 100-unit fluid storage port, so solid ingredients and network fluid can be held by the same block.
 
 ## 4. Current limits to record during testing
 

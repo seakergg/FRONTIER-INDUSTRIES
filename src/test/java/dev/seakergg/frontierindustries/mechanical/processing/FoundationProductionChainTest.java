@@ -53,6 +53,26 @@ class FoundationProductionChainTest {
     }
 
     @Test
+    void craftingGridAssemblesDrilledBlankAndPlateIntoFinishedGear() {
+        var recipe = MachineRecipeCatalog.byId("frontier:assembled_gear");
+        var machine = new MachineProcessingEngine.MachineState("crafting_grid", 4, 64);
+        machine.inventory().addItems("Frontier_Gear_Blank", 1);
+        machine.inventory().addItems("Frontier_Iron_Plate", 1);
+
+        var powered = powerFor("crafting_grid", 16.0, 60.0);
+        MachineProcessingEngine.TickResult result = null;
+        for (int i = 0; i < 6; i++) {
+            result = engine.tick(machine, recipe, powered, 1.0);
+        }
+
+        assertNotNull(result);
+        assertEquals(MachineProcessingEngine.Status.COMPLETED, result.status());
+        assertEquals(0, machine.inventory().count("Frontier_Gear_Blank"));
+        assertEquals(0, machine.inventory().count("Frontier_Iron_Plate"));
+        assertEquals(1, machine.inventory().count("Frontier_Gear"));
+    }
+
+    @Test
     void productionLineTransfersPowerThroughShaftsAndGearHousing() {
         KineticNetwork network = new KineticNetwork();
         network.registerNode("wheel", new KineticNetwork.NodeSpec(true, 96, 640, 0));
@@ -93,7 +113,7 @@ class FoundationProductionChainTest {
     }
 
     private static KineticNetwork.KineticState powerFor(String machine, double rpm, double torque) {
-        assertTrue(machine.equals("saw") || machine.equals("drill"));
+        assertTrue(machine.equals("saw") || machine.equals("drill") || machine.equals("crafting_grid"));
         return new KineticNetwork.KineticState(rpm, 1, torque, true, false);
     }
 
