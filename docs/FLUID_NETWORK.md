@@ -92,3 +92,8 @@ The current interaction exposes transfer behavior, not a dedicated fluid-level s
 
 
 The canister now has a dedicated original prop model with a forged-metal body, bronze cap/handle details, a turquoise sight-glass panel, and a small stamped label plate. It uses the shared six-material industrial atlas; the item now also has a dedicated transparent 32×32 pixel-art icon with sharp pixel edges.
+
+
+## Essence fluid identities
+
+The first six non-placeable Frontier essence fluids are defined in FrontierEssenceCatalog and Server/Item/Block/Fluids/. They use DrawType: None, so they are intended for tanks, pipes, recipes, and canister transfer rather than world placement. See docs/STAMINA_AND_ESSENCE.md for the typed IDs and current integration boundary.

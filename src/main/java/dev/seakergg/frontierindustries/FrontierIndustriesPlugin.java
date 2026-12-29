@@ -14,6 +14,7 @@ import dev.seakergg.frontierindustries.mechanical.runtime.MachineRuntimeComponen
 import dev.seakergg.frontierindustries.mechanical.runtime.MachineRuntimeSystem;
 import dev.seakergg.frontierindustries.mechanical.runtime.ManualCrankUseSystem;
 import dev.seakergg.frontierindustries.mechanical.runtime.ShaftSegmentComponent;
+import dev.seakergg.frontierindustries.mechanical.runtime.StaminaSettings;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingComponent;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineRecipeCatalog;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidStorageComponent;
@@ -26,6 +27,7 @@ import java.util.concurrent.CompletionException;
 public final class FrontierIndustriesPlugin extends JavaPlugin {
     private EconomyService economyService;
     private EconomyConfig economyConfig;
+    private StaminaSettings staminaSettings;
     private ComponentType<ChunkStore, MachineRuntimeComponent> machineRuntimeComponentType;
     private ComponentType<ChunkStore, ShaftSegmentComponent> shaftSegmentComponentType;
     private ComponentType<ChunkStore, MachineProcessingComponent> machineProcessingComponentType;
@@ -40,6 +42,7 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
         // Fail startup on unreadable or corrupt economy data/configuration.
         economyService = new EconomyService(getDataDirectory().resolve("economy.json"));
         economyConfig = EconomyConfig.loadOrCreate(getDataDirectory().resolve("economy-config.json"));
+        staminaSettings = StaminaSettings.loadOrCreate(getDataDirectory().resolve("stamina-config.json"));
         shaftSegmentComponentType = getChunkStoreRegistry().registerComponent(
                 ShaftSegmentComponent.class,
                 ShaftSegmentComponent.COMPONENT_ID,
@@ -87,9 +90,9 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
         getChunkStoreRegistry().registerSystem(new MachineRuntimeSystem(
                 machineRuntimeComponentType, shaftSegmentComponentType,
                 machineProcessingComponentType, fluidStorageComponentType));
-        getEntityStoreRegistry().registerSystem(new ManualCrankUseSystem(machineRuntimeComponentType));
+        getEntityStoreRegistry().registerSystem(new ManualCrankUseSystem(machineRuntimeComponentType, staminaSettings));
         getEntityStoreRegistry().registerSystem(new FluidCanisterUseSystem(fluidStorageComponentType));
-        getLogger().atInfo().log("FRONTIER INDUSTRIES machine runtime, manual crank, and fluid canister systems started.");
+        getLogger().atInfo().log("FRONTIER INDUSTRIES machine runtime, stamina-gated manual crank, and fluid canister systems started.");
     }
 
     public EconomyService getEconomyService() {

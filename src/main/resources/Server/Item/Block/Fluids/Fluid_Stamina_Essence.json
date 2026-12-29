@@ -1,0 +1,19 @@
+{
+  "Tags": {
+    "FrontierEssence": [
+      "True"
+    ],
+    "EssenceType": [
+      "Stamina"
+    ]
+  },
+  "MaxFluidLevel": 8,
+  "DrawType": "None",
+  "Opacity": "Transparent",
+  "RequiresAlphaBlending": false,
+  "ParticleColor": "#67D65A",
+  "Ticker": {
+    "Type": "Default",
+    "CanDemote": false
+  }
+}
