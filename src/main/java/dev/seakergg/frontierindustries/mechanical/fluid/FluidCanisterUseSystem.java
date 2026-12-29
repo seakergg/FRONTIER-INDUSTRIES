@@ -20,7 +20,6 @@ import com.hypixel.hytale.server.core.inventory.transaction.ItemStackSlotTransac
 import com.hypixel.hytale.server.core.universe.world.accessor.SectionReader;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.ChunkSection;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.FluidSection;
-import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import org.joml.Vector3i;
 
@@ -70,11 +69,9 @@ public final class FluidCanisterUseSystem extends EntityEventSystem<EntityStore,
         Double storedVolumeValue = held.getFromMetadataOrNull(FLUID_VOLUME_METADATA, Codec.DOUBLE);
         String fluidId = canisterFluidId == null ? "" : canisterFluidId;
         double canisterVolume = storedVolumeValue == null ? 0.0 : storedVolumeValue;
-        Store<ChunkStore> worldStore = event.getChunkGrid().getStore();
-        ChunkStore chunkStore = worldStore.getExternalData();
-        if (chunkStore == null) {
-            return;
-        }
+        var worldStore = event.getChunkGrid().getStore();
+        var chunkStore = worldStore.getExternalData();
+        if (chunkStore == null) return;
 
         Vector3i target = event.getTargetBlock();
         SectionReader reader = new SectionReader(chunkStore);
@@ -112,11 +109,10 @@ public final class FluidCanisterUseSystem extends EntityEventSystem<EntityStore,
             return;
         }
 
-        collectWorldWaterSource(worldStore, reader, target, hotbar, activeSlot, held, fluidId, canisterVolume);
+        collectWorldFluidSource(reader, target, hotbar, activeSlot, held, fluidId, canisterVolume);
     }
 
-    private static void collectWorldWaterSource(
-            Store<ChunkStore> worldStore,
+    private static void collectWorldFluidSource(
             SectionReader reader,
             Vector3i target,
             InventoryComponent.Hotbar hotbar,
@@ -124,20 +120,28 @@ public final class FluidCanisterUseSystem extends EntityEventSystem<EntityStore,
             ItemStack originalStack,
             String canisterFluidId,
             double canisterVolume) {
-        int waterFluidId = Fluid.getAssetMap().getIndexOrDefault("Fluid_Water", Fluid.UNKNOWN_ID);
-        if (waterFluidId == Fluid.UNKNOWN_ID || waterFluidId == Fluid.EMPTY_ID) {
-            return;
-        }
-
-        Fluid water = Fluid.getAssetMap().getAsset(waterFluidId);
-        if (water == null || water.isUnknown() || water.getMaxFluidLevel() <= 0) {
-            return;
-        }
-
         int worldFluidId = reader.getFluidId(target.x, target.y, target.z);
+        String worldFluidKey = Fluid.getAssetMap().getAsset(worldFluidId) == null
+                ? "" : Fluid.getAssetMap().getAsset(worldFluidId).getId();
+        WorldFluidSourceCatalog.Source source =
+                WorldFluidSourceCatalog.findByWorldFluidId(worldFluidKey).orElse(null);
+        if (source == null) {
+            return;
+        }
+
+        int sourceFluidId = Fluid.getAssetMap().getIndexOrDefault(
+                source.worldFluidId(), Fluid.UNKNOWN_ID);
+        if (sourceFluidId == Fluid.UNKNOWN_ID || sourceFluidId == Fluid.EMPTY_ID) {
+            return;
+        }
+        Fluid sourceFluid = Fluid.getAssetMap().getAsset(sourceFluidId);
+        if (sourceFluid == null || sourceFluid.isUnknown() || sourceFluid.getMaxFluidLevel() <= 0) {
+            return;
+        }
+
         int worldFluidLevel = Byte.toUnsignedInt(reader.getFluidLevel(target.x, target.y, target.z));
-        if (!WorldWaterSourceIntake.canCollect(
-                worldFluidId, waterFluidId, worldFluidLevel, water.getMaxFluidLevel(),
+        if (!WorldFluidSourceIntake.canCollect(
+                worldFluidId, sourceFluidId, worldFluidLevel, sourceFluid.getMaxFluidLevel(),
                 canisterFluidId, canisterVolume)) {
             return;
         }
@@ -162,8 +166,20 @@ public final class FluidCanisterUseSystem extends EntityEventSystem<EntityStore,
         }
 
         ItemStack filledCanister = withFluidState(
-                originalStack, "Fluid_Water", FluidCanisterTransfer.CAPACITY);
+                originalStack, source.storageFluidId(), FluidCanisterTransfer.CAPACITY);
         if (!replaceHeldStack(hotbar, activeSlot, filledCanister)) {
+            return;
+        }
+
+        if (fluidSection.getFluidId(fluidIndex) != worldFluidId
+                || Byte.toUnsignedInt(fluidSection.getFluidLevel(fluidIndex)) != worldFluidLevel) {
+            restoreHeldStack(hotbar, activeSlot, originalStack);
+            return;
+        }
+
+        boolean infiniteSource = InfiniteFluidSource.isInfiniteSource(
+                reader, target.x, target.y, target.z, worldFluidId, sourceFluid.getMaxFluidLevel());
+        if (infiniteSource) {
             return;
         }
 
