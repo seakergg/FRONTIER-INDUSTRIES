@@ -60,6 +60,20 @@ class MachineAssetReferenceTest {
         }
     }
 
+
+    @Test
+    void waterwheelDeclaresTheRegisteredPersistentRuntimeComponent() throws IOException {
+        JsonObject item = readJson(RESOURCES.resolve("Server/Item/Items/Machine_Waterwheel.json"));
+        JsonObject blockEntity = item.getAsJsonObject("BlockType").getAsJsonObject("BlockEntity");
+        assertNotNull(blockEntity, "Waterwheel must create a block entity");
+        JsonObject components = blockEntity.getAsJsonObject("Components");
+        assertTrue(components.has("FrontierMachineRuntime"));
+        JsonObject runtime = components.getAsJsonObject("FrontierMachineRuntime");
+        assertEquals("waterwheel", runtime.get("MachineId").getAsString());
+        assertEquals(0.0, runtime.get("SourceStrength").getAsDouble(), 0.0001,
+                "A waterwheel must not generate power before environmental flow is sampled");
+    }
+
     @Test
     void everyVehicleProfileResolvesItsModelAndAnimation() throws IOException {
         Path directory = RESOURCES.resolve("Server/Entity/VehicleProfiles");
