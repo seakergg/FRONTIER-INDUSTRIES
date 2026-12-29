@@ -34,7 +34,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
         this.shaftSegmentComponentType = shaftSegmentComponentType;
         this.processingComponentType = processingComponentType;
         this.blockStateInfoType = BlockModule.BlockStateInfo.getComponentType();
-        this.query = Query.and(componentType, processingComponentType, blockStateInfoType);
+        this.query = Query.and(componentType, blockStateInfoType);
     }
 
     @Override
@@ -54,7 +54,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                      @Nonnull CommandBuffer<ChunkStore> commandBuffer) {
         MachineRuntimeComponent machine = chunk.getComponent(index, componentType);
         MachineProcessingComponent processing = chunk.getComponent(index, processingComponentType);
-        if (machine == null || processing == null) {
+        if (machine == null) {
             return;
         }
 
@@ -84,7 +84,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
             machine.applyKineticState(null);
         }
 
-        advanceProcessing(machine, processing, deltaSeconds);
+        if (processing != null) {\n            advanceProcessing(machine, processing, deltaSeconds);\n        }
     }
 
     private static void advanceProcessing(
