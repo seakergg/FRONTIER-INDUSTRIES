@@ -70,3 +70,12 @@ server.items.Vehicle_Water_Cargo_Aircraft.name = Vehicle Water Cargo Aircraft
 server.items.Vehicle_Water_Cargo_Aircraft.description = High-wing cargo plane with floats
 server.items.Vehicle_Sky_Freighter.name = Vehicle Sky Freighter
 server.items.Vehicle_Sky_Freighter.description = Non-combat cargo airship with large gondola
+
+server.items.Machine_Shaft_X.name = Shaft Segment (X Axis)
+server.items.Machine_Shaft_X.description = Straight forged shaft segment aligned to the X axis
+server.items.Machine_Shaft_Y.name = Shaft Segment (Y Axis)
+server.items.Machine_Shaft_Y.description = Straight forged shaft segment aligned to the Y axis
+server.items.Machine_Shaft_Z.name = Shaft Segment (Z Axis)
+server.items.Machine_Shaft_Z.description = Straight forged shaft segment aligned to the Z axis
+server.items.Machine_Shaft_Coupling.name = Three-Axis Shaft Coupling
+server.items.Machine_Shaft_Coupling.description = Mechanical hub for redirecting a shaft run between axes
