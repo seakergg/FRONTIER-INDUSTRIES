@@ -1,0 +1,19 @@
+{
+  "Tags": {
+    "FrontierEssence": [
+      "True"
+    ],
+    "EssenceType": [
+      "Life"
+    ]
+  },
+  "MaxFluidLevel": 8,
+  "DrawType": "None",
+  "Opacity": "Transparent",
+  "RequiresAlphaBlending": false,
+  "ParticleColor": "#56CFA0",
+  "Ticker": {
+    "Type": "Default",
+    "CanDemote": false
+  }
+}
