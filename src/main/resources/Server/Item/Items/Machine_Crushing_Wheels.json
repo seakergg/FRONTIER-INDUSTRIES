@@ -35,7 +35,10 @@
           "ActiveRecipeId": "",
           "ProgressSeconds": 0,
           "CompletedBatches": 0,
-          "Enabled": true
+          "Enabled": true,
+          "ReservedFluidRecipeId": "",
+          "ReservedFluidId": "",
+          "ReservedFluidAmount": 0
         },
         "ItemContainerBlock": {
           "ItemContainer": {
