@@ -1,0 +1,12 @@
+{
+  "Interactions": [
+    {
+      "Type": "UseBlock"
+    }
+  ],
+  "RequireNewClick": true,
+  "Cooldown": {
+    "Id": "frontier_fluid_canister",
+    "Cooldown": 0.15
+  }
+}
