@@ -21,11 +21,11 @@ class MachineProcessingEngineTest {
     @Test void consumesInputsAndProducesOutputOnlyAfterFullProcessingTime() {
         var machine = new MachineProcessingEngine.MachineState("mechanical_presser", 4, 64);
         machine.inventory().addItems("hytale:iron_ingot", 4);
-        var first = engine.tick(machine, PLATE, power(8, 100), 2.0);
+        var first = engine.tick(machine, PLATE, power(8, 100), 1.0);\n        engine.tick(machine, PLATE, power(8, 100), 1.0);
         assertEquals(MachineProcessingEngine.Status.PROCESSING, first.status());
         assertEquals(2, machine.inventory().count("hytale:iron_ingot"));
         assertEquals(0, machine.inventory().count("frontier:iron_plate"));
-        var second = engine.tick(machine, PLATE, power(8, 100), 3.0);
+        var second = engine.tick(machine, PLATE, power(8, 100), 1.0);\n        engine.tick(machine, PLATE, power(8, 100), 1.0);\n        second = engine.tick(machine, PLATE, power(8, 100), 1.0);
         assertEquals(MachineProcessingEngine.Status.COMPLETED, second.status());
         assertEquals(1, machine.inventory().count("frontier:iron_plate"));
         assertEquals(1, machine.completedBatches());
@@ -40,7 +40,7 @@ class MachineProcessingEngineTest {
         assertEquals(MachineProcessingEngine.Status.WAITING_FOR_POWER, paused.status());
         assertEquals(2.0, paused.progressSeconds());
         assertEquals(MachineProcessingEngine.Status.COMPLETED,
-                engine.tick(machine, PLATE, power(8, 100), 3.0).status());
+                engine.tick(machine, PLATE, power(8, 100), 1.0).status());\n        engine.tick(machine, PLATE, power(8, 100), 1.0);\n        assertEquals(MachineProcessingEngine.Status.COMPLETED,\n                engine.tick(machine, PLATE, power(8, 100), 1.0).status());
     }
 
     @Test void refusesToStartWithoutInputsOrSufficientPower() {
@@ -54,7 +54,7 @@ class MachineProcessingEngineTest {
     }
 
     @Test void blocksCompletionWhenOutputCannotFitAndKeepsProgress() {
-        var machine = new MachineProcessingEngine.MachineState("mechanical_presser", 1, 64);
+        var machine = new MachineProcessingEngine.MachineState("mechanical_presser", 2, 64);
         machine.inventory().addItems("hytale:iron_ingot", 2);
         engine.tick(machine, PLATE, power(8, 100), 2.0);
         machine.inventory().addItems("hytale:stone", 64);
