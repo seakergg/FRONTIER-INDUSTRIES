@@ -39,6 +39,26 @@ The runtime bridge discovers machine block entities that touch face-to-face in t
 
 Invalid time deltas do not advance the runtime. Disabled machines and machines without a valid source stop producing output. The kinetic graph applies speed, torque, load, efficiency, and direction constraints.
 
+
+## Persistent fluid network runtime
+
+The plugin registers `FrontierFluidStorage` as a ChunkStore component. It is attached to fluid pipes, tanks, mixer/basin ports, spouts, funnels, and the steam boiler/engine ports. Fluid ID, volume, capacity, pressure rating, and enabled state are persisted with each block entity.
+
+`FluidNetworkRuntime` runs after the kinetic graph refresh in the same machine tick system.
+
+- It discovers connected fluid nodes and pump bridges using `SectionReader`.
+- It checks `hasStorageInMemory` before reading a block component and never forces unloaded chunks to load.
+- Passive fluid ports connect in both directions; the pressure model determines the actual flow direction.
+- The pump bridges the two adjacent fluid nodes along its local X axis: local -X is inlet and +X is outlet. The block rotation transforms those ports into world coordinates.
+- Pump transfer uses the pump block's current kinetic RPM, torque, powered, and overload state.
+- A connected fluid graph refreshes at most every 250 ms, with a 256-node and 512-position discovery bound.
+- The runtime rebuilds the graph from persistent block components, advances it, then writes updated fluid volumes back to those components.
+
+The pump model includes visible inlet/outlet collars aligned with the runtime axis. Disabling a machine clears its transient kinetic state immediately; transient network overload also clears when the kinetic graph recovers.
+
+**Current limitation:** the mixer has a persistent fluid port, but its recipe still consumes the current water item entry. Fluid-volume consumption by recipes, player-facing tank fill/drain interactions, and a fluid-level display are not yet integrated.
+
+
 ## Verification boundary
 
 Automated tests cover:
