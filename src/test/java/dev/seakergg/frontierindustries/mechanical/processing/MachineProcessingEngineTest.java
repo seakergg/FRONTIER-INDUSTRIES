@@ -172,6 +172,16 @@ class MachineProcessingEngineTest {
         assertNull(machine.activeRecipeId());
     }
 
+    @Test void recipeCatalogReusesImmutableMachineListsAndDirectIdLookups() {
+        var sawRecipes = MachineRecipeCatalog.forMachine("saw");
+        assertSame(sawRecipes, MachineRecipeCatalog.forMachine("saw"));
+        assertSame(MachineRecipeCatalog.RECIPES.get(4),
+                MachineRecipeCatalog.byId("frontier:cut_iron_strips"));
+        assertSame(MachineRecipeCatalog.forMachine("unknown"), MachineRecipeCatalog.forMachine("unknown"));
+        assertTrue(sawRecipes.get(0).machineId().equals("saw"));
+        assertThrows(UnsupportedOperationException.class, () -> sawRecipes.clear());
+    }
+
     @Test void catalogContainsOnlyRecipesForTheirDeclaredMachine() {
         assertEquals(8, MachineRecipeCatalog.RECIPES.size());
         assertEquals(2, MachineRecipeCatalog.forMachine("crushing_wheels").size());
