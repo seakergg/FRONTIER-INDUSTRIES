@@ -52,6 +52,16 @@ class MachineProcessingComponentTest {
     }
 
 
+    @Test void rejectsInvalidOrConflictingFluidReservations() {
+        var component = new MachineProcessingComponent();
+        assertThrows(IllegalArgumentException.class,
+                () -> component.reserveFluid("frontier:mixed_mortar", "Fluid_Water", 0.0));
+        component.reserveFluid("frontier:mixed_mortar", "Fluid_Water", 1.0);
+        assertThrows(IllegalStateException.class,
+                () -> component.reserveFluid("frontier:mixed_mortar", "Fluid_Water", 2.0));
+    }
+
+
     @Test void emptyActiveRecipeIsRepresentedAsNullInEngineSnapshot() {
         var component = new MachineProcessingComponent();
         var snapshot = component.snapshot("mixer", Map.of());
