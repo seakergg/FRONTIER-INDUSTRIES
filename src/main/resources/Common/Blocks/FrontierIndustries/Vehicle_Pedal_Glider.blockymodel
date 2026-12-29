@@ -21,7 +21,7 @@
       },
       "children": [
         {
-          "id": "1",
+          "id": "2",
           "name": "Fuselage",
           "position": {
             "x": 0,
@@ -129,7 +129,7 @@
           "children": []
         },
         {
-          "id": "2",
+          "id": "3",
           "name": "Seat",
           "position": {
             "x": 0,
@@ -237,7 +237,7 @@
           "children": []
         },
         {
-          "id": "3",
+          "id": "4",
           "name": "WingLeft",
           "position": {
             "x": 0,
@@ -345,7 +345,7 @@
           "children": []
         },
         {
-          "id": "4",
+          "id": "5",
           "name": "WingRight",
           "position": {
             "x": 0,
@@ -453,7 +453,7 @@
           "children": []
         },
         {
-          "id": "5",
+          "id": "6",
           "name": "Tailplane",
           "position": {
             "x": -14,
@@ -561,7 +561,7 @@
           "children": []
         },
         {
-          "id": "6",
+          "id": "7",
           "name": "TailFin",
           "position": {
             "x": -15,
@@ -669,7 +669,7 @@
           "children": []
         },
         {
-          "id": "7",
+          "id": "8",
           "name": "LandingSkid",
           "position": {
             "x": 0,
@@ -777,7 +777,7 @@
           "children": []
         },
         {
-          "id": "12",
+          "id": "9",
           "name": "PedalCrank",
           "position": {
             "x": 0,
@@ -795,7 +795,7 @@
           },
           "children": [
             {
-              "id": "8",
+              "id": "10",
               "name": "CrankArm",
               "position": {
                 "x": 0,
@@ -903,7 +903,7 @@
               "children": []
             },
             {
-              "id": "9",
+              "id": "11",
               "name": "PedalLeft",
               "position": {
                 "x": -6,
@@ -1011,7 +1011,7 @@
               "children": []
             },
             {
-              "id": "10",
+              "id": "12",
               "name": "PedalRight",
               "position": {
                 "x": 6,
@@ -1119,7 +1119,7 @@
               "children": []
             },
             {
-              "id": "11",
+              "id": "13",
               "name": "DriveWheel",
               "position": {
                 "x": 0,
