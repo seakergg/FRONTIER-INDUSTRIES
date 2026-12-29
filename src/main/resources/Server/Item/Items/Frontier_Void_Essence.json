@@ -5,5 +5,5 @@
   },
   "Icon": "Icons/ItemsGenerated/Essence_Machine.png",
   "MaxStack": 99,
-  "ItemSoundSetId": "ISS_Items_Magic"
+  "ItemSoundSetId": "ISS_Blocks_Stone"
 }
