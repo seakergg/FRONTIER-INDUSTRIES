@@ -1,0 +1,67 @@
+package dev.seakergg.frontierindustries.mechanical.runtime;
+
+import com.hypixel.hytale.component.ArchetypeChunk;
+import com.hypixel.hytale.component.CommandBuffer;
+import com.hypixel.hytale.component.ComponentType;
+import com.hypixel.hytale.component.Holder;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.component.query.Query;
+import com.hypixel.hytale.component.system.EntityEventSystem;
+import com.hypixel.hytale.server.core.entity.entities.Player;
+import com.hypixel.hytale.server.core.event.events.ecs.UseBlockEvent;
+import com.hypixel.hytale.server.core.universe.world.accessor.SectionReader;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import org.joml.Vector3i;
+
+import javax.annotation.Nonnull;
+
+/** Converts a successful hand-crank block interaction into a short mechanical drive pulse. */
+public final class ManualCrankUseSystem extends EntityEventSystem<EntityStore, UseBlockEvent.Post> {
+    private final ComponentType<ChunkStore, MachineRuntimeComponent> machineRuntimeComponentType;
+
+    public ManualCrankUseSystem(
+            ComponentType<ChunkStore, MachineRuntimeComponent> machineRuntimeComponentType) {
+        super(UseBlockEvent.Post.class);
+        this.machineRuntimeComponentType = machineRuntimeComponentType;
+    }
+
+    @Override
+    public void handle(
+            int index,
+            @Nonnull ArchetypeChunk<EntityStore> chunk,
+            @Nonnull Store<EntityStore> store,
+            @Nonnull CommandBuffer<EntityStore> commandBuffer,
+            @Nonnull UseBlockEvent.Post event) {
+        if (event.getChunkGrid() == null || event.getChunkGrid().isDisposed()) {
+            return;
+        }
+
+        ChunkStore chunkStore = event.getChunkGrid().getStore().getExternalData();
+        if (chunkStore == null) {
+            return;
+        }
+
+        Vector3i target = event.getTargetBlock();
+        SectionReader reader = new SectionReader(chunkStore);
+        if (!reader.hasStorageInMemory(target.x, target.y, target.z)) {
+            return;
+        }
+
+        Holder<ChunkStore> holder =
+                reader.getBlockComponentHolder(target.x, target.y, target.z);
+        if (holder == null) {
+            return;
+        }
+
+        MachineRuntimeComponent machine = holder.getComponent(machineRuntimeComponentType);
+        if (machine != null) {
+            machine.pulseManualInput();
+        }
+    }
+
+    @Override
+    public Query<EntityStore> getQuery() {
+        return Player.getComponentType();
+    }
+}
