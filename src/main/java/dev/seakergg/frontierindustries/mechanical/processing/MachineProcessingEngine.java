@@ -19,6 +19,7 @@ public final class MachineProcessingEngine {
             return result(machine, Status.INVALID_DELTA);
         }
         if (!machine.enabled) return result(machine, Status.DISABLED);
+        if (!machine.machineId.equals(recipe.machineId())) return result(machine, Status.MACHINE_MISMATCH);
         if (!hasPower(power, recipe)) return result(machine, Status.WAITING_FOR_POWER);
 
         if (machine.activeRecipeId == null) {
@@ -61,7 +62,7 @@ public final class MachineProcessingEngine {
     }
 
     public enum Status {
-        INVALID_DELTA, DISABLED, WAITING_FOR_POWER, MISSING_INPUT,
+        INVALID_DELTA, DISABLED, MACHINE_MISMATCH, WAITING_FOR_POWER, MISSING_INPUT,
         OUTPUT_BLOCKED, BUSY_WITH_OTHER_RECIPE, PROCESSING, COMPLETED
     }
 
