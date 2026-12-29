@@ -33,7 +33,7 @@ class MachineAssetReferenceTest {
                     .toList();
         }
 
-        assertEquals(36, items.size(), "The three modules must expose all 36 machine/craft items");
+        assertEquals(40, items.size(), "The three modules and four shaft components must expose all 40 items");
 
         for (Path itemPath : items) {
             JsonObject item = readJson(itemPath);
@@ -60,6 +60,39 @@ class MachineAssetReferenceTest {
         }
     }
 
+
+
+    @Test
+    void shaftSegmentsAndCouplingResolveTheirOriginalModels() throws IOException {
+        Map<String, String> expected = Map.of(
+                "Machine_Shaft_X.json", "Shaft_X",
+                "Machine_Shaft_Y.json", "Shaft_Y",
+                "Machine_Shaft_Z.json", "Shaft_Z",
+                "Machine_Shaft_Coupling.json", "Shaft_Coupling");
+        Path itemsDirectory = RESOURCES.resolve("Server/Item/Items");
+        for (Map.Entry<String, String> entry : expected.entrySet()) {
+            Path itemPath = itemsDirectory.resolve(entry.getKey());
+            JsonObject item = readJson(itemPath);
+            JsonObject block = item.getAsJsonObject("BlockType");
+            String expectedModel = "Blocks/FrontierIndustries/" + entry.getValue() + ".blockymodel";
+            assertEquals(expectedModel, requiredString(block, "CustomModel", itemPath));
+            assertResourceExists(COMMON, expectedModel, entry.getKey() + " model");
+            assertResourceExists(COMMON,
+                    requiredString(block, "CustomModelAnimation", itemPath),
+                    entry.getKey() + " animation");
+        }
+        JsonObject shaftX = readJson(COMMON.resolve("Blocks/FrontierIndustries/Shaft_X.blockymodel"));
+        JsonObject shaftY = readJson(COMMON.resolve("Blocks/FrontierIndustries/Shaft_Y.blockymodel"));
+        JsonObject shaftZ = readJson(COMMON.resolve("Blocks/FrontierIndustries/Shaft_Z.blockymodel"));
+        JsonObject coupling = readJson(COMMON.resolve("Blocks/FrontierIndustries/Shaft_Coupling.blockymodel"));
+        assertTrue(containsNamedNode(shaftX.get("nodes"), "ShaftCore"));
+        assertTrue(containsNamedNode(shaftY.get("nodes"), "ShaftCore"));
+        assertTrue(containsNamedNode(shaftZ.get("nodes"), "ShaftCore"));
+        assertTrue(containsNamedNode(coupling.get("nodes"), "CouplingHub"));
+        assertTrue(containsNamedNode(coupling.get("nodes"), "ArmX"));
+        assertTrue(containsNamedNode(coupling.get("nodes"), "ArmY"));
+        assertTrue(containsNamedNode(coupling.get("nodes"), "ArmZ"));
+    }
 
     @Test
     void frontierWorkbenchItemResolvesItsDedicatedModelAndAtlas() throws IOException {
