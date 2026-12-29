@@ -24,7 +24,6 @@ public final class MachineProcessingEngine {
 
         if (machine.activeRecipeId == null) {
             if (!machine.inventory.contains(recipe.inputs())) return result(machine, Status.MISSING_INPUT);
-            if (!machine.inventory.canFit(recipe.outputs())) return result(machine, Status.OUTPUT_BLOCKED);
             machine.inventory.remove(recipe.inputs());
             machine.activeRecipeId = recipe.id();
             machine.progressSeconds = 0.0;
