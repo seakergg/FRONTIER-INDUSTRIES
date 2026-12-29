@@ -5,13 +5,14 @@
 | Mode | Verified fluid | Behavior | Multiplier |
 |---|---|---|---:|
 | Fire | `Fluid_Fire_Essence` | Heating | 1× |
-| Lava | Not verified for Hytale 0.9.0 | High-temperature heating | 2× |
+| Lava | `Fluid_Lava` item places `Lava_Source` | High-temperature heating | 2× |
 | Ice | `Fluid_Ice_Essence` | Cooling | 1× |
 
 The domain profile exposes heating as a positive thermal effect and cooling as
 a negative effect. Fire and Ice Essence IDs are present in this repository.
-Lava is deliberately unavailable until its exact 0.9.0 fluid identifier is
-confirmed; it is not aliased to Fire Essence.
+The vanilla lava item is `Fluid_Lava`; its placement interaction targets the
+world-fluid key `Lava_Source`. The fan profile uses that world-fluid key, not
+the item ID. Lava is never aliased to Fire Essence.
 
 ## Red crystal boiler catalysts
 
