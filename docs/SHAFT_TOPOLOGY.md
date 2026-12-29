@@ -22,3 +22,10 @@ This resolver is intentionally independent of Hytale's world API. `KineticShaftN
 ## Verification
 
 Automated tests cover straight runs, disconnected axes, axis-changing couplings, ratio and direction composition, efficiency accumulation, invalid/duplicate topology, and immediate path breakage after segment removal. These tests validate the deterministic topology model, not live Hytale block placement or animation.
+
+
+## Physical shaft component assets
+
+The first physical shaft asset pass adds three axis-specific straight shaft blocks (X, Y, Z) and one three-axis coupling hub. Each has an original .blockymodel, a static animation resource, a dedicated item definition, and English localization. The models use the existing industrial atlas and hard-edged forged-metal geometry.
+
+These are currently **placeable visual assets only**. They are not yet registered as persistent shaft block entities, do not store placed orientation in the world, and are not yet discovered by the runtime. The tested KineticShaftTopology and KineticShaftNetworkAdapter remain domain-side foundations until the Hytale block-state/orientation API is integrated and verified.
