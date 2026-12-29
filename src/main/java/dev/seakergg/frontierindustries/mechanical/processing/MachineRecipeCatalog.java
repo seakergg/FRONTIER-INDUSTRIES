@@ -1,0 +1,41 @@
+package dev.seakergg.frontierindustries.mechanical.processing;
+
+import java.util.List;
+import java.util.Map;
+
+/** Initial, deliberately small production chain using original Frontier Industries item IDs. */
+public final class MachineRecipeCatalog {
+    private MachineRecipeCatalog() {}
+
+    public static final List<MachineProcessingEngine.Recipe> RECIPES = List.of(
+            new MachineProcessingEngine.Recipe(
+                    "frontier:crushed_copper_ore", "crushing_wheels",
+                    Map.of("frontier:copper_ore", 1),
+                    Map.of("frontier:crushed_copper_ore", 2),
+                    4.0, 8.0, 12.0),
+            new MachineProcessingEngine.Recipe(
+                    "frontier:ground_wheat", "millstone",
+                    Map.of("hytale:wheat", 2),
+                    Map.of("frontier:flour", 1),
+                    3.0, 6.0, 8.0),
+            new MachineProcessingEngine.Recipe(
+                    "frontier:pressed_iron_plate", "mechanical_presser",
+                    Map.of("hytale:iron_ingot", 2),
+                    Map.of("frontier:iron_plate", 1),
+                    5.0, 4.0, 30.0),
+            new MachineProcessingEngine.Recipe(
+                    "frontier:mixed_mortar", "mixer",
+                    Map.of("frontier:limestone_powder", 2, "hytale:water_bucket", 1),
+                    Map.of("frontier:mortar", 2),
+                    6.0, 8.0, 10.0)
+    );
+
+    public static List<MachineProcessingEngine.Recipe> forMachine(String machineId) {
+        return RECIPES.stream().filter(recipe -> recipe.machineId().equals(machineId)).toList();
+    }
+
+    public static MachineProcessingEngine.Recipe byId(String id) {
+        return RECIPES.stream().filter(recipe -> recipe.id().equals(id))
+                .findFirst().orElseThrow(() -> new IllegalArgumentException("Unknown recipe: " + id));
+    }
+}
