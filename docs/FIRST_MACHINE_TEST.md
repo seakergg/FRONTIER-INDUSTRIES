@@ -15,9 +15,9 @@ Copy the plugin JAR from `build/libs/` into the Hytale server's plugin directory
 On startup, check the plugin log for:
 
 - `FRONTIER INDUSTRIES machine runtime system started.`
-- `Machine recipes available: 5/5`
+- `Machine recipes available: 7/7`
 
-If fewer than five recipes are available, the warning immediately above the count lists the unresolved Hytale item IDs. Those recipes are disabled individually; do not treat them as working until the IDs are corrected against the server's actual item registry.
+If fewer than seven recipes are available, the warning immediately above the count lists the unresolved Hytale item IDs. Those recipes are disabled individually; do not treat them as working until the IDs are corrected against the server's actual item registry.
 
 ## 2. First test: waterwheel → shaft → gear housing → millstone
 
@@ -66,8 +66,13 @@ Expected checks:
 | Crushing wheels | `Rubble_Lime` ×1 | `Frontier_Limestone_Powder` ×2 | 8 RPM / 10 Nm | 3 s |
 | Mechanical presser | `Ingredient_Bar_Iron` ×2 | `Frontier_Iron_Plate` ×1 | 4 RPM / 30 Nm | 5 s |
 | Mixer | Limestone powder ×2 + 1 unit network water | Frontier Mortar ×2 | 8 RPM / 10 Nm | 6 s |
+| Saw | `Frontier_Iron_Plate` ×1 | `Frontier_Metal_Strip` ×2 | 8 RPM / 8 Nm | 4 s |
+| Drill | `Frontier_Metal_Strip` ×2 | `Frontier_Gear_Blank` ×1 | 8 RPM / 10 Nm | 5 s |
 
 The mixer is not part of the first test because player-facing tank fill/drain interactions are not implemented yet. Its fluid-port recipe integration is automated-test covered, but it is not yet possible to fill the port through a supported player interaction.
+
+
+The saw and drill now have native four-slot containers and the same persistent recipe-progress component as the millstone and presser. They can be tested as a second powered production line: presser → saw → drill. Their output item assets inherit the existing Frontier iron-plate material appearance.
 
 ## 4. Current limits to record during testing
 

@@ -1,0 +1,8 @@
+{
+  "Parent": "Frontier_Iron_Plate",
+  "TranslationProperties": {
+    "Name": "server.items.Frontier_Metal_Strip.name",
+    "Description": "server.items.Frontier_Metal_Strip.description"
+  },
+  "MaxStack": 64
+}

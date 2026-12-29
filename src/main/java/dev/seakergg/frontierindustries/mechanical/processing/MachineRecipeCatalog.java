@@ -38,6 +38,16 @@ public final class MachineRecipeCatalog {
                     Map.of("Frontier_Iron_Plate", 1),
                     5.0, 4.0, 30.0),
             new MachineProcessingEngine.Recipe(
+                    "frontier:cut_iron_strips", "saw",
+                    Map.of("Frontier_Iron_Plate", 1),
+                    Map.of("Frontier_Metal_Strip", 2),
+                    4.0, 8.0, 8.0),
+            new MachineProcessingEngine.Recipe(
+                    "frontier:drilled_gear_blank", "drill",
+                    Map.of("Frontier_Metal_Strip", 2),
+                    Map.of("Frontier_Gear_Blank", 1),
+                    5.0, 8.0, 10.0),
+            new MachineProcessingEngine.Recipe(
                     "frontier:mixed_mortar", "mixer",
                     Map.of("Frontier_Limestone_Powder", 2),
                     Map.of("Frontier_Mortar", 2),
