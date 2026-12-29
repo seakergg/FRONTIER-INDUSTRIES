@@ -1,0 +1,8 @@
+{
+  "Parent": "Frontier_Iron_Plate",
+  "TranslationProperties": {
+    "Name": "server.items.Frontier_Gear_Blank.name",
+    "Description": "server.items.Frontier_Gear_Blank.description"
+  },
+  "MaxStack": 64
+}
