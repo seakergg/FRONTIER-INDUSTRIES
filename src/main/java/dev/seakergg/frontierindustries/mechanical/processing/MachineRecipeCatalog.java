@@ -19,23 +19,28 @@ public final class MachineRecipeCatalog {
     public static final List<MachineProcessingEngine.Recipe> RECIPES = List.of(
             new MachineProcessingEngine.Recipe(
                     "frontier:crushed_copper_ore", "crushing_wheels",
-                    Map.of("frontier:copper_ore", 1),
-                    Map.of("frontier:crushed_copper_ore", 2),
+                    Map.of("Ore_Copper", 1),
+                    Map.of("Frontier_Crushed_Copper_Ore", 2),
                     4.0, 8.0, 12.0),
             new MachineProcessingEngine.Recipe(
+                    "frontier:ground_limestone", "crushing_wheels",
+                    Map.of("Rubble_Lime", 1),
+                    Map.of("Frontier_Limestone_Powder", 2),
+                    3.0, 8.0, 10.0),
+            new MachineProcessingEngine.Recipe(
                     "frontier:ground_wheat", "millstone",
-                    Map.of("hytale:wheat", 2),
-                    Map.of("frontier:flour", 1),
+                    Map.of("Plant_Crop_Wheat_Item", 10),
+                    Map.of("Ingredient_Flour", 1),
                     3.0, 6.0, 8.0),
             new MachineProcessingEngine.Recipe(
                     "frontier:pressed_iron_plate", "mechanical_presser",
-                    Map.of("hytale:iron_ingot", 2),
-                    Map.of("frontier:iron_plate", 1),
+                    Map.of("Ingredient_Bar_Iron", 2),
+                    Map.of("Frontier_Iron_Plate", 1),
                     5.0, 4.0, 30.0),
             new MachineProcessingEngine.Recipe(
                     "frontier:mixed_mortar", "mixer",
-                    Map.of("frontier:limestone_powder", 2, "hytale:water_bucket", 1),
-                    Map.of("frontier:mortar", 2),
+                    Map.of("Frontier_Limestone_Powder", 2, "Fluid_Water", 1),
+                    Map.of("Frontier_Mortar", 2),
                     6.0, 8.0, 10.0)
     );
 
@@ -48,10 +53,7 @@ public final class MachineRecipeCatalog {
                 .findFirst().orElseThrow(() -> new IllegalArgumentException("Unknown recipe: " + id));
     }
 
-    /**
-     * Resolve every recipe input/output against the live Hytale item registry.
-     * Missing IDs disable only the affected recipes instead of allowing invalid ItemStacks.
-     */
+    /** Resolve recipe item IDs against the loaded Hytale registry; unresolved recipes stay disabled. */
     public static synchronized ValidationReport validateAssets() {
         Set<String> available = new HashSet<>();
         Set<String> missing = new TreeSet<>();
