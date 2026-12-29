@@ -20,7 +20,7 @@ Processing uses live kinetic RPM, torque, and powered state. A batch consumes it
 | Limestone powder | Crushing wheels | 1 `Rubble_Lime` | 2 Frontier Limestone Powder | 3 s | 8 RPM / 10 Nm |
 | Ground wheat | Millstone | 10 `Plant_Crop_Wheat_Item` | 1 `Ingredient_Flour` | 3 s | 6 RPM / 8 Nm |
 | Pressed iron plate | Mechanical presser | 2 `Ingredient_Bar_Iron` | 1 Frontier Iron Plate | 5 s | 4 RPM / 30 Nm |
-| Mixed mortar | Mixer | 2 Frontier Limestone Powder + 1 `Fluid_Water` | 2 Frontier Mortar | 6 s | 8 RPM / 10 Nm |
+| Mixed mortar | Mixer | 2 Frontier Limestone Powder + 1 unit `Fluid_Water` from its fluid port | 2 Frontier Mortar | 6 s | 8 RPM / 10 Nm |
 
 The four custom processing materials are original Frontier Industries item assets:
 - `Frontier_Crushed_Copper_Ore`
@@ -29,6 +29,10 @@ The four custom processing materials are original Frontier Industries item asset
 - `Frontier_Mortar`
 
 They currently inherit their base appearance from compatible Hytale material assets and override their names, descriptions, and stack size. Dedicated original item icons and models remain a visual polish task.
+
+## Fluid recipe inputs
+
+The mixer obtains water from its persistent `FrontierFluidStorage` machine port, not from an item stack. The recipe checks for the required fluid ID and volume before starting. The required amount is consumed once when the batch starts, and the processing component persists the fluid reservation alongside recipe progress. Losing kinetic power pauses the batch without consuming additional fluid; a full output inventory keeps the completed batch pending without consuming the fluid again.
 
 ## Item registry validation
 
