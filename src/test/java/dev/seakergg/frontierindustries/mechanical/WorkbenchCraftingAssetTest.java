@@ -65,8 +65,8 @@ class WorkbenchCraftingAssetTest {
                     .get(0).getAsJsonObject();
             assertEquals("Crafting", requirement.get("Type").getAsString(), itemId);
             assertEquals("Frontier_Workbench", requirement.get("Id").getAsString(), itemId);
-            assertTrue(requirement.getAsJsonArray("Categories").asList().stream()
-                    .anyMatch(value -> "Frontier".equals(value.getAsString())), itemId);
+            assertEquals("Frontier",
+                    requirement.getAsJsonArray("Categories").get(0).getAsString(), itemId);
 
             for (var inputElement : recipe.getAsJsonArray("Input")) {
                 JsonObject input = inputElement.getAsJsonObject();
