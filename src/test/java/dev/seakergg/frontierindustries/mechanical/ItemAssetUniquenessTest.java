@@ -16,6 +16,27 @@ class ItemAssetUniquenessTest {
     private static final Path ITEMS = Path.of("src/main/resources/Server/Item/Items");
 
     @Test
+    void essenceFluidAssetsAreUniqueAndDoNotRedefineVanillaFluids() {
+        Path fluids = Path.of("src/main/resources/Server/Item/Block/Fluids");
+        for (String id : List.of(
+                "Fluid_Fire_Essence",
+                "Fluid_HP_Essence",
+                "Fluid_Ice_Essence",
+                "Fluid_Life_Essence",
+                "Fluid_Stamina_Essence",
+                "Fluid_Void_Essence"
+        )) {
+            assertTrue(Files.isRegularFile(fluids.resolve(id + ".json")),
+                    "Missing custom essence fluid asset: " + id);
+        }
+
+        for (String vanillaId : List.of("Fluid_Water", "Fluid_Lava", "Lava_Source")) {
+            assertFalse(Files.exists(fluids.resolve(vanillaId + ".json")),
+                    "Vanilla fluid must not be redefined by the mod: " + vanillaId);
+        }
+    }
+
+    @Test
     void modOwnedItemIdsAreUniqueAndVanillaAssetsAreNotRedefined() throws IOException {
         List<Path> itemFiles;
         try (Stream<Path> paths = Files.walk(ITEMS)) {
