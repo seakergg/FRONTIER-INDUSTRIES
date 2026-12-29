@@ -49,4 +49,30 @@ class FluidStorageComponentTest {
                         "pipe", FluidNetwork.NodeKind.PIPE, "Fluid_Water",
                         5.0, 50.0, 12.0, 0.1)));
     }
+    @Test void consumesOnlyMatchingFluidAndClearsIdentityWhenEmpty() {
+        var component = new FluidStorageComponent();
+        component.apply(new FluidNetwork.NodeState(
+                "tank", FluidNetwork.NodeKind.TANK, "Fluid_Water",
+                12.0, 25.0, 20.0, 0.48));
+
+        assertFalse(component.consume("Fluid_Lava", 2.0));
+        assertFalse(component.consume("Fluid_Water", 13.0));
+        assertTrue(component.consume("Fluid_Water", 10.0));
+        assertEquals(2.0, component.getVolume(), 1e-9);
+        assertTrue(component.consume("Fluid_Water", 2.0));
+        assertEquals(0.0, component.getVolume(), 1e-9);
+        assertEquals("", component.getFluidId());
+    }
+
+    @Test void disabledStorageCannotSupplyRecipeFluid() {
+        var component = new FluidStorageComponent();
+        component.apply(new FluidNetwork.NodeState(
+                "tank", FluidNetwork.NodeKind.TANK, "Fluid_Water",
+                20.0, 25.0, 20.0, 0.8));
+        component.setEnabled(false);
+        assertFalse(component.hasFluid("Fluid_Water", 1.0));
+        assertFalse(component.consume("Fluid_Water", 1.0));
+        assertEquals(20.0, component.getVolume(), 1e-9);
+    }
+
 }
