@@ -13,6 +13,8 @@ import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.accessor.SectionReader;
 import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
+import dev.seakergg.frontierindustries.mechanical.fluid.FluidNetworkRuntime;
+import dev.seakergg.frontierindustries.mechanical.fluid.FluidStorageComponent;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingComponent;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingEngine;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineItemContainerAdapter;
@@ -28,6 +30,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
     private final ComponentType<ChunkStore, MachineRuntimeComponent> componentType;
     private final ComponentType<ChunkStore, ShaftSegmentComponent> shaftSegmentComponentType;
     private final ComponentType<ChunkStore, MachineProcessingComponent> processingComponentType;
+    private final ComponentType<ChunkStore, FluidStorageComponent> fluidStorageComponentType;
     private final ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType =
             ItemContainerBlock.getComponentType();
     private final ComponentType<ChunkStore, BlockModule.BlockStateInfo> blockStateInfoType;
@@ -35,14 +38,17 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
             new MachineItemContainerAdapter();
     private final Query<ChunkStore> query;
     private final KineticNetworkRuntime kineticNetworkRuntime = new KineticNetworkRuntime();
+    private final FluidNetworkRuntime fluidNetworkRuntime = new FluidNetworkRuntime();
 
     public MachineRuntimeSystem(
             ComponentType<ChunkStore, MachineRuntimeComponent> componentType,
             ComponentType<ChunkStore, ShaftSegmentComponent> shaftSegmentComponentType,
-            ComponentType<ChunkStore, MachineProcessingComponent> processingComponentType) {
+            ComponentType<ChunkStore, MachineProcessingComponent> processingComponentType,
+            ComponentType<ChunkStore, FluidStorageComponent> fluidStorageComponentType) {
         this.componentType = componentType;
         this.shaftSegmentComponentType = shaftSegmentComponentType;
         this.processingComponentType = processingComponentType;
+        this.fluidStorageComponentType = fluidStorageComponentType;
         this.blockStateInfoType = BlockModule.BlockStateInfo.getComponentType();
         this.query = Query.and(componentType, blockStateInfoType);
     }
@@ -90,6 +96,14 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                             worldPosition.x, worldPosition.y, worldPosition.z),
                     componentType,
                     shaftSegmentComponentType);
+            fluidNetworkRuntime.refreshIfDue(
+                    store.getExternalData(),
+                    reader,
+                    new FluidNetworkRuntime.BlockPosition(
+                            worldPosition.x, worldPosition.y, worldPosition.z),
+                    fluidStorageComponentType,
+                    componentType,
+                    deltaSeconds);
         } else {
             machine.advance(deltaSeconds);
             machine.applyKineticState(null);
