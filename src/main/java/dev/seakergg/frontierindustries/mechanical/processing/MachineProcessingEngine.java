@@ -99,6 +99,25 @@ public final class MachineProcessingEngine {
             this.inventory = new Inventory(inventorySlots, maxStackSize);
         }
 
+        public MachineState(Snapshot snapshot, int inventorySlots, int maxStackSize) {
+            this(snapshot.machineId(), inventorySlots, maxStackSize);
+            this.inventory.load(snapshot.inventory());
+            this.enabled = snapshot.enabled();
+            this.activeRecipeId = snapshot.activeRecipeId();
+            this.progressSeconds = snapshot.progressSeconds();
+            this.completedBatches = snapshot.completedBatches();
+        }
+
+        public Snapshot snapshot() {
+            return new Snapshot(machineId, inventory.snapshot(), enabled,
+                    activeRecipeId, progressSeconds, completedBatches);
+        }
+
+        public boolean hasInputs(Recipe recipe) {
+            return recipe != null && machineId.equals(recipe.machineId())
+                    && inventory.contains(recipe.inputs());
+        }
+
         public String machineId() { return machineId; }
         public Inventory inventory() { return inventory; }
         public boolean enabled() { return enabled; }
@@ -138,6 +157,16 @@ public final class MachineProcessingEngine {
             return Map.copyOf(items);
         }
 
+        private synchronized void load(Map<String, Integer> source) {
+            Objects.requireNonNull(source, "inventory");
+            Map<String, Integer> validated = validateItems(source, "inventory");
+            if (!canFit(validated)) {
+                throw new IllegalArgumentException("Persisted machine inventory exceeds slot capacity.");
+            }
+            items.clear();
+            items.putAll(validated);
+        }
+
         private synchronized boolean contains(Map<String, Integer> required) {
             return required.entrySet().stream()
                     .allMatch(entry -> items.getOrDefault(entry.getKey(), 0) >= entry.getValue());
@@ -163,6 +192,22 @@ public final class MachineProcessingEngine {
         private synchronized void add(Map<String, Integer> additions) {
             if (!canFit(additions)) throw new IllegalStateException("Inventory changed before output insertion.");
             additions.forEach((id, amount) -> items.merge(id, amount, Math::addExact));
+        }
+    }
+
+    public record Snapshot(String machineId, Map<String, Integer> inventory,
+                           boolean enabled, String activeRecipeId,
+                           double progressSeconds, long completedBatches) {
+        public Snapshot {
+            machineId = requireText(machineId, "machineId");
+            inventory = Map.copyOf(validateItems(inventory, "inventory"));
+            if (activeRecipeId != null && activeRecipeId.isBlank()) activeRecipeId = null;
+            if (!Double.isFinite(progressSeconds) || progressSeconds < 0.0) {
+                throw new IllegalArgumentException("progressSeconds must be finite and non-negative.");
+            }
+            if (completedBatches < 0) {
+                throw new IllegalArgumentException("completedBatches cannot be negative.");
+            }
         }
     }
 
