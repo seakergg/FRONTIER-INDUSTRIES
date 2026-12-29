@@ -112,4 +112,41 @@ class MachineProcessingEngineTest {
         assertEquals("frontier:pressed_iron_plate",
                 MachineRecipeCatalog.byId("frontier:pressed_iron_plate").id());
     }
+    @Test void mixerConsumesPersistentFluidVolumeOnlyWhenBatchStarts() {
+        var recipe = new MachineProcessingEngine.Recipe(
+                "frontier:mixed_mortar", "mixer",
+                Map.of("frontier:limestone_powder", 2),
+                Map.of("frontier:mortar", 2),
+                6.0, 8.0, 10.0, "Fluid_Water", 10.0);
+        var machine = new MachineProcessingEngine.MachineState("mixer", 4, 64);
+        machine.inventory().addItems("frontier:limestone_powder", 2);
+
+        class Reservoir implements FluidReservoir {
+            private double volume;
+            Reservoir(double volume) { this.volume = volume; }
+            public boolean hasFluid(String id, double amount) {
+                return "Fluid_Water".equals(id) && volume + 1.0e-9 >= amount;
+            }
+            public boolean consume(String id, double amount) {
+                if (!hasFluid(id, amount)) return false;
+                volume -= amount;
+                return true;
+            }
+        }
+        var water = new Reservoir(9.0);
+        assertEquals(MachineProcessingEngine.Status.MISSING_FLUID,
+                engine.tick(machine, recipe, power(12, 20), 1.0, water).status());
+        assertEquals(2, machine.inventory().count("frontier:limestone_powder"));
+        assertEquals(9.0, water.volume, 1.0e-9);
+
+        water = new Reservoir(10.0);
+        assertEquals(MachineProcessingEngine.Status.PROCESSING,
+                engine.tick(machine, recipe, power(12, 20), 1.0, water).status());
+        assertEquals(0.0, water.volume, 1.0e-9);
+        assertEquals(0, machine.inventory().count("frontier:limestone_powder"));
+        assertEquals(MachineProcessingEngine.Status.PROCESSING,
+                engine.tick(machine, recipe, power(12, 20), 1.0, water).status());
+        assertEquals(0.0, water.volume, 1.0e-9);
+    }
+
 }
