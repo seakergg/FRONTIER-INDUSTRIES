@@ -209,7 +209,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
         StagedFluidReservoir stagedFluid = fluidStorage == null
                 ? null : new StagedFluidReservoir(fluidStorage);
         MachineProcessingEngine.Snapshot before = state.snapshot();
-        engine.tick(state, selected, power, deltaSeconds, stagedFluid);
+        PROCESSING_ENGINE.tick(state, selected, power, deltaSeconds, stagedFluid);
         MachineProcessingEngine.Snapshot updated = state.snapshot();
 
         if (!updated.inventory().equals(inventory)
