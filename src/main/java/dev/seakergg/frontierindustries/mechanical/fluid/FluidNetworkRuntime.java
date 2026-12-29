@@ -104,7 +104,7 @@ public final class FluidNetworkRuntime {
             if (state != null) entry.getValue().apply(state);
         }
 
-        collectWorldFluidFromPumps(worldStore, reader, discovery, nodeIds,
+        collectWorldWaterFromPumps(worldStore, reader, discovery, nodeIds,
                 fluidComponentType, elapsedSeconds);
 
         Set<BlockPosition> positions = new HashSet<>(discovery.nodes().keySet());
@@ -248,13 +248,22 @@ public final class FluidNetworkRuntime {
         }
     }
 
-    private void collectWorldFluidFromPumps(
+    private void collectWorldWaterFromPumps(
             ChunkStore worldStore,
             SectionReader reader,
             Discovery discovery,
             Map<BlockPosition, String> nodeIds,
             ComponentType<ChunkStore, FluidStorageComponent> fluidComponentType,
             double elapsedSeconds) {
+        int waterFluidId = Fluid.getAssetMap().getIndexOrDefault("Water_Source", Fluid.UNKNOWN_ID);
+        if (waterFluidId == Fluid.UNKNOWN_ID || waterFluidId == Fluid.EMPTY_ID) {
+            return;
+        }
+        Fluid water = Fluid.getAssetMap().getAsset(waterFluidId);
+        if (water == null || water.isUnknown() || water.getMaxFluidLevel() <= 0) {
+            return;
+        }
+
         for (Map.Entry<BlockPosition, MachineRuntimeComponent> entry : discovery.pumps().entrySet()) {
             BlockPosition pumpPosition = entry.getKey();
             MachineRuntimeComponent pump = entry.getValue();
@@ -271,8 +280,12 @@ public final class FluidNetworkRuntime {
                 setPumpFlowCredit(worldStore, pumpPosition, 0.0);
                 continue;
             }
+            if (output.getVolume() > 1.0e-9 && !"Fluid_Water".equals(output.getFluidId())) {
+                setPumpFlowCredit(worldStore, pumpPosition, 0.0);
+                continue;
+            }
 
-            FluidMachineCatalog.PumpSpec rating = FluidMachineCatalog.MECHANICAL_PUMP;
+            FluidNetwork.PumpSpec rating = FluidMachineCatalog.MECHANICAL_PUMP;
             if (!pump.isKineticPowered() || pump.isOverloaded()
                     || pump.getKineticRpm() + 1.0e-9 < rating.minimumRpm()
                     || pump.getKineticTorqueNm() + 1.0e-9 < rating.minimumTorqueNm()) {
@@ -293,37 +306,18 @@ public final class FluidNetworkRuntime {
             int sourceFluidId = reader.getFluidId(source.x(), source.y(), source.z());
             int sourceLevel = Byte.toUnsignedInt(
                     reader.getFluidLevel(source.x(), source.y(), source.z()));
-            Fluid sourceFluid = Fluid.getAssetMap().getAsset(sourceFluidId);
-            if (sourceFluid == null || sourceFluid.isUnknown()
-                    || sourceFluid.getMaxFluidLevel() <= 0) {
-                setPumpFlowCredit(worldStore, pumpPosition, 0.0);
-                continue;
-            }
-            WorldFluidSourceCatalog.Source sourceDefinition = WorldFluidSourceCatalog
-                    .findByWorldFluidId(sourceFluid.getId())
-                    .orElse(null);
-            if (sourceDefinition == null) {
-                setPumpFlowCredit(worldStore, pumpPosition, 0.0);
-                continue;
-            }
-            if (output.getVolume() > 1.0e-9
-                    && !sourceDefinition.storageFluidId().equals(output.getFluidId())) {
-                setPumpFlowCredit(worldStore, pumpPosition, 0.0);
-                continue;
-            }
-
             double previousCredit = getPumpFlowCredit(worldStore, pumpPosition);
             double credit = Math.min(100.0,
                     previousCredit + rating.maxFlowPerSecond() * clamp(elapsedSeconds, 0.01, 1.0));
-            WorldFluidPumpIntake.Plan plan = WorldFluidPumpIntake.plan(
-                    sourceFluidId, sourceFluidId, sourceLevel, sourceFluid.getMaxFluidLevel(),
+            WorldWaterPumpIntake.Plan plan = WorldWaterPumpIntake.plan(
+                    sourceFluidId, waterFluidId, sourceLevel, water.getMaxFluidLevel(),
                     output.getCapacity() - output.getVolume(), credit);
             if (plan == null) {
                 setPumpFlowCredit(worldStore, pumpPosition, credit);
                 continue;
             }
 
-            double filled = output.fill(sourceDefinition.storageFluidId(), plan.amount());
+            double filled = output.fill("Fluid_Water", plan.amount());
             if (Math.abs(filled - plan.amount()) > 1.0e-9) {
                 if (filled > 1.0e-9) output.drain(filled);
                 setPumpFlowCredit(worldStore, pumpPosition, credit);
@@ -351,7 +345,7 @@ public final class FluidNetworkRuntime {
             int localY = Math.floorMod(source.y(), ChunkUtil.SIZE);
             int localZ = Math.floorMod(source.z(), ChunkUtil.SIZE);
             int fluidIndex = ChunkUtil.indexBlock(localX, localY, localZ);
-            if (fluidSection.getFluidId(fluidIndex) != sourceFluidId
+            if (fluidSection.getFluidId(fluidIndex) != waterFluidId
                     || Byte.toUnsignedInt(fluidSection.getFluidLevel(fluidIndex)) != sourceLevel) {
                 output.drain(plan.amount());
                 setPumpFlowCredit(worldStore, pumpPosition, credit);
@@ -360,10 +354,10 @@ public final class FluidNetworkRuntime {
 
             boolean infiniteSource = InfiniteFluidSource.isInfiniteSource(
                     reader, source.x(), source.y(), source.z(),
-                    sourceFluidId, sourceFluid.getMaxFluidLevel());
+                    waterFluidId, water.getMaxFluidLevel());
             if (!infiniteSource) {
                 int remainingLevel = plan.remainingLevel();
-                int nextFluidId = remainingLevel <= 0 ? Fluid.EMPTY_ID : sourceFluidId;
+                int nextFluidId = remainingLevel <= 0 ? Fluid.EMPTY_ID : waterFluidId;
                 byte nextLevel = (byte) Math.max(0, remainingLevel);
                 if (!fluidSection.setFluid(fluidIndex, nextFluidId, nextLevel)) {
                     output.drain(plan.amount());
