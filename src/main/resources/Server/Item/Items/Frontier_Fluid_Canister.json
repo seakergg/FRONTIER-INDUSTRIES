@@ -8,5 +8,7 @@
   "ItemSoundSetId": "ISS_Blocks_Stone",
   "Interactions": {
     "Use": "Frontier_FluidCanisterUse"
-  }
+  },
+  "Model": "Items/Frontier_Fluid_Canister.blockymodel",
+  "Texture": "BlockTextures/FrontierIndustries/Industrial_Atlas.png"
 }
