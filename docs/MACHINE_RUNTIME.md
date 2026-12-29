@@ -50,3 +50,8 @@ Automated tests cover:
 - runtime component profile IDs for all 30 stationary machines.
 
 CI compilation and tests do not establish live-server block placement, real river behavior, chunk-edge behavior, visual machine animation, or actual in-game mechanical coupling. Those require an Hytale server test.
+
+
+### Physical shaft discovery
+
+The machine tick now passes the registered shaft component type into the kinetic runtime. For each refresh, the runtime discovers loaded shaft blocks and adjacent machine endpoints, resolves the physical path topology, and adapts those links into directed kinetic connections. It never forces unloaded chunk storage into memory. Shaft discovery currently has a 256-position bound and one deterministic shaft port per machine. Direct face-adjacent machine transmission remains the fallback when no physical shaft route is found. This integration is build/test validated only; live server behavior still requires an in-game Hytale test.
