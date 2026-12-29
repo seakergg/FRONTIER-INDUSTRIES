@@ -221,6 +221,17 @@ class MachineAssetReferenceTest {
         JsonObject item = readJson(itemPath);
         String modelPath = requiredString(item, "Model", itemPath);
         String texturePath = requiredString(item, "Texture", itemPath);
+        String iconPath = requiredString(item, "Icon", itemPath);
+
+        assertEquals("Icons/ItemsGenerated/Frontier_Fluid_Canister.png", iconPath);
+        Path iconFile = COMMON.resolve(iconPath);
+        assertTrue(Files.isRegularFile(iconFile), "Fluid canister icon must exist");
+        BufferedImage icon = ImageIO.read(iconFile.toFile());
+        assertNotNull(icon);
+        assertEquals(32, icon.getWidth());
+        assertEquals(32, icon.getHeight());
+        assertEquals(0, (icon.getRGB(0, 0) >>> 24) & 0xFF,
+                "Canister icon background must remain transparent");
 
         assertEquals("Items/Frontier_Fluid_Canister.blockymodel", modelPath);
         assertResourceExists(COMMON, modelPath, "Fluid canister item model");
