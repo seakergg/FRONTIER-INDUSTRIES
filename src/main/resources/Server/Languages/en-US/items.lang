@@ -16,3 +16,7 @@ server.items.Frontier_Limestone_Powder.name = Limestone Powder
 server.items.Frontier_Limestone_Powder.description = Finely ground limestone for industrial mixing.
 server.items.Frontier_Mortar.name = Industrial Mortar
 server.items.Frontier_Mortar.description = A durable mortar blend produced from limestone powder and water.
+server.items.Frontier_Metal_Strip.name = Cut Iron Strip
+server.items.Frontier_Metal_Strip.description = A precisely cut iron strip made from a pressed plate.
+server.items.Frontier_Gear_Blank.name = Gear Blank
+server.items.Frontier_Gear_Blank.description = A drilled metal blank ready for finishing into a mechanical gear.
