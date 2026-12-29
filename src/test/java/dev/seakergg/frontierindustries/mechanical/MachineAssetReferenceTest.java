@@ -165,6 +165,24 @@ class MachineAssetReferenceTest {
         assertTrue(containsNamedNode(model.get("nodes"), "ViceJaw"));
     }
 
+
+    @Test
+    void handCrankHasARegisteredPrimaryInteractionForManualDrive() throws IOException {
+        Path itemPath = RESOURCES.resolve("Server/Item/Items/Machine_Hand_Crank.json");
+        JsonObject item = readJson(itemPath);
+        JsonObject block = item.getAsJsonObject("BlockType");
+        JsonObject interactions = block.getAsJsonObject("Interactions");
+        assertNotNull(interactions, "Hand crank must expose a block interaction");
+        assertEquals("Frontier_ManualCrank", interactions.get("Primary").getAsString());
+
+        Path rootPath = RESOURCES.resolve(
+                "Server/Item/RootInteractions/Frontier_ManualCrank.json");
+        JsonObject root = readJson(rootPath);
+        assertTrue(root.has("Interactions"), "Manual crank root interaction must be a valid entry point");
+        assertTrue(root.getAsJsonArray("Interactions").isEmpty(),
+                "The server event handler supplies the manual-drive pulse without extra client-side effects");
+    }
+
     @Test
     void waterwheelDeclaresTheRegisteredPersistentRuntimeComponent() throws IOException {
         JsonObject item = readJson(RESOURCES.resolve("Server/Item/Items/Machine_Waterwheel.json"));

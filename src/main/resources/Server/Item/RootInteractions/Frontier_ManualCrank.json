@@ -1,0 +1,8 @@
+{
+  "Interactions": [],
+  "RequireNewClick": true,
+  "Cooldown": {
+    "Id": "frontier_manual_crank",
+    "Cooldown": 0.12
+  }
+}

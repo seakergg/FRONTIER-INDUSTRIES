@@ -15,10 +15,11 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 
 /**
- * Persistent per-block runtime state for the first powered machine vertical slice.
+ * Persistent per-block runtime state for the machine network.
  *
- * Environmental input is deliberately zero by default. A world sampler must provide
- * a measured source strength before this machine can produce kinetic output.
+ * Environmental input is zero by default. Environmental generators require a
+ * server-side world sample; the hand crank instead receives bounded, transient
+ * power pulses from successful block interactions.
  */
 public final class MachineRuntimeComponent implements Component<ChunkStore> {
     public static final String COMPONENT_ID = "FrontierMachineRuntime";
@@ -70,8 +71,13 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     private boolean kineticOverloaded;
     private float environmentalSampleAccumulatorSeconds;
     private float conveyorTransferAccumulatorSeconds;
+    private float manualInputRemainingSeconds;
 
     public MachineRuntimeComponent() {
+    }
+
+    MachineRuntimeComponent(String machineId) {
+        this.machineId = machineId;
     }
 
     private MachineRuntimeComponent(MachineRuntimeComponent source) {
@@ -90,6 +96,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         kineticOverloaded = source.kineticOverloaded;
         environmentalSampleAccumulatorSeconds = source.environmentalSampleAccumulatorSeconds;
         conveyorTransferAccumulatorSeconds = source.conveyorTransferAccumulatorSeconds;
+        manualInputRemainingSeconds = source.manualInputRemainingSeconds;
     }
 
     /**
@@ -108,8 +115,25 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         if (!enabled) {
             stopOutput();
             overloaded = false;
+            manualInputRemainingSeconds = 0.0f;
             applyKineticState(null);
         }
+    }
+
+    /**
+     * Adds a short manual-drive pulse. Repeated interactions extend the crank run,
+     * but the timer is bounded so one interaction cannot create permanent power.
+     */
+    public boolean pulseManualInput() {
+        if (!enabled || !"hand_crank".equals(machineId)) {
+            return false;
+        }
+        manualInputRemainingSeconds = Math.min(1.5f, manualInputRemainingSeconds + 0.45f);
+        return true;
+    }
+
+    public float getManualInputRemainingSeconds() {
+        return manualInputRemainingSeconds;
     }
 
     /**
@@ -149,10 +173,20 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         if (!Double.isFinite(sourceStrength) || sourceStrength < 0.0 || sourceStrength > 1.0) {
             sourceStrength = 0.0;
         }
-        if (!enabled || sourceStrength <= 0.0) {
+
+        if ("hand_crank".equals(machineId)) {
+            manualInputRemainingSeconds = Math.max(0.0f, manualInputRemainingSeconds - deltaSeconds);
+        }
+        double activeSourceStrength = "hand_crank".equals(machineId)
+                ? (manualInputRemainingSeconds > 0.0f ? 1.0 : 0.0)
+                : sourceStrength;
+        if (!enabled || activeSourceStrength <= 0.0) {
             stopOutput();
             overloaded = false;
-            if (!enabled) applyKineticState(null);
+            if (!enabled) {
+                manualInputRemainingSeconds = 0.0f;
+                applyKineticState(null);
+            }
             return;
         }
 
@@ -165,8 +199,8 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
 
         runtimeTicks++;
         runtimeSeconds += deltaSeconds;
-        outputRpm = profile.defaultRpm() * sourceStrength;
-        outputTorqueNm = profile.defaultTorqueNm() * sourceStrength;
+        outputRpm = profile.defaultRpm() * activeSourceStrength;
+        outputTorqueNm = profile.defaultTorqueNm() * activeSourceStrength;
         overloaded = outputRpm > profile.maxRpm() || outputTorqueNm > profile.maxTorqueNm();
         if (overloaded) {
             stopOutput();

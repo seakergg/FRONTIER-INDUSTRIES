@@ -165,6 +165,57 @@ class MachineRuntimeComponentTest {
     }
 
 
+
+    @Test
+    void handCrankProducesPowerOnlyForARecentManualInputPulse() {
+        MachineRuntimeComponent idleWaterwheel = new MachineRuntimeComponent();
+        assertFalse(idleWaterwheel.pulseManualInput());
+
+        MachineRuntimeComponent machine = new MachineRuntimeComponent("hand_crank");
+        machine.advance(0.10f);
+        assertEquals(0.0, machine.getOutputRpm());
+
+        assertTrue(machine.pulseManualInput());
+        machine.advance(0.10f);
+
+        assertEquals(12.0, machine.getOutputRpm(), 0.0001);
+        assertEquals(48.0, machine.getOutputTorqueNm(), 0.0001);
+        assertEquals(0.35f, machine.getManualInputRemainingSeconds(), 0.0001f);
+
+        machine.advance(0.40f);
+
+        assertEquals(0.0, machine.getOutputRpm());
+        assertEquals(0.0, machine.getOutputTorqueNm());
+        assertEquals(0.0f, machine.getManualInputRemainingSeconds(), 0.0001f);
+    }
+
+    @Test
+    void repeatedHandCrankInputsExtendButCannotExceedThePulseLimit() {
+        MachineRuntimeComponent machine = new MachineRuntimeComponent("hand_crank");
+
+        assertTrue(machine.pulseManualInput());
+        assertTrue(machine.pulseManualInput());
+        assertTrue(machine.pulseManualInput());
+        assertTrue(machine.pulseManualInput());
+
+        assertEquals(1.5f, machine.getManualInputRemainingSeconds(), 0.0001f);
+        machine.advance(0.10f);
+        assertEquals(12.0, machine.getOutputRpm(), 0.0001);
+    }
+
+    @Test
+    void disablingHandCrankImmediatelyClearsItsManualDrivePulse() {
+        MachineRuntimeComponent machine = new MachineRuntimeComponent("hand_crank");
+        assertTrue(machine.pulseManualInput());
+
+        machine.setEnabled(false);
+
+        assertEquals(0.0f, machine.getManualInputRemainingSeconds(), 0.0001f);
+        machine.advance(0.10f);
+        assertEquals(0.0, machine.getOutputRpm());
+        assertEquals(0.0, machine.getOutputTorqueNm());
+    }
+
     @Test
     void clonePreservesPersistentMachineState() {
         MachineRuntimeComponent original = new MachineRuntimeComponent();
