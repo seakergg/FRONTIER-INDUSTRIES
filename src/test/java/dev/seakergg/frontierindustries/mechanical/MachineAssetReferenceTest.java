@@ -184,7 +184,9 @@ class MachineAssetReferenceTest {
                 "Machine_Crushing_Wheels.json", "crushing_wheels",
                 "Machine_Millstone.json", "millstone",
                 "Machine_Mechanical_Presser.json", "mechanical_presser",
-                "Machine_Mixer.json", "mixer"
+                "Machine_Mixer.json", "mixer",
+                "Machine_Saw.json", "saw",
+                "Machine_Drill.json", "drill"
         );
         Path itemsDirectory = RESOURCES.resolve("Server/Item/Items");
         for (Map.Entry<String, String> entry : recipeMachines.entrySet()) {
