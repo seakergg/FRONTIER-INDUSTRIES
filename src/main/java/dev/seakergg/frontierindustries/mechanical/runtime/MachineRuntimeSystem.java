@@ -109,8 +109,9 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
             machine.applyKineticState(null);
         }
 
+        FluidStorageComponent fluidStorage = chunk.getComponent(index, fluidStorageComponentType);
         if (processing != null && itemContainerBlock != null) {
-            advanceProcessing(machine, processing, itemContainerBlock, deltaSeconds);
+            advanceProcessing(machine, processing, itemContainerBlock, fluidStorage, deltaSeconds);
         }
     }
 
@@ -118,6 +119,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
             MachineRuntimeComponent machine,
             MachineProcessingComponent processing,
             ItemContainerBlock itemContainerBlock,
+            FluidStorageComponent fluidStorage,
             float deltaSeconds) {
         MachineProcessingEngine engine = new MachineProcessingEngine();
         ItemContainer inventoryContainer = itemContainerBlock.getItemContainer();
@@ -162,7 +164,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                         machine.isOverloaded())
                 : KineticNetwork.KineticState.stopped();
 
-        engine.tick(state, selected, power, deltaSeconds);
+        engine.tick(state, selected, power, deltaSeconds, fluidStorage);
         MachineProcessingEngine.Snapshot updated = state.snapshot();
         if (!updated.inventory().equals(inventory)
                 && !ITEM_CONTAINER_ADAPTER.replaceContents(inventoryContainer, updated.inventory())) {
