@@ -111,7 +111,10 @@ public final class KineticShaftTopology {
                                     adjacent.z() - path.position().z())) {
                         continue;
                     }
-                    pending.add(path.extend(adjacent, next));
+                    PathState extended = path.extend(adjacent, next);
+                    if (extended != null) {
+                        pending.add(extended);
+                    }
                 }
             }
         }
@@ -260,11 +263,17 @@ public final class KineticShaftTopology {
         }
 
         private PathState extend(BlockPosition nextPosition, ShaftSegment segment) {
+            double nextRatio = ratio * segment.ratio();
+            double nextEfficiency = efficiency * segment.efficiency();
+            if (!Double.isFinite(nextRatio) || nextRatio > 16.0
+                    || !Double.isFinite(nextEfficiency) || nextEfficiency <= 0.0) {
+                return null;
+            }
             return new PathState(
                     nextPosition,
-                    ratio * segment.ratio(),
+                    nextRatio,
                     reverse ^ segment.reverse(),
-                    efficiency * segment.efficiency(),
+                    nextEfficiency,
                     segmentCount + 1);
         }
     }
