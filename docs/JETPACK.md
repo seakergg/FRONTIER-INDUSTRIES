@@ -21,3 +21,8 @@ The Frontier Jetpack is a chest-slot armor item with an original twin-canister m
 - No refueling item or charging station is implemented yet.
 - The item has no dedicated fuel gauge HUD; fuel is stored in item metadata.
 - Actual takeoff, flight control, replication, and landing behavior must still be checked on a live Hytale server/client. CI validates API compilation and controller logic, not in-game movement feel.
+
+
+## Art assets
+
+The chest item uses an original twin-canister BlockyModel and a dedicated transparent 32×32 pixel-art inventory icon. The icon uses the shared forged-iron, bronze, and turquoise palette with hard pixel edges.
