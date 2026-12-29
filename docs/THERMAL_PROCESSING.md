@@ -1,42 +1,34 @@
 # Thermal Processing and Reusable Red Crystal Fuel
 
-## Design rules
+## Encased Fan modes
 
-The thermal foundation defines three Encased Fan processing modes:
+| Mode | Verified fluid | Behavior | Multiplier |
+|---|---|---|---:|
+| Fire | `Fluid_Fire_Essence` | Heating | 1× |
+| Lava | Not verified for Hytale 0.9.0 | High-temperature heating | 2× |
+| Ice | `Fluid_Ice_Essence` | Cooling | 1× |
 
-| Mode | Thermal behavior | Intended use |
-|---|---|---|
-| Fire | Standard heat | Basic heat-sensitive processing |
-| Lava | High heat | Advanced high-temperature processing |
-| Ice | Cooling | Cooling and temperature-sensitive processing |
+The domain profile exposes heating as a positive thermal effect and cooling as
+a negative effect. Fire and Ice Essence IDs are present in this repository.
+Lava is deliberately unavailable until its exact 0.9.0 fluid identifier is
+confirmed; it is not aliased to Fire Essence.
 
-The runtime must only enable a mode when its real Hytale fluid/input source is
-present and validated. Existing Frontier essence IDs include `Fluid_Fire_Essence`
-and `Fluid_Ice_Essence`. A lava fluid ID has not yet been verified in the
-repository or against the Hytale 0.9.0 registry; no guessed ID is registered.
+## Red crystal boiler catalysts
 
-## Red crystal fuel
+| Size | Item ID | Boiler output multiplier | Consumed during operation |
+|---|---|---:|---|
+| Small | `Frontier_Red_Crystal_Small` | 1× | No |
+| Medium | `Frontier_Red_Crystal_Medium` | 2× | No |
+| Large | `Frontier_Red_Crystal_Large` | 4× | No |
 
-Red crystal is designed as a reusable boiler catalyst, not a consumable fuel.
-Its size controls output capacity:
-
-| Crystal size | Output multiplier | Consumed during operation |
-|---|---:|---|
-| Small | 1× | No |
-| Medium | 2× | No |
-| Large | 4× | No |
-
-This means the crystal provides effectively unlimited operating lifetime. It
-does not mean the boiler can create steam without water, valid heat input, or
-a connected steam consumer. Those input and pressure constraints remain
-mandatory.
+The crystal is a permanent catalyst. Size scales supported output, not
+operating lifetime. Water, valid heat, pressure limits and a connected steam
+consumer remain necessary; the boiler cannot create steam from nothing.
 
 ## Implementation boundary
 
-`ThermalProcessingProfile` implements and tests the deterministic mode and
-size calculations without depending on unstable Hytale runtime APIs. This is
-the domain foundation only: fan world-fluid intake, fan recipe execution,
-crystal item assets/recipes, and boiler integration are not yet enabled.
-They must be connected only after verifying the exact 0.9.0 item/fluid IDs,
-block interactions, and storage transaction APIs. In particular, lava is not
-silently aliased to Fire Essence.
+The deterministic profile and unit tests are implemented. The three crystal
+item assets, their recipes, fan fluid intake/processing, and Boiler-to-Engine
+steam transfer are not yet runtime-enabled. Their IDs are defined here as
+stable design identifiers but must not be registered or consumed until matching
+item assets and exact Hytale 0.9.0 APIs are added and validated.
