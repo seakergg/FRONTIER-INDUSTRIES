@@ -1,11 +1,20 @@
 package dev.seakergg.frontierindustries.mechanical.processing;
 
+import com.hypixel.hytale.server.core.asset.type.item.config.Item;
+
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
-/** Initial, deliberately small production chain using original Frontier Industries item IDs. */
+/** Initial production chain plus runtime validation against Hytale's loaded item registry. */
 public final class MachineRecipeCatalog {
-    private MachineRecipeCatalog() {}
+    private static volatile Set<String> availableRecipeIds = Set.of();
+    private static volatile boolean assetsValidated;
+
+    private MachineRecipeCatalog() {
+    }
 
     public static final List<MachineProcessingEngine.Recipe> RECIPES = List.of(
             new MachineProcessingEngine.Recipe(
@@ -37,5 +46,47 @@ public final class MachineRecipeCatalog {
     public static MachineProcessingEngine.Recipe byId(String id) {
         return RECIPES.stream().filter(recipe -> recipe.id().equals(id))
                 .findFirst().orElseThrow(() -> new IllegalArgumentException("Unknown recipe: " + id));
+    }
+
+    /**
+     * Resolve every recipe input/output against the live Hytale item registry.
+     * Missing IDs disable only the affected recipes instead of allowing invalid ItemStacks.
+     */
+    public static synchronized ValidationReport validateAssets() {
+        Set<String> available = new HashSet<>();
+        Set<String> missing = new TreeSet<>();
+        var itemMap = Item.getAssetMap();
+
+        for (MachineProcessingEngine.Recipe recipe : RECIPES) {
+            Set<String> itemIds = new HashSet<>(recipe.inputs().keySet());
+            itemIds.addAll(recipe.outputs().keySet());
+            boolean valid = true;
+            for (String itemId : itemIds) {
+                if (itemMap.getAsset(itemId) == null) {
+                    missing.add(itemId);
+                    valid = false;
+                }
+            }
+            if (valid) available.add(recipe.id());
+        }
+
+        availableRecipeIds = Set.copyOf(available);
+        assetsValidated = true;
+        return new ValidationReport(availableRecipeIds, Set.copyOf(missing));
+    }
+
+    public static boolean isAvailable(MachineProcessingEngine.Recipe recipe) {
+        return assetsValidated && recipe != null && availableRecipeIds.contains(recipe.id());
+    }
+
+    public record ValidationReport(Set<String> availableRecipeIds, Set<String> missingItemIds) {
+        public ValidationReport {
+            availableRecipeIds = Set.copyOf(availableRecipeIds);
+            missingItemIds = Set.copyOf(missingItemIds);
+        }
+
+        public boolean allRecipesAvailable() {
+            return missingItemIds.isEmpty() && availableRecipeIds.size() == RECIPES.size();
+        }
     }
 }
