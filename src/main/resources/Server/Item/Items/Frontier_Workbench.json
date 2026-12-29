@@ -24,6 +24,34 @@
         {
           "Id": "Frontier",
           "Name": "Frontier Industries"
+        },
+        {
+          "Id": "Frontier_Enchanting",
+          "Name": "Essence Enchanting"
+        }
+      ],
+      "TierLevels": [
+        {
+          "UpgradeRequirement": {
+            "Material": [
+              {
+                "ItemId": "Ingredient_Bar_Copper",
+                "Quantity": 12
+              },
+              {
+                "ItemId": "Ingredient_Bar_Iron",
+                "Quantity": 8
+              },
+              {
+                "ItemId": "Ingredient_Void_Essence",
+                "Quantity": 2
+              }
+            ],
+            "TimeSeconds": 12
+          },
+          "CraftingTimeReductionModifier": 0.15,
+          "ExtraInputSlot": 1,
+          "ExtraOutputSlot": 1
         }
       ]
     },
