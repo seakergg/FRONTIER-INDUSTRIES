@@ -40,6 +40,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
     private final Query<ChunkStore> query;
     private final KineticNetworkRuntime kineticNetworkRuntime = new KineticNetworkRuntime();
     private final FluidNetworkRuntime fluidNetworkRuntime = new FluidNetworkRuntime();
+    private final ConveyorTransportRuntime conveyorTransportRuntime = new ConveyorTransportRuntime();
 
     public MachineRuntimeSystem(
             ComponentType<ChunkStore, MachineRuntimeComponent> componentType,
@@ -106,6 +107,15 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                     fluidStorageComponentType,
                     componentType,
                     deltaSeconds);
+            if ("conveyor_belt".equals(machine.getMachineId())
+                    && itemContainerBlock != null
+                    && machine.shouldTransferConveyor(deltaSeconds)) {
+                conveyorTransportRuntime.advance(
+                        reader,
+                        worldPosition.x, worldPosition.y, worldPosition.z,
+                        itemContainerBlock,
+                        itemContainerComponentType);
+            }
         } else {
             machine.advance(deltaSeconds);
             machine.applyKineticState(null);

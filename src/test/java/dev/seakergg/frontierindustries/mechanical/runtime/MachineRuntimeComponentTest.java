@@ -58,6 +58,23 @@ class MachineRuntimeComponentTest {
     }
 
     @Test
+    void conveyorTransferIsThrottledAndRequiresLiveKineticPower() {
+        MachineRuntimeComponent machine = new MachineRuntimeComponent();
+
+        assertFalse(machine.shouldTransferConveyor(0.25f));
+        machine.applyKineticState(new KineticNetwork.KineticState(16.0, 1, 52.8, true, false));
+
+        assertFalse(machine.shouldTransferConveyor(0.10f));
+        assertFalse(machine.shouldTransferConveyor(0.10f));
+        assertTrue(machine.shouldTransferConveyor(0.10f));
+        assertFalse(machine.shouldTransferConveyor(0.10f));
+        assertTrue(machine.shouldTransferConveyor(0.10f));
+
+        machine.applyKineticState(KineticNetwork.KineticState.stopped());
+        assertFalse(machine.shouldTransferConveyor(0.25f));
+    }
+
+    @Test
     void environmentalInputMustBeNormalized() {
         MachineRuntimeComponent machine = new MachineRuntimeComponent();
 

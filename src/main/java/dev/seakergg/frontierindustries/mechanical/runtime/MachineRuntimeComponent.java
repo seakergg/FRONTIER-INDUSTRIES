@@ -69,6 +69,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     private boolean kineticPowered;
     private boolean kineticOverloaded;
     private float environmentalSampleAccumulatorSeconds;
+    private float conveyorTransferAccumulatorSeconds;
 
     public MachineRuntimeComponent() {
     }
@@ -88,6 +89,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         kineticPowered = source.kineticPowered;
         kineticOverloaded = source.kineticOverloaded;
         environmentalSampleAccumulatorSeconds = source.environmentalSampleAccumulatorSeconds;
+        conveyorTransferAccumulatorSeconds = source.conveyorTransferAccumulatorSeconds;
     }
 
     /**
@@ -123,6 +125,18 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
             return false;
         }
         environmentalSampleAccumulatorSeconds %= 0.25f;
+        return true;
+    }
+
+    /** Limits native conveyor transfers to four item moves per second per belt. */
+    public boolean shouldTransferConveyor(float deltaSeconds) {
+        if (!enabled || !kineticPowered || overloaded || kineticOverloaded
+                || !Float.isFinite(deltaSeconds) || deltaSeconds <= 0.0f) {
+            return false;
+        }
+        conveyorTransferAccumulatorSeconds += Math.min(deltaSeconds, 1.0f);
+        if (conveyorTransferAccumulatorSeconds < 0.25f) return false;
+        conveyorTransferAccumulatorSeconds %= 0.25f;
         return true;
     }
 
