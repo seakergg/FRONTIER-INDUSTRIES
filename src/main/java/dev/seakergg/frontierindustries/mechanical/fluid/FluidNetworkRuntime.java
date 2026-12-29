@@ -10,7 +10,6 @@ import dev.seakergg.frontierindustries.mechanical.runtime.MachineRuntimeComponen
 import org.joml.Vector3i;
 
 import java.util.ArrayDeque;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -238,11 +237,6 @@ public final class FluidNetworkRuntime {
     }
 
     public record BlockPosition(int x, int y, int z) {
-        private static final Comparator<BlockPosition> ORDER =
-                Comparator.comparingInt(BlockPosition::x)
-                        .thenComparingInt(BlockPosition::y)
-                        .thenComparingInt(BlockPosition::z);
-
         public BlockPosition offset(int dx, int dy, int dz) {
             return new BlockPosition(x + dx, y + dy, z + dz);
         }
