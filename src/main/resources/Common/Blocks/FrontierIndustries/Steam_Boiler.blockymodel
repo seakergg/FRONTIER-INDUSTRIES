@@ -21,7 +21,7 @@
       },
       "children": [
         {
-          "id": "1",
+          "id": "2",
           "name": "BoilerBody",
           "position": {
             "x": 0,
@@ -129,7 +129,7 @@
           "children": []
         },
         {
-          "id": "2",
+          "id": "3",
           "name": "FrontDoor",
           "position": {
             "x": 0,
@@ -237,7 +237,7 @@
           "children": []
         },
         {
-          "id": "3",
+          "id": "4",
           "name": "Chimney",
           "position": {
             "x": 0,
@@ -345,7 +345,7 @@
           "children": []
         },
         {
-          "id": "4",
+          "id": "5",
           "name": "FlueCap",
           "position": {
             "x": 0,
@@ -453,7 +453,7 @@
           "children": []
         },
         {
-          "id": "7",
+          "id": "6",
           "name": "PressureValve",
           "position": {
             "x": 0,
@@ -471,7 +471,7 @@
           },
           "children": [
             {
-              "id": "5",
+              "id": "7",
               "name": "SafetyValve",
               "position": {
                 "x": 0,
@@ -579,7 +579,7 @@
               "children": []
             },
             {
-              "id": "6",
+              "id": "8",
               "name": "ValveWheel",
               "position": {
                 "x": 0,
@@ -689,7 +689,7 @@
           ]
         },
         {
-          "id": "8",
+          "id": "9",
           "name": "GaugeBody",
           "position": {
             "x": 10,
@@ -797,7 +797,7 @@
           "children": []
         },
         {
-          "id": "9",
+          "id": "10",
           "name": "GaugeFace",
           "position": {
             "x": 10,
