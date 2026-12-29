@@ -8,17 +8,21 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
 import com.hypixel.hytale.server.core.modules.block.BlockModule;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
+import com.hypixel.hytale.server.core.universe.world.accessor.SectionReader;
+import org.joml.Vector3i;
 
 import javax.annotation.Nonnull;
 
 /** Advances persistent machine components attached to placed block entities. */
 public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> {
     private final ComponentType<ChunkStore, MachineRuntimeComponent> componentType;
+    private final ComponentType<ChunkStore, BlockModule.BlockStateInfo> blockStateInfoType;
     private final Query<ChunkStore> query;
 
     public MachineRuntimeSystem(ComponentType<ChunkStore, MachineRuntimeComponent> componentType) {
         this.componentType = componentType;
-        this.query = Query.and(componentType, BlockModule.BlockStateInfo.getComponentType());
+        this.blockStateInfoType = BlockModule.BlockStateInfo.getComponentType();
+        this.query = Query.and(componentType, blockStateInfoType);
     }
 
     @Override
@@ -37,8 +41,23 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                      @Nonnull Store<ChunkStore> store,
                      @Nonnull CommandBuffer<ChunkStore> commandBuffer) {
         MachineRuntimeComponent machine = chunk.getComponent(index, componentType);
-        if (machine != null) {
-            machine.advance(deltaSeconds);
+        if (machine == null) {
+            return;
         }
+
+        if (machine.shouldSampleEnvironmentalInput(deltaSeconds)
+                && "waterwheel".equals(machine.getMachineId())) {
+            BlockModule.BlockStateInfo blockStateInfo = chunk.getComponent(index, blockStateInfoType);
+            Vector3i worldPosition = new Vector3i();
+            if (blockStateInfo != null && blockStateInfo.fillWorldPos(store, worldPosition)) {
+                SectionReader reader = new SectionReader(store.getExternalData());
+                machine.setEnvironmentalInput(WaterFlowSampler.sample(
+                        reader, worldPosition.x, worldPosition.y, worldPosition.z));
+            } else {
+                machine.setEnvironmentalInput(0.0);
+            }
+        }
+
+        machine.advance(deltaSeconds);
     }
 }

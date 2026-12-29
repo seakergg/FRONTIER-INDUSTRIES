@@ -6,6 +6,17 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class MachineRuntimeComponentTest {
     @Test
+    void environmentSamplingIsThrottledToFourReadsPerSecond() {
+        MachineRuntimeComponent machine = new MachineRuntimeComponent();
+
+        assertFalse(machine.shouldSampleEnvironmentalInput(0.10f));
+        assertFalse(machine.shouldSampleEnvironmentalInput(0.10f));
+        assertTrue(machine.shouldSampleEnvironmentalInput(0.10f));
+        assertFalse(machine.shouldSampleEnvironmentalInput(0.10f));
+        assertTrue(machine.shouldSampleEnvironmentalInput(0.10f));
+    }
+
+    @Test
     void waterwheelProducesNoPowerWithoutMeasuredEnvironmentalInput() {
         MachineRuntimeComponent machine = new MachineRuntimeComponent();
 
