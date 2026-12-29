@@ -84,7 +84,7 @@ The Industrial Basin now exposes both a four-slot native item inventory and its 
 - The current machine runtime recalculates networks at up to 4 Hz.
 - Powered conveyors move one item per transfer interval between adjacent native block inventories along their rotated local +X axis. They only inspect already-loaded neighbouring block storage; each belt has a one-slot buffer.
 - Funnels and tunnels use the same bounded one-slot directional buffer passively, without kinetic power. Filtering and branch routing are not implemented.
-- Machine animation playback is asset-defined; a complete server-driven running/idle animation-state controller is not yet implemented.
+- All 40 machine, shaft, and vehicle assets now have looping motion clips; these clips are asset-defined and are not yet synchronized to powered/idle state. See [Animation System](ANIMATION_SYSTEM.md).
 - Hand crank and windmill environmental input are not yet connected to a player/world input source.
 - Tank fill/drain interactions and a fluid-level display are not yet implemented.
 - Vehicle controls, advanced machine automation, and the remaining production recipes are outside this first test.
