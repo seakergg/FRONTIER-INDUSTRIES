@@ -17,9 +17,9 @@ confirmed; it is not aliased to Fire Essence.
 
 | Size | Item ID | Boiler output multiplier | Consumed during operation |
 |---|---|---:|---|
-| Small | `Frontier_Red_Crystal_Small` | 1× | No |
-| Medium | `Frontier_Red_Crystal_Medium` | 2× | No |
-| Large | `Frontier_Red_Crystal_Large` | 4× | No |
+| Small | `Rock_Crystal_Red_Small` | 1× | No |
+| Medium | `Rock_Crystal_Red_Medium` | 2× | No |
+| Large | `Rock_Crystal_Red_Large` | 4× | No |
 
 The crystal is a permanent catalyst. Size scales supported output, not
 operating lifetime. Water, valid heat, pressure limits and a connected steam
