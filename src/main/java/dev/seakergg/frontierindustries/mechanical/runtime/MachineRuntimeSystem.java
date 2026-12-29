@@ -16,12 +16,16 @@ import javax.annotation.Nonnull;
 /** Advances persistent machine components attached to placed block entities. */
 public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> {
     private final ComponentType<ChunkStore, MachineRuntimeComponent> componentType;
+    private final ComponentType<ChunkStore, ShaftSegmentComponent> shaftSegmentComponentType;
     private final ComponentType<ChunkStore, BlockModule.BlockStateInfo> blockStateInfoType;
     private final Query<ChunkStore> query;
     private final KineticNetworkRuntime kineticNetworkRuntime = new KineticNetworkRuntime();
 
-    public MachineRuntimeSystem(ComponentType<ChunkStore, MachineRuntimeComponent> componentType) {
+    public MachineRuntimeSystem(
+            ComponentType<ChunkStore, MachineRuntimeComponent> componentType,
+            ComponentType<ChunkStore, ShaftSegmentComponent> shaftSegmentComponentType) {
         this.componentType = componentType;
+        this.shaftSegmentComponentType = shaftSegmentComponentType;
         this.blockStateInfoType = BlockModule.BlockStateInfo.getComponentType();
         this.query = Query.and(componentType, blockStateInfoType);
     }
@@ -65,7 +69,8 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                     reader,
                     new KineticNetworkRuntime.BlockPosition(
                             worldPosition.x, worldPosition.y, worldPosition.z),
-                    componentType);
+                    componentType,
+                    shaftSegmentComponentType);
         } else {
             machine.advance(deltaSeconds);
             machine.applyKineticState(null);
