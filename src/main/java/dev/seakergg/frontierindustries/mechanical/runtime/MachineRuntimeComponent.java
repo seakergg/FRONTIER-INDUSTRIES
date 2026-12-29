@@ -70,6 +70,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     private boolean kineticOverloaded;
     private float environmentalSampleAccumulatorSeconds;
     private float conveyorTransferAccumulatorSeconds;
+    private float manualInputRemainingSeconds;
 
     public MachineRuntimeComponent() {
     }
@@ -90,6 +91,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         kineticOverloaded = source.kineticOverloaded;
         environmentalSampleAccumulatorSeconds = source.environmentalSampleAccumulatorSeconds;
         conveyorTransferAccumulatorSeconds = source.conveyorTransferAccumulatorSeconds;
+        manualInputRemainingSeconds = source.manualInputRemainingSeconds;
     }
 
     /**
@@ -149,10 +151,20 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         if (!Double.isFinite(sourceStrength) || sourceStrength < 0.0 || sourceStrength > 1.0) {
             sourceStrength = 0.0;
         }
-        if (!enabled || sourceStrength <= 0.0) {
+
+        if ("hand_crank".equals(machineId)) {
+            manualInputRemainingSeconds = Math.max(0.0f, manualInputRemainingSeconds - deltaSeconds);
+        }
+        double activeSourceStrength = "hand_crank".equals(machineId)
+                ? (manualInputRemainingSeconds > 0.0f ? 1.0 : 0.0)
+                : sourceStrength;
+        if (!enabled || activeSourceStrength <= 0.0) {
             stopOutput();
             overloaded = false;
-            if (!enabled) applyKineticState(null);
+            if (!enabled) {
+                manualInputRemainingSeconds = 0.0f;
+                applyKineticState(null);
+            }
             return;
         }
 
@@ -165,8 +177,8 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
 
         runtimeTicks++;
         runtimeSeconds += deltaSeconds;
-        outputRpm = profile.defaultRpm() * sourceStrength;
-        outputTorqueNm = profile.defaultTorqueNm() * sourceStrength;
+        outputRpm = profile.defaultRpm() * activeSourceStrength;
+        outputTorqueNm = profile.defaultTorqueNm() * activeSourceStrength;
         overloaded = outputRpm > profile.maxRpm() || outputTorqueNm > profile.maxTorqueNm();
         if (overloaded) {
             stopOutput();
