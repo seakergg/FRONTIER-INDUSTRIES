@@ -119,14 +119,14 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
         String activeRecipeId = state.activeRecipeId();
         if (activeRecipeId != null) {
             for (MachineProcessingEngine.Recipe recipe : recipes) {
-                if (recipe.id().equals(activeRecipeId)) {
+                if (MachineRecipeCatalog.isAvailable(recipe) && recipe.id().equals(activeRecipeId)) {
                     selected = recipe;
                     break;
                 }
             }
         } else {
             for (MachineProcessingEngine.Recipe recipe : recipes) {
-                if (state.hasInputs(recipe)) {
+                if (MachineRecipeCatalog.isAvailable(recipe) && state.hasInputs(recipe)) {
                     selected = recipe;
                     break;
                 }
