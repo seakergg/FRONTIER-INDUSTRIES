@@ -71,8 +71,6 @@ Expected checks:
 
 The mixer is not part of the first test because player-facing tank fill/drain interactions are not implemented yet. Its fluid-port recipe integration is automated-test covered, but it is not yet possible to fill the port through a supported player interaction.
 
-| Saw | \`Frontier_Iron_Plate\` ×1 | \`Frontier_Metal_Strip\` ×2 | 8 RPM / 8 Nm | 4 s |
-| Drill | \`Frontier_Metal_Strip\` ×2 | \`Frontier_Gear_Blank\` ×1 | 8 RPM / 10 Nm | 5 s |
 
 The saw and drill now have native four-slot containers and the same persistent recipe-progress component as the millstone and presser. They can be tested as a second powered production line: presser → saw → drill. Their output item assets inherit the existing Frontier iron-plate material appearance.
 
