@@ -68,7 +68,7 @@ public final class ManualCrankUseSystem extends EntityEventSystem<EntityStore, U
             return;
         }
 
-        stats.subtractStatValue(staminaIndex, staminaSettings.manualCrankCost());
+        stats.subtractStatValue(staminaIndex, (float) staminaSettings.manualCrankCost());
         machine.pulseManualInput();
     }
 
