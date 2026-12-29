@@ -17,7 +17,7 @@
 
 ## Runtime integration boundary
 
-This resolver is intentionally independent of Hytale's world API. It does not yet discover shaft block entities, persist their orientation, or inject the returned links into the live `KineticNetworkRuntime`. Those steps require dedicated shaft/coupling block definitions and confirmation of their block-state orientation contract. The existing face-adjacent machine network remains the active runtime path until that integration is completed.
+This resolver is intentionally independent of Hytale's world API. `KineticShaftNetworkAdapter` now converts resolved undirected machine links into a deterministic generator-rooted spanning forest for `KineticNetwork`. It reverses transmission ratios when power travels from the lexicographically larger endpoint, composes direction inversion, and prevents downstream branches from receiving multiple drivers. The adapter is covered by domain tests, including branch/cycle handling and disconnected machines. It is not yet called by `KineticNetworkRuntime`: shaft block discovery, persistent orientation, and the block-state orientation contract still need to be implemented. The existing face-adjacent machine network remains the active in-game runtime path.
 
 ## Verification
 
