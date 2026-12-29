@@ -7,7 +7,7 @@ The processing domain is a server-agnostic Java subsystem. It does not assume or
 ## Processing rules
 
 - Every recipe declares a stable ID, machine ID, input item counts, output item counts, processing duration, minimum RPM, and minimum torque.
-- A machine cannot start without all inputs, enough kinetic power, and room for the declared output.
+- A machine cannot start without all inputs and enough kinetic power. Output capacity is checked when the batch completes, so a finished batch waits safely if the output inventory is full.
 - Inputs are consumed once when a batch starts.
 - Losing power pauses progress; it does not consume more inputs or reset progress.
 - Disabling a machine prevents progress.
