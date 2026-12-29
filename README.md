@@ -323,10 +323,10 @@ Required features: separated raw-material and finished-goods routes, accessible 
 | Kinetic network integration with Hytale block entities | First runtime slice implemented: face-adjacent machines, bounded graph discovery, 4 Hz refresh; live-server verification pending |
 | Item transport and routing | Not implemented; conveyor currently receives rotational state only |
 | Fluid network and steam simulation | Not implemented |
-| Processing recipes and complete production chains | Not implemented |
-| Machine state animations and configuration UI | Not implemented |
+| Processing recipes and complete production chains | Initial 8-recipe chain implemented with persistent machine state; live-server verification pending |
+| Machine state animations and configuration UI | Animation runtime is rate-limited; configuration UI remains incomplete |
 | Vehicle movement, cargo, and multiplayer sync | Not implemented |
-| Exploration resources, ruins, and blueprints | Design scope; implementation incomplete |
+| Chunk Loader | Initial block asset and recipe specification on PR #50; chunk residency runtime and craft registration incomplete |\n| Built-in performance safeguards | Bounded/rate-limited network discovery, logistics, animation writes, cached recipe lookups; live profiling pending |\n| Exploration resources, ruins, and blueprints | Design scope; implementation incomplete |
 | Research and technology unlocks | Design scope; implementation incomplete |
 | Settlement logistics and permissions | Design scope; implementation incomplete |
 | Auction house, shops, jobs, and leaderboard | Design scope; implementation incomplete |
@@ -391,7 +391,7 @@ The packaged plugin JAR is written to build/libs/.
 - [Machine runtime](docs/MACHINE_RUNTIME.md)
 - [First Foundation machine test](docs/FIRST_MACHINE_TEST.md)\n- [Shaft topology](docs/SHAFT_TOPOLOGY.md)
 - [Ore and resource progression](docs/RESOURCES_AND_ORES.md)
-- [Frontier Workbench](docs/WORKBENCH.md)
+- [Frontier Workbench](docs/WORKBENCH.md)\n- [Performance and optimizer compatibility](docs/PERFORMANCE.md)\n- [Chunk Loader](docs/CHUNK_LOADER.md)
 - [CurseForge publishing](docs/PUBLISHING.md)
 
 ## 13. License
