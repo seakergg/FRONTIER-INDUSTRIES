@@ -212,7 +212,7 @@ class MachineAssetReferenceTest {
             JsonObject interactions = item.getAsJsonObject("BlockType").getAsJsonObject("Interactions");
             assertEquals("Frontier_OpenMachineContainer", interactions.get("Primary").getAsString());
         }
-        assertEquals(4, recipeMachines.size());
+        assertEquals(6, recipeMachines.size());
     }
 
 
@@ -235,7 +235,9 @@ class MachineAssetReferenceTest {
                 "Frontier_Crushed_Copper_Ore.json", "Ore_Copper",
                 "Frontier_Iron_Plate.json", "Ingredient_Bar_Iron",
                 "Frontier_Limestone_Powder.json", "Rubble_Lime",
-                "Frontier_Mortar.json", "Rubble_Lime"
+                "Frontier_Mortar.json", "Rubble_Lime",
+                "Frontier_Metal_Strip.json", "Frontier_Iron_Plate",
+                "Frontier_Gear_Blank.json", "Frontier_Iron_Plate"
         );
         Path itemsDirectory = RESOURCES.resolve("Server/Item/Items");
         for (Map.Entry<String, String> entry : materials.entrySet()) {
@@ -248,7 +250,7 @@ class MachineAssetReferenceTest {
             assertTrue(requiredString(translations, "Name", itemPath).startsWith("server.items."));
             assertTrue(requiredString(translations, "Description", itemPath).startsWith("server.items."));
         }
-        assertEquals(4, materials.size());
+        assertEquals(6, materials.size());
     }
 
 
