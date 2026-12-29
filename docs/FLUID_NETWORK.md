@@ -81,13 +81,14 @@ The reusable `Frontier_Fluid_Canister` item now transfers fluid to and from tank
 
 - The canister holds up to 100 fluid units and stores its fluid ID and volume in item-stack metadata.
 - Using an empty canister on a non-empty tank or basin drains up to 100 units into the canister.
+- Using an empty canister on a full-level vanilla `Fluid_Water` source cell collects 100 units and removes that source cell from the world. Partial/flowing water cells are rejected; the fluid section is updated and marked for saving.
 - Using a filled canister on compatible storage transfers as much as the destination can accept.
 - A storage block containing a different fluid rejects the transfer; no fluid mixing occurs.
 - Partial transfers preserve the remaining canister volume. Fully emptied canisters clear their fluid ID and can be reused.
 - The active hotbar stack is updated with a native item-container transaction. Storage changes are committed only after the inventory update succeeds; unexpected transfer mismatches roll the item stack back.
 - The interaction reads only already-loaded target block storage and does not force chunk loads.
 
-The current interaction exposes transfer behavior, not a dedicated fluid-level screen. The canister's fill amount is stored as metadata; a polished visible fill indicator and custom canister model/icon remain separate presentation work.
+The current interaction exposes transfer behavior, not a dedicated fluid-level screen. The canister's fill amount is stored as metadata; a polished visible fill indicator remains separate presentation work.
 
 
 The canister now has a dedicated original prop model with a forged-metal body, bronze cap/handle details, a turquoise sight-glass panel, and a small stamped label plate. It uses the shared six-material industrial atlas; the item now also has a dedicated transparent 32×32 pixel-art icon with sharp pixel edges.
