@@ -97,7 +97,7 @@ class KineticShaftTopologyTest {
         assertThrows(IllegalArgumentException.class,
                 () -> topology.addCoupling(pos(2, 0, 0), KineticShaftTopology.Axis.X, 1, false, 1.1));
         assertThrows(IllegalArgumentException.class,
-                () -> topology.addShaft(pos(3, 0, 0), KineticShaftTopology.Axis.Y));
+                () -> topology.addCoupling(pos(3, 0, 0), KineticShaftTopology.Axis.X, 17, false, 1));
 
         assertThrows(IllegalArgumentException.class, () -> topology.resolve(List.of(
                 port("same", 0, 0, 0, KineticShaftTopology.Axis.X),
