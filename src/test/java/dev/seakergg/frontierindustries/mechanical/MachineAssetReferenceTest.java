@@ -133,6 +133,81 @@ class MachineAssetReferenceTest {
     }
 
     @Test
+    void allMachineModelGeometryAndAtlasOffsetsAreValid() throws IOException {
+        Path modelsDirectory = COMMON.resolve("Blocks/FrontierIndustries");
+        List<Path> models;
+        try (Stream<Path> paths = Files.list(modelsDirectory)) {
+            models = paths.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().endsWith(".blockymodel"))
+                    .sorted()
+                    .toList();
+        }
+
+        assertFalse(models.isEmpty(), "The machine model directory must not be empty");
+        for (Path modelPath : models) {
+            JsonObject model = readJson(modelPath);
+            validateModelGeometry(model.getAsJsonArray("nodes"), modelPath);
+        }
+    }
+
+    private static void validateModelGeometry(JsonElement element, Path modelPath) {
+        if (element == null || element.isJsonNull()) {
+            return;
+        }
+        if (element.isJsonArray()) {
+            for (JsonElement child : element.getAsJsonArray()) {
+                validateModelGeometry(child, modelPath);
+            }
+            return;
+        }
+        if (!element.isJsonObject()) {
+            return;
+        }
+
+        JsonObject node = element.getAsJsonObject();
+        if (node.has("shape") && node.get("shape").isJsonObject()) {
+            JsonObject shape = node.getAsJsonObject("shape");
+            if (shape.has("settings") && shape.get("settings").isJsonObject()) {
+                JsonObject settings = shape.getAsJsonObject("settings");
+                if (settings.has("size") && settings.get("size").isJsonObject()) {
+                    JsonObject size = settings.getAsJsonObject("size");
+                    for (String axis : List.of("x", "y", "z")) {
+                        assertTrue(size.has(axis), modelPath + " node " + node.get("name")
+                                + " is missing size axis " + axis);
+                        double value = size.get(axis).getAsDouble();
+                        assertTrue(Double.isFinite(value) && value > 0,
+                                modelPath + " node " + node.get("name")
+                                        + " has invalid " + axis + " dimension " + value);
+                    }
+                }
+            }
+
+            if (shape.has("textureLayout") && shape.get("textureLayout").isJsonObject()) {
+                JsonObject layout = shape.getAsJsonObject("textureLayout");
+                for (Map.Entry<String, JsonElement> face : layout.entrySet()) {
+                    JsonObject faceLayout = face.getValue().getAsJsonObject();
+                    if (!faceLayout.has("offset")) {
+                        continue;
+                    }
+                    JsonObject offset = faceLayout.getAsJsonObject("offset");
+                    double x = offset.get("x").getAsDouble();
+                    double y = offset.get("y").getAsDouble();
+                    assertTrue(Double.isFinite(x) && x >= 0 && x <= 640 && x % 128 == 0,
+                            modelPath + " node " + node.get("name") + " face " + face.getKey()
+                                    + " has an invalid atlas tile X offset " + x);
+                    assertTrue(Double.isFinite(y) && y >= 0 && y % 128 == 0,
+                            modelPath + " node " + node.get("name") + " face " + face.getKey()
+                                    + " has an invalid atlas tile Y offset " + y);
+                }
+            }
+        }
+
+        if (node.has("children")) {
+            validateModelGeometry(node.get("children"), modelPath);
+        }
+    }
+
+    @Test
     void blockyModelPathsAreUniqueWithoutCaseSensitivity() throws IOException {
         Path modelsDirectory = COMMON.resolve("Blocks/FrontierIndustries");
         List<String> normalizedPaths;
