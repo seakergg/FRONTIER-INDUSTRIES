@@ -36,6 +36,9 @@ dependencies {
 configurations.testCompileClasspath {
     extendsFrom(configurations.compileOnly.get())
 }
+configurations.testRuntimeClasspath {
+    extendsFrom(configurations.compileOnly.get())
+}
 tasks.withType<Test>().configureEach { useJUnitPlatform() }
 tasks.withType<Jar>().configureEach {
     archiveBaseName.set(providers.gradleProperty("mod_name").get())
