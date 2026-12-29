@@ -27,10 +27,7 @@ class WorldFluidPumpIntakeTest {
 
     @Test
     void respectsCapacityAndAccumulatedFlowCreditForEitherFluid() {
-        var plan = WorldFluidPumpIntake.plan(18, 18, 1, 1, 40.0, 60.0);
-
-        assertNotNull(plan);
-        assertEquals(0, plan.levelsToTransfer());
+        assertNull(WorldFluidPumpIntake.plan(18, 18, 1, 1, 40.0, 100.0));
         assertNull(WorldFluidPumpIntake.plan(18, 18, 1, 1, 100.0, 40.0));
     }
 }
