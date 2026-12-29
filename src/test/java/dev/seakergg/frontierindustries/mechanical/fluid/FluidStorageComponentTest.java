@@ -82,6 +82,57 @@ class FluidStorageComponentTest {
     }
 
 
+
+    @Test void fillsEmptyStorageAndClampsToRemainingCapacity() {
+        var component = new FluidStorageComponent();
+
+        assertEquals(10.0, component.fill("Fluid_Water", 10.0), 1e-9);
+        assertEquals(15.0, component.fill("Fluid_Water", 20.0), 1e-9);
+        assertEquals(25.0, component.getVolume(), 1e-9);
+        assertEquals("Fluid_Water", component.getFluidId());
+        assertEquals(0.0, component.fill("Fluid_Water", 1.0), 1e-9);
+    }
+
+    @Test void refusesToMixDifferentFluidsUntilStorageIsEmpty() {
+        var component = new FluidStorageComponent();
+        assertEquals(5.0, component.fill("Fluid_Water", 5.0), 1e-9);
+
+        assertEquals(0.0, component.fill("Fluid_Lava", 2.0), 1e-9);
+        assertEquals("Fluid_Water", component.getFluidId());
+        assertEquals(5.0, component.getVolume(), 1e-9);
+
+        assertEquals(5.0, component.drain(10.0), 1e-9);
+        assertEquals("", component.getFluidId());
+        assertEquals(2.0, component.fill("Fluid_Lava", 2.0), 1e-9);
+        assertEquals("Fluid_Lava", component.getFluidId());
+    }
+
+    @Test void drainsOnlyAvailableVolumeAndClearsFluidIdentityWhenEmpty() {
+        var component = new FluidStorageComponent();
+        assertEquals(8.0, component.fill("Fluid_Water", 8.0), 1e-9);
+
+        assertEquals(3.0, component.drain(3.0), 1e-9);
+        assertEquals(5.0, component.getVolume(), 1e-9);
+        assertEquals("Fluid_Water", component.getFluidId());
+
+        assertEquals(5.0, component.drain(100.0), 1e-9);
+        assertEquals(0.0, component.getVolume(), 1e-9);
+        assertEquals("", component.getFluidId());
+        assertEquals(0.0, component.drain(1.0), 1e-9);
+    }
+
+    @Test void disabledStorageAndInvalidTransferAmountsCannotChangeVolume() {
+        var component = new FluidStorageComponent();
+        assertEquals(4.0, component.fill("Fluid_Water", 4.0), 1e-9);
+        component.setEnabled(false);
+
+        assertEquals(0.0, component.fill("Fluid_Water", 1.0), 1e-9);
+        assertEquals(0.0, component.drain(1.0), 1e-9);
+        assertEquals(0.0, component.fill("Fluid_Water", Double.NaN), 1e-9);
+        assertEquals(0.0, component.drain(Double.POSITIVE_INFINITY), 1e-9);
+        assertEquals(4.0, component.getVolume(), 1e-9);
+    }
+
     @Test void rejectsNetworkStateWithChangedCapacity() {
         var component = new FluidStorageComponent();
         assertThrows(IllegalArgumentException.class, () -> component.apply(
