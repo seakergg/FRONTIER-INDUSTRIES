@@ -113,3 +113,8 @@ The event system is attached to the player entity store; block component access 
 ## Windmill input boundary
 
 The windmill shaft is still not an active generator. The public weather API exposes weather state and visual weather assets, but the verified API surface used here does not provide a wind-speed or wind-direction measurement suitable for a physically grounded rotor input. It remains at zero output until a supported wind/environment measurement is identified. No constant or fabricated wind power is applied.
+
+
+### Powered pump world-water intake
+
+The fluid runtime supports a rotation-aware pump inlet connected directly to loaded vanilla `Fluid_Water` cells when no Frontier fluid-storage node occupies the inlet. It transfers discrete fluid-level steps into the adjacent outlet storage at the pump catalog flow rate, subject to kinetic power, outlet compatibility, and free capacity. Source fluid is reduced or cleared in the loaded `FluidSection`, and the owning `ChunkSection` is marked for saving. Unloaded chunks are never forced into memory. The initial implementation is water-only.
