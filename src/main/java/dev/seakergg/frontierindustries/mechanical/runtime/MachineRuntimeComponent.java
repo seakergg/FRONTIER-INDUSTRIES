@@ -90,7 +90,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
 
     /**
      * Supplies a normalized environmental input (0 = no usable flow, 1 = rated flow).
-     * This is intended for the upcoming world-fluid sampler, not player configuration.
+     * Only the server-side world sampler should call this; it is not player configuration.
      */
     public void setEnvironmentalInput(double strength) {
         if (!Double.isFinite(strength) || strength < 0.0 || strength > 1.0) {
