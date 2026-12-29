@@ -331,13 +331,13 @@ Required features: separated raw-material and finished-goods routes, accessible 
 | Essence machine models | Assets implemented; processing behavior incomplete |
 | Civilian vehicle models and rotor animation tracks | Assets implemented; vehicle runtime and controls incomplete |
 | Persistent machine runtime components | Attached to all 24 Foundation and 6 Essence machine blocks; CI verification pending for this branch |
-| Frontier Workbench | Native CraftingBench, SimpleCrafting interaction, craftable station recipe, and 16 machine/component recipes implemented; research gates and live-server verification pending |
+| Frontier Workbench | Native CraftingBench, SimpleCrafting interaction, craftable station recipe, and 29 machine/component recipes implemented; research gates and live-server verification pending |
 | Expanded custom ore family | Design defined; item/block definitions and recolored textures pending |
 | Silver-template ore recolor workflow | Defined; verified Silver source texture not yet available |
 | Waterwheel fluid sampling | Implemented as a conservative opposing-fluid-level gradient estimate; live-world calibration pending |
 | Kinetic network integration with Hytale block entities | First runtime slice implemented: face-adjacent machines, bounded graph discovery, 4 Hz refresh; live-server verification pending |
 | Item transport and routing | Not implemented; conveyor currently receives rotational state only |
-| Fluid network | First runtime slice implemented: persistent storage, powered pump intake, spout output, canister transfer, 2×2 infinite vanilla water/lava source handling for the Frontier canister, and 2×2 infinite water preservation for the vanilla wooden bucket; live-server verification pending |
+| Fluid network | First runtime slice implemented: persistent storage, powered pump intake, spout output, canister transfer, 2×2 infinite water-source handling for the Frontier canister, and 2×2 infinite water preservation for the vanilla wooden bucket; live-server verification pending |
 | Processing recipes and complete production chains | Initial 8-recipe chain plus tested steam-cycle domain model; live-server verification pending |
 | Machine state animations and configuration UI | Animation runtime is rate-limited; configuration UI remains incomplete |
 | Vehicle movement, cargo, and multiplayer sync | Not implemented |
@@ -357,7 +357,7 @@ Work in this order unless a documented technical dependency requires a change. E
 4. **Complete the first mechanical chain:** waterwheel → shafts → gear housing → millstone or press, with measurable load and visible state.
 5. **Implement item logistics:** conveyor, funnel, tunnel, deployer, and robot-arm item transfer with duplication-safe persistence.
 6. **Implement processing recipes:** millstone, crushing wheels, press, saw, mixer/basin, drill, and fan.
-7. **Complete fluids and steam:** verify 2×2 infinite `Water_Source`/`Lava_Source` behavior on a live server, then connect boiler and steam-engine conversion with validated inputs.
+7. **Complete fluids and steam:** verify 2×2 infinite `Water_Source` behavior on a live server, then connect boiler and steam-engine conversion with validated inputs.
 8. **Complete the Frontier Workbench:** add research/blueprint gates, review recipe balance, and verify multiplayer crafting.
 9. **Add custom ore content:** Silver-template recolors, ore blocks/items, biome/depth distribution, drops, and recipes.
 10. **Add machine interaction and animation:** status, configuration, inventory, filters, and moving-part animation.
