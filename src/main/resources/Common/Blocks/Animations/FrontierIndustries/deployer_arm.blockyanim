@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "duration": 40,
+  "duration": 180,
   "holdLastKeyframe": false,
   "nodeAnimations": {
     "DeployPivot": {
@@ -14,17 +14,47 @@
             "z": 0,
             "w": 1
           },
-          "interpolationType": "linear"
+          "interpolationType": "smooth"
         },
         {
-          "time": 40,
+          "time": 45,
           "delta": {
             "x": 0,
-            "y": 0.707107,
-            "z": 0,
-            "w": 0.707107
+            "y": 0,
+            "z": 0.3826834323650898,
+            "w": 0.9238795325112867
           },
-          "interpolationType": "linear"
+          "interpolationType": "smooth"
+        },
+        {
+          "time": 90,
+          "delta": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "interpolationType": "smooth"
+        },
+        {
+          "time": 135,
+          "delta": {
+            "x": 0,
+            "y": 0,
+            "z": -0.3826834323650898,
+            "w": 0.9238795325112867
+          },
+          "interpolationType": "smooth"
+        },
+        {
+          "time": 180,
+          "delta": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "interpolationType": "smooth"
         }
       ],
       "shapeStretch": [],

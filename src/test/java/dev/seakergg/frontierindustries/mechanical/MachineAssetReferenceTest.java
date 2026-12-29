@@ -63,6 +63,58 @@ class MachineAssetReferenceTest {
 
 
     @Test
+    void allMachineAnimationClipsContainValidLoopingMotionTracks() throws IOException {
+        Path animationsDirectory = COMMON.resolve("Blocks/Animations/FrontierIndustries");
+        List<Path> animations;
+        try (Stream<Path> paths = Files.list(animationsDirectory)) {
+            animations = paths.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().endsWith(".blockyanim"))
+                    .sorted()
+                    .toList();
+        }
+
+        assertEquals(40, animations.size(), "All 40 machine and vehicle assets must have animation clips");
+        for (Path animationPath : animations) {
+            JsonObject animation = readJson(animationPath);
+            int duration = animation.get("duration").getAsInt();
+            assertTrue(duration > 0, animationPath + " must have a positive duration");
+            assertFalse(animation.get("holdLastKeyframe").getAsBoolean(),
+                    animationPath + " must loop its motion");
+
+            JsonObject nodeAnimations = animation.getAsJsonObject("nodeAnimations");
+            assertNotNull(nodeAnimations, animationPath + " must declare node animations");
+            assertFalse(nodeAnimations.entrySet().isEmpty(),
+                    animationPath + " must animate at least one model node");
+
+            for (Map.Entry<String, JsonElement> nodeEntry : nodeAnimations.entrySet()) {
+                JsonObject tracks = nodeEntry.getValue().getAsJsonObject();
+                boolean hasMotion = false;
+                for (String trackName : List.of(
+                        "position", "orientation", "shapeStretch", "shapeVisible", "shapeUvOffset")) {
+                    if (!tracks.has(trackName) || !tracks.get(trackName).isJsonArray()) {
+                        continue;
+                    }
+                    JsonArray keyframes = tracks.getAsJsonArray(trackName);
+                    if (keyframes.size() >= 2) {
+                        hasMotion = true;
+                    }
+                    int previousTime = -1;
+                    for (JsonElement keyframeElement : keyframes) {
+                        int time = keyframeElement.getAsJsonObject().get("time").getAsInt();
+                        assertTrue(time >= 0 && time <= duration,
+                                animationPath + " has a keyframe outside its clip duration");
+                        assertTrue(time >= previousTime,
+                                animationPath + " keyframes must be sorted by time");
+                        previousTime = time;
+                    }
+                }
+                assertTrue(hasMotion, animationPath + " node " + nodeEntry.getKey()
+                        + " must have at least two motion keyframes");
+            }
+        }
+    }
+
+    @Test
     void shaftSegmentsAndCouplingResolveTheirOriginalModels() throws IOException {
         Map<String, String> expected = Map.of(
                 "Machine_Shaft_X.json", "Shaft_X",

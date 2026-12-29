@@ -1,35 +1,31 @@
 {
   "formatVersion": 1,
-  "duration": 40,
+  "duration": 120,
   "holdLastKeyframe": false,
   "nodeAnimations": {
     "PipeRoot": {
       "position": [],
-      "orientation": [
+      "orientation": [],
+      "shapeStretch": [],
+      "shapeVisible": [],
+      "shapeUvOffset": [
         {
           "time": 0,
           "delta": {
             "x": 0,
-            "y": 0,
-            "z": 0,
-            "w": 1
+            "y": 0
           },
           "interpolationType": "linear"
         },
         {
-          "time": 40,
+          "time": 120,
           "delta": {
             "x": 0,
-            "y": 0,
-            "z": 0.707107,
-            "w": 0.707107
+            "y": 32
           },
           "interpolationType": "linear"
         }
-      ],
-      "shapeStretch": [],
-      "shapeVisible": [],
-      "shapeUvOffset": []
+      ]
     }
   }
 }
