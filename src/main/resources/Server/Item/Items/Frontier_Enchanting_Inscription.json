@@ -1,0 +1,37 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Frontier_Enchanting_Inscription.name",
+    "Description": "server.items.Frontier_Enchanting_Inscription.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Essence_Machine.png",
+  "MaxStack": 32,
+  "ItemSoundSetId": "ISS_Blocks_Metal",
+  "Recipe": {
+    "TimeSeconds": 5,
+    "Input": [
+      {
+        "ItemId": "Frontier_Iron_Plate",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Frontier_Metal_Strip",
+        "Quantity": 2
+      },
+      {
+        "ItemId": "Frontier_Gear_Blank",
+        "Quantity": 1
+      }
+    ],
+    "OutputQuantity": 1,
+    "BenchRequirement": [
+      {
+        "Type": "Crafting",
+        "Id": "Frontier_Workbench",
+        "Categories": [
+          "Frontier_Enchanting"
+        ],
+        "RequiredTierLevel": 2
+      }
+    ]
+  }
+}
