@@ -45,7 +45,7 @@ class FluidStorageComponentTest {
     @Test void consumesOnlyMatchingFluidAndPreservesRemainingVolume() {
         var component = new FluidStorageComponent();
         component.apply(new FluidNetwork.NodeState(
-                "mixer", FluidNetwork.NodeKind.MACHINE_PORT, "Fluid_Water",
+                "mixer", FluidNetwork.NodeKind.PIPE, "Fluid_Water",
                 2.5, 25.0, 6.0, 0.1));
 
         assertTrue(component.hasFluid("Fluid_Water", 1.0));
@@ -72,7 +72,7 @@ class FluidStorageComponentTest {
     @Test void disabledFluidPortCannotSatisfyOrConsumeRecipeInput() {
         var component = new FluidStorageComponent();
         component.apply(new FluidNetwork.NodeState(
-                "mixer", FluidNetwork.NodeKind.MACHINE_PORT, "Fluid_Water",
+                "mixer", FluidNetwork.NodeKind.PIPE, "Fluid_Water",
                 2.0, 25.0, 4.8, 0.08));
         component.setEnabled(false);
 
