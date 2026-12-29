@@ -6,7 +6,6 @@ import com.hypixel.hytale.server.core.universe.world.accessor.SectionReader;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import dev.seakergg.frontierindustries.mechanical.KineticMachineCatalog;
 import dev.seakergg.frontierindustries.mechanical.KineticShaftNetworkAdapter;
-import dev.seakergg.frontierindustries.mechanical.KineticShaftTopology;
 import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
 
 import java.util.ArrayDeque;
@@ -248,7 +247,7 @@ public final class KineticNetworkRuntime {
             return new BlockPosition(x + dx, y + dy, z + dz);
         }
 
-        private String toNodeId() {
+        String toNodeId() {
             return x + ":" + y + ":" + z;
         }
     }
