@@ -4,7 +4,7 @@
 
 All 24 Foundation and 6 Essence machine block definitions attach the registered `FrontierMachineRuntime` component. Each definition stores its own catalog profile ID. The six civilian vehicles remain entity/craft profiles and are not treated as stationary block machines.
 
-The component persists machine ID, enabled state, environmental input, lifetime powered ticks/seconds, generator output RPM/torque, and overload state. The live kinetic RPM, torque, direction, and powered flag are recalculated and intentionally not persisted.
+The component persists machine ID, enabled state, environmental input, lifetime powered ticks/seconds, generator output RPM/torque, and overload state. The hand crank's short manual-input pulse is transient and not persisted. The live kinetic RPM, torque, direction, and powered flag are recalculated and intentionally not persisted.
 
 ## Waterwheel environmental sampling
 
@@ -31,7 +31,7 @@ The runtime bridge discovers machine block entities that touch face-to-face in t
 - Unpowered or disconnected machine nodes receive a stopped state.
 - Machine-internal transmission profiles are applied when power enters a machine node, regardless of whether the connection is direct contact or a physical shaft route: gear housing 2:1 at 95% efficiency, mechanical press 1:4 at 90%, conveyor 1:1 with direction inversion at 95%. Straight shaft segments and couplings add their own ratio, direction, and efficiency independently.
 
-**Current connection rule:** machines must touch directly on a block face. This is a first runtime slice, not the final shaft-routing system. Standalone shafts, orientation-aware couplings, belts, clutches, gear trains with configurable ratios, and item movement on conveyors remain future work.
+**Current connection model:** machines can connect by direct face adjacency or through discovered physical shaft segments. Straight shafts transmit along their declared axis; couplings can turn the route between axes. Multi-port machine endpoints are discovered across supported faces, and the shaft adapter creates a deterministic spanning forest so branches do not give a machine duplicate drivers. Configurable gear trains and clutches remain future work. Conveyors transfer one item at a time between immediately adjacent native containers; continuous multi-block belt routing and filtering remain future work. Funnels and tunnels provide passive adjacent-container transfer.
 
 ## Power integrity
 
@@ -58,7 +58,7 @@ The pump model includes visible inlet/outlet collars aligned with the runtime ax
 
 The mixer recipe now declares and consumes one unit of water from its persistent fluid port when a batch starts. A staged reservoir delays the actual fluid mutation until the native item-container update succeeds; the persisted active recipe ID prevents repeat consumption during later ticks.
 
-**Current limitation:** player-facing tank fill/drain interactions and a fluid-level display are not yet integrated.
+**Current limitation:** the 100-unit `Frontier_Fluid_Canister` can transfer fluid between existing tanks and basin/machine ports. It does not yet extract fluid from vanilla world-water cells, so an initially empty fluid network has no player-facing source intake. A fluid-level display is also not yet integrated.
 
 
 ## Verification boundary
@@ -80,7 +80,7 @@ The first supported mechanical test route is waterwheel → straight shaft segme
 
 ### Physical shaft discovery
 
-The machine tick now passes the registered shaft component type into the kinetic runtime. For each refresh, the runtime discovers loaded shaft blocks and adjacent machine endpoints, resolves the physical path topology, and adapts those links into directed kinetic connections. It never forces unloaded chunk storage into memory. Shaft discovery currently has a 256-position bound and one deterministic shaft port per machine. Direct face-adjacent machine transmission remains the fallback when no physical shaft route is found. This integration is build/test validated only; live server behavior still requires an in-game Hytale test.
+The machine tick now passes the registered shaft component type into the kinetic runtime. For each refresh, the runtime discovers loaded shaft blocks and adjacent machine endpoints, resolves the physical path topology, and adapts those links into directed kinetic connections. It never forces unloaded chunk storage into memory. Shaft discovery currently has a 256-position bound and supports multiple deterministic shaft ports per machine. Direct face-adjacent machine transmission remains the fallback when no physical shaft route is found. This integration is build/test validated only; live server behavior still requires an in-game Hytale test.
 
 
 ## Live machine animation synchronization

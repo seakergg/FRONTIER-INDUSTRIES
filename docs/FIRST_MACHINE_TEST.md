@@ -14,12 +14,12 @@ Copy the plugin JAR from `build/libs/` into the Hytale server's plugin directory
 
 On startup, check the plugin log for:
 
-- `FRONTIER INDUSTRIES machine runtime system started.`
+- `FRONTIER INDUSTRIES machine runtime, manual crank, and fluid canister systems started.`
 - `Machine recipes available: 8/8`
 
 If fewer than eight recipes are available, the warning immediately above the count lists the unresolved Hytale item IDs. Those recipes are disabled individually; do not treat them as working until the IDs are corrected against the server's actual item registry.
 
-## 2. First test: waterwheel → shaft → gear housing → millstone
+## 2. First test: hand crank or waterwheel → shaft → gear housing → millstone
 
 ### Blocks
 
@@ -32,7 +32,9 @@ Use straight shafts along one axis. A coupling is only needed when the route cha
 
 ### Power source
 
-Place the waterwheel at the edge of a flowing water area. The current sampler reads four horizontal neighbouring cells at the waterwheel's block height. It only accepts an opposing pair of loaded `Fluid_Water` cells with different fluid levels.
+**Deterministic option — hand crank:** place `Machine_Hand_Crank` at the start of the shaft route and use its primary block interaction. Each successful interaction supplies a bounded 0.45-second drive pulse; repeated uses extend the run up to 1.5 seconds. The crank produces its catalog-rated 12 RPM / 48 Nm only while the pulse remains active. This avoids dependence on river geometry during the first network test.
+
+**Environmental option — waterwheel:** place the waterwheel at the edge of a flowing water area. The current sampler reads four horizontal neighbouring cells at the waterwheel's block height. It only accepts an opposing pair of loaded `Fluid_Water` cells with different fluid levels.
 
 - Equal-level standing water is intentionally not accepted as power.
 - Unloaded neighbouring chunks are ignored; the plugin does not load them.
@@ -70,7 +72,7 @@ Expected checks:
 | Drill | `Frontier_Metal_Strip` ×2 | `Frontier_Gear_Blank` ×1 | 8 RPM / 10 Nm | 5 s |
 | Crafting grid | `Frontier_Gear_Blank` ×1 + `Frontier_Iron_Plate` ×1 | `Frontier_Gear` ×1 | 10 RPM / 20 Nm | 6 s |
 
-The mixer is not part of the first test because player-facing tank fill/drain interactions are not implemented yet. Its fluid-port recipe integration is automated-test covered, but it is not yet possible to fill the port through a supported player interaction.
+The mixer is not part of the first test because the world-water source intake is not implemented yet. The `Frontier_Fluid_Canister` now transfers up to 100 units between existing tanks and basin/machine ports, preserving partial contents and rejecting mixed fluids. However, the canister cannot yet extract fluid directly from a vanilla world-water cell, so an initially empty storage network still needs a supported source.
 
 
 The saw and drill now have native four-slot containers and the same persistent recipe-progress component as the millstone and presser. They can be tested as a powered production line: presser → saw → drill → crafting grid. The crafting grid assembles the drilled blank and an iron plate into a finished Frontier Gear. Their output item assets inherit the existing Frontier iron-plate material appearance.
@@ -84,9 +86,9 @@ The Industrial Basin now exposes both a four-slot native item inventory and its 
 - The current machine runtime recalculates networks at up to 4 Hz.
 - Powered conveyors move one item per transfer interval between adjacent native block inventories along their rotated local +X axis. They only inspect already-loaded neighbouring block storage; each belt has a one-slot buffer.
 - Funnels and tunnels use the same bounded one-slot directional buffer passively, without kinetic power. Filtering and branch routing are not implemented.
-- All 40 machine, shaft, and vehicle assets now have looping motion clips; these clips are asset-defined and are not yet synchronized to powered/idle state. See [Animation System](ANIMATION_SYSTEM.md).
-- Hand crank and windmill environmental input are not yet connected to a player/world input source.
-- Tank fill/drain interactions and a fluid-level display are not yet implemented.
+- All 30 stationary Foundation and Essence machine animations now follow live kinetic RPM and pause when unpowered, disabled, or overloaded. Vehicle and standalone shaft clips remain asset-side loops. See [Animation System](ANIMATION_SYSTEM.md).
+- Hand crank now responds to its primary block-use interaction; verify event dispatch and pulse timing on a live server. Windmill power remains inactive until a verified wind-speed/direction API is available.
+- Canister-based tank/basin transfer is implemented; direct world-water intake and a fluid-level display remain outstanding.
 - Vehicle controls, advanced machine automation, and the remaining production recipes are outside this first test.
 
 ## 5. Report template
@@ -98,9 +100,11 @@ When testing on a live server, record:
 - Startup recipe count:
 - Waterwheel location/layout:
 - Whether the wheel starts:
+- Whether the hand crank produces a pulse and for how long:
 - Shaft axis and number of segments:
 - Whether the gear housing and millstone receive power:
 - Millstone input/output counts:
+- Canister transfer amount and remaining canister volume:
 - Behavior after power is removed:
 - Any server log errors:
 
