@@ -16,6 +16,7 @@ import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidNetworkRuntime;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidLevelVisualRuntime;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidStorageComponent;
+import dev.seakergg.frontierindustries.mechanical.fluid.SpoutFluidRuntime;
 import dev.seakergg.frontierindustries.mechanical.processing.StagedFluidReservoir;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingComponent;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingEngine;
@@ -42,6 +43,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
     private final KineticNetworkRuntime kineticNetworkRuntime = new KineticNetworkRuntime();
     private final FluidNetworkRuntime fluidNetworkRuntime = new FluidNetworkRuntime();
     private final FluidLevelVisualRuntime fluidLevelVisualRuntime = new FluidLevelVisualRuntime();
+    private final SpoutFluidRuntime spoutFluidRuntime = new SpoutFluidRuntime();
     private final ConveyorTransportRuntime conveyorTransportRuntime = new ConveyorTransportRuntime();
     private final MachineAnimationRuntime machineAnimationRuntime = new MachineAnimationRuntime();
 
@@ -112,6 +114,15 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                     fluidStorageComponentType,
                     componentType,
                     deltaSeconds);
+            if ("spout".equals(machine.getMachineId())
+                    && fluidStorage != null
+                    && machine.shouldTransferPoweredLogistics(deltaSeconds)) {
+                spoutFluidRuntime.advance(
+                        store.getExternalData(),
+                        reader,
+                        worldPosition.x, worldPosition.y, worldPosition.z,
+                        fluidStorage);
+            }
             fluidLevelVisualRuntime.update(
                     store.getExternalData(), machinePosition, machine.getMachineId(), fluidStorage);
             machineAnimationRuntime.update(store.getExternalData(), machinePosition, machine);
