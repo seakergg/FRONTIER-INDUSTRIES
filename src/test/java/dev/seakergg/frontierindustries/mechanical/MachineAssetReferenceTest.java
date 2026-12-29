@@ -183,6 +183,37 @@ class MachineAssetReferenceTest {
                 "The server event handler supplies the manual-drive pulse without extra client-side effects");
     }
 
+
+    @Test
+    void fluidCanisterAndStorageBlocksExposeMatchingUseInteractions() throws IOException {
+        Path canisterPath = RESOURCES.resolve("Server/Item/Items/Frontier_Fluid_Canister.json");
+        JsonObject canister = readJson(canisterPath);
+        assertEquals("Frontier_FluidCanisterUse",
+                canister.getAsJsonObject("Interactions").get("Use").getAsString());
+
+        Path canisterRootPath = RESOURCES.resolve(
+                "Server/Item/RootInteractions/Frontier_FluidCanisterUse.json");
+        JsonObject canisterRoot = readJson(canisterRootPath);
+        JsonArray canisterSteps = canisterRoot.getAsJsonArray("Interactions");
+        assertEquals(1, canisterSteps.size());
+        assertEquals("UseBlock", canisterSteps.get(0).getAsJsonObject().get("Type").getAsString());
+
+        Path storageRootPath = RESOURCES.resolve(
+                "Server/Item/RootInteractions/Frontier_FluidStorageUse.json");
+        JsonObject storageRoot = readJson(storageRootPath);
+        assertTrue(storageRoot.getAsJsonArray("Interactions").isEmpty());
+
+        for (String file : List.of("Machine_Tank.json", "Machine_Basin.json")) {
+            Path blockPath = RESOURCES.resolve("Server/Item/Items").resolve(file);
+            JsonObject block = readJson(blockPath).getAsJsonObject("BlockType");
+            assertEquals("Frontier_FluidStorageUse",
+                    block.getAsJsonObject("Interactions").get("Use").getAsString(), file);
+            assertTrue(block.has("InteractionHint"), file + " should advertise fluid canister use");
+            assertTrue(block.getAsJsonObject("BlockEntity").getAsJsonObject("Components")
+                    .has("FrontierFluidStorage"), file + " must have persistent fluid storage");
+        }
+    }
+
     @Test
     void waterwheelDeclaresTheRegisteredPersistentRuntimeComponent() throws IOException {
         JsonObject item = readJson(RESOURCES.resolve("Server/Item/Items/Machine_Waterwheel.json"));

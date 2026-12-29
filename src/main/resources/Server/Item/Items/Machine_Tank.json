@@ -40,6 +40,10 @@
           "Enabled": true
         }
       }
-    }
+    },
+    "Interactions": {
+      "Use": "Frontier_FluidStorageUse"
+    },
+    "InteractionHint": "server.items.Frontier_Fluid_Canister.interaction_hint"
   }
 }

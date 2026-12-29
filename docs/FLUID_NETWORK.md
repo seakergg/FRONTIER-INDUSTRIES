@@ -73,3 +73,18 @@ A live Hytale 0.8.3 server test is still required to verify placed-block discove
 - Disabled, invalid, non-finite, zero, or negative transfer requests do not change storage.
 
 These are server-side storage primitives with unit coverage. They do not yet constitute player-facing bucket/canister interactions or a fluid-level UI; those still require an inventory-safe interaction layer.
+
+
+## Player fluid canister
+
+The reusable `Frontier_Fluid_Canister` item now transfers fluid to and from tanks and industrial basins through the block `Use` interaction.
+
+- The canister holds up to 100 fluid units and stores its fluid ID and volume in item-stack metadata.
+- Using an empty canister on a non-empty tank or basin drains up to 100 units into the canister.
+- Using a filled canister on compatible storage transfers as much as the destination can accept.
+- A storage block containing a different fluid rejects the transfer; no fluid mixing occurs.
+- Partial transfers preserve the remaining canister volume. Fully emptied canisters clear their fluid ID and can be reused.
+- The active hotbar stack is updated with a native item-container transaction. Storage changes are committed only after the inventory update succeeds; unexpected transfer mismatches roll the item stack back.
+- The interaction reads only already-loaded target block storage and does not force chunk loads.
+
+The current interaction exposes transfer behavior, not a dedicated fluid-level screen. The canister's fill amount is stored as metadata; a polished visible fill indicator and custom canister model/icon remain separate presentation work.
