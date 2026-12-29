@@ -2,16 +2,16 @@
 
 ## Manual crank stamina cost
 
-The hand crank spends the player's native Hytale Stamina stat on each successful Use interaction. The crank receives no drive pulse when the player is below the configured cost or the machine is disabled. The stat minimum is respected.
+The hand crank spends 1 point of the player's native Hytale Stamina stat on each successful Use interaction. The crank receives no drive pulse when the player is below the configured cost or the machine is disabled. The stat minimum is respected.
 
 The plugin creates stamina-config.json in its data directory:
 
 ```json
 {
-  "manualCrankCost": 8.0,
-  "jetpackActivationCost": 12.0,
-  "jetpackDrainPerSecond": 10.0,
-  "jetpackMinimumStartStamina": 15.0
+  "manualCrankCost": 1.0,
+  "jetpackActivationCost": 1.0,
+  "jetpackDrainPerSecond": 2.0,
+  "jetpackMinimumStartStamina": 3.0
 }
 ```
 
