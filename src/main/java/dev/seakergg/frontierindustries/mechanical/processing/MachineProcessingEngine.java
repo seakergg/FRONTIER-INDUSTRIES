@@ -96,7 +96,6 @@ public final class MachineProcessingEngine {
         private long completedBatches;
 
         public MachineState(String machineId, int inventorySlots, int maxStackSize) {
-            this.machineId = requireText(machineId, "machineId");
             this(machineId, inventorySlots, ignored -> maxStackSize);
         }
 
