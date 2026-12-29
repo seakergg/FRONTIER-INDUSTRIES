@@ -326,7 +326,8 @@ Required features: separated raw-material and finished-goods routes, accessible 
 | Processing recipes and complete production chains | Initial 8-recipe chain implemented with persistent machine state; live-server verification pending |
 | Machine state animations and configuration UI | Animation runtime is rate-limited; configuration UI remains incomplete |
 | Vehicle movement, cargo, and multiplayer sync | Not implemented |
-| Chunk Loader | Initial block asset and recipe specification on PR #50; chunk residency runtime and craft registration incomplete |\n| Built-in performance safeguards | Bounded/rate-limited network discovery, logistics, animation writes, cached recipe lookups; live profiling pending |\n| Exploration resources, ruins, and blueprints | Design scope; implementation incomplete |
+| Chunk Loader | Initial block asset and recipe specification on PR #50; chunk residency runtime and craft registration incomplete |
+| Built-in performance safeguards | Bounded/rate-limited network discovery, logistics, animation writes, cached recipe lookups; live profiling pending |\n| Exploration resources, ruins, and blueprints | Design scope; implementation incomplete |
 | Research and technology unlocks | Design scope; implementation incomplete |
 | Settlement logistics and permissions | Design scope; implementation incomplete |
 | Auction house, shops, jobs, and leaderboard | Design scope; implementation incomplete |
