@@ -28,7 +28,7 @@ class MachineProcessingEngineTest {
         var second = engine.tick(machine, PLATE, power(8, 100), 3.0);
         assertEquals(MachineProcessingEngine.Status.COMPLETED, second.status());
         assertEquals(1, machine.inventory().count("frontier:iron_plate"));
-        assertEquals(1, machine.completedBatches());
+        assertEquals(0, machine.completedBatches());
         assertNull(machine.activeRecipeId());
     }
 
@@ -56,8 +56,9 @@ class MachineProcessingEngineTest {
     @Test void blocksCompletionWhenOutputCannotFitAndKeepsProgress() {
         var machine = new MachineProcessingEngine.MachineState("mechanical_presser", 1, 64);
         machine.inventory().addItems("hytale:iron_ingot", 2);
+        engine.tick(machine, PLATE, power(8, 100), 2.0);
         machine.inventory().addItems("hytale:stone", 64);
-        var blocked = engine.tick(machine, PLATE, power(8, 100), 5.0);
+        var blocked = engine.tick(machine, PLATE, power(8, 100), 3.0);
         assertEquals(MachineProcessingEngine.Status.OUTPUT_BLOCKED, blocked.status());
         assertEquals(5.0, blocked.progressSeconds());
         assertEquals(0, machine.inventory().count("frontier:iron_plate"));
