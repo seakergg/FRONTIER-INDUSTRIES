@@ -87,6 +87,52 @@ class MachineAssetReferenceTest {
     }
 
     @Test
+    void movingMachineDetailsRemainChildrenOfTheirAnimatedPivots() throws IOException {
+        Map<String, Map<String, List<String>>> expected = Map.ofEntries(
+                Map.entry("Hand_Crank.blockymodel", Map.of("CrankRotor", List.of("GripEndCap"))),
+                Map.entry("Windmill_Shaft.blockymodel", Map.of("WindRotor", List.of(
+                        "SailEdgeNorth", "SailEdgeSouth", "SailEdgeEast", "SailEdgeWest",
+                        "HubFacePlate", "HubBoltNorth", "HubBoltSouth"))),
+                Map.entry("Gear_Housing.blockymodel", Map.of("InputShaft", List.of("InputCollar"))),
+                Map.entry("Mechanical_Presser.blockymodel", Map.of("Flywheel", List.of("FlywheelRivet"))),
+                Map.entry("Conveyor_Belt.blockymodel", Map.of("BeltTop", List.of("BeltCleatA", "BeltCleatB"))),
+                Map.entry("Millstone.blockymodel", Map.of("UpperStone", List.of(
+                        "GrindingRing", "StoneBoltA", "StoneBoltB", "StoneBoltC", "StoneBoltD"))),
+                Map.entry("Crushing_Wheels.blockymodel", Map.of(
+                        "LeftCrusher", List.of("BearingCapLeft"),
+                        "RightCrusher", List.of("BearingCapRight"))),
+                Map.entry("Saw.blockymodel", Map.of("SawDisk", List.of("ArborCap"))),
+                Map.entry("Drill.blockymodel", Map.of("DrillSpindle", List.of("ChuckCollar"))),
+                Map.entry("Encased_Fan.blockymodel", Map.of("FanRotor", List.of("RotorHubCap"))),
+                Map.entry("Steam_Engine.blockymodel", Map.of("Flywheel", List.of("FlywheelRim", "FlywheelHubCap"))),
+                Map.entry("Steam_Boiler.blockymodel", Map.of("PressureValve", List.of("SafetyLever"))),
+                Map.entry("Spout.blockymodel", Map.of("SpoutValve", List.of("ValveWheel", "ValveGripA", "ValveGripB"))),
+                Map.entry("Funnel.blockymodel", Map.of("FunnelGate", List.of("GateStopLatch"))),
+                Map.entry("Essence_Trapdoor.blockymodel", Map.of("HatchPivot", List.of(
+                        "HatchPlate", "HingeBarrelA", "HingeBarrelB", "HingeBarrelC"))),
+                Map.entry("Essence_Lantern.blockymodel", Map.of("LanternCore", List.of("CoreRetainerTop")))
+        );
+
+        Path modelsDirectory = COMMON.resolve("Blocks/FrontierIndustries");
+        for (Map.Entry<String, Map<String, List<String>>> modelEntry : expected.entrySet()) {
+            Path modelPath = modelsDirectory.resolve(modelEntry.getKey());
+            JsonObject model = readJson(modelPath);
+            JsonArray nodes = model.getAsJsonArray("nodes");
+            for (Map.Entry<String, List<String>> pivotEntry : modelEntry.getValue().entrySet()) {
+                JsonObject pivot = findNamedNode(nodes, pivotEntry.getKey());
+                assertNotNull(pivot, modelPath + " is missing animation pivot " + pivotEntry.getKey());
+                JsonArray children = pivot.getAsJsonArray("children");
+                assertNotNull(children, modelPath + " pivot " + pivotEntry.getKey() + " has no child list");
+                for (String childName : pivotEntry.getValue()) {
+                    assertTrue(containsNamedNode(children, childName),
+                            modelPath + " moving detail " + childName
+                                    + " must remain attached to animated pivot " + pivotEntry.getKey());
+                }
+            }
+        }
+    }
+
+    @Test
     void blockyModelPathsAreUniqueWithoutCaseSensitivity() throws IOException {
         Path modelsDirectory = COMMON.resolve("Blocks/FrontierIndustries");
         List<String> normalizedPaths;
@@ -832,6 +878,29 @@ class MachineAssetReferenceTest {
             assertTrue(containsNamedNode(model.get("nodes"), track.getKey()),
                     animationPath + " references missing model pivot " + track.getKey() + " in " + modelPath);
         }
+    }
+
+    private static JsonObject findNamedNode(JsonElement element, String name) {
+        if (element == null || element.isJsonNull()) {
+            return null;
+        }
+        if (element.isJsonArray()) {
+            for (JsonElement child : element.getAsJsonArray()) {
+                JsonObject found = findNamedNode(child, name);
+                if (found != null) {
+                    return found;
+                }
+            }
+        } else if (element.isJsonObject()) {
+            JsonObject object = element.getAsJsonObject();
+            if (object.has("name") && name.equals(object.get("name").getAsString())) {
+                return object;
+            }
+            if (object.has("children")) {
+                return findNamedNode(object.get("children"), name);
+            }
+        }
+        return null;
     }
 
     private static void collectNodeIds(JsonElement element, List<String> ids, Path modelPath) {
