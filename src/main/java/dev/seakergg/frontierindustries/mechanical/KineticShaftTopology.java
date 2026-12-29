@@ -70,7 +70,10 @@ public final class KineticShaftTopology {
 
             for (BlockPosition adjacent : adjacentPositions(source.position())) {
                 ShaftSegment segment = segments.get(adjacent);
-                if (segment != null && canConnect(source.axis(), segment)) {
+                if (segment != null && canConnect(source.axis(), segment,
+                        adjacent.x() - source.position().x(),
+                        adjacent.y() - source.position().y(),
+                        adjacent.z() - source.position().z())) {
                     pending.add(PathState.start(adjacent, segment));
                 }
             }
@@ -85,7 +88,10 @@ public final class KineticShaftTopology {
                     for (MachinePort target : portsByPosition.getOrDefault(adjacent, List.of())) {
                         if (!source.id().equals(target.id())
                                 && source.id().compareTo(target.id()) < 0
-                                && canConnect(target.axis(), segments.get(path.position()))) {
+                                && canConnect(target.axis(), segments.get(path.position()),
+                                adjacent.x() - path.position().x(),
+                                adjacent.y() - path.position().y(),
+                                adjacent.z() - path.position().z())) {
                             String key = source.id() + "\u0000" + target.id();
                             links.putIfAbsent(key, new ShaftLink(
                                     source.id(),
@@ -99,7 +105,10 @@ public final class KineticShaftTopology {
 
                     ShaftSegment next = segments.get(adjacent);
                     if (next == null || visited.contains(adjacent)
-                            || !canTraverse(segments.get(path.position()), next)) {
+                            || !canTraverse(segments.get(path.position()), next,
+                                    adjacent.x() - path.position().x(),
+                                    adjacent.y() - path.position().y(),
+                                    adjacent.z() - path.position().z())) {
                         continue;
                     }
                     pending.add(path.extend(adjacent, next));
@@ -141,12 +150,25 @@ public final class KineticShaftTopology {
         return List.copyOf(sorted);
     }
 
-    private static boolean canConnect(Axis portAxis, ShaftSegment segment) {
-        return segment != null && (segment.coupling() || segment.axis() == portAxis);
+    private static boolean canConnect(
+            Axis portAxis, ShaftSegment segment, int dx, int dy, int dz) {
+        return segment != null
+                && aligned(portAxis, dx, dy, dz)
+                && (segment.coupling() || segment.axis() == portAxis);
     }
 
-    private static boolean canTraverse(ShaftSegment current, ShaftSegment next) {
-        return current.coupling() || next.coupling() || current.axis() == next.axis();
+    private static boolean canTraverse(
+            ShaftSegment current, ShaftSegment next, int dx, int dy, int dz) {
+        return (current.coupling() || aligned(current.axis(), dx, dy, dz))
+                && (next.coupling() || aligned(next.axis(), dx, dy, dz));
+    }
+
+    private static boolean aligned(Axis axis, int dx, int dy, int dz) {
+        return switch (axis) {
+            case X -> dx != 0 && dy == 0 && dz == 0;
+            case Y -> dx == 0 && dy != 0 && dz == 0;
+            case Z -> dx == 0 && dy == 0 && dz != 0;
+        };
     }
 
     private static List<BlockPosition> adjacentPositions(BlockPosition position) {
