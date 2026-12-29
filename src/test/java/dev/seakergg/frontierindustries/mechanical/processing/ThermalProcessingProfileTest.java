@@ -11,8 +11,8 @@ class ThermalProcessingProfileTest {
         assertEquals("Fluid_Ice_Essence", ThermalProcessingProfile.FanMode.ICE.fluidId());
         assertTrue(ThermalProcessingProfile.FanMode.FIRE.hasVerifiedFluidAsset());
         assertTrue(ThermalProcessingProfile.FanMode.ICE.hasVerifiedFluidAsset());
-        assertFalse(ThermalProcessingProfile.FanMode.LAVA.hasVerifiedFluidAsset());
-        assertNull(ThermalProcessingProfile.FanMode.LAVA.fluidId());
+        assertTrue(ThermalProcessingProfile.FanMode.LAVA.hasVerifiedFluidAsset());
+        assertEquals("Lava_Source", ThermalProcessingProfile.FanMode.LAVA.fluidId());
         assertEquals(1.0, ThermalProcessingProfile.FanMode.FIRE.heatMultiplier());
         assertEquals(2.0, ThermalProcessingProfile.FanMode.LAVA.heatMultiplier());
         assertEquals(1.0, ThermalProcessingProfile.FanMode.ICE.coolingMultiplier());
