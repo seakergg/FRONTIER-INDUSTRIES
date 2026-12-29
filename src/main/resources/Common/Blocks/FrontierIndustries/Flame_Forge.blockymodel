@@ -21,7 +21,7 @@
       },
       "children": [
         {
-          "id": "1",
+          "id": "2",
           "name": "ForgeBase",
           "position": {
             "x": 0,
@@ -129,7 +129,7 @@
           "children": []
         },
         {
-          "id": "2",
+          "id": "3",
           "name": "Firebox",
           "position": {
             "x": 0,
@@ -237,7 +237,7 @@
           "children": []
         },
         {
-          "id": "3",
+          "id": "4",
           "name": "FrontMouth",
           "position": {
             "x": 0,
@@ -345,7 +345,7 @@
           "children": []
         },
         {
-          "id": "4",
+          "id": "5",
           "name": "AnvilHorn",
           "position": {
             "x": -10,
@@ -453,7 +453,7 @@
           "children": []
         },
         {
-          "id": "5",
+          "id": "6",
           "name": "AnvilFace",
           "position": {
             "x": 0,
@@ -561,7 +561,7 @@
           "children": []
         },
         {
-          "id": "6",
+          "id": "7",
           "name": "Chimney",
           "position": {
             "x": 0,
@@ -669,7 +669,7 @@
           "children": []
         },
         {
-          "id": "9",
+          "id": "8",
           "name": "ForgeCore",
           "position": {
             "x": 0,
@@ -687,7 +687,7 @@
           },
           "children": [
             {
-              "id": "7",
+              "id": "9",
               "name": "EssenceCrucible",
               "position": {
                 "x": 0,
@@ -795,7 +795,7 @@
               "children": []
             },
             {
-              "id": "8",
+              "id": "10",
               "name": "CrucibleGlow",
               "position": {
                 "x": 0,
