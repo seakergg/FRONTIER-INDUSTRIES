@@ -72,7 +72,7 @@ Expected checks:
 | Drill | `Frontier_Metal_Strip` ×2 | `Frontier_Gear_Blank` ×1 | 8 RPM / 10 Nm | 5 s |
 | Crafting grid | `Frontier_Gear_Blank` ×1 + `Frontier_Iron_Plate` ×1 | `Frontier_Gear` ×1 | 10 RPM / 20 Nm | 6 s |
 
-The mixer is not part of the first test because the world-water source intake is not implemented yet. The `Frontier_Fluid_Canister` now transfers up to 100 units between existing tanks and basin/machine ports, preserving partial contents and rejecting mixed fluids. However, the canister cannot yet extract fluid directly from a vanilla world-water cell, so an initially empty storage network still needs a supported source.
+The mixer can now be included in the fluid test. Use an empty `Frontier_Fluid_Canister` on a full-level vanilla water source cell to collect 100 units; partial/flowing water cells are intentionally rejected. Use the filled canister on a tank or basin to transfer up to the destination's free capacity. The canister preserves partial contents and rejects mixed fluids. The source cell is consumed when collected.
 
 
 The saw and drill now have native four-slot containers and the same persistent recipe-progress component as the millstone and presser. They can be tested as a powered production line: presser → saw → drill → crafting grid. The crafting grid assembles the drilled blank and an iron plate into a finished Frontier Gear. Their output item assets inherit the existing Frontier iron-plate material appearance.
@@ -105,6 +105,7 @@ When testing on a live server, record:
 - Whether the gear housing and millstone receive power:
 - Millstone input/output counts:
 - Canister transfer amount and remaining canister volume:
+- Whether a full-level water source cell is removed and a flowing cell is rejected:
 - Behavior after power is removed:
 - Any server log errors:
 
