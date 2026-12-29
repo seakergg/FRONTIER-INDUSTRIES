@@ -81,3 +81,17 @@ The first supported mechanical test route is waterwheel → straight shaft segme
 ### Physical shaft discovery
 
 The machine tick now passes the registered shaft component type into the kinetic runtime. For each refresh, the runtime discovers loaded shaft blocks and adjacent machine endpoints, resolves the physical path topology, and adapts those links into directed kinetic connections. It never forces unloaded chunk storage into memory. Shaft discovery currently has a 256-position bound and one deterministic shaft port per machine. Direct face-adjacent machine transmission remains the fallback when no physical shaft route is found. This integration is build/test validated only; live server behavior still requires an in-game Hytale test.
+
+
+## Live machine animation synchronization
+
+`MachineAnimationRuntime` applies Hytale per-block animation speed overrides to the 30 stationary Foundation and Essence machine types.
+
+- Generator blocks use their current generated output RPM; consumers use the RPM delivered by the kinetic graph.
+- Each clip's authored full-cycle RPM is derived from its frame duration at 60 FPS (`3600 / durationFrames`).
+- The playback multiplier follows live RPM relative to that authored cycle rate.
+- Unpowered, disabled, and overloaded machines are paused at speed 0.
+- Hytale's `BlockAnimationModule` is called through `World.execute` so the write runs on the world thread outside ECS store write processing.
+- The runtime checks that the block supports animation, does not force chunk loads, retries unavailable writes, and bounds its per-world cache.
+
+The current implementation controls playback speed only. It does not yet reverse visual direction, synchronize standalone shafts or vehicles, or trigger passive gates and fluid visuals from individual transfer events.
