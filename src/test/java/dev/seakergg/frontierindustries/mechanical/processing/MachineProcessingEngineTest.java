@@ -1,8 +1,6 @@
 package dev.seakergg.frontierindustries.mechanical.processing;
 
 import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
-import dev.seakergg.frontierindustries.mechanical.fluid.FluidNetwork;
-import dev.seakergg.frontierindustries.mechanical.fluid.FluidStorageComponent;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -107,29 +105,72 @@ class MachineProcessingEngineTest {
     }
 
 
-    @Test void mixerRecipeRequiresWaterFromItsFluidPortNotAnItemStack() {
-        var mixerRecipe = MachineRecipeCatalog.byId("frontier:mixed_mortar");
-        assertFalse(mixerRecipe.inputs().containsKey("Fluid_Water"));
-        var requirement = MachineRecipeCatalog.fluidInputFor(mixerRecipe);
-        assertNotNull(requirement);
-        assertEquals("Fluid_Water", requirement.fluidId());
-        assertEquals(1.0, requirement.amount(), 1e-9);
+    @Test void mixerRequiresFluidAndConsumesItOnlyWhenBatchStarts() {
+        var recipe = MachineRecipeCatalog.byId("frontier:mixed_mortar");
+        assertEquals("Fluid_Water", recipe.fluidInputId());
+        assertEquals(1.0, recipe.fluidInputAmount(), 1e-9);
 
-        var storage = new FluidStorageComponent();
-        storage.apply(new FluidNetwork.NodeState(
-                "mixer", FluidNetwork.NodeKind.MACHINE_PORT, "Fluid_Water",
-                1.5, 25.0, 2.4, 0.06));
-        assertTrue(MachineRecipeCatalog.hasRequiredFluid(mixerRecipe, storage));
-        assertTrue(MachineRecipeCatalog.hasRequiredFluid(
-                MachineRecipeCatalog.byId("frontier:pressed_iron_plate"), null));
+        var machine = new MachineProcessingEngine.MachineState("mixer", 4, 64);
+        machine.inventory().addItems("Frontier_Limestone_Powder", 2);
 
-        var insufficient = new FluidStorageComponent();
-        insufficient.apply(new FluidNetwork.NodeState(
-                "mixer", FluidNetwork.NodeKind.MACHINE_PORT, "Fluid_Water",
-                0.5, 25.0, 0.8, 0.02));
-        assertFalse(MachineRecipeCatalog.hasRequiredFluid(mixerRecipe, insufficient));
+        class Reservoir implements FluidReservoir {
+            private double volume;
+            Reservoir(double volume) { this.volume = volume; }
+            @Override public boolean hasFluid(String id, double amount) {
+                return "Fluid_Water".equals(id) && volume + 1.0e-9 >= amount;
+            }
+            @Override public boolean consume(String id, double amount) {
+                if (!hasFluid(id, amount)) return false;
+                volume -= amount;
+                return true;
+            }
+        }
+
+        var insufficient = new Reservoir(0.5);
+        assertEquals(MachineProcessingEngine.Status.MISSING_FLUID,
+                engine.tick(machine, recipe, power(12, 20), 1.0, insufficient).status());
+        assertEquals(2, machine.inventory().count("Frontier_Limestone_Powder"));
+        assertEquals(0.5, insufficient.volume, 1e-9);
+
+        var water = new Reservoir(1.0);
+        assertEquals(MachineProcessingEngine.Status.PROCESSING,
+                engine.tick(machine, recipe, power(12, 20), 1.0, water).status());
+        assertEquals(0.0, water.volume, 1e-9);
+        assertEquals(0, machine.inventory().count("Frontier_Limestone_Powder"));
+
+        assertEquals(MachineProcessingEngine.Status.PROCESSING,
+                engine.tick(machine, recipe, power(12, 20), 1.0, water).status());
+        assertEquals(0.0, water.volume, 1e-9);
     }
 
+    @Test void outputBlockedBeforeStartDoesNotConsumeFluidOrItems() {
+        var recipe = new MachineProcessingEngine.Recipe(
+                "frontier:mixed_mortar", "mixer",
+                Map.of("frontier:limestone_powder", 2),
+                Map.of("frontier:mortar", 2),
+                6.0, 8.0, 10.0, "Fluid_Water", 1.0);
+        var machine = new MachineProcessingEngine.MachineState(
+                "mixer", 1, itemId -> itemId.equals("frontier:mortar") ? 1 : 64);
+        machine.inventory().addItems("frontier:limestone_powder", 2);
+
+        class Reservoir implements FluidReservoir {
+            private double volume = 1.0;
+            @Override public boolean hasFluid(String id, double amount) {
+                return "Fluid_Water".equals(id) && volume >= amount;
+            }
+            @Override public boolean consume(String id, double amount) {
+                if (!hasFluid(id, amount)) return false;
+                volume -= amount;
+                return true;
+            }
+        }
+        var water = new Reservoir();
+        assertEquals(MachineProcessingEngine.Status.OUTPUT_BLOCKED,
+                engine.tick(machine, recipe, power(12, 20), 1.0, water).status());
+        assertEquals(1.0, water.volume, 1e-9);
+        assertEquals(2, machine.inventory().count("frontier:limestone_powder"));
+        assertNull(machine.activeRecipeId());
+    }
 
     @Test void catalogContainsOnlyRecipesForTheirDeclaredMachine() {
         assertEquals(5, MachineRecipeCatalog.RECIPES.size());
