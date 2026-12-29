@@ -27,11 +27,19 @@ public final class ChunkLoaderRuntime {
         ChunkLoaderLeaseRegistry.BlockPosition position =
                 new ChunkLoaderLeaseRegistry.BlockPosition(blockX, blockY, blockZ);
         synchronized (worlds) {
-            ChunkLoaderLeaseRegistry leases =
-                    worlds.computeIfAbsent(worldStore, ignored -> new ChunkLoaderLeaseRegistry());
+            ChunkLoaderLeaseRegistry leases = worlds.get(worldStore);
             if (!enabled) {
-                releaseLocked(worldStore, leases, position);
+                if (leases != null) {
+                    releaseLocked(worldStore, leases, position);
+                    if (leases.size() == 0) {
+                        worlds.remove(worldStore);
+                    }
+                }
                 return;
+            }
+            if (leases == null) {
+                leases = new ChunkLoaderLeaseRegistry();
+                worlds.put(worldStore, leases);
             }
 
             long chunkIndex = ChunkUtil.indexChunkFromBlock(blockX, blockZ);
@@ -43,6 +51,9 @@ public final class ChunkLoaderRuntime {
                     chunkIndex, WorldChunk.getComponentType());
             if (chunk == null) {
                 leases.release(position);
+                if (leases.size() == 0) {
+                    worlds.remove(worldStore);
+                }
                 return;
             }
             chunk.addKeepLoaded();
