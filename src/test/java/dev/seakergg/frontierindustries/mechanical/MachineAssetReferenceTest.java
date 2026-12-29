@@ -94,6 +94,58 @@ class MachineAssetReferenceTest {
     }
 
     @Test
+    void everyFoundationAndEssenceMachineDeclaresItsRuntimeProfile() throws IOException {
+        Map<String, String> expectedProfiles = Map.ofEntries(
+                Map.entry("Machine_Basin.json", "industrial_basin"),
+                Map.entry("Machine_Conveyor_Belt.json", "conveyor_belt"),
+                Map.entry("Machine_Crafting_Grid.json", "crafting_grid"),
+                Map.entry("Machine_Crushing_Wheels.json", "crushing_wheels"),
+                Map.entry("Machine_Deployer_Arm.json", "deployer_arm"),
+                Map.entry("Machine_Drill.json", "drill"),
+                Map.entry("Machine_Encased_Fan.json", "encased_fan"),
+                Map.entry("Machine_Fluid_Pipe.json", "fluid_pipe"),
+                Map.entry("Machine_Funnel.json", "funnel"),
+                Map.entry("Machine_Gear_Housing.json", "gear_housing"),
+                Map.entry("Machine_Hand_Crank.json", "hand_crank"),
+                Map.entry("Machine_Mechanical_Presser.json", "mechanical_presser"),
+                Map.entry("Machine_Millstone.json", "millstone"),
+                Map.entry("Machine_Mixer.json", "mixer"),
+                Map.entry("Machine_Pump.json", "pump"),
+                Map.entry("Machine_Robot_Arm.json", "robot_arm"),
+                Map.entry("Machine_Saw.json", "saw"),
+                Map.entry("Machine_Spout.json", "spout"),
+                Map.entry("Machine_Steam_Boiler.json", "steam_boiler"),
+                Map.entry("Machine_Steam_Engine.json", "steam_engine"),
+                Map.entry("Machine_Tank.json", "tank"),
+                Map.entry("Machine_Tunnel.json", "tunnel"),
+                Map.entry("Machine_Waterwheel.json", "waterwheel"),
+                Map.entry("Machine_Windmill_Shaft.json", "windmill_shaft"),
+                Map.entry("Essence_Flame_Enchanter.json", "flame_enchanter"),
+                Map.entry("Essence_Flame_Forge.json", "flame_forge"),
+                Map.entry("Essence_Lantern.json", "essence_lantern"),
+                Map.entry("Essence_Mechanical_Grinder.json", "essence_grinder"),
+                Map.entry("Essence_Printing_Press.json", "printing_press"),
+                Map.entry("Essence_Trapdoor.json", "essence_trapdoor")
+        );
+
+        Path itemsDirectory = RESOURCES.resolve("Server/Item/Items");
+        for (Map.Entry<String, String> expected : expectedProfiles.entrySet()) {
+            Path itemPath = itemsDirectory.resolve(expected.getKey());
+            JsonObject item = readJson(itemPath);
+            JsonObject blockEntity = item.getAsJsonObject("BlockType").getAsJsonObject("BlockEntity");
+            assertNotNull(blockEntity, expected.getKey() + " must declare a block entity");
+            JsonObject components = blockEntity.getAsJsonObject("Components");
+            assertNotNull(components, expected.getKey() + " must declare block entity components");
+            assertTrue(components.has("FrontierMachineRuntime"),
+                    expected.getKey() + " is missing the machine runtime component");
+            assertEquals(expected.getValue(),
+                    components.getAsJsonObject("FrontierMachineRuntime").get("MachineId").getAsString(),
+                    expected.getKey() + " has the wrong machine profile");
+        }
+        assertEquals(30, expectedProfiles.size());
+    }
+
+    @Test
     void everyVehicleProfileResolvesItsModelAndAnimation() throws IOException {
         Path directory = RESOURCES.resolve("Server/Entity/VehicleProfiles");
         List<Path> profiles;
