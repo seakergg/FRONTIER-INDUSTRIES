@@ -16,6 +16,20 @@
         "Weight": 1
       }
     ],
+    "Bench": {
+      "Type": "Crafting",
+      "Id": "Frontier_Workbench",
+      "DescriptiveLabel": "Frontier Industries",
+      "Categories": [
+        {
+          "Id": "Frontier",
+          "Name": "Frontier Industries"
+        }
+      ]
+    },
+    "Interactions": {
+      "Primary": "Frontier_OpenWorkbench"
+    },
     "Flags": {}
   }
 }
