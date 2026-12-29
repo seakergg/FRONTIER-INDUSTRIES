@@ -20,7 +20,15 @@ class WorldFluidSourceCatalogTest {
     }
 
     @Test
-    void rejectsUnknownFluidIds() {
+    void findsSourcesByWorldFluidId() {
+        assertEquals("Fluid_Water",
+                WorldFluidSourceCatalog.findByWorldFluidId("Water_Source").orElseThrow().storageFluidId());
+        assertEquals("Fluid_Lava",
+                WorldFluidSourceCatalog.findByWorldFluidId("Lava_Source").orElseThrow().storageFluidId());
+    }
+
+    @Test
+    void rejectsUnknownOrMismatchedIds() {
         assertTrue(WorldFluidSourceCatalog.findByStorageFluidId("Fluid_Fire_Essence").isEmpty());
         assertTrue(WorldFluidSourceCatalog.findByWorldFluidId("Fluid_Lava").isEmpty());
     }
