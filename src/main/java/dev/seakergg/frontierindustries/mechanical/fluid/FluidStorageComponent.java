@@ -95,6 +95,21 @@ public final class FluidStorageComponent implements Component<ChunkStore>, Fluid
     }
 
     /**
+     * Converts the complete stored batch to another fluid without changing its volume.
+     * This is used by in-game processing machines that transform one fluid into another.
+     */
+    public double convertContents(String expectedFluidId, String outputFluidId) {
+        if (!enabled || !isValid() || expectedFluidId == null || expectedFluidId.isBlank()
+                || outputFluidId == null || outputFluidId.isBlank()
+                || expectedFluidId.equals(outputFluidId)
+                || volume <= 1.0e-9 || !expectedFluidId.equals(fluidId)) {
+            return 0.0;
+        }
+        fluidId = outputFluidId;
+        return volume;
+    }
+
+    /**
      * Adds a compatible fluid amount and returns the volume accepted.
      * Mixing different fluid IDs is rejected; overfilling is clamped to capacity.
      */
