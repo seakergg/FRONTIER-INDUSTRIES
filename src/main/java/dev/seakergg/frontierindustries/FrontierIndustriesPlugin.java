@@ -22,6 +22,7 @@ import dev.seakergg.frontierindustries.mechanical.processing.MachineRecipeCatalo
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidStorageComponent;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidCanisterUseSystem;
 import dev.seakergg.frontierindustries.mechanical.fluid.WoodenBucketInfiniteSourceSystem;
+import dev.seakergg.frontierindustries.mechanical.waystone.WaystoneRegistry;
 
 import javax.annotation.Nonnull;
 import java.util.concurrent.CompletionException;
@@ -31,6 +32,7 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
     private EconomyService economyService;
     private EconomyConfig economyConfig;
     private StaminaSettings staminaSettings;
+    private WaystoneRegistry waystoneRegistry;
     private final ChunkLoaderRuntime chunkLoaderRuntime = new ChunkLoaderRuntime();
     private ComponentType<ChunkStore, MachineRuntimeComponent> machineRuntimeComponentType;
     private ComponentType<ChunkStore, ShaftSegmentComponent> shaftSegmentComponentType;
@@ -47,6 +49,7 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
         economyService = new EconomyService(getDataDirectory().resolve("economy.json"));
         economyConfig = EconomyConfig.loadOrCreate(getDataDirectory().resolve("economy-config.json"));
         staminaSettings = StaminaSettings.loadOrCreate(getDataDirectory().resolve("stamina-config.json"));
+        waystoneRegistry = new WaystoneRegistry(getDataDirectory().resolve("waystones.json"));
         shaftSegmentComponentType = getChunkStoreRegistry().registerComponent(
                 ShaftSegmentComponent.class,
                 ShaftSegmentComponent.COMPONENT_ID,
@@ -79,7 +82,7 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
                     }
                     return event;
                 }));
-        getLogger().atInfo().log("FRONTIER INDUSTRIES economy, machine runtime, processing, fluid storage, and shaft components registered.");
+        getLogger().atInfo().log("FRONTIER INDUSTRIES economy, machine runtime, processing, fluid storage, shaft components, and persistent Waystone registry registered.");
     }
 
     @Override
