@@ -1,9 +1,14 @@
 package dev.seakergg.frontierindustries.mechanical.fluid;
 
 import com.hypixel.hytale.component.ComponentType;
+import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Holder;
+import com.hypixel.hytale.math.util.ChunkUtil;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.RotationTuple;
+import com.hypixel.hytale.server.core.asset.type.fluid.Fluid;
 import com.hypixel.hytale.server.core.universe.world.accessor.SectionReader;
+import com.hypixel.hytale.server.core.universe.world.chunk.section.ChunkSection;
+import com.hypixel.hytale.server.core.universe.world.chunk.section.FluidSection;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
 import dev.seakergg.frontierindustries.mechanical.runtime.MachineRuntimeComponent;
@@ -29,6 +34,7 @@ public final class FluidNetworkRuntime {
     private static final int MAX_NETWORK_NODES = 256;
     private static final int MAX_VISITED_POSITIONS = 512;
     private static final int MAX_PUMPS = 64;
+    private static final int MAX_TRACKED_PUMP_CREDITS_PER_WORLD = 1024;
     private static final int[][] DIRECTIONS = {
             {1, 0, 0}, {-1, 0, 0},
             {0, 1, 0}, {0, -1, 0},
@@ -36,6 +42,7 @@ public final class FluidNetworkRuntime {
     };
 
     private final Map<ChunkStore, Map<BlockPosition, RefreshState>> worldCaches = new WeakHashMap<>();
+    private final Map<ChunkStore, Map<BlockPosition, Double>> pumpFlowCredits = new WeakHashMap<>();
 
     public void refreshIfDue(
             ChunkStore worldStore,
@@ -96,6 +103,9 @@ public final class FluidNetworkRuntime {
             FluidNetwork.NodeState state = result.nodes().get(entry.getKey());
             if (state != null) entry.getValue().apply(state);
         }
+
+        collectWorldWaterFromPumps(worldStore, reader, discovery, nodeIds,
+                fluidComponentType, elapsedSeconds);
 
         Set<BlockPosition> positions = new HashSet<>(discovery.nodes().keySet());
         positions.addAll(discovery.pumps().keySet());
@@ -235,6 +245,149 @@ public final class FluidNetworkRuntime {
                             machine.isOverloaded())
                     : KineticNetwork.KineticState.stopped();
             network.setPumpPower(connectionId, power);
+        }
+    }
+
+    private void collectWorldWaterFromPumps(
+            ChunkStore worldStore,
+            SectionReader reader,
+            Discovery discovery,
+            Map<BlockPosition, String> nodeIds,
+            ComponentType<ChunkStore, FluidStorageComponent> fluidComponentType,
+            double elapsedSeconds) {
+        int waterFluidId = Fluid.getAssetMap().getIndexOrDefault("Fluid_Water", Fluid.UNKNOWN_ID);
+        if (waterFluidId == Fluid.UNKNOWN_ID || waterFluidId == Fluid.EMPTY_ID) {
+            return;
+        }
+        Fluid water = Fluid.getAssetMap().getAsset(waterFluidId);
+        if (water == null || water.isUnknown() || water.getMaxFluidLevel() <= 0) {
+            return;
+        }
+
+        for (Map.Entry<BlockPosition, MachineRuntimeComponent> entry : discovery.pumps().entrySet()) {
+            BlockPosition pumpPosition = entry.getKey();
+            MachineRuntimeComponent pump = entry.getValue();
+            PumpPorts ports = resolvePumpPorts(pumpPosition, rotationAt(reader, pumpPosition));
+
+            // Existing fluid-storage nodes on the inlet are handled by the normal fluid graph.
+            if (nodeIds.containsKey(ports.input())) {
+                continue;
+            }
+
+            FluidStorageComponent output = discovery.nodes().get(ports.output());
+            if (output == null || !output.isEnabled() || !output.isValid()
+                    || output.getCapacity() - output.getVolume() <= 1.0e-9) {
+                setPumpFlowCredit(worldStore, pumpPosition, 0.0);
+                continue;
+            }
+            if (output.getVolume() > 1.0e-9 && !"Fluid_Water".equals(output.getFluidId())) {
+                setPumpFlowCredit(worldStore, pumpPosition, 0.0);
+                continue;
+            }
+
+            FluidNetwork.PumpSpec rating = FluidMachineCatalog.MECHANICAL_PUMP;
+            if (!pump.isKineticPowered() || pump.isOverloaded()
+                    || pump.getKineticRpm() + 1.0e-9 < rating.minimumRpm()
+                    || pump.getKineticTorqueNm() + 1.0e-9 < rating.minimumTorqueNm()) {
+                continue;
+            }
+
+            BlockPosition source = ports.input();
+            if (!reader.hasStorageInMemory(source.x(), source.y(), source.z())) {
+                setPumpFlowCredit(worldStore, pumpPosition, 0.0);
+                continue;
+            }
+            Holder<ChunkStore> sourceHolder =
+                    reader.getBlockComponentHolder(source.x(), source.y(), source.z());
+            if (sourceHolder != null && sourceHolder.getComponent(fluidComponentType) != null) {
+                continue;
+            }
+
+            int sourceFluidId = reader.getFluidId(source.x(), source.y(), source.z());
+            int sourceLevel = Byte.toUnsignedInt(
+                    reader.getFluidLevel(source.x(), source.y(), source.z()));
+            double previousCredit = getPumpFlowCredit(worldStore, pumpPosition);
+            double credit = Math.min(100.0,
+                    previousCredit + rating.maxFlowPerSecond() * clamp(elapsedSeconds, 0.01, 1.0));
+            WorldWaterPumpIntake.Plan plan = WorldWaterPumpIntake.plan(
+                    sourceFluidId, waterFluidId, sourceLevel, water.getMaxFluidLevel(),
+                    output.getCapacity() - output.getVolume(), credit);
+            if (plan == null) {
+                setPumpFlowCredit(worldStore, pumpPosition, credit);
+                continue;
+            }
+
+            double filled = output.fill("Fluid_Water", plan.amount());
+            if (Math.abs(filled - plan.amount()) > 1.0e-9) {
+                if (filled > 1.0e-9) output.drain(filled);
+                setPumpFlowCredit(worldStore, pumpPosition, credit);
+                continue;
+            }
+
+            Ref<ChunkStore> sectionRef = reader.sectionAt(source.x(), source.y(), source.z());
+            if (sectionRef == null) {
+                output.drain(plan.amount());
+                setPumpFlowCredit(worldStore, pumpPosition, credit);
+                continue;
+            }
+            var chunkStore = worldStore.getStore();
+            FluidSection fluidSection =
+                    chunkStore.getComponent(sectionRef, FluidSection.getComponentType());
+            ChunkSection chunkSection =
+                    chunkStore.getComponent(sectionRef, ChunkSection.getComponentType());
+            if (fluidSection == null || !fluidSection.isLoaded() || chunkSection == null) {
+                output.drain(plan.amount());
+                setPumpFlowCredit(worldStore, pumpPosition, credit);
+                continue;
+            }
+
+            int localX = Math.floorMod(source.x(), ChunkUtil.SIZE);
+            int localY = Math.floorMod(source.y(), ChunkUtil.SIZE);
+            int localZ = Math.floorMod(source.z(), ChunkUtil.SIZE);
+            int fluidIndex = ChunkUtil.indexBlock(localX, localY, localZ);
+            if (fluidSection.getFluidId(fluidIndex) != waterFluidId
+                    || Byte.toUnsignedInt(fluidSection.getFluidLevel(fluidIndex)) != sourceLevel) {
+                output.drain(plan.amount());
+                setPumpFlowCredit(worldStore, pumpPosition, credit);
+                continue;
+            }
+
+            int remainingLevel = plan.remainingLevel();
+            int nextFluidId = remainingLevel <= 0 ? Fluid.EMPTY_ID : waterFluidId;
+            byte nextLevel = (byte) Math.max(0, remainingLevel);
+            if (!fluidSection.setFluid(fluidIndex, nextFluidId, nextLevel)) {
+                output.drain(plan.amount());
+                setPumpFlowCredit(worldStore, pumpPosition, credit);
+                continue;
+            }
+
+            chunkSection.markNeedsSaving();
+            setPumpFlowCredit(worldStore, pumpPosition, Math.max(0.0, credit - plan.amount()));
+        }
+    }
+
+    private double getPumpFlowCredit(ChunkStore worldStore, BlockPosition pumpPosition) {
+        synchronized (pumpFlowCredits) {
+            return pumpFlowCredits
+                    .computeIfAbsent(worldStore, ignored -> new LinkedHashMap<>())
+                    .getOrDefault(pumpPosition, 0.0);
+        }
+    }
+
+    private void setPumpFlowCredit(
+            ChunkStore worldStore, BlockPosition pumpPosition, double credit) {
+        synchronized (pumpFlowCredits) {
+            Map<BlockPosition, Double> credits =
+                    pumpFlowCredits.computeIfAbsent(worldStore, ignored -> new LinkedHashMap<>());
+            if (!Double.isFinite(credit) || credit <= 1.0e-9) {
+                credits.remove(pumpPosition);
+            } else {
+                credits.put(pumpPosition, Math.min(100.0, credit));
+                while (credits.size() > MAX_TRACKED_PUMP_CREDITS_PER_WORLD) {
+                    BlockPosition eldest = credits.keySet().iterator().next();
+                    credits.remove(eldest);
+                }
+            }
         }
     }
 

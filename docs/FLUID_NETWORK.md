@@ -97,3 +97,17 @@ The canister now has a dedicated original prop model with a forged-metal body, b
 ## Essence fluid identities
 
 The first six non-placeable Frontier essence fluids are defined in FrontierEssenceCatalog and Server/Item/Block/Fluids/. They use DrawType: None, so they are intended for tanks, pipes, recipes, and canister transfer rather than world placement. See docs/STAMINA_AND_ESSENCE.md for the typed IDs and current integration boundary.
+
+
+## Powered pump intake from world water
+
+A mechanical pump can now draw from a vanilla water-fluid cell at its local inlet when no Frontier fluid-storage node occupies that inlet. The pump must be enabled, powered, and meet the catalog RPM/torque threshold. The outlet must connect directly to an enabled Frontier fluid-storage block with compatible fluid and free capacity.
+
+- Intake follows the pump's rotation-aware local `-X` inlet and `+X` outlet.
+- The pump consumes discrete fluid-level steps from loaded water cells and transfers the matching volume into its adjacent outlet storage.
+- Flow credit accumulates at the catalog pump flow rate, so the pump does not extract a whole cell instantaneously.
+- Partial water cells are supported; each successful transfer reduces the source cell's level, and an emptied cell is cleared.
+- The fluid section's changed-position tracking is retained and its owning chunk section is marked for saving.
+- The runtime never forces unloaded chunks to load. A full or incompatible outlet, missing source cell, or insufficient pump power stops intake.
+
+The first implementation supports vanilla `Fluid_Water` only. Other world-fluid sources require explicit fluid-specific handling and balancing.
