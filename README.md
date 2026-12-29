@@ -387,6 +387,7 @@ The packaged plugin JAR is written to build/libs/.
 - [Machine runtime](docs/MACHINE_RUNTIME.md)
 - [Ore and resource progression](docs/RESOURCES_AND_ORES.md)
 - [Frontier Workbench](docs/WORKBENCH.md)
+- [CurseForge publishing](docs/PUBLISHING.md)
 
 ## 13. License
 
