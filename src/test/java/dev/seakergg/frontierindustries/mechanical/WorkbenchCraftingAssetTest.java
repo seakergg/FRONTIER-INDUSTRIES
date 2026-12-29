@@ -80,6 +80,13 @@ class WorkbenchCraftingAssetTest {
             assertTrue(recipe.get("TimeSeconds").getAsDouble() > 0.0, itemId);
             assertTrue(recipe.getAsJsonArray("Input").size() >= 2, itemId);
             assertEquals(1, recipe.get("OutputQuantity").getAsInt(), itemId);
+            assertEquals(1, recipe.getAsJsonArray("BenchRequirement").size(), itemId);
+
+            for (var inputElement : recipe.getAsJsonArray("Input")) {
+                JsonObject input = inputElement.getAsJsonObject();
+                assertTrue(input.get("Quantity").getAsInt() > 0, itemId);
+                assertTrue(input.has("ItemId") || input.has("ResourceTypeId"), itemId);
+            }
 
             JsonObject requirement = recipe.getAsJsonArray("BenchRequirement")
                     .get(0).getAsJsonObject();
