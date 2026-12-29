@@ -2,7 +2,7 @@
 
 A Hytale industrial-automation expansion built around mechanical power, production chains, exploration, rare resources, research, settlements, transport, and a player-driven economy.
 
-**Version:** 0.1.0  
+**Version:** 0.9.0  
 **Status:** Early development / pre-release
 
 > This README is the canonical project scope and development checklist. Future implementation work must follow it. Update status whenever a system changes. A model, item definition, or design document alone does not mean a feature works in-game.
@@ -369,7 +369,7 @@ Do not skip foundational runtime and persistence work to add more decorative ass
 - Preserve existing APIs and working features; make focused changes.
 - Create a backup branch from latest main before each new development cycle, then use a feature branch and merge only after required CI checks pass.
 - Keep documentation in English.
-- Keep version 0.1.0 until a real release milestone.
+- Use version 0.9.0 for the current pre-release development series; reserve 1.0.0 for the first stable release.
 
 ## 11. Build
 
