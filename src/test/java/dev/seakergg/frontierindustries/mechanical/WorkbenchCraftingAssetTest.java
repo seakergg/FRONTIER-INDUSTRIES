@@ -18,6 +18,14 @@ class WorkbenchCraftingAssetTest {
             Path.of("src/main/resources/Server/Item/RootInteractions");
 
     @Test
+    void pluginManifestMatchesTheCurrentPreReleaseTarget() throws IOException {
+        JsonObject manifest = read(Path.of("src/main/resources/manifest.json"));
+        assertEquals("0.9.0", manifest.get("Version").getAsString());
+        assertEquals(">=0.9.0-pre <0.10.0", manifest.get("ServerVersion").getAsString());
+        assertEquals("SeakR", manifest.get("Group").getAsString());
+    }
+
+    @Test
     void frontierWorkbenchIsAConfiguredNativeCraftingBench() throws IOException {
         JsonObject item = read(ITEMS.resolve("Frontier_Workbench.json"));
         JsonObject recipe = item.getAsJsonObject("Recipe");
