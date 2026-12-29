@@ -7,14 +7,34 @@ import static org.junit.jupiter.api.Assertions.*;
 class ThermalProcessingProfileTest {
     @Test
     void exposesFireLavaAndIceFanModes() {
+        assertEquals("Fluid_Fire_Essence", ThermalProcessingProfile.FanMode.FIRE.fluidId());
+        assertEquals("Fluid_Ice_Essence", ThermalProcessingProfile.FanMode.ICE.fluidId());
+        assertTrue(ThermalProcessingProfile.FanMode.FIRE.hasVerifiedFluidAsset());
+        assertTrue(ThermalProcessingProfile.FanMode.ICE.hasVerifiedFluidAsset());
+        assertFalse(ThermalProcessingProfile.FanMode.LAVA.hasVerifiedFluidAsset());
+        assertNull(ThermalProcessingProfile.FanMode.LAVA.fluidId());
         assertEquals(1.0, ThermalProcessingProfile.FanMode.FIRE.heatMultiplier());
         assertEquals(2.0, ThermalProcessingProfile.FanMode.LAVA.heatMultiplier());
         assertEquals(1.0, ThermalProcessingProfile.FanMode.ICE.coolingMultiplier());
-        assertEquals(0.0, ThermalProcessingProfile.FanMode.ICE.heatMultiplier());
     }
 
     @Test
-    void redCrystalSizesScaleOutputWithoutChangingLifetime() {
+    void representsHeatingAndCoolingWithOppositeSigns() {
+        assertEquals(3.0, ThermalProcessingProfile.FanMode.FIRE.signedThermalEffect(3.0));
+        assertEquals(6.0, ThermalProcessingProfile.FanMode.LAVA.signedThermalEffect(3.0));
+        assertEquals(-3.0, ThermalProcessingProfile.FanMode.ICE.signedThermalEffect(3.0));
+        assertThrows(IllegalArgumentException.class,
+                () -> ThermalProcessingProfile.FanMode.ICE.signedThermalEffect(Double.NaN));
+    }
+
+    @Test
+    void redCrystalSizesHaveStableIdsAndScaleOutputWithoutChangingLifetime() {
+        assertEquals("Frontier_Red_Crystal_Small",
+                ThermalProcessingProfile.RedCrystalSize.SMALL.itemId());
+        assertEquals("Frontier_Red_Crystal_Medium",
+                ThermalProcessingProfile.RedCrystalSize.MEDIUM.itemId());
+        assertEquals("Frontier_Red_Crystal_Large",
+                ThermalProcessingProfile.RedCrystalSize.LARGE.itemId());
         assertEquals(1.0, ThermalProcessingProfile.RedCrystalSize.SMALL.outputMultiplier());
         assertEquals(2.0, ThermalProcessingProfile.RedCrystalSize.MEDIUM.outputMultiplier());
         assertEquals(4.0, ThermalProcessingProfile.RedCrystalSize.LARGE.outputMultiplier());
