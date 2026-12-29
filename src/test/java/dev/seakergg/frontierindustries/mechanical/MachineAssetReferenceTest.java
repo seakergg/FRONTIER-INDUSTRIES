@@ -246,6 +246,30 @@ class MachineAssetReferenceTest {
         assertTrue(containsNamedNode(model.get("nodes"), "Cap"));
     }
 
+
+    @Test
+    void jetpackItemHasAChestEquipmentModelAndExtraJump() throws IOException {
+        Path itemPath = RESOURCES.resolve("Server/Item/Items/Equipment_Jetpack.json");
+        JsonObject item = readJson(itemPath);
+        assertEquals("Items/Frontier_Jetpack.blockymodel", requiredString(item, "Model", itemPath));
+        assertEquals("BlockTextures/FrontierIndustries/Industrial_Atlas.png",
+                requiredString(item, "Texture", itemPath));
+        assertResourceExists(COMMON, item.get("Model").getAsString(), "Jetpack item model");
+        assertResourceExists(COMMON, item.get("Texture").getAsString(), "Jetpack atlas");
+
+        JsonObject armor = item.getAsJsonObject("Armor");
+        assertEquals("Chest", armor.get("ArmorSlot").getAsString());
+        assertEquals(1, armor.getAsJsonObject("MovementSettings")
+                .get("ExtraJumpCount").getAsInt());
+
+        JsonObject model = readJson(COMMON.resolve(item.get("Model").getAsString()));
+        assertTrue(containsNamedNode(model.get("nodes"), "JetpackRoot"));
+        assertTrue(containsNamedNode(model.get("nodes"), "Harness"));
+        assertTrue(containsNamedNode(model.get("nodes"), "FuelCanisterL"));
+        assertTrue(containsNamedNode(model.get("nodes"), "FuelCanisterR"));
+        assertTrue(containsNamedNode(model.get("nodes"), "ControlValve"));
+    }
+
     @Test
     void waterwheelDeclaresTheRegisteredPersistentRuntimeComponent() throws IOException {
         JsonObject item = readJson(RESOURCES.resolve("Server/Item/Items/Machine_Waterwheel.json"));
