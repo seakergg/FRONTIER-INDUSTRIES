@@ -21,7 +21,7 @@
       },
       "children": [
         {
-          "id": "1",
+          "id": "2",
           "name": "WallPlate",
           "position": {
             "x": 0,
@@ -129,7 +129,7 @@
           "children": []
         },
         {
-          "id": "2",
+          "id": "3",
           "name": "MountBoltA",
           "position": {
             "x": -8,
@@ -237,7 +237,7 @@
           "children": []
         },
         {
-          "id": "3",
+          "id": "4",
           "name": "MountBoltB",
           "position": {
             "x": 8,
@@ -345,7 +345,7 @@
           "children": []
         },
         {
-          "id": "7",
+          "id": "5",
           "name": "CrankRotor",
           "position": {
             "x": -10,
@@ -363,7 +363,7 @@
           },
           "children": [
             {
-              "id": "4",
+              "id": "6",
               "name": "Axle",
               "position": {
                 "x": 0,
@@ -471,7 +471,7 @@
               "children": []
             },
             {
-              "id": "5",
+              "id": "7",
               "name": "CrankArm",
               "position": {
                 "x": 9,
@@ -579,7 +579,7 @@
               "children": []
             },
             {
-              "id": "6",
+              "id": "8",
               "name": "WoodGrip",
               "position": {
                 "x": 10,
