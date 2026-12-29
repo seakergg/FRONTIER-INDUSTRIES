@@ -62,7 +62,8 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
 
     @Override
     protected void start() {
-        getChunkStoreRegistry().registerSystem(new MachineRuntimeSystem(machineRuntimeComponentType));
+        getChunkStoreRegistry().registerSystem(new MachineRuntimeSystem(
+                machineRuntimeComponentType, shaftSegmentComponentType));
         getLogger().atInfo().log("FRONTIER INDUSTRIES machine runtime system started.");
     }
 

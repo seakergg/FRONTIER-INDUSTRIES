@@ -36,3 +36,10 @@ These are currently **placeable visual assets only**. They are not yet registere
 The shaft X/Y/Z and three-axis coupling item definitions now create block entities carrying the registered `FrontierShaftSegment` ChunkStore component. The component persists kind, nominal axis, transmission ratio, direction inversion, and modeled efficiency. Straight shafts are constrained to 1:1, non-reversing transmission; the coupling is represented as an axis-changing hub with a neutral 1:1 default profile. Component cloning preserves all persisted fields.
 
 This stage registers and attaches the metadata component and validates the item declarations in automated tests. It does **not** yet discover shaft blocks in the live world or feed them into `KineticShaftTopology`. Placement-facing/orientation behavior and end-to-end network discovery remain separate follow-up work; no live-server behavior is claimed.
+
+
+## Loaded-world discovery bridge
+
+The runtime now walks only block positions whose chunk storage is already in memory. It reads registered `FrontierShaftSegment` components, builds the server-agnostic `KineticShaftTopology`, resolves machine endpoints, and passes the resulting links through `KineticShaftNetworkAdapter` into the kinetic graph. Straight segments continue only on their declared X/Y/Z axis; a coupling can turn the route onto another axis. Discovery is capped at 256 visited positions and does not request chunk loads.
+
+Current boundary: each machine contributes one deterministic shaft port, chosen from its adjacent shaft blocks. Multiple independently addressable machine ports, shaft placement-facing updates, and live Hytale server validation remain outstanding. If a shaft path is found, the runtime uses that path graph for the discovered machine group; the direct face-adjacency fallback remains for groups without shaft links.

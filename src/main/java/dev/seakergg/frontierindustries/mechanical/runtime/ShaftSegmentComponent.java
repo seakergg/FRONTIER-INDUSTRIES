@@ -84,6 +84,7 @@ public final class ShaftSegmentComponent implements Component<ChunkStore> {
     }
 
     public String getKind() { return kind; }
+    public boolean isCoupling() { return "coupling".equals(kind); }
     public String getAxis() { return axis; }
     public double getRatio() { return ratio; }
     public boolean isReverse() { return reverse; }

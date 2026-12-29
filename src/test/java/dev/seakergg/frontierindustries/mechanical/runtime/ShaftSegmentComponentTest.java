@@ -18,6 +18,7 @@ class ShaftSegmentComponentTest {
             ShaftSegmentComponent component = ShaftSegmentComponent.shaft(axis);
             assertTrue(component.isValid());
             assertEquals("shaft", component.getKind());
+            assertFalse(component.isCoupling());
             assertEquals(axis, component.getAxis());
             assertEquals(1.0, component.getRatio());
             assertFalse(component.isReverse());
@@ -31,6 +32,7 @@ class ShaftSegmentComponentTest {
         ShaftSegmentComponent coupling = ShaftSegmentComponent.coupling();
         assertTrue(coupling.isValid());
         assertEquals("coupling", coupling.getKind());
+        assertTrue(coupling.isCoupling());
         assertEquals(0.97, coupling.getEfficiency());
         assertNotNull(coupling.clone());
     }
