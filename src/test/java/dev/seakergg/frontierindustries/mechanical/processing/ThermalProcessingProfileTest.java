@@ -29,11 +29,11 @@ class ThermalProcessingProfileTest {
 
     @Test
     void redCrystalSizesHaveStableIdsAndScaleOutputWithoutChangingLifetime() {
-        assertEquals("Frontier_Red_Crystal_Small",
+        assertEquals("Rock_Crystal_Red_Small",
                 ThermalProcessingProfile.RedCrystalSize.SMALL.itemId());
-        assertEquals("Frontier_Red_Crystal_Medium",
+        assertEquals("Rock_Crystal_Red_Medium",
                 ThermalProcessingProfile.RedCrystalSize.MEDIUM.itemId());
-        assertEquals("Frontier_Red_Crystal_Large",
+        assertEquals("Rock_Crystal_Red_Large",
                 ThermalProcessingProfile.RedCrystalSize.LARGE.itemId());
         assertEquals(1.0, ThermalProcessingProfile.RedCrystalSize.SMALL.outputMultiplier());
         assertEquals(2.0, ThermalProcessingProfile.RedCrystalSize.MEDIUM.outputMultiplier());
