@@ -48,16 +48,29 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
     private final SpoutFluidRuntime spoutFluidRuntime = new SpoutFluidRuntime();
     private final ConveyorTransportRuntime conveyorTransportRuntime = new ConveyorTransportRuntime();
     private final MachineAnimationRuntime machineAnimationRuntime = new MachineAnimationRuntime();
+    private final ChunkLoaderRuntime chunkLoaderRuntime;
 
     public MachineRuntimeSystem(
             ComponentType<ChunkStore, MachineRuntimeComponent> componentType,
             ComponentType<ChunkStore, ShaftSegmentComponent> shaftSegmentComponentType,
             ComponentType<ChunkStore, MachineProcessingComponent> processingComponentType,
             ComponentType<ChunkStore, FluidStorageComponent> fluidStorageComponentType) {
+        this(componentType, shaftSegmentComponentType, processingComponentType,
+                fluidStorageComponentType, new ChunkLoaderRuntime());
+    }
+
+    public MachineRuntimeSystem(
+            ComponentType<ChunkStore, MachineRuntimeComponent> componentType,
+            ComponentType<ChunkStore, ShaftSegmentComponent> shaftSegmentComponentType,
+            ComponentType<ChunkStore, MachineProcessingComponent> processingComponentType,
+            ComponentType<ChunkStore, FluidStorageComponent> fluidStorageComponentType,
+            ChunkLoaderRuntime chunkLoaderRuntime) {
         this.componentType = componentType;
         this.shaftSegmentComponentType = shaftSegmentComponentType;
         this.processingComponentType = processingComponentType;
         this.fluidStorageComponentType = fluidStorageComponentType;
+        this.chunkLoaderRuntime = chunkLoaderRuntime == null
+                ? new ChunkLoaderRuntime() : chunkLoaderRuntime;
         this.blockStateInfoType = BlockModule.BlockStateInfo.getComponentType();
         this.query = Query.and(componentType, blockStateInfoType);
     }
@@ -91,6 +104,12 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                 && blockStateInfo.fillWorldPos(store, worldPosition);
 
         if (hasWorldPosition) {
+            if ("chunk_loader".equals(machine.getMachineId())) {
+                chunkLoaderRuntime.update(
+                        store.getExternalData(),
+                        worldPosition.x, worldPosition.y, worldPosition.z,
+                        machine.isEnabled());
+            }
             SectionReader reader = new SectionReader(store.getExternalData());
             if ("waterwheel".equals(machine.getMachineId())
                     && machine.shouldSampleEnvironmentalInput(deltaSeconds)) {
