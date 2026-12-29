@@ -203,7 +203,7 @@ public final class MachineAnimationRuntime {
 
     private static boolean isGenerator(String machineId) {
         return switch (machineId) {
-            case "waterwheel", "hand_crank", "windmill_shaft", "steam_boiler", "steam_engine" -> true;
+            case "waterwheel", "hand_crank", "windmill_shaft", "steam_engine" -> true;
             default -> false;
         };
     }
