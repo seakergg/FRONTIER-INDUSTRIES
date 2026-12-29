@@ -195,11 +195,26 @@ The mod must expand beyond the existing Zinc ore. Planned custom ores are Zinc, 
 
 Every custom ore needs a mineable stone block, inventory item, unique recolored PNG, gathering/drop rules, localization, biome/depth distribution, and at least one meaningful recipe. See [Ore and resource progression](docs/RESOURCES_AND_ORES.md). The complete vanilla-versus-mod item review is tracked in [Item asset audit](docs/ITEM_ASSET_AUDIT.md).
 
+### 4.13 Current Foundation machine implementation gaps
+
+The 24-machine Foundation catalogue and native Workbench recipes are present, but implementation is uneven:
+
+- **Encased Fan:** model/animation and recipe exist; airflow-based processing and world interaction are not implemented.
+- **Deployer Arm:** currently performs powered item relay between adjacent containers; actual item use and block placement are not implemented.
+- **Robot Arm:** currently performs bounded powered container-to-container transfer; configurable pickup/drop positions and filters are not implemented.
+- **Fluid Pipe / Tank / Pump / Spout:** network, storage, water intake, canister interaction and discrete spout transfer foundations exist; full pressure/backflow, all machine-to-machine transfer paths, and live persistence behavior need validation.
+- **Funnel / Tunnel / Conveyor:** basic adjacent-container transfer exists; filtering, routing, multi-slot throughput, and robust blocked-route behavior remain.
+- **Mechanical Crafting Grid:** one gear assembly recipe is implemented; recipe selection/configuration and a broader production catalogue remain.
+- **Steam Boiler / Steam Engine:** assets and recipes exist; a complete fuel/water-to-steam-to-kinetic runtime chain is not implemented.
+- **Chunk Loader:** holds its containing column resident only; it does not guarantee section ticking or continuous processing.
+- **Gear Housing, Mechanical Presser, Millstone, Crushing Wheels, Saw, Drill and Mixer:** processing/runtime coverage is partial and needs more recipes, live input/output verification, and machine-specific failure feedback.
+- **All machines:** live Hytale 0.9.0 testing, multiplayer access controls, robust chunk unload/reload persistence, and full status/configuration UI remain incomplete.
+
 ### 4.12 Frontier Workbench
 
 Add a dedicated **Frontier Workbench** as the basic mod-specific crafting station. It is separate from the Mechanical Crafting Grid, which remains an automated production machine. The Workbench has its own model and item, timber/forged-iron/bronze visual identity, and uses Hytale's native CraftingBench and SimpleCrafting systems.
 
-The native bench definition, open interaction, station recipe, and 16 machine/component recipes are implemented as item assets. Starter Hand Crank and Waterwheel recipes use vanilla gathering resources and Iron Bars so the first power source does not depend on an already-powered production chain. Research gates, a custom UI, recipe balance validation, and live server verification remain pending. See [Frontier Workbench](docs/WORKBENCH.md).
+The native bench definition, open interaction, station recipe, and 29 machine/component recipes are implemented as item assets. This includes the remaining Foundation utilities (fan, deployer/robot arms, pipe, pump, tank, spout, funnel, tunnel), the mechanical crafting grid, steam boiler/engine, and Chunk Loader. Starter Hand Crank and Waterwheel recipes use vanilla gathering resources and Iron Bars so the first power source does not depend on an already-powered production chain. Research gates, a custom UI, recipe balance validation, and live server verification remain pending. A registered recipe does not imply the corresponding machine's runtime behavior is complete; see the remaining gaps below and [Frontier Workbench](docs/WORKBENCH.md). See [Frontier Workbench](docs/WORKBENCH.md).
 
 ## 5. Technology progression
 
