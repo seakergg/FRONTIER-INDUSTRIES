@@ -6,6 +6,7 @@ import com.hypixel.hytale.server.core.universe.world.accessor.SectionReader;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import dev.seakergg.frontierindustries.mechanical.KineticMachineCatalog;
 import dev.seakergg.frontierindustries.mechanical.KineticShaftNetworkAdapter;
+import dev.seakergg.frontierindustries.mechanical.KineticShaftTopology;
 import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
 
 import java.util.ArrayDeque;
@@ -108,12 +109,16 @@ public final class KineticNetworkRuntime {
                 activeGenerators.add(nodeIds.get(entry.getKey()));
             }
         }
-        if (!shaftDiscovery.links().isEmpty()) {
-            KineticShaftNetworkAdapter.connectFromGenerators(
-                    network, shaftDiscovery.links(), activeGenerators);
-        } else {
-            connectFromActiveGenerators(network, machines, nodeIds);
+        Map<String, KineticShaftTopology.ShaftLink> combinedLinks = new LinkedHashMap<>();
+        for (KineticShaftTopology.ShaftLink link : collectDirectAdjacencyLinks(machines, nodeIds)) {
+            combinedLinks.put(link.machineA() + "\\u0000" + link.machineB(), link);
         }
+        // Physical shafts take precedence over a direct-contact approximation for the same pair.
+        for (KineticShaftTopology.ShaftLink link : shaftDiscovery.links()) {
+            combinedLinks.put(link.machineA() + "\\u0000" + link.machineB(), link);
+        }
+        KineticShaftNetworkAdapter.connectFromGenerators(
+                network, List.copyOf(combinedLinks.values()), activeGenerators);
 
         Map<String, KineticNetwork.KineticState> states = network.tick();
         for (Map.Entry<String, MachineRuntimeComponent> entry : componentsByNodeId.entrySet()) {
@@ -166,8 +171,7 @@ public final class KineticNetworkRuntime {
         return discovered;
     }
 
-    private static void connectFromActiveGenerators(
-            KineticNetwork network,
+    private static List<KineticShaftTopology.ShaftLink> collectDirectAdjacencyLinks(
             Map<BlockPosition, MachineRuntimeComponent> machines,
             Map<BlockPosition, String> nodeIds) {
         List<BlockPosition> roots = machines.entrySet().stream()
@@ -182,37 +186,35 @@ public final class KineticNetworkRuntime {
                 .toList();
 
         Set<BlockPosition> claimed = new HashSet<>(roots);
+        List<KineticShaftTopology.ShaftLink> links = new ArrayList<>();
         for (BlockPosition root : roots) {
             Queue<BlockPosition> pending = new ArrayDeque<>();
             pending.add(root);
-
             while (!pending.isEmpty()) {
                 BlockPosition current = pending.remove();
-                List<BlockPosition> neighbours = adjacent(current, machines.keySet());
-                for (BlockPosition neighbour : neighbours) {
-                    if (claimed.contains(neighbour)) {
-                        continue;
-                    }
-
+                for (BlockPosition neighbour : adjacent(current, machines.keySet())) {
+                    if (claimed.contains(neighbour)) continue;
                     MachineRuntimeComponent target = machines.get(neighbour);
-                    KineticMachineCatalog.MachineProfile targetProfile =
-                            PROFILES.get(target.getMachineId());
-                    if (targetProfile.generator() || !target.isEnabled()) {
-                        continue;
-                    }
+                    KineticMachineCatalog.MachineProfile targetProfile = PROFILES.get(target.getMachineId());
+                    if (targetProfile.generator() || !target.isEnabled()) continue;
 
                     Transmission transmission = transmissionFor(target.getMachineId());
-                    network.connect(
-                            nodeIds.get(current),
-                            nodeIds.get(neighbour),
-                            transmission.ratio,
-                            transmission.reverse,
-                            transmission.efficiency);
+                    String sourceId = nodeIds.get(current);
+                    String targetId = nodeIds.get(neighbour);
+                    boolean canonicalDirection = sourceId.compareTo(targetId) < 0;
+                    double ratio = canonicalDirection
+                            ? transmission.ratio() : 1.0 / transmission.ratio();
+                    String machineA = canonicalDirection ? sourceId : targetId;
+                    String machineB = canonicalDirection ? targetId : sourceId;
+                    links.add(new KineticShaftTopology.ShaftLink(
+                            machineA, machineB, ratio, transmission.reverse(),
+                            transmission.efficiency(), 0));
                     claimed.add(neighbour);
                     pending.add(neighbour);
                 }
             }
         }
+        return List.copyOf(links);
     }
 
     private static List<BlockPosition> adjacent(
