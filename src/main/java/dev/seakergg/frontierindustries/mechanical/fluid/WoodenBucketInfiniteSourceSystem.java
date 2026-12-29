@@ -1,6 +1,5 @@
 package dev.seakergg.frontierindustries.mechanical.fluid;
 
-import com.hypixel.hytale.math.util.ChunkUtil;
 import com.hypixel.hytale.server.core.asset.type.fluid.Fluid;
 import com.hypixel.hytale.component.ArchetypeChunk;
 import com.hypixel.hytale.component.CommandBuffer;
@@ -66,6 +65,9 @@ public final class WoodenBucketInfiniteSourceSystem
         }
 
         Vector3i target = event.getTargetBlock();
+        if (target == null) {
+            return;
+        }
         SectionReader reader = new SectionReader(chunkStore);
         if (!reader.hasStorageInMemory(target.x, target.y, target.z)) {
             return;
