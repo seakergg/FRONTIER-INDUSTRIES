@@ -44,8 +44,8 @@ class FluidNetworkTest {
 
         var result = network.tick(1.0);
         assertEquals(0.0, result.transferredVolume(), 1e-9);
-        assertEquals(100.0, result.nodes().get("source").volume());
-        assertEquals(0.0, result.nodes().get("target").volume());
+        assertEquals(100.0, result.nodes().get("source").volume(), 1e-9);
+        assertEquals(0.0, result.nodes().get("target").volume(), 1e-9);
     }
 
     @Test void passiveFlowUsesPressureGradientAndFlowRateLimit() {
@@ -79,8 +79,8 @@ class FluidNetworkTest {
         network.fill("tank", "Fluid_Water", 20);
 
         assertThrows(IllegalStateException.class,
-                () -> network.fill("tank", "Fluid_Lava", 1));
-        assertEquals(20.0, network.snapshot().get("tank").volume());
+                () -> network.fill("tank", "Fluid_Milk", 1));
+        assertEquals(20.0, network.snapshot().get("tank").volume(), 1e-9);
         assertEquals("Fluid_Water", network.snapshot().get("tank").fluidId());
     }
 
@@ -90,7 +90,7 @@ class FluidNetworkTest {
         network.registerNode("lava-source", tank(100, 40));
         network.registerNode("target", tank(100, 40));
         network.fill("water-source", "Fluid_Water", 100);
-        network.fill("lava-source", "Fluid_Lava", 100);
+        network.fill("lava-source", "Fluid_Milk", 100);
         network.connect("a-water", "water-source", "target",
                 FluidNetwork.ConnectionSpec.passive(10, 0));
         network.connect("b-lava", "lava-source", "target",
@@ -179,7 +179,7 @@ class FluidNetworkTest {
         network.registerNode("target", tank(100, 40));
         network.fill("source", "Fluid_Water", 25);
         assertEquals(10.0, network.drain("source", "Fluid_Water", 10));
-        assertEquals(0.0, network.drain("source", "Fluid_Lava", 5));
+        assertEquals(0.0, network.drain("source", "Fluid_Milk", 5));
         network.connect("pipe-a", "source", "target",
                 FluidNetwork.ConnectionSpec.passive(5, 0));
         network.removeNode("target");
