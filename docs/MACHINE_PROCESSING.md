@@ -32,7 +32,7 @@ They currently inherit their base appearance from compatible Hytale material ass
 
 ## Fluid recipe inputs
 
-The mixer obtains water from its persistent `FrontierFluidStorage` machine port, not from an item stack. The recipe checks for the required fluid ID and volume before starting. The required amount is consumed once when the batch starts, and the processing component persists the fluid reservation alongside recipe progress. Losing kinetic power pauses the batch without consuming additional fluid; a full output inventory keeps the completed batch pending without consuming the fluid again.
+The mixer obtains water from its persistent `FrontierFluidStorage` machine port, not from an item stack. The recipe definition declares the required fluid ID and amount. The engine checks the fluid before starting and consumes it once at batch start; the persisted active recipe ID prevents subsequent ticks from consuming it again. Losing kinetic power pauses the batch, and a full output inventory keeps a completed batch pending without consuming additional fluid.
 
 ## Item registry validation
 
