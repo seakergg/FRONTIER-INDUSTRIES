@@ -105,6 +105,7 @@ When testing on a live server, record:
 - Whether the gear housing and millstone receive power:
 - Millstone input/output counts:
 - Canister transfer amount and remaining canister volume:
+- Whether tank sight-glass and basin liquid-surface visuals match stored volume:
 - Whether a full-level water source cell is removed and a flowing cell is rejected:
 - Behavior after power is removed:
 - Any server log errors:

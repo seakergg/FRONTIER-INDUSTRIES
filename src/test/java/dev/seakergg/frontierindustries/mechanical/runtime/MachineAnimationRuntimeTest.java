@@ -1,6 +1,7 @@
 package dev.seakergg.frontierindustries.mechanical.runtime;
 
 import dev.seakergg.frontierindustries.mechanical.KineticMachineCatalog;
+import dev.seakergg.frontierindustries.mechanical.fluid.FluidLevelVisualRuntime;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -60,9 +61,27 @@ class MachineAnimationRuntimeTest {
     void everyStationaryMachineHasAnAnimationProfile() {
         KineticMachineCatalog.MACHINES.stream()
                 .filter(machine -> machine.module() != KineticMachineCatalog.Module.VEHICLES)
+                .filter(machine -> !FluidLevelVisualRuntime.hasProfile(machine.id()))
                 .forEach(machine -> assertTrue(
                         MachineAnimationRuntime.hasAnimationProfile(machine.id()),
                         "Missing animation timing for " + machine.id()));
+    }
+
+
+    @Test
+    void tankAndBasinUseFluidVolumePhaseInsteadOfMechanicalSpeed() {
+        assertFalse(MachineAnimationRuntime.hasAnimationProfile("tank"));
+        assertFalse(MachineAnimationRuntime.hasAnimationProfile("industrial_basin"));
+        assertTrue(FluidLevelVisualRuntime.hasProfile("tank"));
+        assertTrue(FluidLevelVisualRuntime.hasProfile("industrial_basin"));
+
+        assertEquals(0.0f, FluidLevelVisualRuntime.phaseForVolume("tank", 0.0, 1000.0));
+        assertEquals(50.0f, FluidLevelVisualRuntime.phaseForVolume("tank", 500.0, 1000.0));
+        assertEquals(99.0f, FluidLevelVisualRuntime.phaseForVolume("tank", 1000.0, 1000.0));
+        assertEquals(50.0f, FluidLevelVisualRuntime.phaseForVolume("industrial_basin", 50.0, 100.0));
+        assertEquals(99.0f, FluidLevelVisualRuntime.phaseForVolume("industrial_basin", 150.0, 100.0));
+        assertEquals(0.0f, FluidLevelVisualRuntime.phaseForVolume("tank", Double.NaN, 1000.0));
+        assertEquals(0.0f, FluidLevelVisualRuntime.phaseForVolume("unknown", 50.0, 100.0));
     }
 
     @Test

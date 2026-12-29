@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.universe.world.accessor.SectionReader;
 import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidNetworkRuntime;
+import dev.seakergg.frontierindustries.mechanical.fluid.FluidLevelVisualRuntime;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidStorageComponent;
 import dev.seakergg.frontierindustries.mechanical.processing.StagedFluidReservoir;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingComponent;
@@ -40,6 +41,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
     private final Query<ChunkStore> query;
     private final KineticNetworkRuntime kineticNetworkRuntime = new KineticNetworkRuntime();
     private final FluidNetworkRuntime fluidNetworkRuntime = new FluidNetworkRuntime();
+    private final FluidLevelVisualRuntime fluidLevelVisualRuntime = new FluidLevelVisualRuntime();
     private final ConveyorTransportRuntime conveyorTransportRuntime = new ConveyorTransportRuntime();
     private final MachineAnimationRuntime machineAnimationRuntime = new MachineAnimationRuntime();
 
@@ -110,6 +112,8 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                     fluidStorageComponentType,
                     componentType,
                     deltaSeconds);
+            fluidLevelVisualRuntime.update(
+                    store.getExternalData(), machinePosition, machine.getMachineId(), fluidStorage);
             machineAnimationRuntime.update(store.getExternalData(), machinePosition, machine);
             if ("conveyor_belt".equals(machine.getMachineId())
                     && itemContainerBlock != null

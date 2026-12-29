@@ -58,7 +58,7 @@ The pump model includes visible inlet/outlet collars aligned with the runtime ax
 
 The mixer recipe now declares and consumes one unit of water from its persistent fluid port when a batch starts. A staged reservoir delays the actual fluid mutation until the native item-container update succeeds; the persisted active recipe ID prevents repeat consumption during later ticks.
 
-**Current limitation:** the 100-unit `Frontier_Fluid_Canister` transfers fluid between existing tanks and basin/machine ports, and can collect a full-level vanilla `Fluid_Water` source cell. Partial/flowing source cells are rejected. A fluid-level display is not yet integrated.
+**Current limitation:** the 100-unit `Frontier_Fluid_Canister` transfers fluid between existing tanks and basin/machine ports, and can collect a full-level vanilla `Fluid_Water` source cell. Partial/flowing source cells are rejected. Tank and basin fluid levels now drive their model animation phase without advancing the mechanical animation loop; a numeric HUD is not yet integrated.
 
 
 ## Verification boundary

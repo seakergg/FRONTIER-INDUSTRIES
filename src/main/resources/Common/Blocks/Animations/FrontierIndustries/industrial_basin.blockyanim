@@ -1,62 +1,30 @@
 {
   "formatVersion": 1,
-  "duration": 240,
+  "duration": 100,
   "holdLastKeyframe": false,
   "nodeAnimations": {
-    "BasinBody": {
-      "position": [],
-      "orientation": [
+    "FluidLevel": {
+      "position": [
         {
           "time": 0,
           "delta": {
             "x": 0,
             "y": 0,
-            "z": 0,
-            "w": 1
+            "z": 0
           },
           "interpolationType": "linear"
         },
         {
-          "time": 60,
+          "time": 100,
           "delta": {
             "x": 0,
-            "y": 0,
-            "z": 0.7071067811865475,
-            "w": 0.7071067811865476
-          },
-          "interpolationType": "linear"
-        },
-        {
-          "time": 120,
-          "delta": {
-            "x": 0,
-            "y": 0,
-            "z": 1,
-            "w": 6.123233995736766e-17
-          },
-          "interpolationType": "linear"
-        },
-        {
-          "time": 180,
-          "delta": {
-            "x": 0,
-            "y": 0,
-            "z": 0.7071067811865476,
-            "w": -0.7071067811865475
-          },
-          "interpolationType": "linear"
-        },
-        {
-          "time": 240,
-          "delta": {
-            "x": 0,
-            "y": 0,
-            "z": 1.2246467991473532e-16,
-            "w": -1
+            "y": 16,
+            "z": 0
           },
           "interpolationType": "linear"
         }
       ],
+      "orientation": [],
       "shapeStretch": [],
       "shapeVisible": [],
       "shapeUvOffset": []
