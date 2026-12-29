@@ -96,6 +96,15 @@ class MachineProcessingEngineTest {
                 "bad", "millstone", Map.of(), Map.of("x", 1), 1, 1, 1));
     }
 
+    @Test void inventoryCapacityUsesPerItemStackLimits() {
+        var machine = new MachineProcessingEngine.MachineState(
+                "mechanical_presser", 2, itemId -> itemId.equals("frontier:single_stack") ? 1 : 64);
+        machine.inventory().addItems("frontier:single_stack", 2);
+        assertThrows(IllegalStateException.class,
+                () -> machine.inventory().addItems("frontier:plate", 1));
+    }
+
+
     @Test void catalogContainsOnlyRecipesForTheirDeclaredMachine() {
         assertEquals(5, MachineRecipeCatalog.RECIPES.size());
         assertEquals(2, MachineRecipeCatalog.forMachine("crushing_wheels").size());
