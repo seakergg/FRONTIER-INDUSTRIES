@@ -4,7 +4,7 @@
 
 | Machine | Pivot | Coordinates | Silhouette |
 |---|---|---|---|
-| Machine_Waterwheel | WheelRotor | 0,0,-4 | A-frame water power rotor |
+| Machine_Waterwheel | WheelRotor | 0,0,-4 | Standalone eight-bucket water rotor; no support frame |
 | Machine_Hand_Crank | CrankRotor | -10,0,0 | Wall-mounted manual crank |
 | Machine_Windmill_Shaft | WindRotor | 0,0,0 | Four-sail wind rotor |
 | Machine_Gear_Housing | InputShaft | -17,0,0 | Enclosed opposed-shaft gearbox |
@@ -52,6 +52,56 @@
 | Vehicle_Sky_Freighter | PropellerLeft | -20,0,0 | Non-combat cargo airship with large gondola |
 
 The requested air warship concept is represented as a non-combat sky freighter. It has no weapon mounts or combat systems.
+
+## Detailed model pass
+
+The first geometry pass adds machine-specific fittings rather than applying one generic decoration set to every machine. The additions include forged mounting plates, bearing caps, shaft collars, inspection latches, frame ribs, fasteners, drain valves, pressure fittings, belt cleats, guarded rotor details, hinge barrels and material-retaining rings.
+
+### Foundation model detail inventory
+
+| Model | Added mechanical detail |
+|---|---|
+| Waterwheel | Eight-part outer rim, eight spokes, eight bucket paddles, axle and bronze hub; rotor-only assembly |
+| Hand Crank | Bearing collar, hub cap, mounting fasteners and rotating grip end cap |
+| Windmill Shaft | Hub face plate, hub bolts and four sail-edge reinforcements carried by the rotor |
+| Gear Housing | Case ribs, inspection latch, shaft collars and cover bolts |
+| Mechanical Presser | Bed rim, foot pads, ram guides and flywheel rivet |
+| Conveyor Belt | Frame crossbars, rail rivets and cleats parented to the animated top belt |
+| Millstone | Grinding ring, feed collar and four stone fasteners attached to the upper stone |
+| Crushing Wheels | Bearing caps attached to their respective crusher pivots, reinforced feet and top bolts |
+| Mixer | Four support legs, drain spout, drain valve and rim bolts |
+| Saw | Table fasteners, fence clamps, rear blade guard and arbor cap attached to the saw disk |
+| Drill | Base fasteners, chuck collar attached to the spindle and table clamps |
+| Encased Fan | Duct corner reinforcement, rotor hub cap and protective rotor guard bars |
+| Robot Arm | Base rim, shoulder and elbow bearing caps, cable conduit, wrist collar and gripper fingers |
+| Deployer Arm | Base rim, column bands, pivot cap, wrist collar and deploy jaws |
+| Fluid Pipe | End flanges, flange bolts and inspection band |
+| Pump | Base rims, cylinder caps, gauge housing and inlet/outlet flanges |
+| Tank | Upper/lower hoops, drain valve, gauge bezel and lid clamps |
+| Spout | Mount clamps, rotating valve wheel and grips, outlet lip |
+| Funnel | Four top-rim pieces, neck band, gate stop latch and rim bolts |
+| Tunnel | Roof ribs, post feet, gate bearings and floor guides |
+| Industrial Basin | Rim fasteners, drain handle/support and outer feet |
+| Crafting Grid | Base rims, grid dividers, press guides |
+| Steam Boiler | Drum hoops, firebox rim, chimney band, safety lever and gauge fittings |
+| Steam Engine | Cylinder bands and bolts, flywheel rim/hub cap and base feet |
+
+### Essence model detail inventory
+
+| Model | Added mechanical detail |
+|---|---|
+| Mechanical Grinder | Bowl rim, feed hinges, grind-wheel hub, foot rivets and bowl drain |
+| Flame Enchanter | Pedestal/column collars, focus fasteners, rune plate and containment brace |
+| Flame Forge | Reinforced feet, firebox rim, anvil rivets and chimney band |
+| Printing Press | Bed rails, guide bolts, feed-roller caps and lamp housing rim |
+| Essence Trapdoor | Hatch plate, three hinge barrels, latch plate and latch pin |
+| Essence Lantern | Foot/cap bands, cage braces, handle loops and core retainer |
+
+### Animation hierarchy alignment
+
+Moving fittings are children of the corresponding animated pivot so they follow the actual machine motion instead of remaining visually detached. This includes the windmill sail edges, conveyor cleats, press flywheel rivet, saw arbor cap, drill chuck collar, crusher bearing caps, millstone ring/bolts, steam-engine flywheel details, spout valve wheel, funnel gate latch, trapdoor hinge assembly and lantern core retainer.
+
+The asset test suite checks the named animation pivots and the moving-detail parent relationships. This verifies JSON hierarchy consistency; it does not replace visual inspection in Hytale 0.9.0. Collision bounds, placement orientation, shading, UV appearance and runtime-driven animation still require in-game verification.
 
 ## Shared texture rules
 
