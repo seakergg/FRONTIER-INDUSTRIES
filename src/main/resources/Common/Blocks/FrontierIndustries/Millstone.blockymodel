@@ -21,7 +21,7 @@
       },
       "children": [
         {
-          "id": "1",
+          "id": "2",
           "name": "LowerStone",
           "position": {
             "x": 0,
@@ -129,7 +129,7 @@
           "children": []
         },
         {
-          "id": "2",
+          "id": "3",
           "name": "FeedFrame",
           "position": {
             "x": 0,
@@ -237,7 +237,7 @@
           "children": []
         },
         {
-          "id": "3",
+          "id": "4",
           "name": "HopperNorth",
           "position": {
             "x": 0,
@@ -345,7 +345,7 @@
           "children": []
         },
         {
-          "id": "4",
+          "id": "5",
           "name": "HopperSouth",
           "position": {
             "x": 0,
@@ -453,7 +453,7 @@
           "children": []
         },
         {
-          "id": "5",
+          "id": "6",
           "name": "HopperEast",
           "position": {
             "x": 8,
@@ -561,7 +561,7 @@
           "children": []
         },
         {
-          "id": "6",
+          "id": "7",
           "name": "HopperWest",
           "position": {
             "x": -8,
@@ -669,7 +669,7 @@
           "children": []
         },
         {
-          "id": "9",
+          "id": "8",
           "name": "UpperStone",
           "position": {
             "x": 0,
@@ -687,7 +687,7 @@
           },
           "children": [
             {
-              "id": "7",
+              "id": "9",
               "name": "UpperStone",
               "position": {
                 "x": 0,
@@ -795,7 +795,7 @@
               "children": []
             },
             {
-              "id": "8",
+              "id": "10",
               "name": "StoneHub",
               "position": {
                 "x": 0,
