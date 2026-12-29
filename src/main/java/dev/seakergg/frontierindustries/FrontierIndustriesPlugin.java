@@ -14,6 +14,7 @@ import dev.seakergg.frontierindustries.mechanical.runtime.MachineRuntimeComponen
 import dev.seakergg.frontierindustries.mechanical.runtime.MachineRuntimeSystem;
 import dev.seakergg.frontierindustries.mechanical.runtime.ShaftSegmentComponent;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingComponent;
+import dev.seakergg.frontierindustries.mechanical.processing.MachineRecipeCatalog;
 
 import javax.annotation.Nonnull;
 import java.util.concurrent.CompletionException;
@@ -68,6 +69,13 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
 
     @Override
     protected void start() {
+        MachineRecipeCatalog.ValidationReport recipeValidation = MachineRecipeCatalog.validateAssets();
+        if (!recipeValidation.missingItemIds().isEmpty()) {
+            getLogger().atInfo().log("WARNING: machine recipes disabled for unresolved Hytale item IDs: "
+                    + String.join(", ", recipeValidation.missingItemIds()));
+        }
+        getLogger().atInfo().log("Machine recipes available: "
+                + recipeValidation.availableRecipeIds().size() + "/" + MachineRecipeCatalog.RECIPES.size());
         getChunkStoreRegistry().registerSystem(new MachineRuntimeSystem(
                 machineRuntimeComponentType, shaftSegmentComponentType, machineProcessingComponentType));
         getLogger().atInfo().log("FRONTIER INDUSTRIES machine runtime system started.");
