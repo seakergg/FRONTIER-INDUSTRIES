@@ -351,24 +351,22 @@ Required features: separated raw-material and finished-goods routes, accessible 
 
 Work in this order unless a documented technical dependency requires a change. Each milestone must compile, pass automated tests, and update this README.
 
-1. **Stabilize the runtime foundation:** fix CI, persistent machine components, safe ticking, and block-entity attachment.
-2. **Validate the waterwheel fluid sampler:** read actual loaded Hytale fluid IDs and levels around the wheel, estimate a conservative horizontal level gradient, and calibrate it on a live server. Hytale's documented public reader exposes fluid IDs and levels, not a per-cell velocity vector; do not describe the estimate as exact flow speed. No fake player-set power.
-3. **Connect placed machines to the kinetic core:** build and tear down networks safely as blocks are placed, removed, loaded, or unloaded.
-4. **Complete the first mechanical chain:** waterwheel → shafts → gear housing → millstone or press, with measurable load and visible state.
-5. **Implement item logistics:** conveyor, funnel, tunnel, deployer, and robot-arm item transfer with duplication-safe persistence.
-6. **Implement processing recipes:** millstone, crushing wheels, press, saw, mixer/basin, drill, and fan.
-7. **Complete fluids and steam:** verify 2×2 infinite `Water_Source` behavior on a live server, then connect boiler and steam-engine conversion with validated inputs.
-8. **Complete the Frontier Workbench:** add research/blueprint gates, review recipe balance, and verify multiplayer crafting.
-9. **Add custom ore content:** Silver-template recolors, ore blocks/items, biome/depth distribution, drops, and recipes.
-10. **Add machine interaction and animation:** status, configuration, inventory, filters, and moving-part animation.
-11. **Implement Essence production and research:** recipes, unlock requirements, and progression tiers.
-12. **Implement civilian vehicles:** movement, controls, cargo, persistence, and multiplayer synchronization using stable Hytale APIs.
-13. **Implement exploration and structures:** regional resources, ruins, blueprints, and the two factory structure archetypes above.
-14. **Complete settlements and multiplayer permissions:** shared factories, warehouses, ownership, and access rules.
-15. **Expand the economy:** auction house, shops, jobs, leaderboard, taxes, and anti-inflation balancing.
-16. **Balance, optimize, and release:** performance profiling, compatibility checks, server tests, documentation, and release packaging.
+1. **Complete the existing asset-quality pass:** audit every BlockyModel, BlockyAnim, PNG texture, atlas, item icon, UV layout, pivot, node hierarchy, animation target, and asset reference. Fix missing, malformed, visually inconsistent, or case-colliding assets before adding new gameplay systems.
+2. **Verify vanilla asset reuse:** compare registered mod items, blocks, resources, and visual assets against Hytale's existing content. Reuse vanilla assets where appropriate; never create duplicate vanilla resources.
+3. **Validate the complete asset pack:** run automated model, animation, texture, and reference checks, then perform an in-game visual review on Hytale 0.9.0. Preserve crisp pixel edges and consistent texel density.
+4. **Stabilize the runtime foundation:** fix CI, persistent machine components, safe ticking, and block-entity attachment.
+5. **Connect and validate placed machines:** complete kinetic networks, shafts/couplings, item logistics, processing, fluids, steam, and machine-specific interactions with conservation and persistence tests.
+6. **Complete the Frontier Workbench:** add research/blueprint gates, review recipe balance, and verify multiplayer crafting.
+7. **Add custom ore content:** Silver-template recolors, ore blocks/items, biome/depth distribution, drops, and recipes.
+8. **Implement Essence production and research:** recipes, unlock requirements, and progression tiers.
+9. **Implement civilian vehicles:** movement, controls, cargo, persistence, and multiplayer synchronization using stable Hytale APIs.
+10. **Implement exploration and structures:** regional resources, ruins, blueprints, and the two factory structure archetypes above.
+11. **Implement Minecraft-style animal breeding:** only after the existing model, texture, animation, and asset-reference work is complete. Start with sheep: each adult sheep separately accepts Wheat, two eligible sheep produce one lamb, and breeding cooldowns and lamb growth are persisted. Build this as a reusable, server-authoritative species/food mapping for later animal support, using verified Hytale 0.9.0 entity APIs.
+12. **Complete settlements and multiplayer permissions:** shared factories, warehouses, ownership, and access rules.
+13. **Expand the economy:** auction house, shops, jobs, leaderboard, taxes, and anti-inflation balancing.
+14. **Balance, optimize, and release:** performance profiling, compatibility checks, server tests, documentation, and release packaging.
 
-Do not skip foundational runtime and persistence work to add more decorative assets.
+Do not start deferred animal breeding or add decorative asset volume while existing required assets remain incomplete. Asset completeness and quality take priority.
 
 ## 10. Engineering rules
 
