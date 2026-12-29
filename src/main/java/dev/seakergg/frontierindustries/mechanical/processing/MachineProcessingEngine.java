@@ -1,0 +1,196 @@
+package dev.seakergg.frontierindustries.mechanical.processing;
+
+import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * Server-agnostic, deterministic single-machine processing engine.
+ * Inventory mutations and recipe state are owned by one machine instance.
+ */
+public final class MachineProcessingEngine {
+    public TickResult tick(MachineState machine, Recipe recipe,
+                           KineticNetwork.KineticState power, double deltaSeconds) {
+        Objects.requireNonNull(machine, "machine");
+        Objects.requireNonNull(recipe, "recipe");
+        if (!Double.isFinite(deltaSeconds) || deltaSeconds <= 0.0) {
+            return result(machine, Status.INVALID_DELTA);
+        }
+        if (!machine.enabled) return result(machine, Status.DISABLED);
+        if (!machine.machineId.equals(recipe.machineId())) return result(machine, Status.MACHINE_MISMATCH);
+        if (!hasPower(power, recipe)) return result(machine, Status.WAITING_FOR_POWER);
+
+        if (machine.activeRecipeId == null) {
+            if (!machine.inventory.contains(recipe.inputs())) return result(machine, Status.MISSING_INPUT);
+            machine.inventory.remove(recipe.inputs());
+            machine.activeRecipeId = recipe.id();
+            machine.progressSeconds = 0.0;
+        } else if (!machine.activeRecipeId.equals(recipe.id())) {
+            return result(machine, Status.BUSY_WITH_OTHER_RECIPE);
+        }
+
+        machine.progressSeconds = Math.min(recipe.processingSeconds(),
+                machine.progressSeconds + Math.min(deltaSeconds, 1.0));
+        if (machine.progressSeconds + 1.0e-9 < recipe.processingSeconds()) {
+            return result(machine, Status.PROCESSING);
+        }
+        if (!machine.inventory.canFit(recipe.outputs())) {
+            machine.progressSeconds = recipe.processingSeconds();
+            return result(machine, Status.OUTPUT_BLOCKED);
+        }
+
+        machine.inventory.add(recipe.outputs());
+        machine.activeRecipeId = null;
+        machine.progressSeconds = 0.0;
+        machine.completedBatches++;
+        return result(machine, Status.COMPLETED);
+    }
+
+    private static boolean hasPower(KineticNetwork.KineticState power, Recipe recipe) {
+        return power != null && power.powered()
+                && Double.isFinite(power.rpm()) && Double.isFinite(power.torqueNm())
+                && power.rpm() + 1.0e-9 >= recipe.minimumRpm()
+                && power.torqueNm() + 1.0e-9 >= recipe.minimumTorqueNm();
+    }
+
+    private static TickResult result(MachineState machine, Status status) {
+        return new TickResult(status, machine.progressSeconds, machine.completedBatches,
+                machine.activeRecipeId);
+    }
+
+    public enum Status {
+        INVALID_DELTA, DISABLED, MACHINE_MISMATCH, WAITING_FOR_POWER, MISSING_INPUT,
+        OUTPUT_BLOCKED, BUSY_WITH_OTHER_RECIPE, PROCESSING, COMPLETED
+    }
+
+    public record Recipe(String id, String machineId, Map<String, Integer> inputs,
+                         Map<String, Integer> outputs, double processingSeconds,
+                         double minimumRpm, double minimumTorqueNm) {
+        public Recipe {
+            id = requireText(id, "id");
+            machineId = requireText(machineId, "machineId");
+            inputs = validateItems(inputs, "inputs");
+            outputs = validateItems(outputs, "outputs");
+            if (inputs.isEmpty() || outputs.isEmpty()) {
+                throw new IllegalArgumentException("Recipes require at least one input and output.");
+            }
+            if (!Double.isFinite(processingSeconds) || processingSeconds <= 0.0) {
+                throw new IllegalArgumentException("processingSeconds must be finite and positive.");
+            }
+            if (!Double.isFinite(minimumRpm) || minimumRpm <= 0.0
+                    || !Double.isFinite(minimumTorqueNm) || minimumTorqueNm <= 0.0) {
+                throw new IllegalArgumentException("Recipe power requirements must be finite and positive.");
+            }
+        }
+    }
+
+    public static final class MachineState {
+        private final String machineId;
+        private final Inventory inventory;
+        private boolean enabled = true;
+        private String activeRecipeId;
+        private double progressSeconds;
+        private long completedBatches;
+
+        public MachineState(String machineId, int inventorySlots, int maxStackSize) {
+            this.machineId = requireText(machineId, "machineId");
+            this.inventory = new Inventory(inventorySlots, maxStackSize);
+        }
+
+        public String machineId() { return machineId; }
+        public Inventory inventory() { return inventory; }
+        public boolean enabled() { return enabled; }
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+        public String activeRecipeId() { return activeRecipeId; }
+        public double progressSeconds() { return progressSeconds; }
+        public long completedBatches() { return completedBatches; }
+    }
+
+    /** Slot-limited inventory. Item counts are aggregated, but capacity is stack-based. */
+    public static final class Inventory {
+        private final int slots;
+        private final int maxStackSize;
+        private final Map<String, Integer> items = new LinkedHashMap<>();
+
+        private Inventory(int slots, int maxStackSize) {
+            if (slots <= 0 || maxStackSize <= 0) {
+                throw new IllegalArgumentException("Inventory slots and stack size must be positive.");
+            }
+            this.slots = slots;
+            this.maxStackSize = maxStackSize;
+        }
+
+        public synchronized void addItems(String itemId, int amount) {
+            String id = requireText(itemId, "itemId");
+            if (amount <= 0) throw new IllegalArgumentException("Item amount must be positive.");
+            Map<String, Integer> addition = Map.of(id, amount);
+            if (!canFit(addition)) throw new IllegalStateException("Inventory has insufficient free space.");
+            add(addition);
+        }
+
+        public synchronized int count(String itemId) {
+            return items.getOrDefault(requireText(itemId, "itemId"), 0);
+        }
+
+        public synchronized Map<String, Integer> snapshot() {
+            return Map.copyOf(items);
+        }
+
+        private synchronized boolean contains(Map<String, Integer> required) {
+            return required.entrySet().stream()
+                    .allMatch(entry -> items.getOrDefault(entry.getKey(), 0) >= entry.getValue());
+        }
+
+        private synchronized boolean canFit(Map<String, Integer> additions) {
+            Map<String, Integer> combined = new LinkedHashMap<>(items);
+            additions.forEach((id, amount) -> combined.merge(id, amount, Math::addExact));
+            long requiredSlots = combined.values().stream()
+                    .mapToLong(amount -> (amount + (long) maxStackSize - 1L) / maxStackSize).sum();
+            return requiredSlots <= slots;
+        }
+
+        private synchronized void remove(Map<String, Integer> removals) {
+            if (!contains(removals)) throw new IllegalStateException("Inventory changed during recipe start.");
+            removals.forEach((id, amount) -> {
+                int remaining = items.get(id) - amount;
+                if (remaining == 0) items.remove(id);
+                else items.put(id, remaining);
+            });
+        }
+
+        private synchronized void add(Map<String, Integer> additions) {
+            if (!canFit(additions)) throw new IllegalStateException("Inventory changed before output insertion.");
+            additions.forEach((id, amount) -> items.merge(id, amount, Math::addExact));
+        }
+    }
+
+    public record TickResult(Status status, double progressSeconds,
+                             long completedBatches, String activeRecipeId) {
+        public double progressFraction(double recipeDurationSeconds) {
+            if (!Double.isFinite(recipeDurationSeconds) || recipeDurationSeconds <= 0.0) return 0.0;
+            return Math.max(0.0, Math.min(1.0, progressSeconds / recipeDurationSeconds));
+        }
+    }
+
+    private static Map<String, Integer> validateItems(Map<String, Integer> source, String field) {
+        Objects.requireNonNull(source, field);
+        Map<String, Integer> copy = new LinkedHashMap<>();
+        source.forEach((id, amount) -> {
+            String key = requireText(id, field + " item ID");
+            if (amount == null || amount <= 0) {
+                throw new IllegalArgumentException(field + " amounts must be positive.");
+            }
+            copy.merge(key, amount, Math::addExact);
+        });
+        return Map.copyOf(copy);
+    }
+
+    private static String requireText(String value, String field) {
+        Objects.requireNonNull(value, field);
+        String trimmed = value.trim();
+        if (trimmed.isEmpty()) throw new IllegalArgumentException(field + " cannot be blank.");
+        return trimmed;
+    }
+}
