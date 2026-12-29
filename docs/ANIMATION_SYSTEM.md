@@ -17,16 +17,36 @@ The current animation pass replaces the earlier single-quarter-turn placeholders
 - The boiler animates its pressure and safety valves.
 - Deployer and robot arms, gates, valves, and Essence components use bounded pivot, slide, or pulse motion.
 
-## Runtime boundary
+## Live kinetic animation synchronization
 
-These are asset-side looping clips referenced by the block definitions. They are not yet synchronized to live kinetic power, recipe progress, weather, fluid volume, or player input. A machine may therefore show its visual loop while idle. The next animation-runtime milestone is a server-authoritative running/idle state that selects the correct block animation without forcing chunk loads.
+The runtime now synchronizes all 30 stationary Foundation and Essence machine profiles with their live kinetic state.
+
+- One full authored clip is treated as one mechanical revolution or work cycle.
+- Authored cycle rate is calculated from the clip duration: `3600 / durationFrames` RPM at 60 animation frames per second.
+- The playback multiplier is `liveRPM / authoredCycleRPM`, clamped below Hytale's documented maximum of 100.
+- Unpowered, disabled, and overloaded machines receive a speed override of 0, pausing their visual motion.
+- Powered machines receive a multiplier derived from their current kinetic RPM, so their animation accelerates and slows with the network.
+- Generator blocks use their generated output RPM; consumers use the RPM delivered by the kinetic graph.
+- Updates are sent only when the speed meaningfully changes, with a five-second refresh to recover from block replacement or a lost override.
+
+The runtime uses Hytale's `BlockAnimationModule` and checks `canBlockAnimate` before applying an override. The actual write is deferred through `World.execute`, keeping the first animation-section write outside ECS store write processing and on the world thread. It does not force chunk loads; the API rejects writes to unloaded sections and the runtime retries later.
+
+## Current limitations
+
+- Vehicle and standalone shaft animations are still asset-side loops; they are not yet driven by vehicle or shaft runtime state.
+- Reverse kinetic direction currently changes the network state but does not yet reverse the visual animation direction. Playback speed remains non-negative.
+- Passive logistics gates and fluid-only visuals are not yet triggered by individual item/fluid transfer events.
+- Machine processing progress does not yet drive a separate partial-cycle animation phase.
 
 ## Validation
 
-The automated asset test checks:
+Automated tests cover:
 
-- all 40 animation files exist;
-- each clip has a positive duration and loops;
-- each animated node has at least two motion keyframes;
-- keyframes are ordered and remain within the clip duration;
-- every animated node name resolves to the corresponding model hierarchy.
+- all 40 animation files, loop flags, non-empty tracks, keyframe ordering, clip bounds, and model-node references;
+- timing profiles for all 30 stationary machine types;
+- authored cycle-rate calculations;
+- proportional playback speed at different RPM values;
+- stopping on unpowered, disabled, and overloaded states;
+- invalid RPM and speed-limit handling.
+
+CI compilation and unit tests do not establish live Hytale rendering or network replication. A live-server visual check is still required.
