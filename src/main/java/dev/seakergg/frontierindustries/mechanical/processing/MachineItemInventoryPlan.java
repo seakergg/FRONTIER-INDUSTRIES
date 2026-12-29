@@ -23,7 +23,7 @@ public final class MachineItemInventoryPlan {
     }
 
     public static List<Stack> toStacks(Map<String, Integer> source) {
-        Map<String, Integer> validated = validate(source);
+        Map<String, Integer> validated = new TreeMap<>(validate(source));
         List<Stack> stacks = new ArrayList<>(validated.size());
         validated.forEach((itemId, quantity) -> stacks.add(new Stack(itemId, quantity)));
         return List.copyOf(stacks);
