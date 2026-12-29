@@ -1,6 +1,7 @@
 package dev.seakergg.frontierindustries.mechanical;
 
 import org.junit.jupiter.api.Test;
+import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingEngine;
 
 import java.util.List;
 import java.util.Set;
@@ -91,6 +92,46 @@ class KineticShaftNetworkAdapterTest {
                         network,
                         List.of(link("generator", "machine", 0.01, false, 1.0)),
                         Set.of("machine")));
+    }
+
+    @Test
+    void physicalShaftPathAppliesGearHousingRatioAndRunsMillstoneRecipe() {
+        KineticNetwork network = new KineticNetwork();
+        network.registerNode("wheel", new KineticNetwork.NodeSpec(true, 96.0, 640.0, 0.0));
+        network.registerNode("gearbox", new KineticNetwork.NodeSpec(false, 64.0, 300.0, 5.0));
+        network.registerNode("millstone", new KineticNetwork.NodeSpec(false, 64.0, 300.0, 8.0));
+        network.setGeneratorOutput("wheel", 16.0, 256.0, 1);
+
+        int connected = KineticShaftNetworkAdapter.connectFromGenerators(
+                network,
+                List.of(
+                        link("gearbox", "wheel", 1.0, false, 0.99),
+                        link("gearbox", "millstone", 1.0, false, 0.99)),
+                Set.of("wheel"),
+                java.util.Map.of(
+                        "gearbox", new KineticShaftNetworkAdapter.TransmissionProfile(2.0, false, 0.95)));
+
+        assertEquals(2, connected);
+        var states = network.tick();
+        assertTrue(states.get("gearbox").powered());
+        assertTrue(states.get("millstone").powered());
+        assertEquals(32.0, states.get("gearbox").rpm(), 1e-6);
+        assertEquals(32.0, states.get("millstone").rpm(), 1e-6);
+        assertTrue(states.get("millstone").torqueNm() >= 8.0);
+
+        var recipe = new MachineProcessingEngine.Recipe(
+                "frontier:ground_wheat", "millstone",
+                java.util.Map.of("Plant_Crop_Wheat_Item", 10),
+                java.util.Map.of("Ingredient_Flour", 1),
+                3.0, 6.0, 8.0);
+        var millstone = new MachineProcessingEngine.MachineState("millstone", 4, 64);
+        millstone.inventory().addItems("Plant_Crop_Wheat_Item", 10);
+        var engine = new MachineProcessingEngine();
+        var result = engine.tick(millstone, recipe, states.get("millstone"), 3.0);
+
+        assertEquals(MachineProcessingEngine.Status.COMPLETED, result.status());
+        assertEquals(0, millstone.inventory().count("Plant_Crop_Wheat_Item"));
+        assertEquals(1, millstone.inventory().count("Ingredient_Flour"));
     }
 
     private static KineticNetwork network(String... ids) {
