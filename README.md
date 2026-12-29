@@ -322,7 +322,7 @@ Required features: separated raw-material and finished-goods routes, accessible 
 | Waterwheel fluid sampling | Implemented as a conservative opposing-fluid-level gradient estimate; live-world calibration pending |
 | Kinetic network integration with Hytale block entities | First runtime slice implemented: face-adjacent machines, bounded graph discovery, 4 Hz refresh; live-server verification pending |
 | Item transport and routing | Not implemented; conveyor currently receives rotational state only |
-| Fluid network and steam simulation | Not implemented |
+| Fluid network | First runtime slice implemented: persistent storage, powered pump intake, spout output, canister transfer, and 2×2 infinite vanilla water/lava source handling; live-server verification pending |
 | Processing recipes and complete production chains | Initial 8-recipe chain implemented with persistent machine state; live-server verification pending |
 | Machine state animations and configuration UI | Animation runtime is rate-limited; configuration UI remains incomplete |
 | Vehicle movement, cargo, and multiplayer sync | Not implemented |
@@ -342,7 +342,7 @@ Work in this order unless a documented technical dependency requires a change. E
 4. **Complete the first mechanical chain:** waterwheel → shafts → gear housing → millstone or press, with measurable load and visible state.
 5. **Implement item logistics:** conveyor, funnel, tunnel, deployer, and robot-arm item transfer with duplication-safe persistence.
 6. **Implement processing recipes:** millstone, crushing wheels, press, saw, mixer/basin, drill, and fan.
-7. **Implement fluids and steam:** pipe, pump, tank, spout, boiler, and steam engine.
+7. **Complete fluids and steam:** verify 2×2 infinite `Water_Source`/`Lava_Source` behavior on a live server, then connect boiler and steam-engine conversion with validated inputs.
 8. **Add the Frontier Workbench:** recipe catalog, dedicated UI, server-side inventory transactions, and progression gates.
 9. **Add custom ore content:** Silver-template recolors, ore blocks/items, biome/depth distribution, drops, and recipes.
 10. **Add machine interaction and animation:** status, configuration, inventory, filters, and moving-part animation.
