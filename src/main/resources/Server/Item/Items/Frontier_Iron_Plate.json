@@ -1,0 +1,8 @@
+{
+  "Parent": "Ingredient_Bar_Iron",
+  "TranslationProperties": {
+    "Name": "server.items.Frontier_Iron_Plate.name",
+    "Description": "server.items.Frontier_Iron_Plate.description"
+  },
+  "MaxStack": 64
+}
