@@ -18,6 +18,20 @@
     ],
     "CustomModelAnimation": "Blocks/Animations/FrontierIndustries/printing_press.blockyanim",
     "CustomModelAnimationSpeed": 1,
-    "Flags": {}
+    "Flags": {},
+    "BlockEntity": {
+      "Components": {
+        "FrontierMachineRuntime": {
+          "MachineId": "printing_press",
+          "Enabled": true,
+          "SourceStrength": 0,
+          "RuntimeTicks": 0,
+          "RuntimeSeconds": 0,
+          "OutputRpm": 0,
+          "OutputTorqueNm": 0,
+          "Overloaded": false
+        }
+      }
+    }
   }
 }

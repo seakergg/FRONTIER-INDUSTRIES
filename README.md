@@ -307,17 +307,17 @@ Required features: separated raw-material and finished-goods routes, accessible 
 |---|---|
 | Project scaffold, Java/Gradle build, CI | Implemented |
 | Economy balances, transfers, persistence, commands, first-join initialization | Implemented with automated tests; live server behavior not yet verified |
-| Kinetic network domain core | Implemented with automated tests; not connected to placed Hytale machines |
+| Kinetic network domain core | Implemented with automated tests; runtime bridge connects face-adjacent machine block entities |
 | Foundation machine models and item references | Assets implemented and reference-checked; runtime integration incomplete |
 | Essence machine models | Assets implemented; processing behavior incomplete |
 | Civilian vehicle models and rotor animation tracks | Assets implemented; vehicle runtime and controls incomplete |
-| Persistent waterwheel runtime component | Merged; automated tests and main CI pass; live server verification pending |
+| Persistent machine runtime components | Attached to all 24 Foundation and 6 Essence machine blocks; CI verification pending for this branch |
 | Frontier Workbench model and item | Added on development branch; interaction and recipes not implemented |
 | Expanded custom ore family | Design defined; item/block definitions and recolored textures pending |
 | Silver-template ore recolor workflow | Defined; verified Silver source texture not yet available |
 | Waterwheel fluid sampling | Implemented as a conservative opposing-fluid-level gradient estimate; live-world calibration pending |
-| Kinetic network integration with Hytale block entities | Not implemented |
-| Item transport and routing | Not implemented |
+| Kinetic network integration with Hytale block entities | First runtime slice implemented: face-adjacent machines, bounded graph discovery, 4 Hz refresh; live-server verification pending |
+| Item transport and routing | Not implemented; conveyor currently receives rotational state only |
 | Fluid network and steam simulation | Not implemented |
 | Processing recipes and complete production chains | Not implemented |
 | Machine state animations and configuration UI | Not implemented |
@@ -387,6 +387,7 @@ The packaged plugin JAR is written to build/libs/.
 - [Machine runtime](docs/MACHINE_RUNTIME.md)
 - [Ore and resource progression](docs/RESOURCES_AND_ORES.md)
 - [Frontier Workbench](docs/WORKBENCH.md)
+- [CurseForge publishing](docs/PUBLISHING.md)
 
 ## 13. License
 

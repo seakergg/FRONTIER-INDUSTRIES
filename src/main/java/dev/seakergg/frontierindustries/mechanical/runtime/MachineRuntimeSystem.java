@@ -18,6 +18,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
     private final ComponentType<ChunkStore, MachineRuntimeComponent> componentType;
     private final ComponentType<ChunkStore, BlockModule.BlockStateInfo> blockStateInfoType;
     private final Query<ChunkStore> query;
+    private final KineticNetworkRuntime kineticNetworkRuntime = new KineticNetworkRuntime();
 
     public MachineRuntimeSystem(ComponentType<ChunkStore, MachineRuntimeComponent> componentType) {
         this.componentType = componentType;
@@ -45,19 +46,29 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
             return;
         }
 
-        if (machine.shouldSampleEnvironmentalInput(deltaSeconds)
-                && "waterwheel".equals(machine.getMachineId())) {
-            BlockModule.BlockStateInfo blockStateInfo = chunk.getComponent(index, blockStateInfoType);
-            Vector3i worldPosition = new Vector3i();
-            if (blockStateInfo != null && blockStateInfo.fillWorldPos(store, worldPosition)) {
-                SectionReader reader = new SectionReader(store.getExternalData());
+        BlockModule.BlockStateInfo blockStateInfo = chunk.getComponent(index, blockStateInfoType);
+        Vector3i worldPosition = new Vector3i();
+        boolean hasWorldPosition = blockStateInfo != null
+                && blockStateInfo.fillWorldPos(store, worldPosition);
+
+        if (hasWorldPosition) {
+            SectionReader reader = new SectionReader(store.getExternalData());
+            if ("waterwheel".equals(machine.getMachineId())
+                    && machine.shouldSampleEnvironmentalInput(deltaSeconds)) {
                 machine.setEnvironmentalInput(WaterFlowSampler.sample(
                         reader, worldPosition.x, worldPosition.y, worldPosition.z));
-            } else {
-                machine.setEnvironmentalInput(0.0);
             }
-        }
 
-        machine.advance(deltaSeconds);
+            machine.advance(deltaSeconds);
+            kineticNetworkRuntime.refreshIfDue(
+                    store.getExternalData(),
+                    reader,
+                    new KineticNetworkRuntime.BlockPosition(
+                            worldPosition.x, worldPosition.y, worldPosition.z),
+                    componentType);
+        } else {
+            machine.advance(deltaSeconds);
+            machine.applyKineticState(null);
+        }
     }
 }

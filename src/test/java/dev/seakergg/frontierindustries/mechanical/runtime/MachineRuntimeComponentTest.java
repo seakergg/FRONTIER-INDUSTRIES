@@ -1,5 +1,6 @@
 package dev.seakergg.frontierindustries.mechanical.runtime;
 
+import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -80,6 +81,32 @@ class MachineRuntimeComponentTest {
         assertEquals(128.0, machine.getOutputTorqueNm(), 0.0001);
         assertEquals(1L, machine.getRuntimeTicks());
         assertEquals(0.25, machine.getRuntimeSeconds(), 0.0001);
+    }
+
+    @Test
+    void applyingNetworkStateExposesRpmTorqueAndDirection() {
+        MachineRuntimeComponent machine = new MachineRuntimeComponent();
+
+        machine.applyKineticState(new KineticNetwork.KineticState(16.0, -1, 52.8, true, false));
+
+        assertEquals(16.0, machine.getKineticRpm(), 0.0001);
+        assertEquals(52.8, machine.getKineticTorqueNm(), 0.0001);
+        assertEquals(-1, machine.getKineticDirection());
+        assertTrue(machine.isKineticPowered());
+        assertFalse(machine.isOverloaded());
+    }
+
+    @Test
+    void stoppedNetworkStateClearsLiveOutput() {
+        MachineRuntimeComponent machine = new MachineRuntimeComponent();
+        machine.applyKineticState(new KineticNetwork.KineticState(16.0, 1, 52.8, true, false));
+
+        machine.applyKineticState(KineticNetwork.KineticState.stopped());
+
+        assertEquals(0.0, machine.getKineticRpm());
+        assertEquals(0.0, machine.getKineticTorqueNm());
+        assertEquals(0, machine.getKineticDirection());
+        assertFalse(machine.isKineticPowered());
     }
 
     @Test
