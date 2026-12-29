@@ -322,7 +322,7 @@ Required features: separated raw-material and finished-goods routes, accessible 
 | Waterwheel fluid sampling | Implemented as a conservative opposing-fluid-level gradient estimate; live-world calibration pending |
 | Kinetic network integration with Hytale block entities | First runtime slice implemented: face-adjacent machines, bounded graph discovery, 4 Hz refresh; live-server verification pending |
 | Item transport and routing | Not implemented; conveyor currently receives rotational state only |
-| Fluid network | First runtime slice implemented: persistent storage, powered pump intake, spout output, canister transfer, and 2×2 infinite vanilla water/lava source handling; live-server verification pending |
+| Fluid network | First runtime slice implemented: persistent storage, powered pump intake, spout output, canister transfer, 2×2 infinite vanilla water/lava source handling for the Frontier canister, and 2×2 infinite water preservation for the vanilla wooden bucket; live-server verification pending |
 | Processing recipes and complete production chains | Initial 8-recipe chain implemented with persistent machine state; live-server verification pending |
 | Machine state animations and configuration UI | Animation runtime is rate-limited; configuration UI remains incomplete |
 | Vehicle movement, cargo, and multiplayer sync | Not implemented |
