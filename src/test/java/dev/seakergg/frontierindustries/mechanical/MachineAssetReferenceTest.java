@@ -253,6 +253,18 @@ class MachineAssetReferenceTest {
 
 
     @Test
+    void mechanicalPumpModelExposesFlowPortsOnItsRuntimeAxis() throws IOException {
+        Path modelPath = COMMON.resolve("Blocks/FrontierIndustries/Pump.blockymodel");
+        JsonObject model = readJson(modelPath);
+        JsonArray nodes = model.getAsJsonArray("nodes");
+        assertTrue(containsNamedNode(nodes, "InletPort"));
+        assertTrue(containsNamedNode(nodes, "OutletPort"));
+        assertTrue(containsNamedNode(nodes, "PumpCylinderL"));
+        assertTrue(containsNamedNode(nodes, "PumpCylinderR"));
+    }
+
+
+    @Test
     void fluidMachineBlocksDeclarePersistentStorageProfiles() throws IOException {
         Map<String, String> fluidMachines = Map.of(
                 "Machine_Fluid_Pipe.json", "PIPE",
