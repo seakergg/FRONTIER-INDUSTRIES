@@ -38,7 +38,21 @@ public final class KineticShaftNetworkAdapter {
             KineticNetwork network,
             List<KineticShaftTopology.ShaftLink> links,
             Set<String> activeGeneratorIds) {
+        return connectFromGenerators(network, links, activeGeneratorIds, Map.of());
+    }
+
+    /**
+     * Adds machine-internal transmission profiles when power enters a machine node.
+     * Profiles are keyed by the target machine node ID, so a shaft's own ratio and
+     * efficiency remain independent from the machine's internal transmission.
+     */
+    public static int connectFromGenerators(
+            KineticNetwork network,
+            List<KineticShaftTopology.ShaftLink> links,
+            Set<String> activeGeneratorIds,
+            Map<String, TransmissionProfile> targetProfiles) {
         Objects.requireNonNull(network, "network");
+        Objects.requireNonNull(targetProfiles, "targetProfiles");
         Objects.requireNonNull(links, "links");
         Objects.requireNonNull(activeGeneratorIds, "activeGeneratorIds");
 
@@ -83,12 +97,24 @@ public final class KineticShaftNetworkAdapter {
                                 "Reverse shaft ratio exceeds the kinetic runtime limit for "
                                         + current + " -> " + edge.targetId());
                     }
+                    TransmissionProfile profile = targetProfiles.getOrDefault(
+                            edge.targetId(), TransmissionProfile.IDENTITY);
+                    double effectiveRatio = edge.ratio() * profile.ratio();
+                    double effectiveEfficiency = edge.efficiency() * profile.efficiency();
+                    if (!Double.isFinite(effectiveRatio) || effectiveRatio <= 0.0
+                            || effectiveRatio > 16.0
+                            || !Double.isFinite(effectiveEfficiency)
+                            || effectiveEfficiency <= 0.0 || effectiveEfficiency > 1.0) {
+                        throw new IllegalArgumentException(
+                                "Combined shaft and machine transmission is outside runtime limits for "
+                                        + current + " -> " + edge.targetId());
+                    }
                     network.connect(
                             current,
                             edge.targetId(),
-                            edge.ratio(),
-                            edge.reverse(),
-                            edge.efficiency());
+                            effectiveRatio,
+                            edge.reverse() ^ profile.reverse(),
+                            effectiveEfficiency);
                     claimed.add(edge.targetId());
                     pending.add(edge.targetId());
                     connections++;
@@ -118,6 +144,14 @@ public final class KineticShaftNetworkAdapter {
             throw new IllegalArgumentException("Machine ID cannot be blank.");
         }
         return value;
+    }
+
+    public record TransmissionProfile(double ratio, boolean reverse, double efficiency) {
+        private static final TransmissionProfile IDENTITY = new TransmissionProfile(1.0, false, 1.0);
+
+        public TransmissionProfile {
+            validateTransmission(ratio, efficiency);
+        }
     }
 
     private record Edge(String targetId, double ratio, boolean reverse, double efficiency) {

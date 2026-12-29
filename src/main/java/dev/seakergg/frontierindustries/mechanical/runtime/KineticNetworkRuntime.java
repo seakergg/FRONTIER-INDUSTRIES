@@ -76,6 +76,8 @@ public final class KineticNetworkRuntime {
 
         KineticNetwork network = new KineticNetwork();
         Map<String, MachineRuntimeComponent> componentsByNodeId = new LinkedHashMap<>();
+        Map<String, KineticShaftNetworkAdapter.TransmissionProfile> machineTransmissions =
+                new HashMap<>();
         Map<BlockPosition, String> nodeIds = new HashMap<>();
 
         for (Map.Entry<BlockPosition, MachineRuntimeComponent> entry : machines.entrySet()) {
@@ -89,6 +91,10 @@ public final class KineticNetworkRuntime {
             network.registerNode(nodeId, profile.nodeSpec());
             nodeIds.put(entry.getKey(), nodeId);
             componentsByNodeId.put(nodeId, machine);
+            Transmission transmission = transmissionFor(machine.getMachineId());
+            machineTransmissions.put(nodeId,
+                    new KineticShaftNetworkAdapter.TransmissionProfile(
+                            transmission.ratio(), transmission.reverse(), transmission.efficiency()));
 
             if (profile.generator() && machine.isEnabled()
                     && machine.getOutputRpm() > 0.0 && machine.getOutputTorqueNm() > 0.0) {
@@ -118,7 +124,7 @@ public final class KineticNetworkRuntime {
             combinedLinks.put(link.machineA() + "->" + link.machineB(), link);
         }
         KineticShaftNetworkAdapter.connectFromGenerators(
-                network, List.copyOf(combinedLinks.values()), activeGenerators);
+                network, List.copyOf(combinedLinks.values()), activeGenerators, machineTransmissions);
 
         Map<String, KineticNetwork.KineticState> states = network.tick();
         for (Map.Entry<String, MachineRuntimeComponent> entry : componentsByNodeId.entrySet()) {
@@ -198,17 +204,13 @@ public final class KineticNetworkRuntime {
                     KineticMachineCatalog.MachineProfile targetProfile = PROFILES.get(target.getMachineId());
                     if (targetProfile.generator() || !target.isEnabled()) continue;
 
-                    Transmission transmission = transmissionFor(target.getMachineId());
                     String sourceId = nodeIds.get(current);
                     String targetId = nodeIds.get(neighbour);
                     boolean canonicalDirection = sourceId.compareTo(targetId) < 0;
-                    double ratio = canonicalDirection
-                            ? transmission.ratio() : 1.0 / transmission.ratio();
                     String machineA = canonicalDirection ? sourceId : targetId;
                     String machineB = canonicalDirection ? targetId : sourceId;
                     links.add(new KineticShaftTopology.ShaftLink(
-                            machineA, machineB, ratio, transmission.reverse(),
-                            transmission.efficiency(), 0));
+                            machineA, machineB, 1.0, false, 1.0, 0));
                     claimed.add(neighbour);
                     pending.add(neighbour);
                 }
