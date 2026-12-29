@@ -10,7 +10,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import org.joml.Vector3i;
 
 /**
- * Moves native item stacks along a powered, oriented conveyor.
+ * Moves native item stacks along an oriented conveyor, funnel, or tunnel.
  * Only the two immediately adjacent block containers are inspected; chunks are never loaded.
  */
 public final class ConveyorTransportRuntime {
