@@ -106,6 +106,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         if (!enabled) {
             stopOutput();
             overloaded = false;
+            applyKineticState(null);
         }
     }
 
@@ -137,6 +138,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         if (!enabled || sourceStrength <= 0.0) {
             stopOutput();
             overloaded = false;
+            if (!enabled) applyKineticState(null);
             return;
         }
 
