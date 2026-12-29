@@ -15,6 +15,7 @@ import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidNetworkRuntime;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidStorageComponent;
+import dev.seakergg.frontierindustries.mechanical.processing.StagedFluidReservoir;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingComponent;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingEngine;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineItemContainerAdapter;
@@ -71,6 +72,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
         MachineRuntimeComponent machine = chunk.getComponent(index, componentType);
         MachineProcessingComponent processing = chunk.getComponent(index, processingComponentType);
         ItemContainerBlock itemContainerBlock = chunk.getComponent(index, itemContainerComponentType);
+        FluidStorageComponent fluidStorage = chunk.getComponent(index, fluidStorageComponentType);
         if (machine == null) {
             return;
         }
@@ -110,7 +112,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
         }
 
         if (processing != null && itemContainerBlock != null) {
-            advanceProcessing(machine, processing, itemContainerBlock, deltaSeconds);
+            advanceProcessing(machine, processing, itemContainerBlock, fluidStorage, deltaSeconds);
         }
     }
 
@@ -118,6 +120,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
             MachineRuntimeComponent machine,
             MachineProcessingComponent processing,
             ItemContainerBlock itemContainerBlock,
+            FluidStorageComponent fluidStorage,
             float deltaSeconds) {
         MachineProcessingEngine engine = new MachineProcessingEngine();
         ItemContainer inventoryContainer = itemContainerBlock.getItemContainer();
@@ -162,12 +165,25 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                         machine.isOverloaded())
                 : KineticNetwork.KineticState.stopped();
 
-        engine.tick(state, selected, power, deltaSeconds);
+        StagedFluidReservoir stagedFluid = fluidStorage == null
+                ? null : new StagedFluidReservoir(fluidStorage);
+        MachineProcessingEngine.Snapshot before = state.snapshot();
+        engine.tick(state, selected, power, deltaSeconds, stagedFluid);
         MachineProcessingEngine.Snapshot updated = state.snapshot();
+
         if (!updated.inventory().equals(inventory)
                 && !ITEM_CONTAINER_ADAPTER.replaceContents(inventoryContainer, updated.inventory())) {
             return;
         }
+
+        if (stagedFluid != null && stagedFluid.hasPendingConsumption() && !stagedFluid.commit()) {
+            if (!ITEM_CONTAINER_ADAPTER.replaceContents(inventoryContainer, before.inventory())) {
+                throw new IllegalStateException("Failed to roll back machine inventory after fluid commit failure.");
+            }
+            return;
+        }
+
         processing.apply(updated);
     }
+
 }

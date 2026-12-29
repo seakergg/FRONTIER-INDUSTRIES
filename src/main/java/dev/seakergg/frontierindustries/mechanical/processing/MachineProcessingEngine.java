@@ -14,6 +14,12 @@ import java.util.function.ToIntFunction;
 public final class MachineProcessingEngine {
     public TickResult tick(MachineState machine, Recipe recipe,
                            KineticNetwork.KineticState power, double deltaSeconds) {
+        return tick(machine, recipe, power, deltaSeconds, null);
+    }
+
+    public TickResult tick(MachineState machine, Recipe recipe,
+                           KineticNetwork.KineticState power, double deltaSeconds,
+                           FluidReservoir fluidReservoir) {
         Objects.requireNonNull(machine, "machine");
         Objects.requireNonNull(recipe, "recipe");
         if (!Double.isFinite(deltaSeconds) || deltaSeconds <= 0.0) {
@@ -25,6 +31,16 @@ public final class MachineProcessingEngine {
 
         if (machine.activeRecipeId == null) {
             if (!machine.inventory.contains(recipe.inputs())) return result(machine, Status.MISSING_INPUT);
+            if (!machine.inventory.canFit(recipe.outputs())) return result(machine, Status.OUTPUT_BLOCKED);
+            if (recipe.fluidInputId() != null) {
+                if (fluidReservoir == null
+                        || !fluidReservoir.hasFluid(recipe.fluidInputId(), recipe.fluidInputAmount())) {
+                    return result(machine, Status.MISSING_FLUID);
+                }
+                if (!fluidReservoir.consume(recipe.fluidInputId(), recipe.fluidInputAmount())) {
+                    return result(machine, Status.MISSING_FLUID);
+                }
+            }
             machine.inventory.remove(recipe.inputs());
             machine.activeRecipeId = recipe.id();
             machine.progressSeconds = 0.0;
@@ -62,13 +78,21 @@ public final class MachineProcessingEngine {
     }
 
     public enum Status {
-        INVALID_DELTA, DISABLED, MACHINE_MISMATCH, WAITING_FOR_POWER, MISSING_INPUT,
+        INVALID_DELTA, DISABLED, MACHINE_MISMATCH, WAITING_FOR_POWER, MISSING_INPUT, MISSING_FLUID,
         OUTPUT_BLOCKED, BUSY_WITH_OTHER_RECIPE, PROCESSING, COMPLETED
     }
 
     public record Recipe(String id, String machineId, Map<String, Integer> inputs,
                          Map<String, Integer> outputs, double processingSeconds,
-                         double minimumRpm, double minimumTorqueNm) {
+                         double minimumRpm, double minimumTorqueNm,
+                         String fluidInputId, double fluidInputAmount) {
+        public Recipe(String id, String machineId, Map<String, Integer> inputs,
+                      Map<String, Integer> outputs, double processingSeconds,
+                      double minimumRpm, double minimumTorqueNm) {
+            this(id, machineId, inputs, outputs, processingSeconds,
+                    minimumRpm, minimumTorqueNm, null, 0.0);
+        }
+
         public Recipe {
             id = requireText(id, "id");
             machineId = requireText(machineId, "machineId");
@@ -83,6 +107,16 @@ public final class MachineProcessingEngine {
             if (!Double.isFinite(minimumRpm) || minimumRpm <= 0.0
                     || !Double.isFinite(minimumTorqueNm) || minimumTorqueNm <= 0.0) {
                 throw new IllegalArgumentException("Recipe power requirements must be finite and positive.");
+            }
+            if (fluidInputId == null) {
+                if (fluidInputAmount != 0.0) {
+                    throw new IllegalArgumentException("Fluid amount requires a fluid input ID.");
+                }
+            } else {
+                fluidInputId = requireText(fluidInputId, "fluidInputId");
+                if (!Double.isFinite(fluidInputAmount) || fluidInputAmount <= 0.0) {
+                    throw new IllegalArgumentException("Fluid input amount must be finite and positive.");
+                }
             }
         }
     }

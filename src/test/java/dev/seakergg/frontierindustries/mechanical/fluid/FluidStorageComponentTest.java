@@ -42,6 +42,46 @@ class FluidStorageComponentTest {
         assertEquals(5.0, clone.getVolume(), 1e-9);
     }
 
+    @Test void consumesOnlyMatchingFluidAndPreservesRemainingVolume() {
+        var component = new FluidStorageComponent();
+        component.apply(new FluidNetwork.NodeState(
+                "mixer", FluidNetwork.NodeKind.MACHINE_PORT, "Fluid_Water",
+                2.5, 25.0, 4.0, 0.1));
+
+        assertTrue(component.hasFluid("Fluid_Water", 1.0));
+        assertFalse(component.hasFluid("Fluid_Milk", 1.0));
+        assertTrue(component.consume("Fluid_Water", 1.0));
+        assertEquals(1.5, component.getVolume(), 1e-9);
+        assertEquals("Fluid_Water", component.getFluidId());
+        assertFalse(component.consume("Fluid_Water", 2.0));
+        assertEquals(1.5, component.getVolume(), 1e-9);
+    }
+
+    @Test void clearsFluidIdWhenStorageIsFullyConsumed() {
+        var component = new FluidStorageComponent();
+        component.apply(new FluidNetwork.NodeState(
+                "mixer", FluidNetwork.NodeKind.PIPE, "Fluid_Water",
+                1.0, 25.0, 2.4, 0.04));
+
+        assertTrue(component.consume("Fluid_Water", 1.0));
+        assertEquals(0.0, component.getVolume(), 1e-9);
+        assertEquals("", component.getFluidId());
+    }
+
+
+    @Test void disabledFluidPortCannotSatisfyOrConsumeRecipeInput() {
+        var component = new FluidStorageComponent();
+        component.apply(new FluidNetwork.NodeState(
+                "mixer", FluidNetwork.NodeKind.MACHINE_PORT, "Fluid_Water",
+                2.0, 25.0, 4.0, 0.08));
+        component.setEnabled(false);
+
+        assertFalse(component.hasFluid("Fluid_Water", 1.0));
+        assertFalse(component.consume("Fluid_Water", 1.0));
+        assertEquals(2.0, component.getVolume(), 1e-9);
+    }
+
+
     @Test void rejectsNetworkStateWithChangedCapacity() {
         var component = new FluidStorageComponent();
         assertThrows(IllegalArgumentException.class, () -> component.apply(

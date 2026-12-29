@@ -56,7 +56,9 @@ The plugin registers `FrontierFluidStorage` as a ChunkStore component. It is att
 
 The pump model includes visible inlet/outlet collars aligned with the runtime axis. Disabling a machine clears its transient kinetic state immediately; transient network overload also clears when the kinetic graph recovers.
 
-**Current limitation:** the mixer has a persistent fluid port, but its recipe still consumes the current water item entry. Fluid-volume consumption by recipes, player-facing tank fill/drain interactions, and a fluid-level display are not yet integrated.
+The mixer recipe now declares and consumes one unit of water from its persistent fluid port when a batch starts. A staged reservoir delays the actual fluid mutation until the native item-container update succeeds; the persisted active recipe ID prevents repeat consumption during later ticks.
+
+**Current limitation:** player-facing tank fill/drain interactions and a fluid-level display are not yet integrated.
 
 
 ## Verification boundary

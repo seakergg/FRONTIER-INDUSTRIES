@@ -5,11 +5,12 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.component.Component;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
+import dev.seakergg.frontierindustries.mechanical.processing.FluidReservoir;
 
 import javax.annotation.Nullable;
 
 /** Persistent fluid volume attached to tanks, pipes, and machine fluid ports. */
-public final class FluidStorageComponent implements Component<ChunkStore> {
+public final class FluidStorageComponent implements Component<ChunkStore>, FluidReservoir {
     public static final String COMPONENT_ID = "FrontierFluidStorage";
 
     public static final BuilderCodec<FluidStorageComponent> CODEC =
@@ -81,6 +82,32 @@ public final class FluidStorageComponent implements Component<ChunkStore> {
         }
         fluidId = state.fluidId() == null ? "" : state.fluidId();
         volume = state.volume();
+    }
+
+    @Override
+    public boolean hasFluid(String expectedFluidId, double amount) {
+        if (expectedFluidId == null || expectedFluidId.isBlank()
+                || !Double.isFinite(amount) || amount <= 0.0) {
+            return false;
+        }
+        return enabled && isValid()
+                && expectedFluidId.equals(fluidId) && volume + 1.0e-9 >= amount;
+    }
+
+    /** Consumes a reserved recipe amount without changing the configured node capacity. */
+    @Override
+    public boolean consume(String expectedFluidId, double amount) {
+        if (!isEnabledForTransfer() || !hasFluid(expectedFluidId, amount)) return false;
+        volume = Math.max(0.0, volume - amount);
+        if (volume <= 1.0e-9) {
+            volume = 0.0;
+            fluidId = "";
+        }
+        return true;
+    }
+
+    private boolean isEnabledForTransfer() {
+        return enabled && isValid();
     }
 
     public String getKind() { return kind; }
