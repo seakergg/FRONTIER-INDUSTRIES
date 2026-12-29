@@ -79,3 +79,10 @@ server.items.Machine_Shaft_Z.name = Shaft Segment (Z Axis)
 server.items.Machine_Shaft_Z.description = Straight forged shaft segment aligned to the Z axis
 server.items.Machine_Shaft_Coupling.name = Three-Axis Shaft Coupling
 server.items.Machine_Shaft_Coupling.description = Mechanical hub for redirecting a shaft run between axes
+
+server.items.Frontier_Enchanting_Focus.name = Essence Enchanting Focus
+server.items.Frontier_Enchanting_Focus.description = A stabilised focus that channels vanilla Void Essence into tool enchantments.
+server.items.Frontier_Enchanting_Inscription.name = Runic Inscription Plate
+server.items.Frontier_Enchanting_Inscription.description = A finely machined plate used to bind an enchantment to a tool.
+server.items.Frontier_Enchanting_Seal.name = Essence Binding Seal
+server.items.Frontier_Enchanting_Seal.description = A sealed binding component for stable tool enchantment scrolls.
