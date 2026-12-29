@@ -237,6 +237,31 @@ class MachineAssetReferenceTest {
     }
 
     @Test
+    void funnelAndTunnelExposeNativeDirectionalItemBuffers() throws IOException {
+        Path itemsDirectory = RESOURCES.resolve("Server/Item/Items");
+        for (String itemName : List.of("Machine_Funnel.json", "Machine_Tunnel.json")) {
+            Path itemPath = itemsDirectory.resolve(itemName);
+            JsonObject item = readJson(itemPath);
+            JsonObject components = item.getAsJsonObject("BlockType")
+                    .getAsJsonObject("BlockEntity").getAsJsonObject("Components");
+            assertTrue(components.has("FrontierMachineRuntime"), itemName + " needs machine runtime");
+            assertTrue(components.has("ItemContainerBlock"), itemName + " needs a native item buffer");
+            JsonObject container = components.getAsJsonObject("ItemContainerBlock");
+            assertEquals(1, container.get("Capacity").getAsInt());
+            assertEquals(1, container.getAsJsonObject("ItemContainer").get("Capacity").getAsInt());
+            assertTrue(container.get("StayOpenWhenEmpty").getAsBoolean());
+            assertEquals("Frontier_OpenMachineContainer",
+                    item.getAsJsonObject("BlockType").getAsJsonObject("Interactions")
+                            .get("Primary").getAsString());
+        }
+
+        JsonObject funnel = readJson(itemsDirectory.resolve("Machine_Funnel.json"));
+        assertTrue(funnel.getAsJsonObject("BlockType").getAsJsonObject("BlockEntity")
+                .getAsJsonObject("Components").has("FrontierFluidStorage"),
+                "Funnel must retain its fluid port alongside item routing");
+    }
+
+    @Test
     void machineContainerRootInteractionOpensNativeBlockInventory() throws IOException {
         Path interactionPath = RESOURCES.resolve(
                 "Server/Item/RootInteractions/Frontier_OpenMachineContainer.json");

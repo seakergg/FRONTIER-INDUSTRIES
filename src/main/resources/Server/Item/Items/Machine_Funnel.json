@@ -38,8 +38,19 @@
           "Capacity": 10,
           "MaxPressure": 20,
           "Enabled": true
+        },
+        "ItemContainerBlock": {
+          "ItemContainer": {
+            "Id": "Simple",
+            "Capacity": 1
+          },
+          "Capacity": 1,
+          "StayOpenWhenEmpty": true
         }
       }
+    },
+    "Interactions": {
+      "Primary": "Frontier_OpenMachineContainer"
     }
   }
 }

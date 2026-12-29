@@ -116,6 +116,16 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                         itemContainerBlock,
                         itemContainerComponentType);
             }
+            if (("funnel".equals(machine.getMachineId())
+                    || "tunnel".equals(machine.getMachineId()))
+                    && itemContainerBlock != null
+                    && machine.shouldTransferPassiveLogistics(deltaSeconds)) {
+                conveyorTransportRuntime.advance(
+                        reader,
+                        worldPosition.x, worldPosition.y, worldPosition.z,
+                        itemContainerBlock,
+                        itemContainerComponentType);
+            }
         } else {
             machine.advance(deltaSeconds);
             machine.applyKineticState(null);

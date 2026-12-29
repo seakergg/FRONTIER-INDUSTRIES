@@ -173,6 +173,17 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         }
     }
 
+    /** Limits passive funnel/tunnel item routing to four transfers per second. */
+    public boolean shouldTransferPassiveLogistics(float deltaSeconds) {
+        if (!enabled || !Float.isFinite(deltaSeconds) || deltaSeconds <= 0.0f) {
+            return false;
+        }
+        conveyorTransferAccumulatorSeconds += Math.min(deltaSeconds, 1.0f);
+        if (conveyorTransferAccumulatorSeconds < 0.25f) return false;
+        conveyorTransferAccumulatorSeconds %= 0.25f;
+        return true;
+    }
+
     /** Applies the latest graph state; these values are recalculated and not persisted. */
     public void applyKineticState(KineticNetwork.KineticState state) {
         if (state == null) {

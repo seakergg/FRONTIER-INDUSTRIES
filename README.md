@@ -107,6 +107,8 @@ These are project requirements, not claims that all systems are already implemen
 
 ### 4.2 Item logistics
 
+**Implemented first slice:** powered conveyor transfer and passive funnel/tunnel transfer use bounded one-slot native inventories. See [Logistics transport](docs/LOGISTICS_TRANSPORT.md) for placement rules and current limits.
+
 - Move items on conveyors and through tunnels, funnels, and robot/deployer interfaces.
 - Support insertion, extraction, filtering, routing, and machine input/output rules.
 - Prevent item duplication, loss, deadlocks, and unbounded entity creation.

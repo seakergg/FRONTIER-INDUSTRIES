@@ -75,6 +75,18 @@ class MachineRuntimeComponentTest {
     }
 
     @Test
+    void passiveLogisticsTransfersAreThrottledButDoNotNeedKineticPower() {
+        MachineRuntimeComponent machine = new MachineRuntimeComponent();
+
+        assertFalse(machine.shouldTransferPassiveLogistics(0.10f));
+        assertFalse(machine.shouldTransferPassiveLogistics(0.10f));
+        assertTrue(machine.shouldTransferPassiveLogistics(0.10f));
+
+        machine.setEnabled(false);
+        assertFalse(machine.shouldTransferPassiveLogistics(0.25f));
+    }
+
+    @Test
     void environmentalInputMustBeNormalized() {
         MachineRuntimeComponent machine = new MachineRuntimeComponent();
 
