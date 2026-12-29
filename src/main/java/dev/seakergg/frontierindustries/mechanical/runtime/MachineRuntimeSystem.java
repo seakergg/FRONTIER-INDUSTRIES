@@ -39,6 +39,8 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
     private final ComponentType<ChunkStore, BlockModule.BlockStateInfo> blockStateInfoType;
     private static final MachineItemContainerAdapter ITEM_CONTAINER_ADAPTER =
             new MachineItemContainerAdapter();
+    private static final MachineProcessingEngine PROCESSING_ENGINE =
+            new MachineProcessingEngine();
     private final Query<ChunkStore> query;
     private final KineticNetworkRuntime kineticNetworkRuntime = new KineticNetworkRuntime();
     private final FluidNetworkRuntime fluidNetworkRuntime = new FluidNetworkRuntime();
@@ -162,7 +164,6 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
             ItemContainerBlock itemContainerBlock,
             FluidStorageComponent fluidStorage,
             float deltaSeconds) {
-        MachineProcessingEngine engine = new MachineProcessingEngine();
         ItemContainer inventoryContainer = itemContainerBlock.getItemContainer();
         Map<String, Integer> inventory = ITEM_CONTAINER_ADAPTER.read(inventoryContainer);
         MachineProcessingEngine.MachineState state =
