@@ -12,6 +12,8 @@ import dev.seakergg.frontierindustries.economy.commands.EcoCommand;
 import dev.seakergg.frontierindustries.economy.commands.PayCommand;
 import dev.seakergg.frontierindustries.mechanical.runtime.MachineRuntimeComponent;
 import dev.seakergg.frontierindustries.mechanical.runtime.MachineRuntimeSystem;
+import dev.seakergg.frontierindustries.mechanical.runtime.ChunkLoaderRuntime;
+import dev.seakergg.frontierindustries.mechanical.runtime.ChunkLoaderBreakSystem;
 import dev.seakergg.frontierindustries.mechanical.runtime.ManualCrankUseSystem;
 import dev.seakergg.frontierindustries.mechanical.runtime.ShaftSegmentComponent;
 import dev.seakergg.frontierindustries.mechanical.runtime.StaminaSettings;
@@ -29,6 +31,7 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
     private EconomyService economyService;
     private EconomyConfig economyConfig;
     private StaminaSettings staminaSettings;
+    private final ChunkLoaderRuntime chunkLoaderRuntime = new ChunkLoaderRuntime();
     private ComponentType<ChunkStore, MachineRuntimeComponent> machineRuntimeComponentType;
     private ComponentType<ChunkStore, ShaftSegmentComponent> shaftSegmentComponentType;
     private ComponentType<ChunkStore, MachineProcessingComponent> machineProcessingComponentType;
@@ -90,11 +93,19 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
                 + recipeValidation.availableRecipeIds().size() + "/" + MachineRecipeCatalog.RECIPES.size());
         getChunkStoreRegistry().registerSystem(new MachineRuntimeSystem(
                 machineRuntimeComponentType, shaftSegmentComponentType,
-                machineProcessingComponentType, fluidStorageComponentType));
+                machineProcessingComponentType, fluidStorageComponentType,
+                chunkLoaderRuntime));
         getEntityStoreRegistry().registerSystem(new ManualCrankUseSystem(machineRuntimeComponentType, staminaSettings));
         getEntityStoreRegistry().registerSystem(new FluidCanisterUseSystem(fluidStorageComponentType));
         getEntityStoreRegistry().registerSystem(new WoodenBucketInfiniteSourceSystem());
+        getEntityStoreRegistry().registerSystem(new ChunkLoaderBreakSystem(chunkLoaderRuntime));
         getLogger().atInfo().log("FRONTIER INDUSTRIES machine runtime, stamina-gated manual crank, fluid canister, and vanilla wooden bucket source systems started.");
+    }
+
+    @Override
+    public void shutdown() {
+        chunkLoaderRuntime.releaseAll();
+        super.shutdown();
     }
 
     public EconomyService getEconomyService() {
