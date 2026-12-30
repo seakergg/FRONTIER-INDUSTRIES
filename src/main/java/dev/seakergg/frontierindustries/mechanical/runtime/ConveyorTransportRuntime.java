@@ -88,10 +88,8 @@ public final class ConveyorTransportRuntime {
 
         Vector3i forward = resolveForward(reader.getRotationIndex(x, y, z), kineticDirection);
         int offset = arm.isEmpty() ? pickupOffset : dropOffset;
-        Position target = new Position(
-                x + forward.x * offset,
-                y + forward.y * offset,
-                z + forward.z * offset);
+        Vector3i targetOffset = resolveOffsetPosition(x, y, z, forward, offset);
+        Position target = new Position(targetOffset.x, targetOffset.y, targetOffset.z);
         return transferBatch(reader, target, itemContainerComponentType, arm,
                 arm.isEmpty(), 1) > 0;
     }
@@ -139,6 +137,18 @@ public final class ConveyorTransportRuntime {
         rotation.applyRotationTo(forward);
         if (kineticDirection < 0) forward.negate();
         return forward;
+    }
+
+    static Vector3i resolveOffsetPosition(
+            int x, int y, int z, Vector3i forward, int offset) {
+        if (forward == null || Math.abs(forward.x) + Math.abs(forward.y)
+                + Math.abs(forward.z) != 1 || offset == 0 || Math.abs(offset) > 8) {
+            throw new IllegalArgumentException("A cardinal axis and a non-zero offset within eight blocks are required.");
+        }
+        return new Vector3i(
+                x + forward.x * offset,
+                y + forward.y * offset,
+                z + forward.z * offset);
     }
 
     private static int transferBatch(
