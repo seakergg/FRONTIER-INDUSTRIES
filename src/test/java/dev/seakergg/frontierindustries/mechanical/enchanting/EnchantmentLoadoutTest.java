@@ -89,13 +89,13 @@ class EnchantmentLoadoutTest {
     @Test
     void constructorRejectsInvalidPersistedSnapshots() {
         assertThrows(IllegalArgumentException.class, () ->
-                new EnchantmentLoadout(EnchantmentLoadout.EquipmentKind.WEAPON,
+                EnchantmentLoadout.fromSnapshot(EnchantmentLoadout.EquipmentKind.WEAPON,
                         Map.of(UtilityEnchantmentCatalog.SHARPNESS, 0)));
         assertThrows(IllegalArgumentException.class, () ->
-                new EnchantmentLoadout(EnchantmentLoadout.EquipmentKind.WEAPON,
+                EnchantmentLoadout.fromSnapshot(EnchantmentLoadout.EquipmentKind.WEAPON,
                         Map.of("frontier:missing", 1)));
         assertThrows(IllegalArgumentException.class, () ->
-                new EnchantmentLoadout(EnchantmentLoadout.EquipmentKind.WEAPON,
+                EnchantmentLoadout.fromSnapshot(EnchantmentLoadout.EquipmentKind.WEAPON,
                         Map.of(UtilityEnchantmentCatalog.EFFICIENT_MINING, 1)));
     }
 
