@@ -70,6 +70,18 @@ class ConveyorTransportRuntimeTest {
     }
 
     @Test
+    void adjacentLogisticsPositionRejectsWorldCoordinateOverflow() {
+        assertThrows(IllegalArgumentException.class,
+                () -> ConveyorTransportRuntime.resolveAdjacentPosition(
+                        Integer.MAX_VALUE, 64, 0, new Vector3i(1, 0, 0), 1));
+        assertThrows(IllegalArgumentException.class,
+                () -> ConveyorTransportRuntime.resolveAdjacentPosition(
+                        Integer.MIN_VALUE, 64, 0, new Vector3i(-1, 0, 0), -1));
+        assertEquals(9, ConveyorTransportRuntime.resolveAdjacentPosition(
+                10, 64, 0, new Vector3i(1, 0, 0), -1).x());
+    }
+
+    @Test
     void robotArmOffsetResolutionRejectsWorldCoordinateOverflow() {
         assertThrows(IllegalArgumentException.class,
                 () -> ConveyorTransportRuntime.resolveOffsetPosition(
