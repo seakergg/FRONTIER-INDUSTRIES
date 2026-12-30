@@ -123,6 +123,60 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void mechanicalPressRamMovesVerticallyWithinItsGuides() throws IOException {
+        JsonObject model = read(MODELS.resolve("Mechanical_Presser.blockymodel"));
+        JsonObject animation = read(ANIMATIONS.resolve("mechanical_presser.blockyanim"));
+        JsonArray roots = model.getAsJsonArray("nodes");
+        JsonObject ram = requireNode(roots, "PressRam");
+        assertTrue(contains(ram.getAsJsonArray("children"), "RamStem"));
+        assertTrue(contains(ram.getAsJsonArray("children"), "RamHead"));
+        assertTrue(contains(roots, "RamGuideLeft"));
+        assertTrue(contains(roots, "RamGuideRight"));
+
+        JsonArray frames = animation.getAsJsonObject("nodeAnimations")
+                .getAsJsonObject("PressRam").getAsJsonArray("position");
+        JsonObject down = keyframeAt(frames, 45);
+        JsonObject up = keyframeAt(frames, 135);
+        assertNotNull(down);
+        assertNotNull(up);
+        assertTrue(down.getAsJsonObject("delta").get("y").getAsDouble() < 0,
+                "Press ram must travel downward on its working stroke");
+        assertTrue(up.getAsJsonObject("delta").get("y").getAsDouble() > 0,
+                "Press ram must travel upward on its return stroke");
+    }
+
+    @Test
+    void mixerHasVerticalShaftAndCrossedPaddles() throws IOException {
+        JsonObject model = read(MODELS.resolve("Mixer.blockymodel"));
+        JsonObject animation = read(ANIMATIONS.resolve("mixer.blockyanim"));
+        JsonArray roots = model.getAsJsonArray("nodes");
+        JsonObject shaft = requireNode(roots, "MixerShaft");
+        assertTrue(shaft.getAsJsonObject("position").get("y").getAsDouble() > 0,
+                "Mixer shaft pivot must be above the vat");
+        JsonArray parts = shaft.getAsJsonArray("children");
+        JsonObject paddleA = requireNode(parts, "PaddleA");
+        JsonObject paddleB = requireNode(parts, "PaddleB");
+        JsonObject a = paddleA.getAsJsonObject("shape").getAsJsonObject("settings")
+                .getAsJsonObject("size");
+        JsonObject b = paddleB.getAsJsonObject("shape").getAsJsonObject("settings")
+                .getAsJsonObject("size");
+        assertTrue(a.get("x").getAsDouble() > a.get("z").getAsDouble() * 4,
+                "First mixer paddle must span across the shaft");
+        assertTrue(b.get("z").getAsDouble() > b.get("x").getAsDouble() * 4,
+                "Second mixer paddle must cross the first paddle");
+
+        JsonArray frames = animation.getAsJsonObject("nodeAnimations")
+                .getAsJsonObject("MixerShaft").getAsJsonArray("orientation");
+        JsonObject quarterTurn = keyframeAt(frames, 45);
+        assertNotNull(quarterTurn);
+        JsonObject delta = quarterTurn.getAsJsonObject("delta");
+        assertTrue(Math.abs(delta.get("y").getAsDouble()) > 0.7,
+                "Mixer must rotate around its vertical Y shaft");
+        assertEquals(0.0, delta.get("x").getAsDouble(), 0.000001);
+        assertEquals(0.0, delta.get("z").getAsDouble(), 0.000001);
+    }
+
+    @Test
     void mechanicalPressFlywheelRotatesAroundItsAxle() throws IOException {
         JsonObject model = read(MODELS.resolve("Mechanical_Presser.blockymodel"));
         JsonObject animation = read(ANIMATIONS.resolve("mechanical_presser.blockyanim"));
