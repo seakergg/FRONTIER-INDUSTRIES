@@ -45,6 +45,20 @@ class ToolEnchantmentItemMetadataTest {
     }
 
     @Test
+    void armorProtectionRoundTripsThroughEquipmentMetadataCodec() {
+        EnchantmentLoadout original = EnchantmentLoadout.empty(
+                        EnchantmentLoadout.EquipmentKind.ARMOR)
+                .withLevel(UtilityEnchantmentCatalog.PROTECTION, 4);
+
+        EnchantmentLoadout restored = ToolEnchantmentMetadataCodec.decode(
+                ToolEnchantmentMetadataCodec.encode(original),
+                EnchantmentLoadout.EquipmentKind.ARMOR);
+
+        assertEquals(4, restored.levelOf(UtilityEnchantmentCatalog.PROTECTION));
+        assertEquals(0.16, restored.magnitudeOf(UtilityEnchantmentCatalog.PROTECTION), 1.0e-9);
+    }
+
+    @Test
     void rejectsUnsupportedEquipmentKinds() {
         EnchantmentLoadout weapon = EnchantmentLoadout.empty(
                 EnchantmentLoadout.EquipmentKind.WEAPON);
