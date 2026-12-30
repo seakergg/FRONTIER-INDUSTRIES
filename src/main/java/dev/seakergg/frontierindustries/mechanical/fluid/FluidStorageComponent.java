@@ -183,6 +183,19 @@ public final class FluidStorageComponent implements Component<ChunkStore>, Fluid
         return enabled && isValid();
     }
 
+    /** Copies a validated staged storage snapshot after a multi-component tick succeeds. */
+    public void copyStateFrom(FluidStorageComponent source) {
+        if (source == null || !source.isValid()
+                || !kind.equals(source.kind)
+                || Math.abs(capacity - source.capacity) > STATE_TOLERANCE
+                || Math.abs(maxPressure - source.maxPressure) > STATE_TOLERANCE) {
+            throw new IllegalArgumentException("Cannot commit an incompatible fluid storage snapshot.");
+        }
+        fluidId = source.fluidId;
+        volume = source.volume;
+        enabled = source.enabled;
+    }
+
     public String getKind() { return kind; }
     public String getFluidId() { return fluidId; }
     public double getVolume() { return volume; }
