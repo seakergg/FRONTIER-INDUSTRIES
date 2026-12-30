@@ -80,16 +80,28 @@ class VehicleRuntimeRegistryTest {
     }
 
     @Test
-    void onlyOccupiedVehicleAcceptsMotionUpdates() {
+    void onlyCurrentDriverCanUpdateVehicleMotion() {
         var registry = new VehicleRuntimeRegistry();
         UUID vehicle = UUID.randomUUID();
+        UUID driver = UUID.randomUUID();
+        UUID passenger = UUID.randomUUID();
+        UUID outsider = UUID.randomUUID();
         registry.register(vehicle, "offroad_utility");
         var moving = new VehicleDynamicsController.State(1, 2, 0.5, 3, false, 1);
 
-        assertFalse(registry.updateMotion(vehicle, moving));
-        registry.board(vehicle, UUID.randomUUID());
-        assertTrue(registry.updateMotion(vehicle, moving));
+        assertFalse(registry.updateMotion(vehicle, driver, moving));
+        registry.board(vehicle, driver);
+        registry.board(vehicle, passenger);
+        assertFalse(registry.updateMotion(vehicle, passenger, moving));
+        assertFalse(registry.updateMotion(vehicle, outsider, moving));
+        assertTrue(registry.updateMotion(vehicle, driver, moving));
         assertEquals(moving, registry.snapshot(vehicle).orElseThrow().motion());
+
+        registry.leave(vehicle, driver);
+        assertFalse(registry.updateMotion(vehicle, driver,
+                new VehicleDynamicsController.State(2, 3, 0.7, 4, false, 2)));
+        assertTrue(registry.updateMotion(vehicle, passenger,
+                new VehicleDynamicsController.State(2, 3, 0.7, 4, false, 2)));
     }
 
     @Test
