@@ -17,6 +17,7 @@ import java.util.UUID;
  * to spawn or move Hytale entities by itself.
  */
 public final class VehicleRuntimeRegistry {
+    private static final VehicleDynamicsController DYNAMICS = new VehicleDynamicsController();
     public record Capacity(int occupants, int cargoSlots) {
         public Capacity {
             if (occupants < 1 || cargoSlots < 0) {
@@ -169,7 +170,7 @@ public final class VehicleRuntimeRegistry {
         if (profile == null) {
             throw new IllegalStateException("Registered vehicle has no dynamics profile: " + entry.vehicleId);
         }
-        entry.motion = new VehicleDynamicsController().step(
+        entry.motion = DYNAMICS.step(
                 profile, entry.motion, input, environment, drive, deltaSeconds);
         return Optional.of(entry.motion);
     }
