@@ -178,6 +178,25 @@ class MachineRuntimeComponentTest {
     }
 
     @Test
+    void passiveOutputPriorityAdvancesOnlyAfterSuccessfulBufferedExtraction() {
+        MachineRuntimeComponent funnel = new MachineRuntimeComponent("funnel");
+        funnel.setLogisticsRouteOffsets(-1, -3, 1, 3);
+
+        funnel.recordLogisticsOutputTransfer(false, true);
+        assertFalse(funnel.isLogisticsSecondaryOutputPreferred());
+        funnel.recordLogisticsOutputTransfer(true, false);
+        assertFalse(funnel.isLogisticsSecondaryOutputPreferred());
+        funnel.recordLogisticsOutputTransfer(true, true);
+        assertTrue(funnel.isLogisticsSecondaryOutputPreferred());
+        funnel.recordLogisticsOutputTransfer(true, true);
+        assertFalse(funnel.isLogisticsSecondaryOutputPreferred());
+
+        funnel.setLogisticsExtractionEnabled(false);
+        funnel.recordLogisticsOutputTransfer(true, true);
+        assertFalse(funnel.isLogisticsSecondaryOutputPreferred());
+    }
+
+    @Test
     void passiveLogisticsSupportsTwoPrioritizedInputsAndOutputsAndPersistsThem() {
         MachineRuntimeComponent funnel = new MachineRuntimeComponent("funnel");
         funnel.setLogisticsRouteOffsets(-2, -5, 3, 7);
