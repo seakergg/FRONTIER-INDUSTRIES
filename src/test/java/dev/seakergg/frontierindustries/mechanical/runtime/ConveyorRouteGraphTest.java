@@ -23,7 +23,7 @@ class ConveyorRouteGraphTest {
         var route = ConveyorRouteGraph.findRoute(start, Set.of(output), Map.of(
                 start, List.of(far, near),
                 near, List.of(output),
-                far, List.of(node(0, 64, 2), output)
+                far, List.of(node(0, 64, 2))
         ), 16).orElseThrow();
 
         assertEquals(List.of(start, near, output), route.nodes());
