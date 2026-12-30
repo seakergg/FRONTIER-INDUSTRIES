@@ -840,10 +840,18 @@ class PrecisionMachineModelTest {
             assertEquals(4.0, size.get("x").getAsDouble(), 0.000001);
             assertEquals(4.0, size.get("y").getAsDouble(), 0.000001);
         }
-        assertEquals(9.5, frontAxle.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
-        assertEquals(-7.5, rearAxle.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
-        assertEquals(12.2, frontCollar.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
-        assertEquals(-10.2, rearCollar.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
+        assertEquals(13.5, frontAxle.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
+        assertEquals(-11.5, rearAxle.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
+        assertEquals(20.4, frontCollar.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
+        assertEquals(-18.4, rearCollar.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
+        assertEquals(14.0, frontAxle.get("shape").getAsJsonObject().get("settings").getAsJsonObject()
+                .get("size").getAsJsonObject().get("z").getAsDouble(), 0.000001);
+        assertEquals(14.0, rearAxle.get("shape").getAsJsonObject().get("settings").getAsJsonObject()
+                .get("size").getAsJsonObject().get("z").getAsDouble(), 0.000001);
+        assertTrue(overlapsAlongZ(frontAxle, 15.5, 4.0),
+                "Front axle stub must pass through the stationary front bearing");
+        assertTrue(overlapsAlongZ(rearAxle, -13.5, 4.0),
+                "Rear axle stub must pass through the stationary rear bearing");
         JsonObject upperLeft = requireNode(children, "FlywheelHubBoltUpperLeft");
         JsonObject upperRight = requireNode(children, "FlywheelHubBoltUpperRight");
         JsonObject lowerLeft = requireNode(children, "FlywheelHubBoltLowerLeft");
@@ -1294,6 +1302,16 @@ class PrecisionMachineModelTest {
                 a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
                 a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]
         };
+    }
+
+    private static boolean overlapsAlongZ(JsonObject axle, double bearingCenterZ, double bearingDepth) {
+        JsonObject position = axle.getAsJsonObject("position");
+        JsonObject size = axle.getAsJsonObject("shape").getAsJsonObject("settings").getAsJsonObject("size");
+        double axleMin = position.get("z").getAsDouble() - size.get("z").getAsDouble() / 2.0;
+        double axleMax = position.get("z").getAsDouble() + size.get("z").getAsDouble() / 2.0;
+        double bearingMin = bearingCenterZ - bearingDepth / 2.0;
+        double bearingMax = bearingCenterZ + bearingDepth / 2.0;
+        return axleMin <= bearingMin && axleMax >= bearingMax;
     }
 
     private static JsonObject read(Path path) throws IOException {
