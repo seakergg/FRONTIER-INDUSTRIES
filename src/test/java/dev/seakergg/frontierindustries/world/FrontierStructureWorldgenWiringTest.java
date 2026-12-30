@@ -41,9 +41,18 @@ class FrontierStructureWorldgenWiringTest {
     private static void assertBiome(String relativePath, String assignmentName) throws IOException {
         Path path = ROOT.resolve("Server/HytaleGenerator/Biomes/" + relativePath);
         JsonObject biome = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
-        boolean found = biome.getAsJsonArray("Props").asList().stream()
-                .map(element -> element.getAsJsonObject().getAsJsonObject("Assignments"))
-                .anyMatch(imported -> assignmentName.equals(imported.get("Name").getAsString()));
+        boolean found = false;
+        for (var element : biome.getAsJsonArray("Props")) {
+            JsonObject entry = element.getAsJsonObject();
+            JsonObject imported = entry.has("Assignments") && entry.get("Assignments").isJsonObject()
+                    ? entry.getAsJsonObject("Assignments")
+                    : null;
+            if (imported != null && imported.has("Name")
+                    && assignmentName.equals(imported.get("Name").getAsString())) {
+                found = true;
+                break;
+            }
+        }
         assertTrue(found, relativePath + " must import " + assignmentName);
     }
 }
