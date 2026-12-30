@@ -3,7 +3,7 @@
   "duration": 120,
   "holdLastKeyframe": false,
   "nodeAnimations": {
-    "DrillSpindle": {
+    "CutterHeadPivot": {
       "position": [],
       "orientation": [
         {
@@ -20,8 +20,8 @@
           "time": 30,
           "delta": {
             "x": 0,
-            "y": 0.7071067811865475,
-            "z": 0,
+            "y": 0,
+            "z": 0.7071067811865475,
             "w": 0.7071067811865476
           },
           "interpolationType": "linear"
@@ -30,9 +30,9 @@
           "time": 60,
           "delta": {
             "x": 0,
-            "y": 1,
-            "z": 0,
-            "w": 6.123233995736766e-17
+            "y": 0,
+            "z": 1,
+            "w": 0
           },
           "interpolationType": "linear"
         },
@@ -40,9 +40,9 @@
           "time": 90,
           "delta": {
             "x": 0,
-            "y": 0.7071067811865476,
-            "z": 0,
-            "w": -0.7071067811865475
+            "y": 0,
+            "z": -0.7071067811865475,
+            "w": 0.7071067811865476
           },
           "interpolationType": "linear"
         },
@@ -50,9 +50,9 @@
           "time": 120,
           "delta": {
             "x": 0,
-            "y": 1.2246467991473532e-16,
+            "y": 0,
             "z": 0,
-            "w": -1
+            "w": 1
           },
           "interpolationType": "linear"
         }
