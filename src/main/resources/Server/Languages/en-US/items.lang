@@ -34,3 +34,12 @@ server.npcRoles.Frontier_Offroad_Utility.name = Offroad Utility
 
 server.items.Frontier_Crystal_Container.name = Crystal Container
 server.items.Frontier_Crystal_Container.description = A crystal-capped storage container with 36 inventory slots.
+
+server.items.Frontier_Rezonant_Raw.name = Raw Rezonant
+server.items.Frontier_Rezonant_Raw.description = Unprocessed Rezonant ore, ready for mechanical crushing.
+server.items.Frontier_Rezonant_Powder.name = Rezonant Powder
+server.items.Frontier_Rezonant_Powder.description = Finely crushed Rezonant used in signal components and advanced mechanisms.
+server.items.Ore_Rezonant.name = Rezonant Ore
+server.items.Ore_Rezonant.description = A common, weathered dark-grey metallic ore found throughout the first three zones.
+server.items.Ore_Rezonant_Stone.name = Rezonant Ore
+server.items.Ore_Rezonant_Stone.description = Dark, worn Rezonant-bearing stone.
