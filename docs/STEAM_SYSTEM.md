@@ -116,3 +116,5 @@ The plugin now passes the registered burner and plant component types into `Mach
 A steam engine no longer overwrites externally supplied steam power with its idle generator state. It clears stale output when no adjacent boiler remains. The first implementation intentionally uses direct boiler-to-engine adjacency; multi-block steam pipe routing and automatic tank-to-boiler topology are not yet part of this pairing rule.
 
 The boiler uses a 100-unit water/steam capacity, 8-unit-per-second conversion and engine demand, 96 RPM rated speed, and 24 Nm rated torque. One stick burns for eight seconds at a capped heat rate of eight units per second. These are starter balance values and are covered by catalog tests.
+
+When no steam engine is directly adjacent, the boiler still accepts water and burns supported fuel, but generated steam is retained in the persistent plant component instead of being consumed by a nonexistent engine. Once a neighboring engine is present, the next successful boiler tick can supply it. This prevents steam loss in incomplete or staged factory layouts.
