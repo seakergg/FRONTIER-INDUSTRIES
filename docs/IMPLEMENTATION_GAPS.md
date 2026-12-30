@@ -30,7 +30,7 @@ Status: engineering audit of repository contents and documented implementation. 
 
 ### Item logistics
 - [ ] Replace one-item adjacent-container transfers with stack-aware throughput and explicit route topology.
-- [ ] Integrate the bounded deterministic `ConveyorRouteGraph` planner with verified native block-port discovery, loaded-chunk snapshots, conveyor direction/corners, junctions, splitters, endpoint rules, and network invalidation.
+- [ ] Integrate the bounded deterministic `ConveyorRouteGraph` planner with verified native block-port discovery, conveyor direction/corners, junctions, splitters, endpoint rules, and network invalidation. The planner and immutable loaded-only snapshot builder are implemented and unit-tested; native world discovery and live network lifecycle are not.
 - [ ] Add player-facing filters and route-selection controls to Funnels and Tunnels; persisted filters and successful-transfer round-robin output arbitration are implemented; persisted 32-entry whitelist/blacklist filters, independent insertion/extraction toggles, and two bounded endpoints per side (1–8 blocks) with persisted round-robin output fairness are now supported by the runtime.
 - [ ] Add Robot Arm player-facing pickup/drop and filter configuration; add Deployer item-use targets.
 - [ ] Handle blocked outputs, full inventories, invalid containers, chunk boundaries, unloaded targets, and machine removal without item loss or duplication. Robot Arm offset and adjacent logistics endpoint coordinate overflow are now explicitly rejected; full world-boundary/live-server coverage remains pending.
