@@ -36,7 +36,11 @@ class FactoryRuinModelTest {
                 "Wall_West_South", "Wall_West_North", "Wall_East", "Wall_North_Remnant",
                 "Lintel_South", "Beam_North", "Roof_Remnant_West", "Chimney_Base",
                 "Chimney_Cap", "Machine_Shell", "Salvage_Crate_A", "Salvage_Crate_B",
-                "Catwalk_Span", "Railing_Post_A", "Railing_Post_B")));
+                "Catwalk_Span", "Railing_Post_A", "Railing_Post_B",
+                "Workshop_Workbench_Base", "Workshop_Workbench_Top", "Workshop_Tool_Rack",
+                "Workshop_Tool_Handle_A", "Workshop_Tool_Handle_B", "Workshop_Power_Conduit",
+                "Workshop_Valve_Assembly", "Workshop_Floor_Grate")));
+        assertTrue(names.size() >= 27, "Small workshop must contain detailed salvage and utility fixtures");
 
         for (var element : root.getAsJsonArray("children")) {
             JsonObject node = element.getAsJsonObject();
