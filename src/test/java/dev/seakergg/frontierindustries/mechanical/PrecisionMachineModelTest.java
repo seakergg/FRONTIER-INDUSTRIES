@@ -879,6 +879,34 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void steamEngineConnectingRodEndsAlignWithSliderAndEccentricPin() throws IOException {
+        JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
+        JsonObject piston = requireNode(roots, "PistonRod");
+        JsonObject link = requireNode(piston.getAsJsonArray("children"), "ConnectingRodPivot");
+        JsonObject smallEnd = requireNode(link.getAsJsonArray("children"), "ConnectingRodSmallEnd");
+        JsonObject bigEnd = requireNode(link.getAsJsonArray("children"), "ConnectingRodBigEnd");
+        JsonObject flywheel = requireNode(roots, "Flywheel");
+        JsonObject crankPin = requireNode(flywheel.getAsJsonArray("children"), "EccentricCrankPin");
+
+        double smallEndWorldX = piston.getAsJsonObject("position").get("x").getAsDouble()
+                + link.getAsJsonObject("position").get("x").getAsDouble()
+                + smallEnd.getAsJsonObject("position").get("x").getAsDouble();
+        double bigEndWorldX = smallEndWorldX
+                + bigEnd.getAsJsonObject("position").get("x").getAsDouble();
+        double crankPinWorldX = flywheel.getAsJsonObject("position").get("x").getAsDouble()
+                + crankPin.getAsJsonObject("position").get("x").getAsDouble();
+
+        assertEquals(6.0, smallEndWorldX, 0.000001,
+                "Connecting rod small end must share the piston wrist-pin axis");
+        assertEquals(18.0, bigEndWorldX, 0.000001,
+                "Connecting rod big end must meet the eccentric crank pin");
+        assertEquals(crankPinWorldX, bigEndWorldX, 0.000001,
+                "Connecting rod big end and crank pin must be coaxial at neutral");
+        assertEquals(12.0, bigEndWorldX - smallEndWorldX, 0.000001,
+                "Connecting rod centre distance must match its kinematic length");
+    }
+
+    @Test
     void steamEngineConnectingRodBeamHasSymmetricSideRibsAndWeb() throws IOException {
         JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
         JsonObject piston = requireNode(roots, "PistonRod");
