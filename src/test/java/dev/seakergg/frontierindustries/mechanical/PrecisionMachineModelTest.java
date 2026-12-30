@@ -477,7 +477,11 @@ class PrecisionMachineModelTest {
         for (int i = 1; i <= 8; i++) {
             assertNotNull(requireNode(rotor.getAsJsonArray("children"), "RimSegment" + i));
             assertNotNull(requireNode(rotor.getAsJsonArray("children"), "Spoke" + i));
-            assertNotNull(requireNode(rotor.getAsJsonArray("children"), "WaterBucket" + i));
+            JsonObject bucket = requireNode(rotor.getAsJsonArray("children"), "WaterBucket" + i);
+            JsonArray bucketDetails = bucket.getAsJsonArray("children");
+            assertNotNull(requireNode(bucketDetails, "BucketSideBandLeft" + i));
+            assertNotNull(requireNode(bucketDetails, "BucketSideBandRight" + i));
+            assertNotNull(requireNode(bucketDetails, "BucketOuterLip" + i));
         }
         double maxRadius = 0.0;
         for (int i = 1; i <= 8; i++) {
