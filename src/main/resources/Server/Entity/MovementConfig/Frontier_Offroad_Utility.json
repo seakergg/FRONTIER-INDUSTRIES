@@ -1,0 +1,21 @@
+{
+  "VelocityResistance": 0.242,
+  "Acceleration": 0.18,
+  "BaseSpeed": 7,
+  "MaxSpeedMultiplier": 1.15,
+  "MinSpeedMultiplier": 0.01,
+  "ForwardWalkSpeedMultiplier": 0.8,
+  "BackwardWalkSpeedMultiplier": 0.55,
+  "StrafeWalkSpeedMultiplier": 0.65,
+  "ForwardRunSpeedMultiplier": 1,
+  "BackwardRunSpeedMultiplier": 0.6,
+  "StrafeRunSpeedMultiplier": 0.7,
+  "ForwardCrouchSpeedMultiplier": 0.55,
+  "BackwardCrouchSpeedMultiplier": 0.4,
+  "StrafeCrouchSpeedMultiplier": 0.45,
+  "ForwardSprintSpeedMultiplier": 1,
+  "CollisionExpulsionForce": 0.02,
+  "MaxSlopeAngleDegrees": 35,
+  "MaxWallAngleDegrees": 45,
+  "Fly": "Disabled"
+}
