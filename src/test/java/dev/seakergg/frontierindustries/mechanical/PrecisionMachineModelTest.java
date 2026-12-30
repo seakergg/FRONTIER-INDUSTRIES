@@ -767,6 +767,23 @@ class PrecisionMachineModelTest {
         }
     }
 
+    @Test
+    void steamEngineEccentricPinRotatesWithFlywheelAroundItsAxle() throws IOException {
+        JsonObject model = read(MODELS.resolve("Steam_Engine.blockymodel"));
+        JsonObject animation = read(ANIMATIONS.resolve("steam_engine.blockyanim"));
+        JsonObject flywheel = requireNode(model.getAsJsonArray("nodes"), "Flywheel");
+        JsonObject pin = requireNode(flywheel.getAsJsonArray("children"), "EccentricCrankPin");
+        assertEquals(2.5, pin.getAsJsonObject("position").get("x").getAsDouble(), 0.000001);
+        assertEquals(6.0, pin.getAsJsonObject("position").get("z").getAsDouble(), 0.000001);
+        JsonArray keys = animation.getAsJsonObject("nodeAnimations")
+                .getAsJsonObject("Flywheel").getAsJsonArray("orientation");
+        JsonObject quarter = keys.get(1).getAsJsonObject().getAsJsonObject("delta");
+        assertEquals(0.7071067811865475, quarter.get("x").getAsDouble(), 0.000001);
+        assertEquals(0.0, quarter.get("z").getAsDouble(), 0.000001);
+        assertEquals(1.0, keys.get(2).getAsJsonObject().getAsJsonObject("delta")
+                .get("x").getAsDouble(), 0.000001);
+    }
+
     private static void collectBounds(JsonArray nodes, double[] parentPosition,
                                       double[] parentOrientation, double[] bounds) {
         for (JsonElement element : nodes) {
