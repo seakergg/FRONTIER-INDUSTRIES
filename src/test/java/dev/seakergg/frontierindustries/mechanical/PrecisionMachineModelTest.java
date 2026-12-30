@@ -845,6 +845,22 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void steamEngineConnectingRodEndsHaveSeparateBearingCapsAndBolts() throws IOException {
+        JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
+        JsonObject piston = requireNode(roots, "PistonRod");
+        JsonObject link = requireNode(piston.getAsJsonArray("children"), "ConnectingRodPivot");
+        for (String end : new String[]{"BigEnd", "SmallEnd"}) {
+            JsonObject bearing = requireNode(link.getAsJsonArray("children"), "ConnectingRod" + end);
+            JsonArray fittings = bearing.getAsJsonArray("children");
+            assertNotNull(requireNode(fittings, "ConnectingRod" + end + "Cap"));
+            JsonObject left = requireNode(fittings, "ConnectingRod" + end + "BoltLeft");
+            JsonObject right = requireNode(fittings, "ConnectingRod" + end + "BoltRight");
+            assertEquals(-left.getAsJsonObject("position").get("x").getAsDouble(),
+                    right.getAsJsonObject("position").get("x").getAsDouble(), 0.000001);
+        }
+    }
+
+    @Test
     void steamEngineCrossheadHasMovingWearPadsAndLubricationCups() throws IOException {
         JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
         JsonObject piston = requireNode(roots, "PistonRod");
