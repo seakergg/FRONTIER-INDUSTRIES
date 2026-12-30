@@ -165,6 +165,9 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     /** Limits powered logistics machines to four native item moves per second. */
     public boolean shouldTransferPoweredLogistics(float deltaSeconds) {
         if (!enabled || !kineticPowered || overloaded || kineticOverloaded
+                || !Double.isFinite(kineticRpm) || kineticRpm <= 0.0
+                || !Double.isFinite(kineticTorqueNm) || kineticTorqueNm <= 0.0
+                || (kineticDirection != -1 && kineticDirection != 1)
                 || !Float.isFinite(deltaSeconds) || deltaSeconds <= 0.0f) {
             return false;
         }
