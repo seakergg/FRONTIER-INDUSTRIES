@@ -223,6 +223,39 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         return true;
     }
 
+    /**
+     * Applies the output of the coupled boiler/steam-engine controller.
+     * The steam engine is a generator, so its output is persisted in the same
+     * fields consumed by KineticNetworkRuntime on its next graph refresh.
+     */
+    public void applySteamEngineOutput(KineticNetwork.KineticState state) {
+        if (!"steam_engine".equals(machineId)) {
+            throw new IllegalStateException("Steam output can only be applied to a steam_engine machine.");
+        }
+        if (state == null || !enabled || !state.powered()) {
+            stopOutput();
+            overloaded = state != null && state.overloaded();
+            applyKineticState(null);
+            return;
+        }
+
+        KineticMachineCatalog.MachineProfile profile = PROFILES.get(machineId);
+        if (!Double.isFinite(state.rpm()) || !Double.isFinite(state.torqueNm())
+                || state.rpm() <= 0.0 || state.torqueNm() <= 0.0
+                || state.rpm() > profile.maxRpm()
+                || state.torqueNm() > profile.maxTorqueNm()
+                || (state.direction() != -1 && state.direction() != 1)) {
+            stopOutput();
+            overloaded = true;
+            applyKineticState(new KineticNetwork.KineticState(0, 0, 0, false, true));
+            return;
+        }
+
+        outputRpm = state.rpm();
+        outputTorqueNm = state.torqueNm();
+        overloaded = false;
+    }
+
     /** Applies the latest graph state; these values are recalculated and not persisted. */
     public void applyKineticState(KineticNetwork.KineticState state) {
         if (state == null) {
