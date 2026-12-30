@@ -1315,8 +1315,8 @@ class PrecisionMachineModelTest {
             assertNotNull(requireNode(fittings, "ConnectingRod" + end + "Cap"));
             JsonObject left = requireNode(fittings, "ConnectingRod" + end + "BoltLeft");
             JsonObject right = requireNode(fittings, "ConnectingRod" + end + "BoltRight");
-            assertEquals(-18.0, left.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
-            assertEquals(0.0, right.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
+            assertEquals(-1.6, left.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
+            assertEquals(1.6, right.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
         }
     }
 
