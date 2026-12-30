@@ -86,20 +86,30 @@ public final class SteamFuelSystem {
             return new BurnTick(state, 0.0, 0.0);
         }
 
-        double activeSeconds = Math.min(deltaSeconds,
-                state.burnTimeRemaining() > EPSILON
-                        ? state.burnTimeRemaining() : profile.burnSeconds());
+        double secondsRemaining = deltaSeconds;
+        double storedFuel = state.storedFuelUnits();
+        double remainingBurn = state.burnTimeRemaining();
+        double fuelConsumed = 0.0;
+        double heatGenerated = 0.0;
         double heatRate = Math.min(profile.heatPerSecond(),
                 spec.maximumHeatOutputPerSecond());
-        double fuelConsumed = 0.0;
-        double remainingBurn = state.burnTimeRemaining();
 
-        if (remainingBurn <= EPSILON) remainingBurn = profile.burnSeconds();
-        remainingBurn -= activeSeconds;
-        fuelConsumed = activeSeconds / profile.burnSeconds();
+        while (secondsRemaining > EPSILON && storedFuel > EPSILON) {
+            if (remainingBurn <= EPSILON) remainingBurn = profile.burnSeconds();
+            double activeSeconds = Math.min(secondsRemaining, remainingBurn);
+            double consumed = Math.min(storedFuel, activeSeconds / profile.burnSeconds());
+            double actualSeconds = consumed * profile.burnSeconds();
+            fuelConsumed += consumed;
+            storedFuel = Math.max(0.0, storedFuel - consumed);
+            heatGenerated += heatRate * actualSeconds;
+            secondsRemaining -= actualSeconds;
+            remainingBurn = Math.max(0.0, remainingBurn - actualSeconds);
+            if (consumed + EPSILON < activeSeconds / profile.burnSeconds()) {
+                remainingBurn = 0.0;
+                break;
+            }
+        }
 
-        double storedFuel = Math.max(0.0, state.storedFuelUnits() - fuelConsumed);
-        if (remainingBurn <= EPSILON) remainingBurn = 0.0;
         if (storedFuel <= EPSILON) {
             storedFuel = 0.0;
             remainingBurn = 0.0;
@@ -109,7 +119,7 @@ public final class SteamFuelSystem {
         return new BurnTick(
                 new BurnerState(nextFuelId, storedFuel, remainingBurn),
                 fuelConsumed,
-                heatRate * activeSeconds);
+                heatGenerated);
     }
 
     private static void validateState(BurnerSpec spec, BurnerState state) {
