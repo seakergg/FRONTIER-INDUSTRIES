@@ -1,0 +1,23 @@
+{
+  "Type": "Variant",
+  "Reference": "Template_Spirit",
+  "Modify": {
+    "Appearance": "Frontier_Rezonant_Wisp",
+    "DropList": "Drop_Frontier_Rezonant_Wisp",
+    "MaxHealth": 84,
+    "MaxSpeed": 4.2,
+    "ViewRange": 18,
+    "ViewSector": 180,
+    "IsMemory": false,
+    "AttitudeGroup": "Empty",
+    "NameTranslationKey": {
+      "Compute": "NameTranslationKey"
+    }
+  },
+  "Parameters": {
+    "NameTranslationKey": {
+      "Value": "server.npcRoles.Frontier_Rezonant_Wisp.name",
+      "Description": "Translation key for NPC name display"
+    }
+  }
+}
