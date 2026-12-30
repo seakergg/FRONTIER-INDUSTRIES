@@ -74,7 +74,7 @@ All three recipes require Frontier_Workbench, category Frontier_Enchanting, and 
 
 ### Enchantment catalog
 
-The server-side `UtilityEnchantmentCatalog` defines six enchantments with stable IDs, eligible equipment sets, level caps and deterministic magnitudes.
+The server-side `UtilityEnchantmentCatalog` defines seven enchantments with stable IDs, eligible equipment sets, level caps and deterministic magnitudes.
 
 | Enchantment | Max level | Effect per level | Eligible set |
 |---|---:|---|---|
@@ -84,12 +84,13 @@ The server-side `UtilityEnchantmentCatalog` defines six enchantments with stable
 | Sharpness | V | +0.5 melee damage | Weapons |
 | Fire Aspect | II | +4 seconds burn duration on eligible melee hits | Weapons |
 | Looting | III | +10% eligible bonus-drop chance on player melee kills | Weapons |
+| Protection | IV | 4% less eligible incoming damage per level | Armor |
 
 The three combat enchantments are restricted to the weapon equipment set. Their level limits are Sharpness V, Fire Aspect II and Looting III. These are Frontier's own documented balancing values; Looting is implemented as an explicit bonus-drop chance parameter rather than claiming exact vanilla drop-table parity.
 
 ### Runtime implementation boundary
 
-The catalog and its level/eligibility validation are implemented and covered by automated tests. The immutable `EnchantmentLoadout` domain model validates enchantment IDs, equipment kinds and level caps, supports safe add/replace/remove operations, and exposes a stable-ID keyed immutable snapshot. `ToolEnchantmentItemMetadata` writes and restores mining-tool and durable-tool loadouts through the native `ItemStack.withMetadata` / `getFromMetadataOrNull` API. Its BSON serialization and schema validation are isolated in the pure `ToolEnchantmentMetadataCodec`, so unit tests do not need to initialize Hytale's server item registry. The codec rejects unsupported equipment kinds, mismatched equipment metadata, unknown enchantment IDs, invalid levels, malformed BSON fields and unknown schema versions. This adapter persists tool enchantment data only; it does not yet apply mining-work, durability or bonus-resource effects, and it does not validate an item's asset category. `ToolEnchantmentEffects` now provides deterministic policy calculations for Efficient Mining, Durability and Prospector: remaining work/cost multipliers and an externally sampled bonus-resource chance. Its tests cover configured magnitudes, empty loadouts, equipment-kind mismatches and invalid random samples. These are effect calculations only; they are not yet connected to Hytale's live block-break, item durability or resource-drop event flow. Item-category validation and runtime hooks remain separate work. No third-party enchantment dependency or unverified API is introduced.
+The catalog and its level/eligibility validation are implemented and covered by automated tests. The immutable `EnchantmentLoadout` domain model validates enchantment IDs, equipment kinds and level caps, supports safe add/replace/remove operations, and exposes a stable-ID keyed immutable snapshot. `ToolEnchantmentItemMetadata` writes and restores mining-tool and durable-tool loadouts through the native `ItemStack.withMetadata` / `getFromMetadataOrNull` API. `ArmorEnchantmentItemMetadata` stores armor loadouts under its own metadata key, while `ArmorEnchantmentEffects` calculates the remaining eligible incoming-damage multiplier for Protection. Its BSON serialization and schema validation are isolated in the pure `ToolEnchantmentMetadataCodec`, so unit tests do not need to initialize Hytale's server item registry. The codec rejects unsupported equipment kinds, mismatched equipment metadata, unknown enchantment IDs, invalid levels, malformed BSON fields and unknown schema versions. The tool and armor adapters persist their respective enchantment data, but do not yet validate the actual Hytale item asset category. `ToolEnchantmentEffects` now provides deterministic policy calculations for Efficient Mining, Durability and Prospector: remaining work/cost multipliers and an externally sampled bonus-resource chance. Its tests cover configured magnitudes, empty loadouts, equipment-kind mismatches and invalid random samples. These are effect calculations only; they are not yet connected to Hytale's live block-break, item durability or resource-drop event flow. Protection IV reduces eligible incoming damage by 16% in the deterministic policy calculation. None of the four utility enchantments is connected to live Hytale gameplay events yet; item-category validation and runtime hooks remain separate work. No third-party enchantment dependency or unverified API is introduced.
 
 ## Starter progression
 
@@ -103,7 +104,7 @@ The next production steps can then use the starter power source to operate the M
 - Add further Workbench tiers and upgrade materials only when those materials are registered.
 - Review recipe balance after live testing and actual resource acquisition rates are measured.
 - Implement the missing runtime behavior for the Encased Fan, Deployer Arm, steam boiler/engine, and remaining utility machines; a registered crafting recipe does not imply a complete machine simulation.
-- Integrate persistent enchantment item data and verified combat/drop hooks for the six catalog entries.
+- Integrate verified mining, durability, bonus-resource and armor-damage hooks for the utility enchantments; validate actual item asset categories.
 - Live-test opening the bench, recipe visibility, crafting, inventory capacity, and multiplayer behavior on Hytale 0.9.0 pre-release.
 
 The current implementation uses the built-in Simple Crafting page; it is not a custom Frontier UI. Recipe and interaction asset validation is automated in `WorkbenchCraftingAssetTest`.
