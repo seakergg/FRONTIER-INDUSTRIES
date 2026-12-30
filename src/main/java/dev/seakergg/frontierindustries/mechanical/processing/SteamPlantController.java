@@ -55,6 +55,17 @@ public final class SteamPlantController {
             double incomingWater,
             double incomingHeat,
             double deltaSeconds) {
+        return advance(spec, state, incomingWater, incomingHeat, deltaSeconds, true);
+    }
+
+    /** Keeps generated steam in storage when no adjacent steam engine is connected. */
+    public static PlantTick advance(
+            PlantSpec spec,
+            PlantState state,
+            double incomingWater,
+            double incomingHeat,
+            double deltaSeconds,
+            boolean engineConnected) {
         if (spec == null || state == null) {
             throw new IllegalArgumentException("Plant spec and state are required.");
         }
@@ -70,8 +81,9 @@ public final class SteamPlantController {
         SteamCycle.BoilerTick boilerTick = SteamCycle.advanceBoiler(
                 spec.boiler(), state.boiler(),
                 acceptedWaterInput, acceptedHeatInput, deltaSeconds);
-        SteamCycle.EngineTick engineTick = SteamCycle.advanceEngine(
-                spec.engine(), boilerTick.state().steam(), deltaSeconds);
+        SteamCycle.EngineTick engineTick = engineConnected
+                ? SteamCycle.advanceEngine(spec.engine(), boilerTick.state().steam(), deltaSeconds)
+                : new SteamCycle.EngineTick(0.0, 0.0, 0.0, false);
 
         double remainingSteam = Math.max(
                 0.0, boilerTick.state().steam() - engineTick.steamConsumed());
