@@ -2,7 +2,7 @@
 
 ## Resource identity
 
-Rezonant is an original Frontier Industries resource. It is not a renamed vanilla ore and must not replace or duplicate an existing Hytale crystal. Its ore appearance is weathered, dark grey and subtly metallic, with restrained highlights and visible stone separation.
+Rezonant is an original Frontier Industries resource. It is not a renamed vanilla ore and must not replace or duplicate an existing Hytale crystal. Its visual design follows the vanilla Silver ore silhouette and pixel-art treatment, recolored to dark steel/lead grey with a restrained blue-grey undertone. Use a deep shadow, readable midtone and muted metallic highlight; avoid bright blue, cyan and turquoise. Preserve the Silver template's rock pixels, dimensions, UV layout, pixel boundaries and texel density. The item registration now inherits `Ore_Silver` as its base; the dedicated recolored ore texture and stone-block asset are still pending because the source texture and exact binary asset workflow have not been verified in this environment.
 
 ## Distribution and drops
 
