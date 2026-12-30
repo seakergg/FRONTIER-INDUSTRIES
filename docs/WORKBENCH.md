@@ -89,7 +89,7 @@ The three combat enchantments are restricted to the weapon equipment set. Their 
 
 ### Runtime implementation boundary
 
-The catalog and its level/eligibility validation are implemented and covered by automated tests. Enchantments are not yet attached to player item stacks, and these definitions do not yet change melee damage, burn state, mob drops, mining work, durability or resource discovery. Applying them in-game still requires verified Hytale 0.9.0 item metadata/component and combat/drop event integration. No third-party enchantment dependency or unverified API is introduced.
+The catalog and its level/eligibility validation are implemented and covered by automated tests. The new immutable `EnchantmentLoadout` domain model validates a complete set of enchantments against an equipment kind, enforces each enchantment's level cap, supports safe add/replace/remove operations, and exposes a stable-ID keyed immutable snapshot for a future persistence adapter. It permits Sharpness, Fire Aspect and Looting to coexist on a weapon while rejecting tool-only enchantments on weapons and combat enchantments on tools. Enchantments are not yet attached to player item stacks, and these definitions do not yet change melee damage, burn state, mob drops, mining work, durability or resource discovery. Applying them in-game still requires verified Hytale 0.9.0 item metadata/component and combat/drop event integration. No third-party enchantment dependency or unverified API is introduced.
 
 ## Starter progression
 
