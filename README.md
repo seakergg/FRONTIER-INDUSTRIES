@@ -2,6 +2,15 @@
 
 A Hytale industrial-automation expansion built around mechanical power, production chains, exploration, rare resources, research, settlements, transport, and a player-driven economy.
 
+## Map+ — vanilla map persistence and distant terrain
+
+The project now tracks a two-part Map+ integration:
+
+- **Persistent vanilla map:** retain explored regions so the existing Hytale map opened with `M` remains useful for finding the way home. No replacement map screen.
+- **Distant terrain:** optional client-side distant rendering based on Hytale Horizon, separate from the server plugin.
+
+These are separate deliverables because persistent exploration is server-side while Horizon is a native client graphics component. Neither is claimed as implemented or game-tested yet. The integration plan, compatibility constraints, licensing notes, and acceptance tests are in [Map+ integration](docs/MAP_PLUS_INTEGRATION.md). Third-party source and licensing rules are in [third_party](third_party/README.md).
+
 **Version:** 0.9.0  
 **Status:** Early development / pre-release
 
