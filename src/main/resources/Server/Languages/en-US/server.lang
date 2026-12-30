@@ -1,3 +1,17 @@
 npcRoles.Frontier_Rivetback.name = Rivetback
 items.Frontier_Rivetback_Plate.name = Rivetback Plate
 items.Frontier_Rivetback_Plate.description = A dense, naturally layered plate shed by a Rivetback.
+
+# Factory ruin building blocks
+items.Ruin_Stone_Brick.name = Ruin Stone Brick
+items.Ruin_Stone_Brick.description = Weathered stone brick salvaged from an abandoned Frontier factory.
+items.Ruin_Dark_Stone.name = Ruin Dark Stone
+items.Ruin_Dark_Stone.description = Dense dark stone used in the foundations of old industrial buildings.
+items.Ruin_Reinforced_Metal.name = Ruin Reinforced Metal
+items.Ruin_Reinforced_Metal.description = A heavy forged-steel building block reinforced with old riveted plates.
+items.Ruin_Rusted_Metal.name = Ruin Rusted Metal
+items.Ruin_Rusted_Metal.description = Weathered iron plating recovered from abandoned machinery.
+items.Ruin_Oak_Beam.name = Ruin Oak Beam
+items.Ruin_Oak_Beam.description = A thick, aged oak support beam used in industrial structures.
+items.Ruin_Industrial_Grate.name = Ruin Industrial Grate
+items.Ruin_Industrial_Grate.description = A sturdy iron floor grate with an open industrial grid.
