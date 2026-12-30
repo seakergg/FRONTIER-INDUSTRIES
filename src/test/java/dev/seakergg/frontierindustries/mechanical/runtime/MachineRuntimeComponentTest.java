@@ -75,6 +75,26 @@ class MachineRuntimeComponentTest {
     }
 
     @Test
+    void poweredLogisticsRejectsInvalidOrNonPositiveKineticState() {
+        MachineRuntimeComponent machine = new MachineRuntimeComponent();
+
+        machine.applyKineticState(new KineticNetwork.KineticState(0.0, 1, 20.0, true, false));
+        assertFalse(machine.shouldTransferPoweredLogistics(0.25f));
+
+        machine.applyKineticState(new KineticNetwork.KineticState(12.0, 0, 20.0, true, false));
+        assertFalse(machine.shouldTransferPoweredLogistics(0.25f));
+
+        machine.applyKineticState(new KineticNetwork.KineticState(12.0, 1, Double.NaN, true, false));
+        assertFalse(machine.shouldTransferPoweredLogistics(0.25f));
+
+        machine.applyKineticState(new KineticNetwork.KineticState(12.0, -1, 20.0, true, true));
+        assertFalse(machine.shouldTransferPoweredLogistics(0.25f));
+
+        machine.applyKineticState(new KineticNetwork.KineticState(12.0, -1, 20.0, true, false));
+        assertTrue(machine.shouldTransferPoweredLogistics(0.25f));
+    }
+
+    @Test
     void passiveLogisticsTransfersAreThrottledButDoNotNeedKineticPower() {
         MachineRuntimeComponent machine = new MachineRuntimeComponent();
 
