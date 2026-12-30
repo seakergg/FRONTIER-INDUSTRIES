@@ -157,4 +157,41 @@ class VehicleRuntimeRegistryTest {
         assertThrows(UnsupportedOperationException.class, () -> snapshot.passengers().clear());
         assertThrows(UnsupportedOperationException.class, () -> snapshot.cargo().clear());
     }
+    @Test
+    void simulationTickRunsOnlyForCurrentDriverAndStoresCalculatedMotion() {
+        var registry = new VehicleRuntimeRegistry();
+        UUID vehicle = UUID.randomUUID();
+        UUID driver = UUID.randomUUID();
+        UUID passenger = UUID.randomUUID();
+        registry.register(vehicle, "offroad_utility");
+        registry.board(vehicle, driver);
+        registry.board(vehicle, passenger);
+
+        var input = new VehicleDynamicsController.Input(1.0, 0.0, false);
+        var environment = new VehicleDynamicsController.Environment(false, true);
+        var drive = new VehicleDynamicsController.Drive(180.0, 300.0, true);
+
+        assertTrue(registry.simulate(vehicle, passenger, input, environment, drive, 0.1).isEmpty());
+        var state = registry.simulate(vehicle, driver, input, environment, drive, 0.1).orElseThrow();
+        assertEquals(0.4, state.speed(), 1.0e-9);
+        assertEquals(state, registry.snapshot(vehicle).orElseThrow().motion());
+    }
+
+    @Test
+    void simulationTickCannotMoveVehicleWithoutRequiredEnvironmentOrDrivePower() {
+        var registry = new VehicleRuntimeRegistry();
+        UUID vehicle = UUID.randomUUID();
+        UUID driver = UUID.randomUUID();
+        registry.register(vehicle, "river_launch");
+        registry.board(vehicle, driver);
+
+        var input = new VehicleDynamicsController.Input(1.0, 0.0, false);
+        var drive = new VehicleDynamicsController.Drive(0.0, 300.0, true);
+        var state = registry.simulate(vehicle, driver, input,
+                new VehicleDynamicsController.Environment(false, false), drive, 0.1).orElseThrow();
+
+        assertEquals(0.0, state.speed(), 1.0e-9);
+        assertFalse(state.afloat());
+    }
+
 }
