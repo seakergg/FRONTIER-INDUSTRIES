@@ -20,7 +20,7 @@
 - [ ] Complete the custom resource asset sets using vanilla Hytale assets as the compatibility baseline
 - [ ] Mineable ore blocks, inventory items, drops, and processing recipes
 - [ ] Biome/depth-aware ore generation and regional resource balance
-- [ ] Ruins, blueprints, Ancient Components, and research stations
+- [ ] Three factory ruins (small/medium/large), Kobold Breachhold dungeon, Rivetback enemy, blueprints, Ancient Components, and research stations — design specified in [Exploration Structures and Hostile Encounters](EXPLORATION_STRUCTURES.md); runtime and assets pending
 - [ ] Technology-tier unlocks and Essence progression
 
 ## 0.7.0 — Settlements and multiplayer

@@ -1,0 +1,104 @@
+{
+  "Model": "NPC/Beast/Rivetback/Model/Rivetback.blockymodel",
+  "Texture": "NPC/Beast/Rivetback/Model/Rivetback.png",
+  "EyeHeight": 0.48,
+  "CrouchOffset": -0.08,
+  "HitBox": {
+    "Max": {
+      "X": 0.32,
+      "Y": 0.72,
+      "Z": 0.58
+    },
+    "Min": {
+      "X": -0.32,
+      "Y": 0,
+      "Z": -0.58
+    }
+  },
+  "Camera": {
+    "Pitch": {
+      "AngleRange": {
+        "Max": 10,
+        "Min": -10
+      },
+      "TargetNodes": [
+        "HeadPivot"
+      ]
+    },
+    "Yaw": {
+      "AngleRange": {
+        "Max": 25,
+        "Min": -25
+      },
+      "TargetNodes": [
+        "HeadPivot"
+      ]
+    }
+  },
+  "AnimationSets": {
+    "Idle": {
+      "Animations": [
+        {
+          "Animation": "NPC/Beast/Rivetback/Animations/Default/Idle.blockyanim"
+        }
+      ]
+    },
+    "Walk": {
+      "Animations": [
+        {
+          "Animation": "NPC/Beast/Rivetback/Animations/Default/Walk.blockyanim"
+        }
+      ]
+    },
+    "Walk_Backward": {
+      "Animations": [
+        {
+          "Animation": "NPC/Beast/Rivetback/Animations/Default/Walk.blockyanim"
+        }
+      ]
+    },
+    "Run": {
+      "Animations": [
+        {
+          "Animation": "NPC/Beast/Rivetback/Animations/Default/Walk.blockyanim"
+        }
+      ]
+    },
+    "Attack": {
+      "Animations": [
+        {
+          "Animation": "NPC/Beast/Rivetback/Animations/Default/Charge.blockyanim"
+        }
+      ]
+    },
+    "Death": {
+      "Animations": [
+        {
+          "Animation": "NPC/Beast/Rivetback/Animations/Default/Death.blockyanim",
+          "Loop": false
+        }
+      ]
+    },
+    "Crouch": {
+      "Animations": [
+        {
+          "Animation": "NPC/Beast/Rivetback/Animations/Default/Warning.blockyanim"
+        }
+      ]
+    },
+    "Crouch_Walk": {
+      "Animations": [
+        {
+          "Animation": "NPC/Beast/Rivetback/Animations/Default/Walk.blockyanim"
+        }
+      ]
+    },
+    "Crouch_Walk_Backward": {
+      "Animations": [
+        {
+          "Animation": "NPC/Beast/Rivetback/Animations/Default/Walk.blockyanim"
+        }
+      ]
+    }
+  }
+}
