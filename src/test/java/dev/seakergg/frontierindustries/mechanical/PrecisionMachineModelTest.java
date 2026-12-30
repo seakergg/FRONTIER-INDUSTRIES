@@ -272,10 +272,10 @@ class PrecisionMachineModelTest {
             JsonObject upper = requireNode(details, "CylinderUpperBand" + side);
             JsonObject lowBolt = requireNode(details, "CylinderFrontBoltLow" + side);
             JsonObject highBolt = requireNode(details, "CylinderFrontBoltHigh" + side);
-            assertEquals(-7.0, lower.getAsJsonObject("position").get("y").getAsDouble(), 0.000001);
-            assertEquals(7.0, upper.getAsJsonObject("position").get("y").getAsDouble(), 0.000001);
-            assertEquals(6.7, lowBolt.getAsJsonObject("position").get("z").getAsDouble(), 0.000001);
-            assertEquals(6.7, highBolt.getAsJsonObject("position").get("z").getAsDouble(), 0.000001);
+            assertEquals(-7.0, lower.get("position").getAsJsonObject().get("y").getAsDouble(), 0.000001);
+            assertEquals(7.0, upper.get("position").getAsJsonObject().get("y").getAsDouble(), 0.000001);
+            assertEquals(6.7, lowBolt.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
+            assertEquals(6.7, highBolt.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
             for (JsonObject detail : new JsonObject[]{lower, upper, lowBolt, highBolt}) {
                 JsonObject offset = detail.getAsJsonObject("shape").getAsJsonObject("textureLayout")
                         .getAsJsonObject("front").getAsJsonObject("offset");
@@ -450,7 +450,7 @@ class PrecisionMachineModelTest {
         JsonObject animation = read(ANIMATIONS.resolve("mixer.blockyanim"));
         JsonArray roots = model.getAsJsonArray("nodes");
         JsonObject shaft = requireNode(roots, "MixerShaft");
-        assertTrue(shaft.getAsJsonObject("position").get("y").getAsDouble() > 0,
+        assertTrue(shaft.get("position").getAsJsonObject().get("y").getAsDouble() > 0,
                 "Mixer shaft pivot must be above the vat");
         JsonArray parts = shaft.getAsJsonArray("children");
         JsonObject paddleA = requireNode(parts, "PaddleA");
@@ -568,7 +568,7 @@ class PrecisionMachineModelTest {
         assertEquals(7.0, gripSize.get("y").getAsDouble(), 0.000001);
         assertEquals(7.0, gripSize.get("z").getAsDouble(), 0.000001);
         for (JsonObject fitting : new JsonObject[]{cap, ferrule, retainer}) {
-            assertEquals(0.0, fitting.getAsJsonObject("position").get("z").getAsDouble(), 0.000001);
+            assertEquals(0.0, fitting.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
         }
         assertEquals(128.0, ferrule.getAsJsonObject("shape").getAsJsonObject("textureLayout")
                 .getAsJsonObject("front").getAsJsonObject("offset").get("x").getAsDouble(), 0.000001);
@@ -585,7 +585,7 @@ class PrecisionMachineModelTest {
         JsonObject model = read(MODELS.resolve("Waterwheel.blockymodel"));
         JsonObject root = requireNode(model.getAsJsonArray("nodes"), "MachineRoot");
         JsonObject rotor = requireNode(root.getAsJsonArray("children"), "WheelRotor");
-        assertEquals(0.0, rotor.getAsJsonObject("position").get("z").getAsDouble(), 0.000001,
+        assertEquals(0.0, rotor.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001,
                 "Waterwheel rotor must be centered in the one-block depth envelope");
         JsonObject axle = requireNode(rotor.getAsJsonArray("children"), "Axle");
         JsonObject axleSize = axle.getAsJsonObject("shape").getAsJsonObject("settings")
@@ -604,7 +604,7 @@ class PrecisionMachineModelTest {
         double maxRadius = 0.0;
         for (int i = 1; i <= 8; i++) {
             JsonObject bucket = requireNode(rotor.getAsJsonArray("children"), "WaterBucket" + i);
-            JsonObject pos = bucket.getAsJsonObject("position");
+            JsonObject pos = bucket.get("position").getAsJsonObject();
             JsonObject size = bucket.getAsJsonObject("shape").getAsJsonObject("settings")
                     .getAsJsonObject("size");
             maxRadius = Math.max(maxRadius, Math.hypot(pos.get("x").getAsDouble(),
@@ -773,8 +773,8 @@ class PrecisionMachineModelTest {
         JsonObject animation = read(ANIMATIONS.resolve("steam_engine.blockyanim"));
         JsonObject flywheel = requireNode(model.getAsJsonArray("nodes"), "Flywheel");
         JsonObject pin = requireNode(flywheel.getAsJsonArray("children"), "EccentricCrankPin");
-        assertEquals(2.5, pin.getAsJsonObject("position").get("x").getAsDouble(), 0.000001);
-        assertEquals(6.0, pin.getAsJsonObject("position").get("z").getAsDouble(), 0.000001);
+        assertEquals(2.5, pin.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
+        assertEquals(6.0, pin.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
         JsonArray keys = animation.getAsJsonObject("nodeAnimations")
                 .getAsJsonObject("Flywheel").getAsJsonArray("orientation");
         JsonObject quarter = keys.get(1).getAsJsonObject().getAsJsonObject("delta");
@@ -816,11 +816,11 @@ class PrecisionMachineModelTest {
         assertTrue(contains(link.getAsJsonArray("children"), "ConnectingRodSmallEnd"));
         JsonObject crankPin = requireNode(model.getAsJsonArray("nodes"), "EccentricCrankPin");
         JsonObject bearing = requireNode(crankPin.getAsJsonArray("children"), "CrankPinBearing");
-        assertEquals(0.0, bearing.getAsJsonObject("position").get("x").getAsDouble(), 0.000001);
+        assertEquals(0.0, bearing.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
         assertEquals(3.0, bearing.getAsJsonObject("shape").getAsJsonObject("settings")
                 .getAsJsonObject("size").get("z").getAsDouble(), 0.000001);
         assertEquals(3.2, requireNode(crankPin.getAsJsonArray("children"), "CrankPinRetainer")
-                .getAsJsonObject("position").get("z").getAsDouble(), 0.000001);
+                .get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
         JsonObject anims = animation.getAsJsonObject("nodeAnimations");
         assertEquals(5, anims.getAsJsonObject("PistonRod").getAsJsonArray("position").size());
         assertEquals(5, anims.getAsJsonObject("ConnectingRodPivot")
@@ -831,7 +831,7 @@ class PrecisionMachineModelTest {
         JsonObject beam = requireNode(link.getAsJsonArray("children"), "ConnectingRodBeam");
         assertEquals(12.0, beam.getAsJsonObject("shape").getAsJsonObject("settings")
                 .getAsJsonObject("size").get("x").getAsDouble(), 0.000001);
-        JsonObject crankPinPosition = crankPin.getAsJsonObject("position");
+        JsonObject crankPinPosition = crankPin.get("position").getAsJsonObject();
         assertEquals(6.0, crankPinPosition.get("x").getAsDouble(), 0.000001);
         assertEquals(0.0, crankPinPosition.get("y").getAsDouble(), 0.000001);
         JsonArray rodOrientations = anims.getAsJsonObject("ConnectingRodPivot")
@@ -888,13 +888,13 @@ class PrecisionMachineModelTest {
         JsonObject flywheel = requireNode(roots, "Flywheel");
         JsonObject crankPin = requireNode(flywheel.getAsJsonArray("children"), "EccentricCrankPin");
 
-        double smallEndWorldX = piston.getAsJsonObject("position").get("x").getAsDouble()
-                + link.getAsJsonObject("position").get("x").getAsDouble()
-                + smallEnd.getAsJsonObject("position").get("x").getAsDouble();
+        double smallEndWorldX = piston.get("position").getAsJsonObject().get("x").getAsDouble()
+                + link.get("position").getAsJsonObject().get("x").getAsDouble()
+                + smallEnd.get("position").getAsJsonObject().get("x").getAsDouble();
         double bigEndWorldX = smallEndWorldX
-                + bigEnd.getAsJsonObject("position").get("x").getAsDouble();
-        double crankPinWorldX = flywheel.getAsJsonObject("position").get("x").getAsDouble()
-                + crankPin.getAsJsonObject("position").get("x").getAsDouble();
+                + bigEnd.get("position").getAsJsonObject().get("x").getAsDouble();
+        double crankPinWorldX = flywheel.get("position").getAsJsonObject().get("x").getAsDouble()
+                + crankPin.get("position").getAsJsonObject().get("x").getAsDouble();
 
         assertEquals(6.0, smallEndWorldX, 0.000001,
                 "Connecting rod small end must share the piston wrist-pin axis");
@@ -917,8 +917,8 @@ class PrecisionMachineModelTest {
         JsonObject rear = requireNode(details, "ConnectingRodSideRibRear");
         assertEquals(9.0, front.getAsJsonObject("shape").getAsJsonObject("settings")
                 .getAsJsonObject("size").get("x").getAsDouble(), 0.000001);
-        assertEquals(-front.getAsJsonObject("position").get("z").getAsDouble(),
-                rear.getAsJsonObject("position").get("z").getAsDouble(), 0.000001);
+        assertEquals(-front.get("position").getAsJsonObject().get("z").getAsDouble(),
+                rear.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
         assertNotNull(requireNode(details, "ConnectingRodWebCenter"));
         for (String name : new String[]{"ConnectingRodRibBoltFrontLeft",
                 "ConnectingRodRibBoltFrontRight", "ConnectingRodRibBoltRearLeft",
@@ -938,8 +938,8 @@ class PrecisionMachineModelTest {
             assertNotNull(requireNode(fittings, "ConnectingRod" + end + "Cap"));
             JsonObject left = requireNode(fittings, "ConnectingRod" + end + "BoltLeft");
             JsonObject right = requireNode(fittings, "ConnectingRod" + end + "BoltRight");
-            assertEquals(-left.getAsJsonObject("position").get("x").getAsDouble(),
-                    right.getAsJsonObject("position").get("x").getAsDouble(), 0.000001);
+            assertEquals(-left.get("position").getAsJsonObject().get("x").getAsDouble(),
+                    right.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
         }
     }
 
@@ -959,8 +959,8 @@ class PrecisionMachineModelTest {
         }
         JsonObject upper = requireNode(moving, "CrossheadGreaseCupUpper");
         JsonObject lower = requireNode(moving, "CrossheadGreaseCupLower");
-        assertEquals(-upper.getAsJsonObject("position").get("y").getAsDouble(),
-                lower.getAsJsonObject("position").get("y").getAsDouble(), 0.000001);
+        assertEquals(-upper.get("position").getAsJsonObject().get("y").getAsDouble(),
+                lower.get("position").getAsJsonObject().get("y").getAsDouble(), 0.000001);
     }
 
     @Test
@@ -978,8 +978,8 @@ class PrecisionMachineModelTest {
         for (String side : new String[]{"Upper", "Lower"}) {
             JsonObject left = requireNode(roots, "GuideRailEndClamp" + side + "Left");
             JsonObject right = requireNode(roots, "GuideRailEndClamp" + side + "Right");
-            assertEquals(-left.getAsJsonObject("position").get("x").getAsDouble(),
-                    right.getAsJsonObject("position").get("x").getAsDouble(), 0.000001);
+            assertEquals(-left.get("position").getAsJsonObject().get("x").getAsDouble(),
+                    right.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
         }
     }
 
@@ -995,8 +995,8 @@ class PrecisionMachineModelTest {
                 .getAsJsonObject("size");
         assertEquals(25.0, upperSize.get("x").getAsDouble(), 0.000001);
         assertEquals(25.0, lowerSize.get("x").getAsDouble(), 0.000001);
-        assertEquals(4.2, upper.getAsJsonObject("position").get("y").getAsDouble(), 0.000001);
-        assertEquals(-4.2, lower.getAsJsonObject("position").get("y").getAsDouble(), 0.000001);
+        assertEquals(4.2, upper.get("position").getAsJsonObject().get("y").getAsDouble(), 0.000001);
+        assertEquals(-4.2, lower.get("position").getAsJsonObject().get("y").getAsDouble(), 0.000001);
         JsonObject piston = requireNode(roots, "PistonRod");
         assertTrue(contains(piston.getAsJsonArray("children"), "CrossheadShoe"));
         assertTrue(contains(piston.getAsJsonArray("children"), "CrossheadRetainerUpper"));
@@ -1007,7 +1007,7 @@ class PrecisionMachineModelTest {
                                       double[] parentOrientation, double[] bounds) {
         for (JsonElement element : nodes) {
             JsonObject node = element.getAsJsonObject();
-            JsonObject position = node.getAsJsonObject("position");
+            JsonObject position = node.get("position").getAsJsonObject();
             JsonObject orientation = node.getAsJsonObject("orientation");
             double[] localPosition = {position.get("x").getAsDouble(),
                     position.get("y").getAsDouble(), position.get("z").getAsDouble()};
