@@ -2457,7 +2457,7 @@
                   "id": "27",
                   "name": "CrankPinBearing",
                   "position": {
-                    "x": 6,
+                    "x": 0,
                     "y": 0,
                     "z": 0
                   },
@@ -2481,9 +2481,9 @@
                     },
                     "settings": {
                       "size": {
-                        "x": 7,
+                        "x": 8,
                         "y": 8,
-                        "z": 8
+                        "z": 3
                       }
                     },
                     "visible": true,
@@ -2565,9 +2565,9 @@
                   "id": "28",
                   "name": "CrankPinRetainer",
                   "position": {
-                    "x": 6,
+                    "x": 0,
                     "y": 0,
-                    "z": 0
+                    "z": 3.2
                   },
                   "orientation": {
                     "x": 0,
@@ -2589,9 +2589,9 @@
                     },
                     "settings": {
                       "size": {
-                        "x": 1.2,
+                        "x": 6,
                         "y": 6,
-                        "z": 6
+                        "z": 1.2
                       }
                     },
                     "visible": true,
@@ -2673,9 +2673,9 @@
                   "id": "29",
                   "name": "CrankPinOuterCap",
                   "position": {
-                    "x": 6,
+                    "x": 0,
                     "y": 0,
-                    "z": 0
+                    "z": 4.1
                   },
                   "orientation": {
                     "x": 0,
@@ -2697,9 +2697,9 @@
                     },
                     "settings": {
                       "size": {
-                        "x": 1.5,
+                        "x": 4,
                         "y": 4,
-                        "z": 4
+                        "z": 1.5
                       }
                     },
                     "visible": true,
