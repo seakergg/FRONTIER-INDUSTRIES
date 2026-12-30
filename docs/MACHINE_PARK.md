@@ -78,7 +78,7 @@ The first geometry pass adds machine-specific fittings rather than applying one 
 | Fluid Pipe | End flanges, flange bolts and inspection band |
 | Pump | Base rims, cylinder caps, gauge housing, inlet/outlet flanges, paired bronze cylinder bands and four front fasteners | Twin reciprocating piston heads, long piston rods, rod collars and cylinder packing rings; piston assemblies are separate animated pivots |
 | Tank | Upper/lower hoops with eight bronze rivets each, four sight-glass fasteners, drain valve, gauge bezel and lid clamps |
-| Spout | Mount clamps, rotating valve wheel and grips, outlet lip |
+| Spout | Mount clamps, bronze stem collar, reinforced outlet flange with four bolts, rotating four-spoke valve wheel and grips, outlet lip |
 | Funnel | Four top-rim pieces, neck band, gate stop latch and rim bolts |
 | Tunnel | Roof ribs, post feet, gate bearings and floor guides |
 | Industrial Basin | Rim fasteners, drain handle/support and outer feet |
