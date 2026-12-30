@@ -124,4 +124,4 @@ Vehicle profile JSON is a mod-owned transport configuration schema, not a native
 
 ### Waterwheel dimensions
 
-The Waterwheel is authored for a 3×3×1 block envelope (48×48×16 model units). The eight rim segments, spokes and water buckets remain attached to the animated `WheelRotor`; the axle is limited to 16 model units in depth and centered on the block plane. Its block item continues to use the existing industrial atlas and waterwheel animation.
+The Waterwheel is authored for a 3×3×1 block envelope (48×48×16 model units). The eight rim segments, spokes and water buckets remain attached to the animated `WheelRotor`; the axle is limited to 16 model units in depth and centered on the block plane. The automated geometry test now transforms every nested box corner through its parent quaternion and verifies the complete assembly remains inside ±24 X/Y and ±8 Z, including the bucket straps and retaining lips. Its block item continues to use the existing industrial atlas and waterwheel animation.
