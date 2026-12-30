@@ -3,6 +3,7 @@ package dev.seakergg.frontierindustries.mechanical.runtime;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Holder;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.RotationTuple;
+import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 import com.hypixel.hytale.server.core.modules.block.components.ItemContainerBlock;
 import com.hypixel.hytale.server.core.universe.world.accessor.SectionReader;
@@ -90,8 +91,11 @@ public final class ConveyorTransportRuntime {
         int offset = arm.isEmpty() ? pickupOffset : dropOffset;
         Vector3i targetOffset = resolveOffsetPosition(x, y, z, forward, offset);
         Position target = new Position(targetOffset.x, targetOffset.y, targetOffset.z);
-        return transferBatch(reader, target, itemContainerComponentType, arm,
-                arm.isEmpty(), 1) > 0;
+        if (arm.isEmpty()) {
+            return transferBatch(reader, target, itemContainerComponentType, arm, true, 1,
+                    armStack -> true) > 0;
+        }
+        return transferBatch(reader, target, itemContainerComponentType, arm, false, 1) > 0;
     }
 
     private boolean advanceWithLimit(
@@ -158,6 +162,18 @@ public final class ConveyorTransportRuntime {
             ItemContainer belt,
             boolean pullIntoBelt,
             int itemLimit) {
+        return transferBatch(reader, adjacentPosition, componentType, belt, pullIntoBelt,
+                itemLimit, itemId -> true);
+    }
+
+    private static int transferBatch(
+            SectionReader reader,
+            Position adjacentPosition,
+            ComponentType<ChunkStore, ItemContainerBlock> componentType,
+            ItemContainer belt,
+            boolean pullIntoBelt,
+            int itemLimit,
+            java.util.function.Predicate<String> pickupFilter) {
         if (!reader.hasStorageInMemory(
                 adjacentPosition.x(), adjacentPosition.y(), adjacentPosition.z())) {
             return 0;
@@ -177,6 +193,8 @@ public final class ConveyorTransportRuntime {
         int moved = 0;
         for (short slot = 0; slot < source.getCapacity() && moved < itemLimit; slot++) {
             while (moved < itemLimit && source.getItemStack(slot) != null) {
+                ItemStack stack = source.getItemStack(slot);
+                if (pullIntoBelt && !pickupFilter.test(stack.getItemId())) break;
                 if (!source.moveItemStackFromSlot(slot, 1, destination, true, false).succeeded()) {
                     break;
                 }
