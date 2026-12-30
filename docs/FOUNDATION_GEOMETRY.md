@@ -15,7 +15,7 @@ All 24 Module I machines now use machine-specific silhouettes instead of a share
 | millstone | UpperStone | Machine-specific body and moving assembly |
 | crushing_wheels | LeftCrusher | Machine-specific body and moving assembly |
 | saw | SawDisk | Machine-specific body and moving assembly |
-| drill | DrillSpindle | Machine-specific body and moving assembly |
+| drill | CutterHeadPivot | Tracked tunnel-boring chassis with an eight-tooth shielded cutter head |
 | encased_fan | FanRotor | Machine-specific body and moving assembly |
 | deployer_arm | DeployPivot | Machine-specific body and moving assembly |
 | robot_arm | ShoulderPivot | Machine-specific body and moving assembly |
