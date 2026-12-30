@@ -609,6 +609,9 @@ class PrecisionMachineModelTest {
             assertEquals(256.0, shape.getAsJsonObject("textureLayout")
                     .getAsJsonObject("front").getAsJsonObject("offset").get("x").getAsDouble(),
                     0.000001, name + " must use the oak material tile");
+            assertEquals(1.0, size.get("x").getAsDouble() == 1.0
+                    ? size.get("x").getAsDouble() : size.get("y").getAsDouble(), 0.000001,
+                    name + " must use a one-unit pixel-aligned spar width");
             assertEquals(2.0, size.get("z").getAsDouble(), 0.000001,
                     name + " must stay flush with the canvas depth");
         }
@@ -630,6 +633,15 @@ class PrecisionMachineModelTest {
                     .getAsJsonObject("textureLayout").getAsJsonObject("front")
                     .getAsJsonObject("offset").get("x").getAsDouble(), 0.000001,
                     clampName + " must use the bronze material tile");
+        }
+        assertEquals(6.0, requireNode(parts, "SailRootClampNorth")
+                .getAsJsonObject("position").get("y").getAsDouble(), 0.000001);
+        assertEquals(-6.0, requireNode(parts, "SailRootClampSouth")
+                .getAsJsonObject("position").get("y").getAsDouble(), 0.000001);
+        assertEquals(6.0, requireNode(parts, "SailRootClampEast")
+                .getAsJsonObject("position").get("x").getAsDouble(), 0.000001);
+        assertEquals(-6.0, requireNode(parts, "SailRootClampWest")
+                .getAsJsonObject("position").get("x").getAsDouble(), 0.000001);
         }
 
         JsonArray frames = animation.getAsJsonObject("nodeAnimations")
