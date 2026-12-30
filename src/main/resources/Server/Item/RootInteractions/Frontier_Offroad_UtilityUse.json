@@ -1,0 +1,18 @@
+{
+  "Interactions": [
+    {
+      "Type": "SpawnNPC",
+      "EntityId": "Frontier_Offroad_Utility",
+      "SpawnOffset": {
+        "X": 0,
+        "Y": 0,
+        "Z": 2
+      }
+    }
+  ],
+  "RequireNewClick": true,
+  "Cooldown": {
+    "Id": "frontier_offroad_utility_spawn",
+    "Cooldown": 1
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "Type": "Generic",
+  "Appearance": "Frontier_Offroad_Utility",
+  "MaxHealth": 1000,
+  "NameTranslationKey": "server.npcRoles.Frontier_Offroad_Utility.name",
+  "MotionControllerList": [
+    {
+      "Type": "Walk"
+    }
+  ],
+  "InteractionInstruction": {
+    "Instructions": [
+      {
+        "Sensor": {
+          "Type": "Not",
+          "Sensor": {
+            "Type": "CanInteract",
+            "ViewSector": 360,
+            "Attitudes": [
+              "Neutral",
+              "Friendly",
+              "Hostile"
+            ]
+          }
+        },
+        "Actions": [
+          {
+            "Type": "SetInteractable",
+            "Interactable": false
+          }
+        ]
+      },
+      {
+        "Continue": true,
+        "Sensor": {
+          "Type": "Any"
+        },
+        "Actions": [
+          {
+            "Type": "SetInteractable",
+            "Interactable": true,
+            "Hint": "server.interactionHints.mount"
+          }
+        ]
+      },
+      {
+        "Sensor": {
+          "Type": "HasInteracted"
+        },
+        "Actions": [
+          {
+            "Type": "Mount",
+            "AnchorX": -5,
+            "AnchorY": 17,
+            "AnchorZ": 0,
+            "MovementConfig": "Frontier_Offroad_Utility"
+          }
+        ]
+      }
+    ]
+  }
+}

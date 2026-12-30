@@ -5,5 +5,8 @@
   },
   "Icon": "Icons/ItemsGenerated/Vehicle_Craft.png",
   "MaxStack": 1,
-  "ItemSoundSetId": "ISS_Blocks_Stone"
+  "ItemSoundSetId": "ISS_Blocks_Stone",
+  "Interactions": {
+    "Use": "Frontier_Offroad_UtilityUse"
+  }
 }
