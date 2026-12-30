@@ -267,4 +267,29 @@ class VehicleRuntimeRegistryTest {
         assertThrows(UnsupportedOperationException.class, () -> slots.set(0, java.util.Optional.empty()));
     }
 
+    @Test
+    void exactCargoSlotOperationsDoNotOverwriteOrCompactSlots() {
+        var registry = new VehicleRuntimeRegistry();
+        UUID vehicle = UUID.randomUUID();
+        registry.register(vehicle, "mechanical_barge");
+        var cargoA = new VehicleRuntimeRegistry.Cargo("frontier:gear", 3);
+        var cargoB = new VehicleRuntimeRegistry.Cargo("frontier:plate", 5);
+        var cargoC = new VehicleRuntimeRegistry.Cargo("frontier:shaft", 2);
+
+        assertEquals(24, registry.cargoSlotCount(vehicle));
+        assertTrue(registry.storeCargo(vehicle, 7, cargoA));
+        assertTrue(registry.storeCargo(vehicle, 19, cargoB));
+        assertFalse(registry.storeCargo(vehicle, 7, cargoC));
+        assertFalse(registry.storeCargo(vehicle, 24, cargoC));
+        assertFalse(registry.storeCargo(vehicle, -1, cargoC));
+
+        assertEquals(cargoA, registry.snapshot(vehicle).orElseThrow().cargo().get(7).orElseThrow());
+        assertEquals(cargoB, registry.snapshot(vehicle).orElseThrow().cargo().get(19).orElseThrow());
+        assertEquals(cargoA, registry.takeCargo(vehicle, 7).orElseThrow());
+        assertTrue(registry.storeCargo(vehicle, 7, cargoC));
+        var slots = registry.snapshot(vehicle).orElseThrow().cargo();
+        assertEquals(cargoC, slots.get(7).orElseThrow());
+        assertEquals(cargoB, slots.get(19).orElseThrow());
+    }
+
 }
