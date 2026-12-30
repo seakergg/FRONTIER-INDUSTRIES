@@ -84,3 +84,6 @@ server.items.Vehicle_River_Launch.name = Vehicle River Launch
 server.items.Vehicle_River_Launch.description = Compact kinetic river boat with a covered passenger cabin
 server.items.Vehicle_Mechanical_Barge.name = Vehicle Mechanical Barge
 server.items.Vehicle_Mechanical_Barge.description = Heavy cargo barge with a paddle-wheel drive and enclosed hold
+
+server.items.Vehicle_Offroad_Utility.name = Vehicle Offroad Utility
+server.items.Vehicle_Offroad_Utility.description = Four-seat all-terrain utility vehicle with roof rack and spare wheel
