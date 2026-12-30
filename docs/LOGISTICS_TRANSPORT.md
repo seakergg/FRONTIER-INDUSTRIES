@@ -28,8 +28,8 @@ Conveyors, Deployer Arms, and Robot Arms require enabled, non-overloaded kinetic
 ## Current limits
 
 - Transport is discrete and transaction-based. Conveyors and Deployer Arms are capped at 16 items per 0.25-second interval; the Robot Arm is capped at one item per shaft revolution. This is inventory transfer, not continuous item rendering.
-- The current route is strictly linear: one input and one output on opposite sides. Powered transport reverses those sides with shaft direction; the Robot Arm still uses this deterministic adjacent-block route.
-- Robot Arm selectable reach, item filters, configurable pickup/drop positions, and multi-target placement are not implemented.
+- The current route is strictly linear: one input and one output on the same oriented axis. Powered transport reverses the axis with shaft direction. The Robot Arm supports independently configured pickup/drop offsets from 1 to 8 blocks on either side; defaults remain one block behind and one block ahead.
+- Robot Arm pickup/drop offsets are persisted and configurable through the runtime component, but no player-facing configuration UI or item filters exist yet. Multi-target placement is not implemented.
 - Filtering, split lanes, junctions, vertical lifts, and multi-output routing are not implemented.
 - Each block has a one-slot buffer, intentionally keeping storage bounded.
 - Automated world-block placement and item-use actions are not implemented for the Deployer Arm. They require a separately verified Hytale server interaction API and must respect normal item-use rules.
