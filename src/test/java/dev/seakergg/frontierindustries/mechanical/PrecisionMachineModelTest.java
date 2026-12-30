@@ -196,6 +196,27 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void funnelHasFourSlopedBodyBracesAndSixRimFasteners() throws IOException {
+        JsonArray roots = read(MODELS.resolve("Funnel.blockymodel")).getAsJsonArray("nodes");
+        for (String name : new String[]{"FunnelBraceFront", "FunnelBraceBack",
+                "FunnelBraceLeft", "FunnelBraceRight"}) {
+            JsonObject brace = requireNode(roots, name);
+            JsonObject size = brace.getAsJsonObject("shape").getAsJsonObject("settings")
+                    .getAsJsonObject("size");
+            assertEquals(3.0, size.get("x").getAsDouble(), 0.000001);
+            assertEquals(15.0, size.get("y").getAsDouble(), 0.000001);
+            assertEquals(3.0, size.get("z").getAsDouble(), 0.000001);
+            assertEquals(128, brace.getAsJsonObject("shape").getAsJsonObject("textureLayout")
+                    .getAsJsonObject("front").getAsJsonObject("offset").get("x").getAsInt());
+        }
+        for (String name : new String[]{"RimBoltA", "RimBoltB", "RimBoltC",
+                "RimBoltD", "RimBoltE", "RimBoltF"}) {
+            assertNotNull(requireNode(roots, name));
+        }
+        assertNotNull(requireNode(roots, "FunnelGate"));
+    }
+
+    @Test
     void spoutValveWheelHasReinforcedRadialSpokesAndFixedOutletFlange() throws IOException {
         JsonObject model = read(MODELS.resolve("Spout.blockymodel"));
         JsonArray roots = model.getAsJsonArray("nodes");
