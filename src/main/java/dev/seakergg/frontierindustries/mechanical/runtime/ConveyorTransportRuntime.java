@@ -36,8 +36,23 @@ public final class ConveyorTransportRuntime {
             ItemContainerBlock beltBlock,
             ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType,
             int kineticDirection) {
+        return advance(reader, x, y, z, beltBlock, itemContainerComponentType,
+                kineticDirection, itemId -> true);
+    }
+
+    /** Passive Funnel/Tunnel transport filters only items picked into its buffer. */
+    public boolean advance(
+            SectionReader reader,
+            int x,
+            int y,
+            int z,
+            ItemContainerBlock beltBlock,
+            ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType,
+            int kineticDirection,
+            java.util.function.Predicate<String> pickupFilter) {
+        if (pickupFilter == null) return false;
         return advanceWithLimit(reader, x, y, z, beltBlock, itemContainerComponentType,
-                MAX_ITEMS_PER_CYCLE, kineticDirection);
+                MAX_ITEMS_PER_CYCLE, kineticDirection, pickupFilter);
     }
 
     /** Executes exactly one pick/place item transfer for a robot-arm cycle. */
@@ -121,9 +136,11 @@ public final class ConveyorTransportRuntime {
             ItemContainerBlock beltBlock,
             ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType,
             int itemLimit,
-            int kineticDirection) {
+            int kineticDirection,
+            java.util.function.Predicate<String> pickupFilter) {
         if (reader == null || beltBlock == null || itemContainerComponentType == null
-                || itemLimit <= 0 || (kineticDirection != -1 && kineticDirection != 1)) return false;
+                || itemLimit <= 0 || (kineticDirection != -1 && kineticDirection != 1)
+                || pickupFilter == null) return false;
 
         ItemContainer belt = beltBlock.getItemContainer();
         if (belt == null || belt.getCapacity() <= 0) return false;
@@ -137,7 +154,8 @@ public final class ConveyorTransportRuntime {
                 x + forward.x, y + forward.y, z + forward.z);
 
         if (belt.isEmpty()) {
-            return transferBatch(reader, inputPosition, itemContainerComponentType, belt, true, itemLimit) > 0;
+            return transferBatch(reader, inputPosition, itemContainerComponentType, belt, true,
+                    itemLimit, pickupFilter) > 0;
         }
         return transferBatch(reader, outputPosition, itemContainerComponentType, belt, false, itemLimit) > 0;
     }
