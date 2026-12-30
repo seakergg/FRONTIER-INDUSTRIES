@@ -68,6 +68,12 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
                     .append(new KeyedCodec<>("RobotArmFilterItemIds", Codec.STRING),
                             (state, value) -> state.robotArmFilterItemIds = value == null ? "" : value,
                             state -> state.robotArmFilterItemIds).add()
+                    .append(new KeyedCodec<>("LogisticsFilterWhitelist", Codec.BOOLEAN),
+                            (state, value) -> state.logisticsFilterWhitelist = value,
+                            state -> state.logisticsFilterWhitelist).add()
+                    .append(new KeyedCodec<>("LogisticsFilterItemIds", Codec.STRING),
+                            (state, value) -> state.logisticsFilterItemIds = value == null ? "" : value,
+                            state -> state.logisticsFilterItemIds).add()
                     .build();
 
     private static final Map<String, KineticMachineCatalog.MachineProfile> PROFILES =
@@ -95,6 +101,8 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     private int robotArmDropOffset = 1;
     private boolean robotArmFilterWhitelist;
     private String robotArmFilterItemIds = "";
+    private boolean logisticsFilterWhitelist;
+    private String logisticsFilterItemIds = "";
     private float manualInputRemainingSeconds;
 
     public MachineRuntimeComponent() {
@@ -126,6 +134,8 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         robotArmDropOffset = source.robotArmDropOffset;
         robotArmFilterWhitelist = source.robotArmFilterWhitelist;
         robotArmFilterItemIds = source.robotArmFilterItemIds;
+        logisticsFilterWhitelist = source.logisticsFilterWhitelist;
+        logisticsFilterItemIds = source.logisticsFilterItemIds;
         manualInputRemainingSeconds = source.manualInputRemainingSeconds;
     }
 
@@ -223,6 +233,46 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
 
     public boolean isRobotArmFilterWhitelist() { return robotArmFilterWhitelist; }
     public String getRobotArmFilterItemIds() { return robotArmFilterItemIds == null ? "" : robotArmFilterItemIds; }
+
+    /** Configures a passive Funnel/Tunnel pickup filter with at most 32 item IDs. */
+    public void setLogisticsFilter(boolean whitelist, String commaSeparatedItemIds) {
+        if (!"funnel".equals(machineId) && !"tunnel".equals(machineId)) {
+            throw new IllegalStateException("Logistics filters can only be set on a funnel or tunnel.");
+        }
+        String source = commaSeparatedItemIds == null ? "" : commaSeparatedItemIds.trim();
+        Set<String> ids = new TreeSet<>();
+        if (!source.isEmpty()) {
+            for (String token : source.split(",")) {
+                String id = token.trim();
+                if (id.isEmpty() || !id.matches("[A-Za-z0-9_:.\\-/]+")) {
+                    throw new IllegalArgumentException("Invalid item ID in logistics filter: " + id);
+                }
+                ids.add(id);
+                if (ids.size() > 32) {
+                    throw new IllegalArgumentException("Logistics filters support at most 32 item IDs.");
+                }
+            }
+        }
+        logisticsFilterWhitelist = whitelist;
+        logisticsFilterItemIds = String.join(",", ids);
+    }
+
+    /** Empty whitelist rejects all pickups; empty blacklist accepts all pickups. */
+    public boolean acceptsLogisticsPickup(String itemId) {
+        if ((!"funnel".equals(machineId) && !"tunnel".equals(machineId))
+                || itemId == null || itemId.isBlank()) return false;
+        String configuredIds = getLogisticsFilterItemIds();
+        Set<String> ids = configuredIds.isBlank()
+                ? Set.of()
+                : Set.copyOf(Arrays.asList(configuredIds.split(",")));
+        boolean listed = ids.contains(itemId);
+        return logisticsFilterWhitelist ? listed : !listed;
+    }
+
+    public boolean isLogisticsFilterWhitelist() { return logisticsFilterWhitelist; }
+    public String getLogisticsFilterItemIds() {
+        return logisticsFilterItemIds == null ? "" : logisticsFilterItemIds;
+    }
 
     public float getManualInputRemainingSeconds() {
         return manualInputRemainingSeconds;
