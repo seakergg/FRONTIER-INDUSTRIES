@@ -33,7 +33,7 @@ Copper is a branch inside `Assignments/Plains1/Plains1_Iron.json`:
 - Prop range: 2×2×2.
 - Biome placement uses Mesh2D scale 22 and jitter 0.5.
 
-Zone 2's world structure has Bedrock at Y=30; Zones 1 and 3 have Bedrock at Y=0. The independent Rezonant scanner interval Y=31–59 therefore sits above Zone 2's bedrock floor and directly below Copper's Y=60–120 interval.
+Zone 2's world structure has Bedrock at Y=30; Zones 1 and 3 have Bedrock at Y=0. All three Rezonant assignments use MinY 31 and MaxY 59 with the same Bedrock base-height reference as the vanilla Copper scanner. The configured Rezonant band is below Copper's 60–120 band without replacing or editing Copper's assignment.
 
 ### Implemented zone assignments
 
@@ -42,7 +42,7 @@ Three independent assignment assets are registered under `Server/HytaleGenerator
 - `Frontier_Rezonant_Zone2`: outputs `Ore_Rezonant_Sandstone`; host pattern accepts `Rock_Sandstone`.
 - `Frontier_Rezonant_Zone3`: outputs `Ore_Rezonant_Quartzite`; host pattern accepts `Rock_Quartzite`.
 
-Each assignment has its own deterministic density seed, density graph and placement mask. The scanner is `ColumnLinear` with absolute Y=31–59. The deposit range and density shape follow the vanilla ore structure, while the seed and output material are Frontier-owned.
+Each assignment has its own deterministic density seed, density graph and placement mask. The scanner is `ColumnLinear` with `MinY: 31`, `MaxY: 59`, `BaseHeightName: "Bedrock"` and `RelativeToPosition: false`. The deposit range and density shape follow the vanilla ore structure, while the seed and output material are Frontier-owned.
 
 The assignments are imported by seven biome props:
 - Zone 1: `Plains1_Oak`, `Plains1_Gorges`, `Plains1_Deeproot`.
