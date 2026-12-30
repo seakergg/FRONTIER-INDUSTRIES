@@ -75,7 +75,7 @@ Four original, block-level prefab layouts are included under `Server/Prefabs/Fro
 
 The factory variants use existing Frontier Industries machine block IDs and vanilla stone/wood blocks. The dungeon is an original layout and uses vanilla goblin-themed chest furniture only as environmental dressing; it does not reuse the Out of the Breach dungeon layout or NPC assets.
 
-These are prefab assets, not yet connected to biome/world-structure placement or NPC spawn markers. Chapter I: Out of the Breach features Goblins rather than Kobolds; the mod's Kobold faction and original enemy are a separate custom addition and still need their own model, texture, NPC role and spawn integration. No copied Hytale model or texture is included.
+These prefabs are connected through four Frontier-owned HytaleGenerator Prefab assignments. The small factory and dungeon are placed sparsely in Plains1_Oak, the medium factory in Desert1_Rocky, and the large factory in Taiga1_Mountains. Existing biome Props arrays are preserved and Frontier entries are appended. Placement frequency is intentionally low to keep the ruins exploratory landmarks rather than dense clutter. Fresh-world placement and terrain-fit still require in-game validation. Chapter I: Out of the Breach features Goblins rather than Kobolds; the mod's Kobold faction and original non-weapon enemy are a separate custom addition and still need their own model, texture, NPC role and spawn integration. No copied Hytale model or texture is included.
 
 ## Crystal Container
 

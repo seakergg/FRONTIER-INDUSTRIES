@@ -4113,6 +4113,31 @@
         "Type": "Imported",
         "Name": "Frontier_Rezonant_Zone2"
       }
+    },
+    {
+      "$NodeId": "Frontier_Factory_Ruin_Medium-worldgen-entry",
+      "Skip": false,
+      "Runtime": 0,
+      "Positions": {
+        "$NodeId": "Frontier_Factory_Ruin_Medium-positions",
+        "Type": "Mesh2D",
+        "Skip": false,
+        "PointsY": 0,
+        "PointGenerator": {
+          "$NodeId": "Frontier_Factory_Ruin_Medium-mesh",
+          "Type": "Mesh",
+          "Jitter": 0.5,
+          "ScaleX": 480,
+          "ScaleY": 480,
+          "ScaleZ": 480,
+          "Seed": "Frontier_Factory_Medium_2"
+        }
+      },
+      "Assignments": {
+        "$NodeId": "Frontier_Factory_Ruin_Medium-assignment",
+        "Type": "Imported",
+        "Name": "Frontier_Factory_Ruin_Medium"
+      }
     }
   ],
   "EnvironmentProvider": {
