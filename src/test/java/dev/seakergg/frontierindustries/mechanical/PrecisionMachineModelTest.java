@@ -36,11 +36,15 @@ class PrecisionMachineModelTest {
         assertTrue(contains(upperArm.getAsJsonArray("children"), "UpperArmHousing"));
         assertTrue(contains(elbow.getAsJsonArray("children"), "ForearmHousing"));
         assertTrue(contains(gripper.getAsJsonArray("children"), "GripperPalm"));
-        assertTrue(contains(gripper.getAsJsonArray("children"), "GripperFingerLeft"));
-        assertTrue(contains(gripper.getAsJsonArray("children"), "GripperFingerRight"));
+        JsonObject leftFinger = requireNode(gripper.getAsJsonArray("children"), "FingerLeftPivot");
+        JsonObject rightFinger = requireNode(gripper.getAsJsonArray("children"), "FingerRightPivot");
+        assertTrue(contains(leftFinger.getAsJsonArray("children"), "GripperFingerLeft"));
+        assertTrue(contains(leftFinger.getAsJsonArray("children"), "GripperInnerPadLeft"));
+        assertTrue(contains(rightFinger.getAsJsonArray("children"), "GripperFingerRight"));
+        assertTrue(contains(rightFinger.getAsJsonArray("children"), "GripperInnerPadRight"));
 
         JsonObject tracks = animation.getAsJsonObject("nodeAnimations");
-        for (String pivot : new String[]{"ShoulderPivot", "UpperArmPivot", "ElbowPivot", "GripperPivot"}) {
+        for (String pivot : new String[]{"ShoulderPivot", "UpperArmPivot", "ElbowPivot", "GripperPivot", "FingerLeftPivot", "FingerRightPivot"}) {
             assertTrue(tracks.has(pivot), "Robot arm animation is missing articulated pivot " + pivot);
             assertTrue(contains(roots, pivot), "Animation pivot " + pivot + " is absent from the model");
         }
