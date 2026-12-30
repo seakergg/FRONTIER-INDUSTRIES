@@ -77,3 +77,17 @@ Each boiler can now hold a registered `SteamPlantComponent` containing water, st
 `SteamPlantNetworkAdapter.advanceAndCommit(...)` reads the persisted state, advances the coupled water/heat/steam/engine simulation, drains only the water accepted by the boiler, and commits the returned boiler state. A disabled plant retains its stored contents, draws no water and returns stopped kinetic output. The plugin registers the component with the ChunkStore registry.
 
 The server tick owner still has to call this adapter with the real world fluid network and publish the returned kinetic output to the matching machine component. Registration and tested state transitions do not by themselves establish that world-tick binding.
+
+## Transactional plant runtime coordinator
+
+`SteamPlantRuntimeController.advance(...)` coordinates a persistent burner, boiler and water tank in one deterministic operation:
+
+1. Clone the burner and boiler components and advance the staged burner.
+2. Build a temporary fluid graph from the current tank snapshot.
+3. Advance the plant using only matching water and generated heat.
+4. Drain the exact water amount accepted by the boiler.
+5. Commit the staged burner and boiler state only after the tank drain succeeds.
+
+This prevents fuel and boiler state from being committed when validation fails before the water transfer. A disabled boiler neither burns fuel nor draws water. A disabled or mismatched water tank cannot supply water; generated heat may still be stored in an enabled boiler.
+
+The coordinator returns the engine's kinetic output for the caller to publish through the existing machine-component or kinetic-network adapter. It is not yet a registered Hytale tick system: automatic discovery of the paired burner, boiler and tank blocks, fuel insertion from native inventories, and world-tick publication remain separate integration work.
