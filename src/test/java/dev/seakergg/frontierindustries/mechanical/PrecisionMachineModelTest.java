@@ -436,6 +436,31 @@ class PrecisionMachineModelTest {
         }
     }
 
+
+    @Test
+    void encasedFanHasReinforcedBladeTipsAndFourCornerMotorFasteners() throws IOException {
+        JsonObject model = read(MODELS.resolve("Encased_Fan.blockymodel"));
+        JsonArray roots = model.getAsJsonArray("nodes");
+        JsonObject rotor = requireNode(roots, "FanRotor");
+        JsonArray blades = rotor.getAsJsonArray("children");
+        for (String tip : new String[]{
+                "BladeTipNorth", "BladeTipSouth", "BladeTipEast", "BladeTipWest"}) {
+            JsonObject node = requireNode(blades, tip);
+            JsonObject size = node.getAsJsonObject("shape").getAsJsonObject("settings")
+                    .getAsJsonObject("size");
+            assertTrue(size.get("x").getAsDouble() >= 3 || size.get("y").getAsDouble() >= 3,
+                    tip + " must have visible reinforced geometry");
+        }
+        for (String bolt : new String[]{
+                "MotorBoltTopLeft", "MotorBoltTopRight",
+                "MotorBoltRearLeft", "MotorBoltRearRight"}) {
+            assertNotNull(requireNode(roots, bolt), "Fan housing is missing " + bolt);
+        }
+        assertEquals(4, blades.asList().stream()
+                .filter(e -> e.getAsJsonObject().get("name").getAsString().startsWith("BladeTip"))
+                .count(), "Fan must have four blade-tip reinforcements");
+    }
+
     private static JsonObject read(Path path) throws IOException {
         assertTrue(Files.isRegularFile(path), "Missing model asset: " + path);
         return JsonParser.parseString(Files.readString(path)).getAsJsonObject();
