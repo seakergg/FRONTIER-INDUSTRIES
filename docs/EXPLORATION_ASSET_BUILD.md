@@ -224,3 +224,8 @@ Added `Kobold_Breachhold_Lower_MainHall.blockymodel` with 26 modular geometry pi
 ### Factory ruin atlas regression fix
 
 The latest CI run showed that the small factory ruin still contained legacy UV offsets at 32, 64, 80 and 96 pixels. Reassigned its 19 box nodes to valid 128-pixel atlas tile origins (six horizontal tiles, one row), matching the actual 768×128 Industrial Atlas and the repository-wide model UV test.
+
+
+### Breachhold level connector
+
+Added `Kobold_Breachhold_Stair_Connector.blockymodel`, a reusable stair assembly with nine individually modelled treads, paired side stringers, lower and upper approach landings, a retaining beam and guard posts (15 geometry pieces). The stair rises in consistent 8-pixel increments and is intended to connect the lower excavation/camp area to the raised upper level. Its server model definition and automated test validate all nine treads, both landings, unique node IDs, positive geometry and atlas tile alignment. It is still a static prop: actual floor height, collision, navmesh and in-world placement need validation in the target Hytale build.
