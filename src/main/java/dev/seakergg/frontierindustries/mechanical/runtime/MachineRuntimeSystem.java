@@ -192,7 +192,9 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                         worldPosition.x, worldPosition.y, worldPosition.z,
                         itemContainerBlock,
                         itemContainerComponentType,
-                        machine.getKineticDirection());
+                        machine.getKineticDirection(),
+                        machine.getRobotArmPickupOffset(),
+                        machine.getRobotArmDropOffset());
             }
             if (("conveyor_belt".equals(machine.getMachineId())
                     || "deployer_arm".equals(machine.getMachineId()))
