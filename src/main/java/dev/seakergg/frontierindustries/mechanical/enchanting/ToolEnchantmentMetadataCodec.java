@@ -23,7 +23,7 @@ public final class ToolEnchantmentMetadataCodec {
 
     public static BsonDocument encode(EnchantmentLoadout loadout) {
         Objects.requireNonNull(loadout, "loadout");
-        requireToolKind(loadout.equipmentKind());
+        requireSupportedKind(loadout.equipmentKind());
 
         BsonDocument levels = new BsonDocument();
         for (Map.Entry<String, Integer> entry : loadout.levels().entrySet()) {
@@ -38,7 +38,7 @@ public final class ToolEnchantmentMetadataCodec {
     public static EnchantmentLoadout decode(
             BsonDocument payload, EnchantmentLoadout.EquipmentKind expectedKind) {
         Objects.requireNonNull(expectedKind, "expectedKind");
-        requireToolKind(expectedKind);
+        requireSupportedKind(expectedKind);
         if (payload == null) {
             return EnchantmentLoadout.empty(expectedKind);
         }
@@ -74,11 +74,12 @@ public final class ToolEnchantmentMetadataCodec {
         return EnchantmentLoadout.fromSnapshot(expectedKind, levels);
     }
 
-    private static void requireToolKind(EnchantmentLoadout.EquipmentKind kind) {
+    private static void requireSupportedKind(EnchantmentLoadout.EquipmentKind kind) {
         if (kind != EnchantmentLoadout.EquipmentKind.MINING_TOOL
-                && kind != EnchantmentLoadout.EquipmentKind.DURABLE_TOOL) {
+                && kind != EnchantmentLoadout.EquipmentKind.DURABLE_TOOL
+                && kind != EnchantmentLoadout.EquipmentKind.ARMOR) {
             throw new IllegalArgumentException(
-                    "Only mining and durable tools are supported by this metadata codec.");
+                    "Only mining tools, durable tools and armor are supported by this metadata codec.");
         }
     }
 }
