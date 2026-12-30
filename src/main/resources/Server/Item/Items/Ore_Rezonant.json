@@ -1,0 +1,9 @@
+{
+  "Parent": "Ore_Iron",
+  "TranslationProperties": {
+    "Name": "server.items.Ore_Rezonant.name",
+    "Description": "server.items.Ore_Rezonant.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Ore_Zinc.png",
+  "MaxStack": 64
+}
