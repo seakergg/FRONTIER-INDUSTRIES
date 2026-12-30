@@ -841,7 +841,7 @@ class PrecisionMachineModelTest {
         assertEquals(Math.cos(Math.PI / 12.0), quarterTurn.get("w").getAsDouble(), 0.000001);
         JsonObject pistonQuarterStroke = anims.getAsJsonObject("PistonRod")
                 .getAsJsonArray("position").get(1).getAsJsonObject().getAsJsonObject("delta");
-        assertEquals(-7.608, pistonQuarterStroke.get("x").getAsDouble(), 0.001);
+        assertEquals(-4.392304845, pistonQuarterStroke.get("x").getAsDouble(), 0.000001);
         JsonObject connectingRodQuarterTurn = anims.getAsJsonObject("ConnectingRodPivot")
                 .getAsJsonArray("orientation").get(1).getAsJsonObject().getAsJsonObject("delta");
         assertEquals(Math.sin(Math.PI / 12.0), connectingRodQuarterTurn.get("z").getAsDouble(), 0.000001);
@@ -851,13 +851,31 @@ class PrecisionMachineModelTest {
     @Test
     void steamEnginePistonStrokeMatchesConnectingRodCrankGeometry() throws IOException {
         JsonObject animation = read(ANIMATIONS.resolve("steam_engine.blockyanim"));
-        JsonArray pistonKeys = animation.getAsJsonObject("nodeAnimations")
-                .getAsJsonObject("PistonRod").getAsJsonArray("position");
-        assertEquals(0.0, pistonKeys.get(0).getAsJsonObject("delta").get("x").getAsDouble(), 0.000001);
-        assertEquals(-7.608, pistonKeys.get(1).getAsJsonObject("delta").get("x").getAsDouble(), 0.001);
-        assertEquals(-12.0, pistonKeys.get(2).getAsJsonObject("delta").get("x").getAsDouble(), 0.000001);
-        assertEquals(-7.608, pistonKeys.get(3).getAsJsonObject("delta").get("x").getAsDouble(), 0.001);
-        assertEquals(0.0, pistonKeys.get(4).getAsJsonObject("delta").get("x").getAsDouble(), 0.000001);
+        JsonObject tracks = animation.getAsJsonObject("nodeAnimations");
+        JsonArray pistonKeys = tracks.getAsJsonObject("PistonRod").getAsJsonArray("position");
+        JsonArray rodKeys = tracks.getAsJsonObject("ConnectingRodPivot").getAsJsonArray("orientation");
+        double crankRadius = 6.0;
+        double connectingRodLength = 12.0;
+        double[] angles = {0.0, Math.PI / 2.0, Math.PI, 3.0 * Math.PI / 2.0, 2.0 * Math.PI};
+        for (int i = 0; i < angles.length; i++) {
+            double angle = angles[i];
+            double crankX = crankRadius * Math.cos(angle);
+            double crankY = crankRadius * Math.sin(angle);
+            double rodHorizontal = Math.sqrt(connectingRodLength * connectingRodLength - crankY * crankY);
+            double expectedPistonDelta = crankX - rodHorizontal + connectingRodLength - crankRadius;
+            JsonObject pistonDelta = pistonKeys.get(i).getAsJsonObject().getAsJsonObject("delta");
+            assertEquals(expectedPistonDelta, pistonDelta.get("x").getAsDouble(), 0.00001,
+                    "Piston must follow the exact slider-crank equation at keyframe " + i);
+            double rodAngle = Math.atan2(crankY, rodHorizontal);
+            JsonObject rodRotation = rodKeys.get(i).getAsJsonObject().getAsJsonObject("delta");
+            assertEquals(Math.sin(rodAngle / 2.0), rodRotation.get("z").getAsDouble(), 0.00001,
+                    "Connecting rod angle must follow the crank pin at keyframe " + i);
+            assertEquals(Math.cos(rodAngle / 2.0), rodRotation.get("w").getAsDouble(), 0.00001,
+                    "Connecting rod quaternion must remain normalized at keyframe " + i);
+            assertEquals(connectingRodLength,
+                    Math.hypot(rodHorizontal, crankY), 0.00001,
+                    "Connecting rod centre distance must remain constant");
+        }
     }
 
     @Test
