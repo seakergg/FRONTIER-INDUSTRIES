@@ -1177,6 +1177,58 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void steamEngineCrossheadMaintainsRailClearanceAndFullStrokeSupport() throws IOException {
+        JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
+        JsonObject upper = requireNode(roots, "CrossheadGuideUpper");
+        JsonObject lower = requireNode(roots, "CrossheadGuideLower");
+        JsonObject shoe = requireNode(roots, "CrossheadShoe");
+        JsonObject piston = requireNode(roots, "PistonRod");
+        JsonObject animation = read(ANIMATIONS.resolve("steam_engine.blockyanim"));
+        JsonArray pistonKeys = animation.getAsJsonObject("nodeAnimations")
+                .getAsJsonObject("PistonRod").getAsJsonArray("position");
+
+        double upperY = upper.getAsJsonObject("position").get("y").getAsDouble();
+        double lowerY = lower.getAsJsonObject("position").get("y").getAsDouble();
+        double railHalfHeight = upper.getAsJsonObject("shape").getAsJsonObject("settings")
+                .getAsJsonObject("size").get("y").getAsDouble() / 2.0;
+        double shoeHalfHeight = shoe.getAsJsonObject("shape").getAsJsonObject("settings")
+                .getAsJsonObject("size").get("y").getAsDouble() / 2.0;
+        double upperClearance = upperY - railHalfHeight - shoeHalfHeight;
+        double lowerClearance = -lowerY - railHalfHeight - shoeHalfHeight;
+        assertTrue(upperClearance >= 0.049 && upperClearance <= 0.051,
+                "Upper crosshead shoe clearance must remain 0.05 model units");
+        assertTrue(lowerClearance >= 0.049 && lowerClearance <= 0.051,
+                "Lower crosshead shoe clearance must remain 0.05 model units");
+
+        double railCenterX = upper.getAsJsonObject("position").get("x").getAsDouble();
+        double railHalfLength = upper.getAsJsonObject("shape").getAsJsonObject("settings")
+                .getAsJsonObject("size").get("x").getAsDouble() / 2.0;
+        double shoeHalfLength = shoe.getAsJsonObject("shape").getAsJsonObject("settings")
+                .getAsJsonObject("size").get("x").getAsDouble() / 2.0;
+        double pistonBaseX = piston.getAsJsonObject("position").get("x").getAsDouble()
+                + shoe.getAsJsonObject("position").get("x").getAsDouble();
+        double railMinX = railCenterX - railHalfLength;
+        double railMaxX = railCenterX + railHalfLength;
+        double minimumSupportMargin = Double.POSITIVE_INFINITY;
+        for (int i = 0; i < pistonKeys.size(); i++) {
+            JsonObject delta = pistonKeys.get(i).getAsJsonObject().getAsJsonObject("delta");
+            double shoeCenterX = pistonBaseX + delta.get("x").getAsDouble();
+            double shoeMinX = shoeCenterX - shoeHalfLength;
+            double shoeMaxX = shoeCenterX + shoeHalfLength;
+            double leftMargin = shoeMinX - railMinX;
+            double rightMargin = railMaxX - shoeMaxX;
+            minimumSupportMargin = Math.min(minimumSupportMargin, Math.min(leftMargin, rightMargin));
+            assertTrue(leftMargin >= 0.0 && rightMargin >= 0.0,
+                    "Crosshead shoe must remain supported by both guide rails at keyframe " + i);
+        }
+        assertTrue(minimumSupportMargin >= 1.49 && minimumSupportMargin <= 1.51,
+                "Crosshead must retain at least 1.5 units of guide-rail support at stroke extremes");
+        JsonObject tracks = animation.getAsJsonObject("nodeAnimations");
+        assertFalse(tracks.has("CrossheadGuideUpper"), "Upper guide rail must remain stationary");
+        assertFalse(tracks.has("CrossheadGuideLower"), "Lower guide rail must remain stationary");
+    }
+
+    @Test
     void steamEngineConnectingRodEndsAlignWithSliderAndEccentricPinAcrossFullCycle() throws IOException {
         JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
         JsonObject piston = requireNode(roots, "PistonRod");
