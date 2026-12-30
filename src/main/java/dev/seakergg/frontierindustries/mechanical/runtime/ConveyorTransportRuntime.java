@@ -230,24 +230,26 @@ public final class ConveyorTransportRuntime {
         int rotationIndex = reader.getRotationIndex(x, y, z);
         Vector3i forward = resolveForward(rotationIndex, kineticDirection);
 
-        final Position inputPosition;
-        final Position outputPosition;
+        if (belt.isEmpty()) {
+            if (!insertionEnabled) return false;
+            final Vector3i input;
+            try {
+                input = resolveOffsetPosition(x, y, z, forward, inputOffset);
+            } catch (IllegalArgumentException invalidPosition) {
+                return false;
+            }
+            return transferBatch(reader, new Position(input.x, input.y, input.z),
+                    itemContainerComponentType, belt, true, itemLimit, pickupFilter) > 0;
+        }
+        if (!extractionEnabled) return false;
+        final Vector3i output;
         try {
-            Vector3i input = resolveOffsetPosition(x, y, z, forward, inputOffset);
-            Vector3i output = resolveOffsetPosition(x, y, z, forward, outputOffset);
-            inputPosition = new Position(input.x, input.y, input.z);
-            outputPosition = new Position(output.x, output.y, output.z);
+            output = resolveOffsetPosition(x, y, z, forward, outputOffset);
         } catch (IllegalArgumentException invalidPosition) {
             return false;
         }
-
-        if (belt.isEmpty()) {
-            if (!insertionEnabled) return false;
-            return transferBatch(reader, inputPosition, itemContainerComponentType, belt, true,
-                    itemLimit, pickupFilter) > 0;
-        }
-        if (!extractionEnabled) return false;
-        return transferBatch(reader, outputPosition, itemContainerComponentType, belt, false, itemLimit) > 0;
+        return transferBatch(reader, new Position(output.x, output.y, output.z),
+                itemContainerComponentType, belt, false, itemLimit) > 0;
     }
 
     /**
