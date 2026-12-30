@@ -17,7 +17,7 @@ class CrystalContainerAssetTest {
     private static final Path MODELS = Path.of("src/main/resources/Common/Blocks/FrontierIndustries");
 
     @Test
-    void crystalContainerUsesNativePersistentThirtySixSlotContainer() throws IOException {
+    void crystalContainerUsesNativeThirtySixSlotContainer() throws IOException {
         JsonObject item = read(ITEMS.resolve("Frontier_Crystal_Container.json"));
         JsonObject block = item.getAsJsonObject("BlockType");
         assertEquals("Blocks/FrontierIndustries/Crystal_Container.blockymodel",
