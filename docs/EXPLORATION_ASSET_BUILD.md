@@ -64,7 +64,7 @@ Coordinate origin is the south-west corner; X increases east and Z increases nor
 ### First implemented structure model
 
 The first static geometry asset is now present at
-`Common/Blocks/FrontierIndustries/Ruin_Factory_Small.blockymodel`.
+`Common/Blocks/FrontierIndustries/Ruins/Ruin_Factory_Small.blockymodel`.
 It contains a foundation, broken perimeter walls, lintel and beam remnants,
 partial roof, chimney, scenery-only machine shell, salvage crates and a short
 catwalk with railing posts. Its server model definition reuses the existing
@@ -73,8 +73,7 @@ catwalk with railing posts. Its server model definition reuses the existing
 This is a renderable prop model asset, not a world-generation prefab. It has
 no placement registration, loot container, collision/interaction logic or
 automatic spawning. The matching test verifies its node inventory, positive
-geometry dimensions and texture reference. Medium and large ruin models remain
-unimplemented.
+geometry dimensions and texture reference. The medium and large static ruin models are also implemented; neither is a registered world-generation prefab.
 
 ## 3. Kobold Breachhold modular kit
 
@@ -186,3 +185,9 @@ Before producing native structure templates or registering the Rivetback entity,
 Implemented `Ruin_Factory_Medium.blockymodel` as a static prop with 34 named geometry nodes. The 25×19-block concept includes a central processing hall, separate receiving and utility wings, twin stacks, boiler shell, conveyor bridge, elevated catwalk, crane frame, salvage pallets and a broken gantry. It reuses the existing Industrial Atlas and has a server model definition plus automated structural tests.
 
 The model is an asset only. It is not yet a registered world-generation prefab and does not provide collision, loot containers, interactable machines or runtime behavior. The native Hytale structure-template/world-generation schema still needs verification before those systems are connected.
+
+### Large foundry model
+
+Implemented `Ruin_Factory_Large.blockymodel` as a static prop with 57 named geometry nodes. The 39×31-block foundry layout includes two furnace bodies and crowns, a casting channel, west receiving bay, east warehouse aisles, twin stacks, a spanning crane with hoist and hook, separated catwalks, a broken conveyor bridge, freight gate and collapsed wall sections. The model uses the existing Industrial Atlas and has a server model definition and automated structural test.
+
+As with the small and medium assets, this is a static model only. World-generation placement, collision, loot persistence, and native interaction behavior are not registered yet.
