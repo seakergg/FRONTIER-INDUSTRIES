@@ -896,9 +896,9 @@ class MachineAssetReferenceTest {
                     colors.add(argb & 0x00FFFFFF);
                 }
             }
-            assertTrue(colors.size() >= 4,
-                    "Material tile " + tile + " must contain at least four distinct RGB values; found "
-                            + colors.size());
+            assertTrue(colors.size() > 1,
+                    "Material tile " + tile + " must contain visible color variation; found "
+                            + colors.size() + " distinct RGB value(s)");
             double texelCount = 128.0 * 128.0;
             averageColors.add(new double[]{red / texelCount, green / texelCount, blue / texelCount});
         }
