@@ -1067,17 +1067,18 @@ class PrecisionMachineModelTest {
         double crankRadius = 6.0;
         double connectingRodLength = 12.0;
         double[] angles = {0.0, Math.PI / 2.0, Math.PI, 3.0 * Math.PI / 2.0, 2.0 * Math.PI};
+        int[] keyIndices = {0, 8, 16, 24, 32};
         for (int i = 0; i < angles.length; i++) {
             double angle = angles[i];
             double crankX = crankRadius * Math.cos(angle);
             double crankY = crankRadius * Math.sin(angle);
             double rodHorizontal = Math.sqrt(connectingRodLength * connectingRodLength - crankY * crankY);
             double expectedPistonDelta = crankX - rodHorizontal + connectingRodLength - crankRadius;
-            JsonObject pistonDelta = pistonKeys.get(i).getAsJsonObject().getAsJsonObject("delta");
+            JsonObject pistonDelta = pistonKeys.get(keyIndices[i]).getAsJsonObject().getAsJsonObject("delta");
             assertEquals(expectedPistonDelta, pistonDelta.get("x").getAsDouble(), 0.00001,
                     "Piston must follow the exact slider-crank equation at keyframe " + i);
             double rodAngle = Math.atan2(crankY, rodHorizontal);
-            JsonObject rodRotation = rodKeys.get(i).getAsJsonObject().getAsJsonObject("delta");
+            JsonObject rodRotation = rodKeys.get(keyIndices[i]).getAsJsonObject().getAsJsonObject("delta");
             assertEquals(Math.sin(rodAngle / 2.0), rodRotation.get("z").getAsDouble(), 0.00001,
                     "Connecting rod angle must follow the crank pin at keyframe " + i);
             assertEquals(Math.cos(rodAngle / 2.0), rodRotation.get("w").getAsDouble(), 0.00001,
@@ -1115,7 +1116,7 @@ class PrecisionMachineModelTest {
         assertEquals(33, pistonKeys.size());
         assertEquals(33, rodKeys.size());
         assertEquals(33, flywheelKeys.size());
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 33; i++) {
             JsonObject pistonDelta = pistonKeys.get(i).getAsJsonObject().getAsJsonObject("delta");
             JsonObject rodRotation = rodKeys.get(i).getAsJsonObject().getAsJsonObject("delta");
             JsonObject flywheelRotation = flywheelKeys.get(i).getAsJsonObject().getAsJsonObject("delta");
