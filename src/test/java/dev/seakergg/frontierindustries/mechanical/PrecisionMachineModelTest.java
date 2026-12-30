@@ -706,6 +706,31 @@ class PrecisionMachineModelTest {
         }
     }
 
+    @Test
+    void steamBoilerHasEvenHoopRivetsAndFourFootMountingBolts() throws IOException {
+        JsonObject model = read(MODELS.resolve("Steam_Boiler.blockymodel"));
+        JsonArray nodes = model.getAsJsonArray("nodes");
+        for (String prefix : new String[]{"Front", "Rear"}) {
+            for (int i = 1; i <= 8; i++) {
+                JsonObject rivet = requireNode(nodes, prefix + "HoopRivet" + i);
+                JsonObject size = rivet.getAsJsonObject("shape").getAsJsonObject("settings")
+                        .getAsJsonObject("size");
+                assertEquals(2.0, size.get("x").getAsDouble(), 0.000001);
+                assertEquals(2.0, size.get("y").getAsDouble(), 0.000001);
+                assertEquals(1.0, size.get("z").getAsDouble(), 0.000001);
+            }
+        }
+        for (String name : new String[]{"BoilerFootBoltFrontLeft", "BoilerFootBoltFrontRight",
+                "BoilerFootBoltRearLeft", "BoilerFootBoltRearRight"}) {
+            JsonObject bolt = requireNode(nodes, name);
+            JsonObject size = bolt.getAsJsonObject("shape").getAsJsonObject("settings")
+                    .getAsJsonObject("size");
+            assertEquals(2.0, size.get("x").getAsDouble(), 0.000001);
+            assertEquals(2.0, size.get("y").getAsDouble(), 0.000001);
+            assertEquals(1.0, size.get("z").getAsDouble(), 0.000001);
+        }
+    }
+
     private static void collectBounds(JsonArray nodes, double[] parentPosition,
                                       double[] parentOrientation, double[] bounds) {
         for (JsonElement element : nodes) {
