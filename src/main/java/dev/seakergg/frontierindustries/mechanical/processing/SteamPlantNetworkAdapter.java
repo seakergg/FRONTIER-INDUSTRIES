@@ -2,6 +2,7 @@ package dev.seakergg.frontierindustries.mechanical.processing;
 
 import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidNetwork;
+import dev.seakergg.frontierindustries.mechanical.runtime.MachineRuntimeComponent;
 
 import java.util.Objects;
 
@@ -101,6 +102,18 @@ public final class SteamPlantNetworkAdapter {
         } else {
             kineticNetwork.clearGeneratorOutput(generatorNodeId);
         }
+    }
+
+    /**
+     * Stores steam-engine output in its persistent machine component. The
+     * regular kinetic runtime then discovers it as a generator on refresh.
+     */
+    public static void publishToMachineComponent(
+            NetworkTick tick,
+            MachineRuntimeComponent machine) {
+        Objects.requireNonNull(tick, "tick");
+        Objects.requireNonNull(machine, "machine");
+        machine.applySteamEngineOutput(tick.kineticOutput());
     }
 
     private static String requireId(String value, String name) {
