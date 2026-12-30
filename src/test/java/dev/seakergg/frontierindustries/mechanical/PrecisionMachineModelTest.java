@@ -122,6 +122,35 @@ class PrecisionMachineModelTest {
         return null;
     }
 
+    @Test
+    void conveyorRollersUseTransverseAxlesAndAnimateAroundThoseAxles() throws IOException {
+        JsonObject model = read(MODELS.resolve("Conveyor_Belt.blockymodel"));
+        JsonObject animation = read(ANIMATIONS.resolve("conveyor_belt.blockyanim"));
+        JsonArray roots = model.getAsJsonArray("nodes");
+
+        for (String pivot : new String[]{"DriveRoller", "ReturnRoller"}) {
+            JsonObject rollerPivot = requireNode(roots, pivot);
+            JsonObject roller = requireNode(rollerPivot.getAsJsonArray("children"),
+                    pivot + "Core");
+            JsonObject size = roller.getAsJsonObject("shape")
+                    .getAsJsonObject("settings").getAsJsonObject("size");
+            assertTrue(size.get("x").getAsDouble() > size.get("y").getAsDouble() * 3,
+                    pivot + " must span the belt width along its axle");
+            assertEquals(size.get("y").getAsDouble(), size.get("z").getAsDouble(), 0.000001,
+                    pivot + " must have a round, symmetric roller cross-section");
+
+            JsonArray frames = animation.getAsJsonObject("nodeAnimations")
+                    .getAsJsonObject(pivot).getAsJsonArray("orientation");
+            JsonObject quarterTurn = keyframeAt(frames, 30);
+            assertNotNull(quarterTurn, pivot + " needs a quarter-turn keyframe");
+            JsonObject delta = quarterTurn.getAsJsonObject("delta");
+            assertTrue(Math.abs(delta.get("x").getAsDouble()) > 0.7,
+                    pivot + " must rotate around its transverse X axle");
+            assertEquals(0.0, delta.get("z").getAsDouble(), 0.000001,
+                    pivot + " must not rotate around the belt travel axis");
+        }
+    }
+
     private static JsonObject read(Path path) throws IOException {
         assertTrue(Files.isRegularFile(path), "Missing model asset: " + path);
         return JsonParser.parseString(Files.readString(path)).getAsJsonObject();
