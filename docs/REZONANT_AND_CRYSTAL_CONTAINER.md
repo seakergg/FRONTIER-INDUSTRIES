@@ -8,7 +8,7 @@ The ore texture is a dedicated 32×32 pixel-art asset. It uses a Silver-inspired
 
 ## Rezonant drops and processing
 
-A mined Rezonant ore block is configured to drop 1–5 `Frontier_Rezonant_Raw` using the native inclusive `QuantityMin` / `QuantityMax` item quantity fields, plus one `Rock_Stone_Cobble`. Automated tests validate the asset fields and dedicated PNG dimensions/identity. Runtime drop distribution still needs an in-game 0.9.0 test.
+A mined Rezonant ore block is configured to drop 1–5 `Frontier_Rezonant_Raw` plus one matching host-material cobble. Automated tests validate the asset fields and dedicated PNG dimensions/identity. Runtime drop distribution still needs an in-game 0.9.0 test.
 
 | Machine | Input | Output | Duration | Minimum power |
 |---|---|---|---:|---:|
@@ -19,98 +19,67 @@ Both recipes use the existing server-authoritative machine processing pipeline. 
 
 ## Copper-independent world generation
 
-Rezonant must never replace Copper, inherit Copper's generation asset, edit Copper's generation entries, or share Copper's placement mask. It must use independent Rezonant-owned assignment assets and preserve every vanilla Copper asset unchanged.
+Rezonant never replaces Copper, inherits Copper's generation asset, edits Copper's generation entries, or imports Copper's assignment. It uses three independent Rezonant-owned assignment assets and separate host-specific ore blocks.
 
-### Confirmed 0.9.0-pre.2 HytaleGenerator structure
+### Verified vanilla HytaleGenerator structure
 
-The inspected vanilla asset snapshot uses the current `Server/HytaleGenerator` graph workflow. A biome's `Props` array contains runtime entries with a `Positions` provider and an `Assignments` reference. Ore placement is implemented through imported `Assignments` assets whose `Density` Prop contains:
-- a `Pattern` describing valid host blocks;
-- a `Scanner` describing the vertical search interval;
-- a `Material` provider selecting the ore block material;
-- a 3D `Density` field controlling the deposit shape;
-- a `PlacementMask` controlling placement and replacement.
+The inspected 0.9.0-pre.2 asset snapshot uses the current `Server/HytaleGenerator` graph workflow. A biome's `Props` array contains runtime entries with a `Positions` provider and an `Assignments` reference. Ore placement is implemented through imported `Assignments` assets whose Density Prop contains a host `Pattern`, vertical `Scanner`, output `Material`, 3D `Density` field and `PlacementMask`.
 
-This is the actual vanilla ore pattern to follow. Do not invent a separate Prop Distribution/Block Mask chain where the matching vanilla assignment uses the nested `Density.Prop` structure above. The HytaleGenerator node reference remains the schema authority for the node categories.
+Copper is a branch inside `Assignments/Plains1/Plains1_Iron.json`:
+- Root weighted assignment: Iron weight 20, Copper weight 80.
+- Copper output: `Ore_Copper_Stone`.
+- Scanner: absolute Y=60–120, `BaseHeightName: "Bedrock"`, `RelativeToPosition: false`, `ResultCap: 1`.
+- Density: SimplexNoise3D seed `A`, XZ/Y scale 4, lacunarity 2, persistence 0.5, one octave, combined with the vanilla normalized cube/anchor field.
+- Prop range: 2×2×2.
+- Biome placement uses Mesh2D scale 22 and jitter 0.5.
 
-### Verified Copper baseline
+Zone 2's world structure has Bedrock at Y=30; Zones 1 and 3 have Bedrock at Y=0. The independent Rezonant scanner interval Y=31–59 therefore sits above Zone 2's bedrock floor and directly below Copper's Y=60–120 interval.
 
-The matching 0.9.0-pre.2 asset snapshot contains the Copper branch inside `Assignments/Plains1/Plains1_Iron.json`; it is not a standalone Copper assignment:
-- The root is a `Weighted` assignment. The Iron branch has weight 20 and the Copper branch has weight 80.
-- The Copper branch outputs `Ore_Copper_Stone`.
-- Its `ColumnLinear` scanner uses absolute `MinY: 60`, `MaxY: 120`, `BaseHeightName: "Bedrock"`, `RelativeToPosition: false`, and `ResultCap: 1`.
-- The Copper density graph uses a `SimplexNoise3D` node with seed `A`, `ScaleXZ: 4`, `ScaleY: 4`, `Lacunarity: 2`, `Persistence: 0.5`, and `Octaves: 1`, combined with the vanilla normalized cube/anchor density branch.
-- The density Prop range is 2×2×2.
-- `Biomes/Plains1/Plains1_Oak.json` imports `Plains1_Iron` through a `Mesh2D` position generator with `ScaleX/Y/Z: 22`, `Jitter: 0.5`, and position seed `Iron`.
+### Implemented zone assignments
 
-The inspected `Desert1_Iron` and `Taiga1_Iron` assignments output only their respective Iron host variants; they do not contain the Copper branch. Zone 2 and Zone 3 have their own ore assignments, including Thorium in Zone 2 and Cobalt in Zone 3. Their material substrates and vertical bands must be respected when adding Rezonant.
+Three independent assignment assets are registered under `Server/HytaleGenerator/Assignments/FrontierIndustries`:
+- `Frontier_Rezonant_Zone1`: outputs `Ore_Rezonant_Stone`; host pattern accepts `Rock_Stone` and `Rock_Marble`.
+- `Frontier_Rezonant_Zone2`: outputs `Ore_Rezonant_Sandstone`; host pattern accepts `Rock_Sandstone`.
+- `Frontier_Rezonant_Zone3`: outputs `Ore_Rezonant_Quartzite`; host pattern accepts `Rock_Quartzite`.
 
-Reference snapshot (commit-pinned):
+Each assignment has its own deterministic density seed, density graph and placement mask. The scanner is `ColumnLinear` with absolute Y=31–59. The deposit range and density shape follow the vanilla ore structure, while the seed and output material are Frontier-owned.
+
+The assignments are imported by seven biome props:
+- Zone 1: `Plains1_Oak`, `Plains1_Gorges`, `Plains1_Deeproot`.
+- Zone 2: `Desert1_Rocky`, `Desert1_Stacks`.
+- Zone 3: `Taiga1_Mountains`, `Taiga1_Redwood`.
+
+River and shore biomes were intentionally left unchanged because the inspected vanilla snapshot does not attach existing ore assignments there. All pre-existing biome props and vanilla ore references remain. The generator assignments do not import or reference Copper assets, and their scanner intervals do not overlap Copper's interval.
+
+Automated asset tests validate the assignment graphs, host patterns, independent seeds, scanner bounds, placement masks, all seven biome imports and preservation of vanilla ore props. In-game fresh-world sampling is still required to confirm runtime asset resolution and tune Copper-equivalent abundance. Existing chunks will not retroactively receive the ore.
+
+### Source references
+
 - [Plains1 Copper/Iron assignment](https://github.com/ignissak/hytale-assets/blob/00d81895d57e52650e835680f4f51d4428e3a56d/Assets/Server/HytaleGenerator/Assignments/Plains1/Plains1_Iron.json)
-- [Plains1 Oak biome placement reference](https://github.com/ignissak/hytale-assets/blob/00d81895d57e52650e835680f4f51d4428e3a56d/Assets/Server/HytaleGenerator/Biomes/Plains1/Plains1_Oak.json)
+- [Plains1 Oak biome placement](https://github.com/ignissak/hytale-assets/blob/00d81895d57e52650e835680f4f51d4428e3a56d/Assets/Server/HytaleGenerator/Biomes/Plains1/Plains1_Oak.json)
 - [Zone 1 world structure](https://github.com/ignissak/hytale-assets/blob/00d81895d57e52650e835680f4f51d4428e3a56d/Assets/Server/HytaleGenerator/WorldStructures/Zone1_Plains1.json)
 - [Zone 2 world structure](https://github.com/ignissak/hytale-assets/blob/00d81895d57e52650e835680f4f51d4428e3a56d/Assets/Server/HytaleGenerator/WorldStructures/Zone2_Desert1.json)
 - [Zone 3 world structure](https://github.com/ignissak/hytale-assets/blob/00d81895d57e52650e835680f4f51d4428e3a56d/Assets/Server/HytaleGenerator/WorldStructures/Zone3_Taiga1.json)
-
-### Zone-specific host block assets
-
-The block assets now include substrate-correct Rezonant variants for the three intended zone families:
-- Zone 1 stone: `Ore_Rezonant_Stone`, using the vanilla stone-host parent and `Rock_Stone.png`.
-- Zone 2 sandstone: `Ore_Rezonant_Sandstone`, using the vanilla `Ore_Iron_Sandstone` parent and `Rock_Sandstone.png`.
-- Zone 3 quartzite: `Ore_Rezonant_Quartzite`, using the vanilla stone-host parent with `Rock_Quartzite.png` as its host texture.
-
-All three variants use the same dedicated Rezonant ore texture and icon, preserve the 1–5 raw Rezonant drop, and return the matching host-material cobble. This prevents a future zone assignment from placing a stone-textured ore block into sandstone or quartzite. These are item/block assets only: they are not yet connected to biome Props or world generation.
-
-### Rezonant implementation plan
-
-The first candidate for a Copper-independent vertical band is absolute Y 31–59: it sits directly below the verified Copper interval (60–120) and above Zone 2's Bedrock content field at Y 30. This is a candidate only, not a committed worldgen value; it must still be checked against all Zone 1–3 ore assignments and fresh-world sampling before release.
-
-Rezonant's placement should use its own deterministic seed, its own `Density.Prop`, and independent `PlacementMask`. To target Copper-like abundance, start from the verified Copper placement scale (22), jitter (0.5), 2×2×2 range and density shape, but do not reuse Copper's seed, assignment, output material or mask. Tune the final density by comparing generated Rezonant block counts with Copper in fresh test worlds.
-
-Zone substrate variants are required:
-- Zone 1: a stone-host Rezonant block for the verified `Rock_Stone` / `Rock_Marble` host set.
-- Zone 2: a sandstone-host variant; do not place a stone-host ore block into sandstone.
-- Zone 3: a quartzite-host variant; do not place a stone-host ore block into quartzite.
-
-Connect the Rezonant assignment through the intended biome `Props` entries in `Zone1_Plains1`, `Zone2_Desert1` and `Zone3_Taiga1`. The current world-structure assets list the biome IDs available in each zone. Preserve all existing biome props and all Copper/Iron/Thorium/Cobalt assignment references when adding the Rezonant entry.
-
-Typed WorldGen V1 assets under `Server/WorldGen` are a separate system. Do not use static V1 layers as a shortcut for the HytaleGenerator ore-deposit assignment.
-
-Official schema references:
-- [HytaleGenerator node reference](https://pre-release.docs.hytale.com/hytale-generator/)
-- [Biome asset schema](https://pre-release.docs.hytale.com/assets/hytalegenerator/biomes/)
-- [Assignment node schema](https://pre-release.docs.hytale.com/assets/hytalegenerator/assignments/)
-- [Density Prop schema](https://pre-release.docs.hytale.com/assets/hytalegenerator/props/)
-- [World Structure schema](https://pre-release.docs.hytale.com/assets/hytalegenerator/worldstructures/)
-
-### Validation requirements
-
-Worldgen is not implemented yet. Before calling it complete:
-- Add Rezonant-owned assignment assets and zone-specific host variants.
-- Connect the assignment only to the intended Zone 1, 2 and 3 biome props.
-- Prove all imported asset references resolve and every biome retains its existing props.
-- Prove the Rezonant scanner interval does not overlap Copper's 60–120 interval.
-- Prove no Rezonant block mask or assignment references `Ore_Copper_Stone` or any Copper-owned asset.
-- Generate fresh worlds and sample block counts per zone; existing chunks will not retroactively receive the ore.
-- Compare Rezonant abundance to Copper only after the same sample size and world-generation conditions are used.
-
-No world-generation implementation or in-game generation validation is claimed yet.
+- [Official HytaleGenerator node reference](https://pre-release.docs.hytale.com/hytale-generator/)
+- [Official biome schema](https://pre-release.docs.hytale.com/assets/hytalegenerator/biomes/)
+- [Official assignment schema](https://pre-release.docs.hytale.com/assets/hytalegenerator/assignments/)
 
 ## Crystal Container
 
 The native container foundation is a 36-slot (4×9) `ItemContainerBlock` using the native `OpenContainer` root interaction. Its block item points to a dedicated BlockyModel, a dedicated 256×128 pixel-art texture atlas and a 64×64 inventory icon.
 
-The texture atlas now has a distinct top tile with the requested black circled five-point star and a separate side tile with restrained rune/tribal linework. The model's lid top maps to the emblem tile; its side faces map to the rune tile. Automated tests validate the image dimensions, image readability, dark emblem pixels, model UV tile mapping, item references, 36-slot capacity and native OpenContainer interaction wiring.
+The texture atlas has a distinct top tile with the dark circled five-point star and a separate side tile with restrained rune/tribal linework. The model's lid top maps to the emblem tile; its side faces map to the rune tile. Automated tests validate the image dimensions, readability, emblem pixels, model UV tile mapping, item references, 36-slot capacity and native interaction wiring.
 
 ### Crafting recipe
 
 The standalone recipe is registered at `Server/Item/Recipes/Frontier_Crystal_Container.json`:
-- 1 `Furniture_Crude_Chest_Small` (the vanilla Crude Chest)
+- 1 `Furniture_Crude_Chest_Small`
 - 10 `Rock` resource units (any compatible stone)
 - 10 `Ingredient_Fibre` (Plant Fiber)
 - 2 items matching `Family=Crystal` (any vanilla crystal block)
 - Output: 1 `Frontier_Crystal_Container`
 - Station: `Frontier_Workbench`, category `Frontier`
 
-The crystal family selector is based on the verified vanilla crystal block assets: Blue, Cyan, Green, Pink, Purple, Red, White and Yellow all declare `Tags.Family = ["Crystal"]`. The recipe uses this shared family tag rather than creating duplicate crystal items or hardcoding a single crystal color. The standalone recipe uses the documented Hytale 0.9.0-pre.2 `Input`, `PrimaryOutput`, `BenchRequirement` and `TimeSeconds` fields.
+The family selector covers the vanilla Blue, Cyan, Green, Pink, Purple, Red, White and Yellow crystal blocks. It does not create duplicate crystal items.
 
-Crystal-specific texture selection based on the exact crystal used in the recipe still needs a verified metadata/variant mechanism. Shift-hover content preview and in-game persistence validation are also outstanding. The presence of a native 36-slot container component is not a substitute for in-game save/reload testing.
+Crystal-specific texture selection based on the input crystal, Shift-hover content preview and in-game persistence validation remain outstanding. A native 36-slot component alone does not prove save/reload behavior.
