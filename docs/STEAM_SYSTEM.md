@@ -101,3 +101,18 @@ Steam-engine output now persists its signed rotation direction alongside RPM and
 The placed `Machine_Steam_Boiler` block now declares both `FrontierSteamPlant` and `FrontierSteamBurner` in its BlockEntity components, initialized with empty, enabled state. Its two-slot native item container is exposed through the existing machine-container interaction. This makes the persisted state components part of the actual boiler block asset rather than registration-only types.
 
 The container is currently an inventory surface; automatic fuel-item recognition and insertion into `SteamBurnerComponent` still require the fuel-item catalog and runtime inventory adapter. The boiler-to-engine and boiler-to-tank world adjacency tick is also not yet bound.
+
+## Native machine-tick integration
+
+The plugin now passes the registered burner and plant component types into `MachineRuntimeSystem`. During the server-owned machine tick, a placed boiler:
+
+1. Reads its own persistent fluid port, which is part of the existing fluid network.
+2. Stages its inventory, burner, plant and fluid storage before changing persistent state.
+3. Recognizes `Ingredient_Stick` as a supported starter fuel; unknown item IDs are never consumed as fuel.
+4. Runs the transactional burner/boiler controller using the actual tick delta.
+5. Commits inventory, water, burner and plant state only after the staged simulation succeeds.
+6. Publishes the resulting RPM and torque to one directly adjacent steam engine.
+
+A steam engine no longer overwrites externally supplied steam power with its idle generator state. It clears stale output when no adjacent boiler remains. The first implementation intentionally uses direct boiler-to-engine adjacency; multi-block steam pipe routing and automatic tank-to-boiler topology are not yet part of this pairing rule.
+
+The boiler uses a 100-unit water/steam capacity, 8-unit-per-second conversion and engine demand, 96 RPM rated speed, and 24 Nm rated torque. One stick burns for eight seconds at a capped heat rate of eight units per second. These are starter balance values and are covered by catalog tests.
