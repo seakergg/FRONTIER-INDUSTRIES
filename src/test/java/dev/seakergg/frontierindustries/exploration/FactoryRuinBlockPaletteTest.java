@@ -8,6 +8,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
+import javax.imageio.ImageIO;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -45,6 +48,18 @@ class FactoryRuinBlockPaletteTest {
                     java.util.Arrays.copyOf(png, 8), "Invalid PNG signature: " + id);
             assertEquals(32, readInt(png, 16), "Unexpected texture width: " + id);
             assertEquals(32, readInt(png, 20), "Unexpected texture height: " + id);
+            var image = ImageIO.read(texturePath.toFile());
+            assertNotNull(image, "Texture must decode as a PNG image: " + id);
+            assertEquals(32, image.getWidth());
+            assertEquals(32, image.getHeight());
+            Set<Integer> colours = new HashSet<>();
+            for (int y = 0; y < image.getHeight(); y++) {
+                for (int x = 0; x < image.getWidth(); x++) {
+                    colours.add(image.getRGB(x, y));
+                }
+            }
+            assertTrue(colours.size() >= 8,
+                    "Texture must contain readable material shading, not a flat fill: " + id);
         }
     }
 
