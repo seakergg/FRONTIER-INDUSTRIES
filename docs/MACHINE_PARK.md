@@ -27,7 +27,7 @@
 | Machine_Tunnel | TunnelGate | 0,0,0 | Framed logistics tunnel |
 | Machine_Crafting_Grid | GridPress | 0,6,0 | Nine-cell assembly table |
 | Machine_Steam_Boiler | PressureValve | 0,14,0 | Boiler drum with gauge, safety valve, sixteen hoop rivets and four foot mounting bolts |
-| Machine_Steam_Engine | PistonRod | -12,0,0 | Horizontal steam cylinder and flywheel with front/rear axle stubs, paired bronze shaft collars and four symmetric hub bolts, fixed split bearing housings with paired pedestals and bolted caps with a uniquely named animated piston mesh |
+| Machine_Steam_Engine | PistonRod | -12,0,0 | Horizontal steam cylinder and flywheel with front/rear axle stubs, paired bronze shaft collars and four symmetric hub bolts, fixed split bearing housings with paired pedestals and bolted caps, separate bronze oil-cup bases, reservoirs, caps and sight plugs with a uniquely named animated piston mesh |
 
 ## Module II — Essence industry (6)
 
