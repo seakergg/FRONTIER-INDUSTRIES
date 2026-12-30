@@ -904,7 +904,7 @@
           "children": [
             {
               "id": "11",
-              "name": "RotorHub",
+              "name": "RotorHub_FrontLeft",
               "position": {
                 "x": 0,
                 "y": 0,
@@ -1012,7 +1012,7 @@
             },
             {
               "id": "12",
-              "name": "RotorBladeA",
+              "name": "RotorBladeA_FrontLeft",
               "position": {
                 "x": 0,
                 "y": 0,
@@ -1120,7 +1120,7 @@
             },
             {
               "id": "13",
-              "name": "RotorBladeB",
+              "name": "RotorBladeB_FrontLeft",
               "position": {
                 "x": 0,
                 "y": 0,
@@ -1248,7 +1248,7 @@
           "children": [
             {
               "id": "15",
-              "name": "RotorHub",
+              "name": "RotorHub_FrontRight",
               "position": {
                 "x": 0,
                 "y": 0,
@@ -1356,7 +1356,7 @@
             },
             {
               "id": "16",
-              "name": "RotorBladeA",
+              "name": "RotorBladeA_FrontRight",
               "position": {
                 "x": 0,
                 "y": 0,
@@ -1464,7 +1464,7 @@
             },
             {
               "id": "17",
-              "name": "RotorBladeB",
+              "name": "RotorBladeB_FrontRight",
               "position": {
                 "x": 0,
                 "y": 0,
@@ -1592,7 +1592,7 @@
           "children": [
             {
               "id": "19",
-              "name": "RotorHub",
+              "name": "RotorHub_RearLeft",
               "position": {
                 "x": 0,
                 "y": 0,
@@ -1700,7 +1700,7 @@
             },
             {
               "id": "20",
-              "name": "RotorBladeA",
+              "name": "RotorBladeA_RearLeft",
               "position": {
                 "x": 0,
                 "y": 0,
@@ -1808,7 +1808,7 @@
             },
             {
               "id": "21",
-              "name": "RotorBladeB",
+              "name": "RotorBladeB_RearLeft",
               "position": {
                 "x": 0,
                 "y": 0,
@@ -1936,7 +1936,7 @@
           "children": [
             {
               "id": "23",
-              "name": "RotorHub",
+              "name": "RotorHub_RearRight",
               "position": {
                 "x": 0,
                 "y": 0,
@@ -2044,7 +2044,7 @@
             },
             {
               "id": "24",
-              "name": "RotorBladeA",
+              "name": "RotorBladeA_RearRight",
               "position": {
                 "x": 0,
                 "y": 0,
@@ -2152,7 +2152,7 @@
             },
             {
               "id": "25",
-              "name": "RotorBladeB",
+              "name": "RotorBladeB_RearRight",
               "position": {
                 "x": 0,
                 "y": 0,
