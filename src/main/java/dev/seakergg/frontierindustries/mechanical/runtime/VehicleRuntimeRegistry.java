@@ -138,6 +138,22 @@ public final class VehicleRuntimeRegistry {
         return false;
     }
 
+    /** Stores cargo in one exact slot without shifting or replacing existing contents. */
+    public synchronized boolean storeCargo(UUID entityId, int slot, Cargo cargo) {
+        Objects.requireNonNull(cargo, "cargo");
+        Entry entry = requireVehicle(entityId);
+        if (slot < 0 || slot >= entry.cargo.size() || entry.cargo.get(slot).isPresent()) {
+            return false;
+        }
+        entry.cargo.set(slot, Optional.of(cargo));
+        return true;
+    }
+
+    /** Returns the fixed number of indexed cargo slots for a registered vehicle. */
+    public synchronized int cargoSlotCount(UUID entityId) {
+        return requireVehicle(entityId).cargo.size();
+    }
+
     public synchronized Optional<Cargo> takeCargo(UUID entityId, int slot) {
         Entry entry = requireVehicle(entityId);
         if (slot < 0 || slot >= entry.cargo.size()) return Optional.empty();
