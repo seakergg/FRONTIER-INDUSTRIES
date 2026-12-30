@@ -85,14 +85,16 @@ The texture atlas has a distinct top tile with the dark circled five-point star 
 
 ### Crafting recipe
 
-The standalone recipe is registered at `Server/Item/Recipes/Frontier_Crystal_Container.json`:
+Eight standalone recipes now share the same ingredient quantities and output the matching crystal-colour variant:
 - 1 `Furniture_Crude_Chest_Small`
 - 10 `Rock` resource units (any compatible stone)
 - 10 `Ingredient_Fibre` (Plant Fiber)
-- 2 items matching `Family=Crystal` (any vanilla crystal block)
-- Output: 1 `Frontier_Crystal_Container`
+- 2 of one exact vanilla crystal block: Blue, Cyan, Green, Pink, Purple, Red, White or Yellow
+- Output: the corresponding `Frontier_Crystal_Container` colour variant
 - Station: `Frontier_Workbench`, category `Frontier`
 
-The family selector covers the vanilla Blue, Cyan, Green, Pink, Purple, Red, White and Yellow crystal blocks. It does not create duplicate crystal items.
+Each recipe consumes the exact existing vanilla crystal block ID; no duplicate crystal items are registered. Each output item has its own icon and block texture reference while retaining the same 36-slot inventory, model and interaction.
 
-Crystal-specific texture selection based on the input crystal, Shift-hover content preview and in-game persistence validation remain outstanding. A native 36-slot component alone does not prove save/reload behavior.
+The Gradle build task generates all eight 256×128 block textures and 64×64 icons from the authored pixel-art source. It hue-shifts the material pixels while preserving the dark star and rune pixels. The generated resources are included in the plugin resource set and checked by automated tests.
+
+Shift-hover content preview remains outstanding. The documented native `ItemContainerBlock` schema exposes container capacity, stored items, droplist and empty-window behavior, but no inventory-hover preview property. In-game save/reload and recipe/texture appearance validation also remain outstanding.
