@@ -1,0 +1,22 @@
+{
+  "Id": "mechanical_barge",
+  "DisplayName": "Vehicle Mechanical Barge",
+  "Model": "Blocks/FrontierIndustries/Vehicle_Mechanical_Barge.blockymodel",
+  "Animation": "Blocks/Animations/FrontierIndustries/mechanical_barge.blockyanim",
+  "Category": "Vehicle",
+  "Role": "Transport",
+  "CombatEnabled": false,
+  "Movement": {
+    "Grounded": false,
+    "PoweredByKinetics": true,
+    "MaxSpeed": 10
+  },
+  "Capacity": {
+    "Passengers": 6,
+    "CargoSlots": 24
+  },
+  "Watercraft": {
+    "WaterOnly": true,
+    "Propulsion": "KineticPaddleWheel"
+  }
+}
