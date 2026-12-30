@@ -137,7 +137,12 @@ public final class ConveyorTransportRuntime {
 
         Vector3i forward = resolveForward(reader.getRotationIndex(x, y, z), kineticDirection);
         int offset = arm.isEmpty() ? pickupOffset : dropOffset;
-        Vector3i targetOffset = resolveOffsetPosition(x, y, z, forward, offset);
+        final Vector3i targetOffset;
+        try {
+            targetOffset = resolveOffsetPosition(x, y, z, forward, offset);
+        } catch (IllegalArgumentException invalidTarget) {
+            return false;
+        }
         Position target = new Position(targetOffset.x, targetOffset.y, targetOffset.z);
         if (arm.isEmpty()) {
             return transferBatch(reader, target, itemContainerComponentType, arm, true, 1,
@@ -218,10 +223,15 @@ public final class ConveyorTransportRuntime {
                 + Math.abs(forward.z) != 1 || offset == 0 || (offset < -8 || offset > 8)) {
             throw new IllegalArgumentException("A cardinal axis and a non-zero offset within eight blocks are required.");
         }
-        return new Vector3i(
-                x + forward.x * offset,
-                y + forward.y * offset,
-                z + forward.z * offset);
+        long targetX = (long) x + (long) forward.x * offset;
+        long targetY = (long) y + (long) forward.y * offset;
+        long targetZ = (long) z + (long) forward.z * offset;
+        if (targetX < Integer.MIN_VALUE || targetX > Integer.MAX_VALUE
+                || targetY < Integer.MIN_VALUE || targetY > Integer.MAX_VALUE
+                || targetZ < Integer.MIN_VALUE || targetZ > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("Robot Arm target position exceeds world coordinate bounds.");
+        }
+        return new Vector3i((int) targetX, (int) targetY, (int) targetZ);
     }
 
     private static int transferBatch(
