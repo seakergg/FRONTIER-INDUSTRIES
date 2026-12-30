@@ -1,0 +1,103 @@
+package dev.seakergg.frontierindustries.mechanical.processing;
+
+import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
+import dev.seakergg.frontierindustries.mechanical.fluid.FluidNetwork;
+
+import java.util.Objects;
+
+/**
+ * Stages water intake from the fluid graph and advances a steam plant.
+ * The caller persists the returned plant state and publishes the returned
+ * kinetic output to its generator node after this method succeeds.
+ */
+public final class SteamPlantNetworkAdapter {
+    private static final double EPSILON = 1.0e-8;
+
+    private SteamPlantNetworkAdapter() {
+    }
+
+    public record NetworkTick(
+            SteamPlantController.PlantState state,
+            double waterTransferred,
+            double heatAccepted,
+            double steamProduced,
+            double steamConsumed,
+            KineticNetwork.KineticState kineticOutput) {
+        public NetworkTick {
+            Objects.requireNonNull(state, "state");
+            Objects.requireNonNull(kineticOutput, "kineticOutput");
+        }
+    }
+
+    /**
+     * Draws water from a named fluid node. The plant is advanced using only
+     * the observed matching fluid. The source is drained by the exact amount
+     * accepted by the boiler, preventing over-consumption.
+     */
+    public static NetworkTick advanceFromWaterNode(
+            FluidNetwork fluidNetwork,
+            String waterNodeId,
+            String waterFluidId,
+            SteamPlantController.PlantSpec plantSpec,
+            SteamPlantController.PlantState plantState,
+            double incomingHeat,
+            double deltaSeconds) {
+        Objects.requireNonNull(fluidNetwork, "fluidNetwork");
+        requireId(waterNodeId, "waterNodeId");
+        requireId(waterFluidId, "waterFluidId");
+        Objects.requireNonNull(plantSpec, "plantSpec");
+        Objects.requireNonNull(plantState, "plantState");
+        requireNonNegative(incomingHeat, "incomingHeat");
+        requirePositive(deltaSeconds, "deltaSeconds");
+
+        FluidNetwork.NodeState source = fluidNetwork.snapshot().get(waterNodeId);
+        if (source == null) {
+            throw new IllegalArgumentException("Unknown water source node: " + waterNodeId);
+        }
+        double availableWater = waterFluidId.equals(source.fluidId()) ? source.volume() : 0.0;
+
+        SteamPlantController.PlantTick plantTick = SteamPlantController.advance(
+                plantSpec, plantState, availableWater, incomingHeat, deltaSeconds);
+
+        double drained = 0.0;
+        if (plantTick.waterAccepted() > EPSILON) {
+            drained = fluidNetwork.drain(waterNodeId, waterFluidId, plantTick.waterAccepted());
+            if (Math.abs(drained - plantTick.waterAccepted()) > EPSILON) {
+                throw new IllegalStateException(
+                        "Water source changed during plant tick; state must not be committed.");
+            }
+        }
+
+        KineticNetwork.KineticState output = plantTick.enginePowered()
+                ? new KineticNetwork.KineticState(
+                        plantTick.rpm(), 1, plantTick.torqueNm(), true, false)
+                : KineticNetwork.KineticState.stopped();
+
+        return new NetworkTick(
+                plantTick.state(),
+                drained,
+                plantTick.heatAccepted(),
+                plantTick.steamProduced(),
+                plantTick.steamConsumed(),
+                output);
+    }
+
+    private static String requireId(String value, String name) {
+        Objects.requireNonNull(value, name);
+        String id = value.trim();
+        if (id.isEmpty()) throw new IllegalArgumentException(name + " cannot be blank.");
+        return id;
+    }
+
+    private static void requirePositive(double value, String name) {
+        if (!Double.isFinite(value) || value <= 0.0) {
+            throw new IllegalArgumentException(name + " must be finite and positive.");
+        }
+    }
+
+    private static void requireNonNegative(double value, String name) {
+        if (!Double.isFinite(value) || value < 0.0) {
+            throw new IllegalArgumentException(name + " must be finite and non-negative.");
+        }
+    }
+}
