@@ -82,7 +82,7 @@ The first geometry pass adds machine-specific fittings rather than applying one 
 | Funnel | Four top-rim pieces, neck band, four sloped body braces, six rim fasteners and gate stop latch |
 | Tunnel | Roof ribs, paired upper/lower post bands, six bronze frame fasteners, reinforced post feet, gate bearings and floor guides |
 | Industrial Basin | Rim fasteners, drain handle/support and outer feet |
-| Crafting Grid | Base rims, grid dividers, press guides |
+| Crafting Grid | Base rims, grid dividers, press guides, four bronze frame bands and four base mounting bolts |
 | Steam Boiler | Drum hoops, firebox rim, chimney band, safety lever and gauge fittings |
 | Steam Engine | Cylinder bands and bolts, flywheel rim/hub cap and base feet |
 
