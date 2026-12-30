@@ -77,7 +77,7 @@ The first geometry pass adds machine-specific fittings rather than applying one 
 | Deployer Arm | Base rim, column bands, pivot cap, wrist collar and deploy jaws |
 | Fluid Pipe | End flanges, flange bolts and inspection band |
 | Pump | Base rims, cylinder caps, gauge housing, inlet/outlet flanges, paired bronze cylinder bands and four front fasteners | Twin reciprocating piston heads, long piston rods, rod collars and cylinder packing rings; piston assemblies are separate animated pivots |
-| Tank | Upper/lower hoops, drain valve, gauge bezel and lid clamps |
+| Tank | Upper/lower hoops with eight bronze rivets each, four sight-glass fasteners, drain valve, gauge bezel and lid clamps |
 | Spout | Mount clamps, rotating valve wheel and grips, outlet lip |
 | Funnel | Four top-rim pieces, neck band, gate stop latch and rim bolts |
 | Tunnel | Roof ribs, post feet, gate bearings and floor guides |
