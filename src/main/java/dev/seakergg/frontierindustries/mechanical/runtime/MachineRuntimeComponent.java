@@ -397,6 +397,13 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         }
     }
 
+    /** Changes output preference only after a successful extraction from a non-empty buffer. */
+    public void recordLogisticsOutputTransfer(boolean bufferHadItems, boolean transferSucceeded) {
+        if (logisticsExtractionEnabled && bufferHadItems && transferSucceeded) {
+            advanceLogisticsOutputPriority();
+        }
+    }
+
     public boolean isLogisticsFilterWhitelist() { return logisticsFilterWhitelist; }
     public String getLogisticsFilterItemIds() {
         return logisticsFilterItemIds == null ? "" : logisticsFilterItemIds;
