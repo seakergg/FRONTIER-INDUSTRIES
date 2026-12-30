@@ -12,3 +12,12 @@ All six transport craft now have original, vehicle-specific Blocky prop geometry
 | Sky freighter | PropellerLeft | Large envelope, cargo gondola, keel and twin props |
 
 The six craft use the shared 32-unit material convention, with larger dimensions where a multi-block vehicle silhouette requires it. This geometry pass does not implement native vehicle spawning, seats, steering, lift, collision or cargo interaction.
+
+## Civilian watercraft
+
+| Craft | Propulsion pivot | Distinguishing geometry | Capacity |
+|---|---|---|---|
+| River launch | PropellerPivot | Narrow timber hull, covered cabin, raised bow and stern decks, side rails and stern propeller | 2 passengers, 2 cargo slots |
+| Mechanical barge | DriveWheelPivot | Wide cargo hull, enclosed hold, raised bridge, smokestack, deck rails and paddle-wheel drive | 6 passengers, 24 cargo slots |
+
+Both are non-combat watercraft and use the shared industrial material atlas. Their profiles describe intended transport properties; native spawning, steering, buoyancy, collision, seating and cargo interaction still require runtime integration with the Hytale vehicle API.
