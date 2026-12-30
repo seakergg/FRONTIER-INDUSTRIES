@@ -196,6 +196,29 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void tankHasEvenlyDistributedHoopRivetsAndSightGlassFasteners() throws IOException {
+        JsonObject model = read(MODELS.resolve("Tank.blockymodel"));
+        JsonArray roots = model.getAsJsonArray("nodes");
+        for (String band : new String[]{"Upper", "Lower"}) {
+            for (int i = 1; i <= 8; i++) {
+                JsonObject rivet = requireNode(roots, band + "HoopRivet" + i);
+                JsonObject size = rivet.getAsJsonObject("shape").getAsJsonObject("settings")
+                        .getAsJsonObject("size");
+                assertEquals(2.0, size.get("x").getAsDouble(), 0.000001);
+                assertEquals(2.0, size.get("y").getAsDouble(), 0.000001);
+                assertEquals(1.0, size.get("z").getAsDouble(), 0.000001);
+                int tile = rivet.getAsJsonObject("shape").getAsJsonObject("textureLayout")
+                        .getAsJsonObject("front").getAsJsonObject("offset").get("x").getAsInt();
+                assertEquals(128, tile, "Hoop rivets must use the bronze atlas tile");
+            }
+        }
+        for (String name : new String[]{"SightGlassBoltTopLeft", "SightGlassBoltTopRight",
+                "SightGlassBoltBottomLeft", "SightGlassBoltBottomRight"}) {
+            assertNotNull(requireNode(roots, name));
+        }
+    }
+
+    @Test
     void pumpCylindersHaveSymmetricReinforcementAndFrontFasteners() throws IOException {
         JsonObject model = read(MODELS.resolve("Pump.blockymodel"));
         JsonArray roots = model.getAsJsonArray("nodes");
