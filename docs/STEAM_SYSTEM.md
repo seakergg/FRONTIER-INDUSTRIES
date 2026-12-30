@@ -57,3 +57,9 @@ These additions remain server-independent domain logic. Native Hytale pipe inter
 - The returned kinetic state represents the engine output and can be published to a registered kinetic generator after the caller persists the new plant state.
 
 The adapter is a deterministic integration boundary, not a complete native Hytale machine lifecycle. The server runtime still needs to serialize the fluid and plant updates on its world thread and persist both states together. The adapter intentionally does not write to the kinetic graph itself; the runtime owns generator registration and publication.
+
+## Kinetic graph publication
+
+After the caller has accepted the `NetworkTick` and persisted the returned plant state, `SteamPlantNetworkAdapter.publishToKineticNetwork(...)` publishes the engine RPM, torque and rotation direction to a registered kinetic generator node. When the plant is not powered, the adapter clears the generator output instead of leaving the previous tick's RPM active.
+
+The kinetic graph then propagates the output through connected shafts, gearboxes and processing machines using their configured ratios, direction changes and efficiencies. This remains an explicit two-stage server operation: persist the successful plant tick, then publish its output on the world thread.
