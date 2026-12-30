@@ -179,3 +179,10 @@ All transitions must be deterministic and server-authoritative. Apply spawn caps
 ## 8. API verification gate
 
 Before producing native structure templates or registering the Rivetback entity, inspect the exact Hytale 0.9.0 pre-release server and asset schemas available to the build. Do not invent structure-template keys, entity component names, spawn APIs, AI hooks or collision fields. If the required native schema is unavailable in the build environment, keep this specification separate from runtime registration and report the missing API explicitly.
+
+
+### Medium factory ruin model
+
+Implemented `Ruin_Factory_Medium.blockymodel` as a static prop with 34 named geometry nodes. The 25×19-block concept includes a central processing hall, separate receiving and utility wings, twin stacks, boiler shell, conveyor bridge, elevated catwalk, crane frame, salvage pallets and a broken gantry. It reuses the existing Industrial Atlas and has a server model definition plus automated structural tests.
+
+The model is an asset only. It is not yet a registered world-generation prefab and does not provide collision, loot containers, interactable machines or runtime behavior. The native Hytale structure-template/world-generation schema still needs verification before those systems are connected.
