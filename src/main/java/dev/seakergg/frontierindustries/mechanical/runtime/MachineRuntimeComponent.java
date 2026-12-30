@@ -66,7 +66,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
                             (state, value) -> state.robotArmFilterWhitelist = value,
                             state -> state.robotArmFilterWhitelist).add()
                     .append(new KeyedCodec<>("RobotArmFilterItemIds", Codec.STRING),
-                            (state, value) -> state.robotArmFilterItemIds = value,
+                            (state, value) -> state.robotArmFilterItemIds = value == null ? "" : value,
                             state -> state.robotArmFilterItemIds).add()
                     .build();
 
@@ -172,7 +172,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
             throw new IllegalStateException("Robot arm positions can only be set on a robot_arm.");
         }
         if (pickupOffset == 0 || dropOffset == 0 || pickupOffset == dropOffset
-                || Math.abs(pickupOffset) > 8 || Math.abs(dropOffset) > 8) {
+                || pickupOffset < -8 || pickupOffset > 8 || dropOffset < -8 || dropOffset > 8) {
             throw new IllegalArgumentException(
                     "Robot arm offsets must be distinct non-zero values within eight blocks.");
         }
@@ -213,15 +213,16 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
 
     public boolean acceptsRobotArmPickup(String itemId) {
         if (!"robot_arm".equals(machineId) || itemId == null || itemId.isBlank()) return false;
-        Set<String> ids = robotArmFilterItemIds.isBlank()
+        String configuredIds = getRobotArmFilterItemIds();
+        Set<String> ids = configuredIds.isBlank()
                 ? Set.of()
-                : Set.copyOf(Arrays.asList(robotArmFilterItemIds.split(",")));
+                : Set.copyOf(Arrays.asList(configuredIds.split(",")));
         boolean listed = ids.contains(itemId);
         return robotArmFilterWhitelist ? listed : !listed;
     }
 
     public boolean isRobotArmFilterWhitelist() { return robotArmFilterWhitelist; }
-    public String getRobotArmFilterItemIds() { return robotArmFilterItemIds; }
+    public String getRobotArmFilterItemIds() { return robotArmFilterItemIds == null ? "" : robotArmFilterItemIds; }
 
     public float getManualInputRemainingSeconds() {
         return manualInputRemainingSeconds;
