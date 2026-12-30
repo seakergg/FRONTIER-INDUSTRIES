@@ -178,6 +178,32 @@ class MachineRuntimeComponentTest {
     }
 
     @Test
+    void passiveLogisticsSupportsTwoPrioritizedInputsAndOutputsAndPersistsThem() {
+        MachineRuntimeComponent funnel = new MachineRuntimeComponent("funnel");
+        funnel.setLogisticsRouteOffsets(-2, -5, 3, 7);
+
+        MachineRuntimeComponent copy = (MachineRuntimeComponent) funnel.clone();
+        assertEquals(-2, copy.getLogisticsInputOffset());
+        assertEquals(-5, copy.getLogisticsSecondaryInputOffset());
+        assertEquals(3, copy.getLogisticsOutputOffset());
+        assertEquals(7, copy.getLogisticsSecondaryOutputOffset());
+
+        copy.setLogisticsRouteOffsets(-1, 0, 1, 0);
+        assertEquals(0, copy.getLogisticsSecondaryInputOffset());
+        assertEquals(0, copy.getLogisticsSecondaryOutputOffset());
+        assertThrows(IllegalArgumentException.class,
+                () -> funnel.setLogisticsRouteOffsets(-2, -2, 3, 7));
+        assertThrows(IllegalArgumentException.class,
+                () -> funnel.setLogisticsRouteOffsets(-2, -5, 3, 3));
+        assertThrows(IllegalArgumentException.class,
+                () -> funnel.setLogisticsRouteOffsets(-2, 3, 3, 7));
+        assertThrows(IllegalArgumentException.class,
+                () -> funnel.setLogisticsRouteOffsets(-2, -5, 3, -5));
+        assertThrows(IllegalArgumentException.class,
+                () -> funnel.setLogisticsRouteOffsets(-9, 0, 3, 0));
+    }
+
+    @Test
     void passiveLogisticsFilterRejectsInvalidIdsAndUnsupportedMachines() {
         MachineRuntimeComponent tunnel = new MachineRuntimeComponent("tunnel");
         assertThrows(IllegalArgumentException.class,
