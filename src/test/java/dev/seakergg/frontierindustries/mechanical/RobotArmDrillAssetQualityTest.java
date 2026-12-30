@@ -1,0 +1,119 @@
+package dev.seakergg.frontierindustries.mechanical;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class RobotArmDrillAssetQualityTest {
+    private static final Path MODELS = Path.of("src/main/resources/Common/Blocks/FrontierIndustries");
+
+    @Test
+    void robotArmUsesARealNestedArticulationChain() throws IOException {
+        JsonObject model = read("Robot_Arm.blockymodel");
+        JsonArray roots = model.getAsJsonArray("nodes");
+        JsonObject root = named(roots, "MachineRoot");
+        assertNotNull(root);
+        JsonObject shoulder = named(children(root), "ShoulderPivot");
+        assertNotNull(shoulder, "Shoulder must be a child of the machine root");
+        assertNotNull(named(children(shoulder), "UpperArmPivot"),
+                "Upper arm must move with the shoulder");
+        JsonObject upper = named(children(shoulder), "UpperArmPivot");
+        JsonObject elbow = named(children(upper), "ElbowPivot");
+        assertNotNull(elbow, "Elbow must be nested under the upper arm pivot");
+        JsonObject gripper = named(children(elbow), "GripperPivot");
+        assertNotNull(gripper, "Gripper must follow the forearm and elbow");
+        assertNotNull(named(children(gripper), "GripperFingerLeft"));
+        assertNotNull(named(children(gripper), "GripperFingerRight"));
+    }
+
+    @Test
+    void tunnelDrillHasAReadableCutterHeadAndCrawlerAssembly() throws IOException {
+        JsonObject model = read("Drill.blockymodel");
+        JsonObject root = named(model.getAsJsonArray("nodes"), "MachineRoot");
+        assertNotNull(root);
+        JsonArray nodes = flatten(children(root));
+        assertTrue(has(nodes, "CrawlerChassis"));
+        assertTrue(has(nodes, "TrackLeft"));
+        assertTrue(has(nodes, "TrackRight"));
+        assertTrue(has(nodes, "MainShield"));
+        JsonObject cutter = named(children(root), "CutterHeadPivot");
+        assertNotNull(cutter, "Tunnel cutter needs a dedicated animated pivot");
+        JsonArray cutterParts = flatten(children(cutter));
+        assertTrue(has(cutterParts, "CutterBackingPlate"));
+        assertTrue(has(cutterParts, "CutterHub"));
+        assertTrue(has(cutterParts, "CutterRimTop"));
+        long teeth = cutterParts.asList().stream()
+                .map(JsonElement::getAsJsonObject)
+                .filter(node -> node.get("name").getAsString().startsWith("CuttingTooth"))
+                .count();
+        assertEquals(8, teeth, "Cutter head must have eight distinct cutting teeth");
+    }
+
+    @Test
+    void allNewModelFacesUseValidIndustrialAtlasTiles() throws IOException {
+        for (String file : List.of("Robot_Arm.blockymodel", "Drill.blockymodel")) {
+            JsonObject model = read(file);
+            validateAtlas(model.getAsJsonArray("nodes"), file);
+        }
+    }
+
+    private static JsonObject read(String file) throws IOException {
+        return JsonParser.parseString(Files.readString(MODELS.resolve(file))).getAsJsonObject();
+    }
+
+    private static JsonArray children(JsonObject node) {
+        return node.getAsJsonArray("children");
+    }
+
+    private static JsonObject named(JsonArray nodes, String name) {
+        for (JsonElement element : nodes) {
+            JsonObject node = element.getAsJsonObject();
+            if (node.get("name").getAsString().equals(name)) return node;
+        }
+        return null;
+    }
+
+    private static boolean has(JsonArray nodes, String name) {
+        return named(nodes, name) != null;
+    }
+
+    private static JsonArray flatten(JsonArray nodes) {
+        JsonArray result = new JsonArray();
+        for (JsonElement element : nodes) {
+            JsonObject node = element.getAsJsonObject();
+            result.add(node);
+            if (node.has("children")) {
+                for (JsonElement child : flatten(node.getAsJsonArray("children"))) result.add(child);
+            }
+        }
+        return result;
+    }
+
+    private static void validateAtlas(JsonArray nodes, String file) {
+        for (JsonElement element : nodes) {
+            JsonObject node = element.getAsJsonObject();
+            JsonObject shape = node.getAsJsonObject("shape");
+            if (shape != null && shape.has("textureLayout")) {
+                for (var face : shape.getAsJsonObject("textureLayout").entrySet()) {
+                    JsonObject offset = face.getValue().getAsJsonObject().getAsJsonObject("offset");
+                    double x = offset.get("x").getAsDouble();
+                    double y = offset.get("y").getAsDouble();
+                    assertTrue(x >= 0 && x <= 640 && x % 128 == 0,
+                            file + " has invalid atlas X offset on " + node.get("name"));
+                    assertEquals(0, y, file + " uses a single-row 768x128 atlas");
+                }
+            }
+            if (node.has("children")) validateAtlas(node.getAsJsonArray("children"), file);
+        }
+    }
+}
