@@ -50,9 +50,26 @@ public final class ConveyorTransportRuntime {
             ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType,
             int kineticDirection,
             java.util.function.Predicate<String> pickupFilter) {
+        return advance(reader, x, y, z, beltBlock, itemContainerComponentType,
+                kineticDirection, pickupFilter, true, true);
+    }
+
+    /** Passive transfer can independently allow insertion into and extraction from its buffer. */
+    public boolean advance(
+            SectionReader reader,
+            int x,
+            int y,
+            int z,
+            ItemContainerBlock beltBlock,
+            ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType,
+            int kineticDirection,
+            java.util.function.Predicate<String> pickupFilter,
+            boolean insertionEnabled,
+            boolean extractionEnabled) {
         if (pickupFilter == null) return false;
         return advanceWithLimit(reader, x, y, z, beltBlock, itemContainerComponentType,
-                MAX_ITEMS_PER_CYCLE, kineticDirection, pickupFilter);
+                MAX_ITEMS_PER_CYCLE, kineticDirection, pickupFilter,
+                insertionEnabled, extractionEnabled);
     }
 
     /** Executes exactly one pick/place item transfer for a robot-arm cycle. */
@@ -139,6 +156,22 @@ public final class ConveyorTransportRuntime {
             int itemLimit,
             int kineticDirection,
             java.util.function.Predicate<String> pickupFilter) {
+        return advanceWithLimit(reader, x, y, z, beltBlock, itemContainerComponentType,
+                itemLimit, kineticDirection, pickupFilter, true, true);
+    }
+
+    private boolean advanceWithLimit(
+            SectionReader reader,
+            int x,
+            int y,
+            int z,
+            ItemContainerBlock beltBlock,
+            ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType,
+            int itemLimit,
+            int kineticDirection,
+            java.util.function.Predicate<String> pickupFilter,
+            boolean insertionEnabled,
+            boolean extractionEnabled) {
         if (reader == null || beltBlock == null || itemContainerComponentType == null
                 || itemLimit <= 0 || (kineticDirection != -1 && kineticDirection != 1)
                 || pickupFilter == null) return false;
@@ -155,9 +188,11 @@ public final class ConveyorTransportRuntime {
                 x + forward.x, y + forward.y, z + forward.z);
 
         if (belt.isEmpty()) {
+            if (!insertionEnabled) return false;
             return transferBatch(reader, inputPosition, itemContainerComponentType, belt, true,
                     itemLimit, pickupFilter) > 0;
         }
+        if (!extractionEnabled) return false;
         return transferBatch(reader, outputPosition, itemContainerComponentType, belt, false, itemLimit) > 0;
     }
 
