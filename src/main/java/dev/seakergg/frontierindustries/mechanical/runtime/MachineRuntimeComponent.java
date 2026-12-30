@@ -180,6 +180,14 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
             return;
         }
 
+        if ("steam_engine".equals(machineId)) {
+            if (!enabled) {
+                stopOutput();
+                applyKineticState(null);
+            }
+            return;
+        }
+
         if (!Double.isFinite(sourceStrength) || sourceStrength < 0.0 || sourceStrength > 1.0) {
             sourceStrength = 0.0;
         }
