@@ -1435,8 +1435,9 @@ class PrecisionMachineModelTest {
         for (String side : new String[]{"Upper", "Lower"}) {
             JsonObject left = requireNode(roots, "GuideRailEndClamp" + side + "Left");
             JsonObject right = requireNode(roots, "GuideRailEndClamp" + side + "Right");
-            assertEquals(-left.get("position").getAsJsonObject().get("x").getAsDouble(),
-                    right.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
+            assertEquals(-18.0, left.get("position").getAsJsonObject().get("x").getAsDouble()
+                            + right.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001,
+                    "End clamps must be symmetric around the guide rail center at X=-9");
         }
     }
 
