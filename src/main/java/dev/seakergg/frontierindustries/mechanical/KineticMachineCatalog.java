@@ -16,7 +16,7 @@ public final class KineticMachineCatalog {
   new MachineProfile("millstone","Machine_Millstone",Module.FOUNDATION,false,64,300,8,0,0,"UpperStone","0,5,0","MachineRoot > Frame > UpperStone"),
   new MachineProfile("crushing_wheels","Machine_Crushing_Wheels",Module.FOUNDATION,false,64,300,8,0,0,"LeftCrusher","-7,0,0","MachineRoot > Frame > LeftCrusher"),
   new MachineProfile("saw","Machine_Saw",Module.FOUNDATION,false,64,300,8,0,0,"SawDisk","0,3,0","MachineRoot > Frame > SawDisk"),
-  new MachineProfile("drill","Machine_Drill",Module.FOUNDATION,false,64,300,8,0,0,"DrillSpindle","0,12,0","MachineRoot > Frame > DrillSpindle"),
+  new MachineProfile("drill","Machine_Drill",Module.FOUNDATION,false,64,300,8,0,0,"CutterHeadPivot","0,12,0","MachineRoot > CutterHeadPivot"),
   new MachineProfile("encased_fan","Machine_Encased_Fan",Module.FOUNDATION,false,64,300,8,0,0,"FanRotor","0,0,0","MachineRoot > Frame > FanRotor"),
   new MachineProfile("deployer_arm","Machine_Deployer_Arm",Module.FOUNDATION,false,64,300,8,0,0,"DeployPivot","0,8,0","MachineRoot > Frame > DeployPivot"),
   new MachineProfile("robot_arm","Machine_Robot_Arm",Module.FOUNDATION,false,64,300,8,0,0,"ShoulderPivot","-8,8,0","MachineRoot > Frame > ShoulderPivot"),
