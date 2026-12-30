@@ -47,6 +47,21 @@ public final class SteamPlantRuntimeController {
             SteamFuelSystem.FuelProfile fuelProfile,
             SteamPlantController.PlantSpec plantSpec,
             double deltaSeconds) {
+        return advance(waterSource, waterFluidId, plant, boilerSpec, burner,
+                burnerSpec, fuelProfile, plantSpec, deltaSeconds, true);
+    }
+
+    public static RuntimeTick advance(
+            FluidStorageComponent waterSource,
+            String waterFluidId,
+            SteamPlantComponent plant,
+            SteamCycle.BoilerSpec boilerSpec,
+            SteamBurnerComponent burner,
+            SteamFuelSystem.BurnerSpec burnerSpec,
+            SteamFuelSystem.FuelProfile fuelProfile,
+            SteamPlantController.PlantSpec plantSpec,
+            double deltaSeconds,
+            boolean engineConnected) {
         Objects.requireNonNull(waterSource, "waterSource");
         Objects.requireNonNull(plant, "plant");
         Objects.requireNonNull(boilerSpec, "boilerSpec");
@@ -93,7 +108,8 @@ public final class SteamPlantRuntimeController {
                         plantSpec,
                         stagedPlant,
                         heatGenerated,
-                        deltaSeconds);
+                        deltaSeconds,
+                        engineConnected);
 
         if (plantTick.waterTransferred() > EPSILON) {
             double drained = waterSource.drain(plantTick.waterTransferred());
