@@ -247,3 +247,8 @@ Each block has a server item/block definition, localized English name and descri
 ### Shared factory ruin material atlas
 
 Added `Common/BlockTextures/FrontierIndustries/Ruins/Ruin_Atlas.png` (768×128). Its six 128×128 tiles are nearest-neighbour pixel-art material treatments for stone brick, dark foundation stone, reinforced forged metal, rusted metal, aged oak and industrial grate. The small, medium and large factory prop models now assign each box's faces to the tile selected by its named construction part, and all three server model definitions point to the dedicated atlas. The palette test now decodes each PNG and checks that all six atlas tiles contain material shading.
+
+
+### Medium factory interior detail pass
+
+Expanded the medium processing-plant prop with eight additional named interior pieces: a two-part operator console, a horizontal utility pipe and riser, a receiving-area storage rack with shelf, and a salvage workbench with a separate forged-metal top. Each piece uses the dedicated six-material ruin atlas and remains a static visual prop; the console and workbench are not interactable machines. The factory model test now asserts all eight landmarks and the increased geometry count.
