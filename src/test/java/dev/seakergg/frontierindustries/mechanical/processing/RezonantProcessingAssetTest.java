@@ -32,11 +32,22 @@ class RezonantProcessingAssetTest {
         JsonObject powder = read("Frontier_Rezonant_Powder.json");
         JsonObject ore = read("Ore_Rezonant.json");
 
+        JsonObject zinc = read("Ore_Zinc.json");
+
         assertEquals("Ore_Silver", raw.get("Parent").getAsString());
         assertEquals("Rubble_Lime", powder.get("Parent").getAsString());
         assertEquals("Ore_Silver", ore.get("Parent").getAsString());
-        assertNotEquals("Ore_Zinc", "Ore_Rezonant", "Zinc and Rezonant are separate resources.");
-        assertNotEquals("Ore_Zinc_Stone", "Ore_Rezonant_Stone", "Their stone ore blocks must have separate IDs.");
+
+        // Zinc remains a separate vanilla-iron-derived mod ore with its own icon.
+        assertEquals("Ore_Iron", zinc.get("Parent").getAsString());
+        assertEquals("server.items.Ore_Zinc.name",
+                zinc.getAsJsonObject("TranslationProperties").get("Name").getAsString());
+        assertEquals("Icons/ItemsGenerated/Ore_Zinc.png", zinc.get("Icon").getAsString());
+        assertEquals("server.items.Ore_Rezonant.name",
+                ore.getAsJsonObject("TranslationProperties").get("Name").getAsString());
+        assertFalse(ore.has("Icon"),
+                "Rezonant must not inherit Zinc's dedicated icon reference.");
+
         assertEquals(64, ore.get("MaxStack").getAsInt());
         assertEquals(64, raw.get("MaxStack").getAsInt());
         assertEquals(64, powder.get("MaxStack").getAsInt());
