@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Collections;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -35,11 +36,11 @@ public final class VehicleRuntimeRegistry {
     }
 
     public record Snapshot(UUID entityId, String vehicleId, UUID driver,
-                           List<UUID> passengers, List<Cargo> cargo,
+                           List<UUID> passengers, List<Optional<Cargo>> cargo,
                            VehicleDynamicsController.State motion) {
         public Snapshot {
             passengers = List.copyOf(passengers);
-            cargo = List.copyOf(cargo);
+            cargo = Collections.unmodifiableList(new ArrayList<>(cargo));
         }
     }
 
@@ -54,12 +55,15 @@ public final class VehicleRuntimeRegistry {
         private final String vehicleId;
         private UUID driver;
         private final List<UUID> passengers = new ArrayList<>();
-        private final List<Cargo> cargo = new ArrayList<>();
+        private final List<Optional<Cargo>> cargo = new ArrayList<>();
         private VehicleDynamicsController.State motion = VehicleDynamicsController.State.stopped();
 
         private Entry(UUID entityId, String vehicleId) {
             this.entityId = entityId;
             this.vehicleId = vehicleId;
+            for (int slot = 0; slot < CAPACITIES.get(vehicleId).cargoSlots(); slot++) {
+                cargo.add(Optional.empty());
+            }
         }
     }
 
@@ -125,15 +129,21 @@ public final class VehicleRuntimeRegistry {
     public synchronized boolean storeCargo(UUID entityId, Cargo cargo) {
         Objects.requireNonNull(cargo, "cargo");
         Entry entry = requireVehicle(entityId);
-        if (entry.cargo.size() >= CAPACITIES.get(entry.vehicleId).cargoSlots()) return false;
-        entry.cargo.add(cargo);
-        return true;
+        for (int slot = 0; slot < entry.cargo.size(); slot++) {
+            if (entry.cargo.get(slot).isEmpty()) {
+                entry.cargo.set(slot, Optional.of(cargo));
+                return true;
+            }
+        }
+        return false;
     }
 
     public synchronized Optional<Cargo> takeCargo(UUID entityId, int slot) {
         Entry entry = requireVehicle(entityId);
         if (slot < 0 || slot >= entry.cargo.size()) return Optional.empty();
-        return Optional.of(entry.cargo.remove(slot));
+        Optional<Cargo> cargo = entry.cargo.get(slot);
+        entry.cargo.set(slot, Optional.empty());
+        return cargo;
     }
 
     /**
