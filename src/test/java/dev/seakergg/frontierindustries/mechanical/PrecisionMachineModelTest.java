@@ -653,6 +653,33 @@ class PrecisionMachineModelTest {
                 "Waterwheel must complete a full revolution");
     }
 
+    @Test
+    void tunnelFrameHasSymmetricPostBandsAndRoofAndFootFasteners() throws IOException {
+        JsonObject model = read(MODELS.resolve("Tunnel.blockymodel"));
+        JsonArray nodes = model.getAsJsonArray("nodes");
+        for (String name : new String[]{"LeftPostUpperBand", "RightPostUpperBand",
+                "LeftPostLowerBand", "RightPostLowerBand"}) {
+            JsonObject band = requireNode(nodes, name);
+            JsonObject size = band.getAsJsonObject("shape").getAsJsonObject("settings")
+                    .getAsJsonObject("size");
+            assertEquals(6.0, size.get("x").getAsDouble(), 0.000001);
+            assertEquals(2.0, size.get("y").getAsDouble(), 0.000001);
+            assertEquals(1.0, size.get("z").getAsDouble(), 0.000001);
+            assertEquals(128, band.getAsJsonObject("shape").getAsJsonObject("textureLayout")
+                    .getAsJsonObject("front").getAsJsonObject("offset").get("x").getAsInt());
+        }
+        for (String name : new String[]{"LeftFootBoltFront", "RightFootBoltFront",
+                "LeftRoofBoltFront", "RightRoofBoltFront",
+                "LeftRoofBoltBack", "RightRoofBoltBack"}) {
+            JsonObject bolt = requireNode(nodes, name);
+            JsonObject size = bolt.getAsJsonObject("shape").getAsJsonObject("settings")
+                    .getAsJsonObject("size");
+            assertEquals(2.0, size.get("x").getAsDouble(), 0.000001);
+            assertEquals(2.0, size.get("y").getAsDouble(), 0.000001);
+            assertEquals(1.0, size.get("z").getAsDouble(), 0.000001);
+        }
+    }
+
     private static void collectBounds(JsonArray nodes, double[] parentPosition,
                                       double[] parentOrientation, double[] bounds) {
         for (JsonElement element : nodes) {
