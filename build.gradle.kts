@@ -78,7 +78,7 @@ val generateCrystalContainerVariants = tasks.register("generateCrystalContainerV
             Triple("Yellow", 0.15f, 0.72f)
         )
 
-        fun recolor(source: java.awt.image.BufferedImage, hue: Float, saturation: Float): java.awt.image.BufferedImage {
+        fun recolor(source: BufferedImage, hue: Float, saturation: Float): BufferedImage {
             val result = BufferedImage(source.width, source.height, BufferedImage.TYPE_INT_ARGB)
             for (y in 0 until source.height) {
                 for (x in 0 until source.width) {
