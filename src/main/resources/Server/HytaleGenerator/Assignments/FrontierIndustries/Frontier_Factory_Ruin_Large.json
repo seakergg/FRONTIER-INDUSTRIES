@@ -37,12 +37,10 @@
           "Type": "BlockSet",
           "Skip": false,
           "BlockSet": {
-            "$NodeId": "Frontier_Factory_Ruin_Large-mask",
-            "Inclusive": true,
+            "Inclusive": false,
             "Materials": [
               {
-                "$NodeId": "Frontier_Factory_Ruin_Large-m0",
-                "Solid": "Rock_Quartzite_Cobble"
+                "Solid": "Empty"
               }
             ]
           }
@@ -54,7 +52,7 @@
       "Type": "ColumnLinear",
       "Skip": false,
       "MaxY": 100,
-      "MinY": 8,
+      "MinY": 0,
       "RelativeToPosition": false,
       "BaseHeightName": "Base",
       "TopDownOrder": true,

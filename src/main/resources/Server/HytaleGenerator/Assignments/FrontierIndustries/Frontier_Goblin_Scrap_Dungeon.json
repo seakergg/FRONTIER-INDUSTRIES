@@ -1,0 +1,64 @@
+{
+  "$NodeId": "Frontier_Goblin_Scrap_Dungeon-root",
+  "Type": "Constant",
+  "ExportAs": "Frontier_Goblin_Scrap_Dungeon",
+  "Prop": {
+    "$NodeId": "Frontier_Goblin_Scrap_Dungeon-prefab",
+    "Type": "Prefab",
+    "Skip": false,
+    "WeightedPrefabPaths": [
+      {
+        "$NodeId": "Frontier_Goblin_Scrap_Dungeon-path",
+        "Path": "FrontierIndustries/Goblin_Scrap_Dungeon.prefab.json",
+        "Weight": 1
+      }
+    ],
+    "LegacyPath": false,
+    "LoadEntities": true,
+    "Directionality": {
+      "$NodeId": "Frontier_Kobold_Scrap_Dungeon-direction",
+      "Type": "Random",
+      "Seed": "Frontier_Goblin_Dungeon",
+      "Pattern": {
+        "$NodeId": "Frontier_Kobold_Scrap_Dungeon-pattern",
+        "Type": "Floor",
+        "Skip": false,
+        "Origin": {
+          "$NodeId": "Frontier_Kobold_Scrap_Dungeon-origin",
+          "Type": "BlockType",
+          "Skip": false,
+          "Material": {
+            "$NodeId": "Frontier_Kobold_Scrap_Dungeon-empty",
+            "Solid": "Empty"
+          }
+        },
+        "Floor": {
+          "$NodeId": "Frontier_Kobold_Scrap_Dungeon-floor",
+          "Type": "BlockSet",
+          "Skip": false,
+          "BlockSet": {
+            "Inclusive": false,
+            "Materials": [
+              {
+                "Solid": "Empty"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "Scanner": {
+      "$NodeId": "Frontier_Kobold_Scrap_Dungeon-scanner",
+      "Type": "ColumnLinear",
+      "Skip": false,
+      "MaxY": 100,
+      "MinY": 0,
+      "RelativeToPosition": false,
+      "BaseHeightName": "Base",
+      "TopDownOrder": true,
+      "ResultCap": 1
+    },
+    "MoldingDirection": "None",
+    "MoldingChildren": false
+  }
+}

@@ -37,16 +37,10 @@
           "Type": "BlockSet",
           "Skip": false,
           "BlockSet": {
-            "$NodeId": "Frontier_Factory_Ruin_Medium-mask",
-            "Inclusive": true,
+            "Inclusive": false,
             "Materials": [
               {
-                "$NodeId": "Frontier_Factory_Ruin_Medium-m0",
-                "Solid": "Rock_Sandstone_Cobble"
-              },
-              {
-                "$NodeId": "Frontier_Factory_Ruin_Medium-m1",
-                "Solid": "Rock_Sandstone_Brick_Smooth"
+                "Solid": "Empty"
               }
             ]
           }
@@ -58,7 +52,7 @@
       "Type": "ColumnLinear",
       "Skip": false,
       "MaxY": 100,
-      "MinY": 8,
+      "MinY": 0,
       "RelativeToPosition": false,
       "BaseHeightName": "Base",
       "TopDownOrder": true,

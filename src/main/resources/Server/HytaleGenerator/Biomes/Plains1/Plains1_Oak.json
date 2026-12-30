@@ -1759,16 +1759,16 @@
       }
     },
     {
-      "$NodeId": "Frontier_Kobold_Scrap_Dungeon-worldgen-entry",
+      "$NodeId": "Frontier_Goblin_Scrap_Dungeon-worldgen-entry",
       "Skip": false,
       "Runtime": 0,
       "Positions": {
-        "$NodeId": "Frontier_Kobold_Scrap_Dungeon-positions",
+        "$NodeId": "Frontier_Goblin_Scrap_Dungeon-positions",
         "Type": "Mesh2D",
         "Skip": false,
         "PointsY": 0,
         "PointGenerator": {
-          "$NodeId": "Frontier_Kobold_Scrap_Dungeon-mesh",
+          "$NodeId": "Frontier_Goblin_Scrap_Dungeon-mesh",
           "Type": "Mesh",
           "Jitter": 0.5,
           "ScaleX": 900,
@@ -1778,9 +1778,9 @@
         }
       },
       "Assignments": {
-        "$NodeId": "Frontier_Kobold_Scrap_Dungeon-assignment",
+        "$NodeId": "Frontier_Goblin_Scrap_Dungeon-assignment",
         "Type": "Imported",
-        "Name": "Frontier_Kobold_Scrap_Dungeon"
+        "Name": "Frontier_Goblin_Scrap_Dungeon"
       }
     }
   ],
