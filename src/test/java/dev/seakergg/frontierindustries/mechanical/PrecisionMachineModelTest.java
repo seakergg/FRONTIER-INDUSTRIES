@@ -467,6 +467,8 @@ class PrecisionMachineModelTest {
         JsonObject model = read(MODELS.resolve("Waterwheel.blockymodel"));
         JsonObject root = requireNode(model.getAsJsonArray("nodes"), "MachineRoot");
         JsonObject rotor = requireNode(root.getAsJsonArray("children"), "WheelRotor");
+        assertEquals(0.0, rotor.getAsJsonObject("position").get("z").getAsDouble(), 0.000001,
+                "Waterwheel rotor must be centered in the one-block depth envelope");
         JsonObject axle = requireNode(rotor.getAsJsonArray("children"), "Axle");
         JsonObject axleSize = axle.getAsJsonObject("shape").getAsJsonObject("settings")
                 .getAsJsonObject("size");
