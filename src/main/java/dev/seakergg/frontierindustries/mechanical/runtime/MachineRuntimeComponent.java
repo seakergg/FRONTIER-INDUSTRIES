@@ -250,7 +250,9 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
             return false;
         }
         if (robotArmRevolutionProgress + 1.0e-9 < 1.0) return false;
-        robotArmRevolutionProgress %= 1.0;
+        // One server tick may execute at most one physical pick/place operation.
+        // Discard any excess whole revolutions rather than issuing a burst next tick.
+        robotArmRevolutionProgress = 0.0;
         return true;
     }
 
