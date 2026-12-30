@@ -95,6 +95,30 @@ class MachineRuntimeComponentTest {
     }
 
     @Test
+    void robotArmPickupAndDropPositionsAreConfigurableAndPersistAcrossClone() {
+        MachineRuntimeComponent arm = new MachineRuntimeComponent("robot_arm");
+        arm.setRobotArmPositions(-3, 5);
+
+        MachineRuntimeComponent copy = (MachineRuntimeComponent) arm.clone();
+
+        assertNotNull(copy);
+        assertEquals(-3, copy.getRobotArmPickupOffset());
+        assertEquals(5, copy.getRobotArmDropOffset());
+    }
+
+    @Test
+    void robotArmPositionsRejectInvalidReachAndNonRobotMachines() {
+        MachineRuntimeComponent arm = new MachineRuntimeComponent("robot_arm");
+
+        assertThrows(IllegalArgumentException.class, () -> arm.setRobotArmPositions(0, 1));
+        assertThrows(IllegalArgumentException.class, () -> arm.setRobotArmPositions(-1, -1));
+        assertThrows(IllegalArgumentException.class, () -> arm.setRobotArmPositions(-9, 1));
+        assertThrows(IllegalArgumentException.class, () -> arm.setRobotArmPositions(-1, 9));
+        assertThrows(IllegalStateException.class,
+                () -> new MachineRuntimeComponent("conveyor_belt").setRobotArmPositions(-1, 1));
+    }
+
+    @Test
     void robotArmRunsOneTransferPerShaftRevolution() {
         MachineRuntimeComponent machine = new MachineRuntimeComponent("robot_arm");
         machine.applyKineticState(new KineticNetwork.KineticState(20.0, 1, 52.8, true, false));
