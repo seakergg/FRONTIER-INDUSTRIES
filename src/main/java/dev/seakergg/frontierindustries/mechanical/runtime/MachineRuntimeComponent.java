@@ -75,7 +75,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     private boolean kineticOverloaded;
     private float environmentalSampleAccumulatorSeconds;
     private float conveyorTransferAccumulatorSeconds;
-    private float robotArmCycleAccumulatorSeconds;
+    private double robotArmRevolutionProgress;
     private float manualInputRemainingSeconds;
 
     public MachineRuntimeComponent() {
@@ -102,7 +102,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         kineticOverloaded = source.kineticOverloaded;
         environmentalSampleAccumulatorSeconds = source.environmentalSampleAccumulatorSeconds;
         conveyorTransferAccumulatorSeconds = source.conveyorTransferAccumulatorSeconds;
-        robotArmCycleAccumulatorSeconds = source.robotArmCycleAccumulatorSeconds;
+        robotArmRevolutionProgress = source.robotArmRevolutionProgress;
         manualInputRemainingSeconds = source.manualInputRemainingSeconds;
     }
 
@@ -232,8 +232,8 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     }
 
     /**
-     * Runs one robot-arm pick/place cycle per shaft revolution.
-     * The authored 180-frame animation represents one complete cycle at 20 RPM.
+     * Runs one robot-arm pick/place operation per shaft revolution.
+     * Fractional revolution progress is preserved across ticks and RPM changes.
      */
     public boolean shouldTransferRobotArm(float deltaSeconds) {
         if (!enabled || !kineticPowered || overloaded || kineticOverloaded
@@ -243,12 +243,14 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
                 || !Float.isFinite(deltaSeconds) || deltaSeconds <= 0.0f) {
             return false;
         }
-        double cycleSeconds = 60.0 / kineticRpm;
-        if (!Double.isFinite(cycleSeconds)) return false;
-        cycleSeconds = Math.max(0.25, Math.min(10.0, cycleSeconds));
-        robotArmCycleAccumulatorSeconds += Math.min(deltaSeconds, 1.0f);
-        if (robotArmCycleAccumulatorSeconds + 1.0e-6 < cycleSeconds) return false;
-        robotArmCycleAccumulatorSeconds %= (float) cycleSeconds;
+        double elapsed = Math.min(deltaSeconds, 1.0f);
+        robotArmRevolutionProgress += kineticRpm * elapsed / 60.0;
+        if (!Double.isFinite(robotArmRevolutionProgress) || robotArmRevolutionProgress < 0.0) {
+            robotArmRevolutionProgress = 0.0;
+            return false;
+        }
+        if (robotArmRevolutionProgress + 1.0e-9 < 1.0) return false;
+        robotArmRevolutionProgress %= 1.0;
         return true;
     }
 
