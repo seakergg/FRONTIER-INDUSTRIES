@@ -132,10 +132,17 @@ public final class VehicleRuntimeRegistry {
         return Optional.of(entry.cargo.remove(slot));
     }
 
-    public synchronized boolean updateMotion(UUID entityId, VehicleDynamicsController.State state) {
+    /**
+     * Applies motion only when the caller is still the vehicle's current driver.
+     * The native adapter must authenticate the player before calling this method.
+     */
+    public synchronized boolean updateMotion(UUID entityId, UUID driverId,
+                                             VehicleDynamicsController.State state) {
+        Objects.requireNonNull(driverId, "driverId");
+        Objects.requireNonNull(state, "state");
         Entry entry = requireVehicle(entityId);
-        if (entry.driver == null) return false;
-        entry.motion = Objects.requireNonNull(state, "state");
+        if (!driverId.equals(entry.driver)) return false;
+        entry.motion = state;
         return true;
     }
 
