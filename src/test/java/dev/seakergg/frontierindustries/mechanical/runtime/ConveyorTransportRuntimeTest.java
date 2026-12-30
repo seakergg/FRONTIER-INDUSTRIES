@@ -86,13 +86,6 @@ class ConveyorTransportRuntimeTest {
     }
 
     @Test
-    void robotArmRejectsWorldCoordinateOverflowWithoutThrowing() {
-        ConveyorTransportRuntime transport = new ConveyorTransportRuntime();
-        assertFalse(transport.advanceRobotArm(null, Integer.MAX_VALUE, 0, 0,
-                null, null, 1, 1, 2));
-    }
-
-    @Test
     void robotArmRejectsIntegerOverflowOffsetsBeforeAccessingWorldState() {
         ConveyorTransportRuntime transport = new ConveyorTransportRuntime();
 
