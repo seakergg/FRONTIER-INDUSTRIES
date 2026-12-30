@@ -105,12 +105,35 @@ public final class ConveyorTransportRuntime {
             int secondaryInputOffset,
             int outputOffset,
             int secondaryOutputOffset) {
+        return advance(reader, x, y, z, beltBlock, itemContainerComponentType,
+                kineticDirection, pickupFilter, insertionEnabled, extractionEnabled,
+                inputOffset, secondaryInputOffset, outputOffset, secondaryOutputOffset, false);
+    }
+
+    /** Uses persisted round-robin output preference to avoid starving a secondary route. */
+    public boolean advance(
+            SectionReader reader,
+            int x,
+            int y,
+            int z,
+            ItemContainerBlock beltBlock,
+            ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType,
+            int kineticDirection,
+            java.util.function.Predicate<String> pickupFilter,
+            boolean insertionEnabled,
+            boolean extractionEnabled,
+            int inputOffset,
+            int secondaryInputOffset,
+            int outputOffset,
+            int secondaryOutputOffset,
+            boolean preferSecondaryOutput) {
         if (pickupFilter == null || !isValidRouteOffsets(
                 inputOffset, secondaryInputOffset, outputOffset, secondaryOutputOffset)) return false;
         return advanceWithLimit(reader, x, y, z, beltBlock, itemContainerComponentType,
                 MAX_ITEMS_PER_CYCLE, kineticDirection, pickupFilter,
                 insertionEnabled, extractionEnabled,
-                inputOffset, secondaryInputOffset, outputOffset, secondaryOutputOffset);
+                inputOffset, secondaryInputOffset, outputOffset, secondaryOutputOffset,
+                preferSecondaryOutput);
     }
 
     static boolean isValidRouteOffsets(int inputOffset, int outputOffset) {
@@ -280,6 +303,28 @@ public final class ConveyorTransportRuntime {
             int secondaryInputOffset,
             int outputOffset,
             int secondaryOutputOffset) {
+        return advanceWithLimit(reader, x, y, z, beltBlock, itemContainerComponentType,
+                itemLimit, kineticDirection, pickupFilter, insertionEnabled, extractionEnabled,
+                inputOffset, secondaryInputOffset, outputOffset, secondaryOutputOffset, false);
+    }
+
+    private boolean advanceWithLimit(
+            SectionReader reader,
+            int x,
+            int y,
+            int z,
+            ItemContainerBlock beltBlock,
+            ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType,
+            int itemLimit,
+            int kineticDirection,
+            java.util.function.Predicate<String> pickupFilter,
+            boolean insertionEnabled,
+            boolean extractionEnabled,
+            int inputOffset,
+            int secondaryInputOffset,
+            int outputOffset,
+            int secondaryOutputOffset,
+            boolean preferSecondaryOutput) {
         if (reader == null || beltBlock == null || itemContainerComponentType == null
                 || !isValidRouteOffsets(inputOffset, secondaryInputOffset, outputOffset, secondaryOutputOffset)
                 || itemLimit <= 0 || (kineticDirection != -1 && kineticDirection != 1)
@@ -299,10 +344,19 @@ public final class ConveyorTransportRuntime {
                     secondaryInputOffset, itemContainerComponentType, belt, true, itemLimit, pickupFilter);
         }
         if (!extractionEnabled) return false;
-        if (tryTransferAtOffset(reader, x, y, z, forward, outputOffset,
+        int firstOutput = getPreferredOutputOffset(outputOffset, secondaryOutputOffset,
+                preferSecondaryOutput);
+        int secondOutput = firstOutput == outputOffset ? secondaryOutputOffset : outputOffset;
+        if (tryTransferAtOffset(reader, x, y, z, forward, firstOutput,
                 itemContainerComponentType, belt, false, itemLimit, itemId -> true)) return true;
-        return secondaryOutputOffset != 0 && tryTransferAtOffset(reader, x, y, z, forward,
-                secondaryOutputOffset, itemContainerComponentType, belt, false, itemLimit, itemId -> true);
+        return secondOutput != 0 && tryTransferAtOffset(reader, x, y, z, forward,
+                secondOutput, itemContainerComponentType, belt, false, itemLimit, itemId -> true);
+    }
+
+    static int getPreferredOutputOffset(int primary, int secondary, boolean preferSecondary) {
+        if (primary == 0) return secondary;
+        if (preferSecondary && secondary != 0) return secondary;
+        return primary;
     }
 
     private static boolean tryTransferAtOffset(
