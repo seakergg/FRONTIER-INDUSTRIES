@@ -31,7 +31,7 @@ Status: engineering audit of repository contents and documented implementation. 
 ### Item logistics
 - [ ] Replace one-item adjacent-container transfers with stack-aware throughput and explicit route topology.
 - [ ] Implement conveyor multi-block pathing, belt direction, corners, junctions, splitters, and endpoint rules.
-- [ ] Add player-facing filters, priority, extraction/insertion modes, and route selection to Funnels and Tunnels; persisted 32-entry whitelist/blacklist pickup filters are now supported by the runtime.
+- [ ] Add player-facing filters, priority, and route selection to Funnels and Tunnels; persisted 32-entry whitelist/blacklist filters and independent insertion/extraction toggles are now supported by the runtime.
 - [ ] Add Robot Arm player-facing pickup/drop and filter configuration; add Deployer item-use targets.
 - [ ] Handle blocked outputs, full inventories, invalid containers, chunk boundaries, unloaded targets, and machine removal without item loss or duplication.
 - [ ] Verify concurrent transfers and item conservation on a multiplayer server.
