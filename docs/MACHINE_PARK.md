@@ -120,3 +120,8 @@ Atlas: 768×128 RGBA; six individually shaded 128×128 material tiles, offsets 0
 32 model units = one block; target 1 texel per model unit. Nearest-neighbour only. Keep pixel edges hard, bevel bands one pixel wide, and use restrained hue shifts only. Every animated node has a matching case-sensitive named pivot and a paired Blocky animation track. The automated model audit now reads the actual 768×128 industrial atlas and rejects UV tile offsets whose full 128×128 region would extend beyond its pixel bounds, including nested model nodes. Conveyor rollers use a 22×5×5 transverse axle profile; their dedicated parent pivots rotate around local X, while the roller bodies retain unique child-node names. This keeps the roller axis across the belt width and the belt travel direction along local Z.
 
 Vehicle profile JSON is a mod-owned transport configuration schema, not a native Hytale NPC/entity definition. Native vehicle spawning, seats, physics and control still require runtime implementation.
+
+
+### Waterwheel dimensions
+
+The Waterwheel is authored for a 3×3×1 block envelope (48×48×16 model units). The eight rim segments, spokes and water buckets remain attached to the animated `WheelRotor`; the axle is limited to 16 model units in depth. Its block item continues to use the existing industrial atlas and waterwheel animation.
