@@ -33,7 +33,7 @@ Status: engineering audit of repository contents and documented implementation. 
 - [ ] Implement conveyor multi-block pathing, belt direction, corners, junctions, splitters, and endpoint rules.
 - [ ] Add player-facing filters, priority, and route selection to Funnels and Tunnels; persisted 32-entry whitelist/blacklist filters and independent insertion/extraction toggles are now supported by the runtime.
 - [ ] Add Robot Arm player-facing pickup/drop and filter configuration; add Deployer item-use targets.
-- [ ] Handle blocked outputs, full inventories, invalid containers, chunk boundaries, unloaded targets, and machine removal without item loss or duplication.
+- [ ] Handle blocked outputs, full inventories, invalid containers, chunk boundaries, unloaded targets, and machine removal without item loss or duplication. Robot Arm offset coordinate overflow is now explicitly rejected; full world-boundary/live-server coverage remains pending.
 - [ ] Verify concurrent transfers and item conservation on a multiplayer server.
 - [ ] Add visible transport state and configuration controls.
 
