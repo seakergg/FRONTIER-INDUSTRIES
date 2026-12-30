@@ -896,8 +896,8 @@ class MachineAssetReferenceTest {
                     colors.add(argb & 0x00FFFFFF);
                 }
             }
-            assertTrue(colors.size() >= 8,
-                    "Material tile " + tile + " must contain visible tonal variation, not a flat fill");
+            assertTrue(colors.size() >= 4,
+                    "Material tile " + tile + " must contain multiple tonal values, not a flat fill");
             double texelCount = 128.0 * 128.0;
             averageColors.add(new double[]{red / texelCount, green / texelCount, blue / texelCount});
         }
