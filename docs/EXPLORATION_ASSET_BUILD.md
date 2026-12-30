@@ -229,3 +229,16 @@ The latest CI run showed that the small factory ruin still contained legacy UV o
 ### Breachhold level connector
 
 Added `Kobold_Breachhold_Stair_Connector.blockymodel`, a reusable stair assembly with nine individually modelled treads, paired side stringers, lower and upper approach landings, a retaining beam and guard posts (15 geometry pieces). The stair rises in consistent 8-pixel increments and is intended to connect the lower excavation/camp area to the raised upper level. Its server model definition and automated test validate all nine treads, both landings, unique node IDs, positive geometry and atlas tile alignment. It is still a static prop: actual floor height, collision, navmesh and in-world placement need validation in the target Hytale build.
+
+
+### Dedicated factory ruin block palette
+
+Added six placeable cube-block definitions with separate 32×32 pixel-art PNG textures:
+- `Ruin_Stone_Brick`: weathered masonry for foundations, chimneys and load-bearing walls.
+- `Ruin_Dark_Stone`: darker foundation and lower-wall stone.
+- `Ruin_Reinforced_Metal`: forged-steel plates with rivet accents for frames and machine housings.
+- `Ruin_Rusted_Metal`: aged iron plating for exposed roofs, tanks and damaged machinery.
+- `Ruin_Oak_Beam`: aged oak supports for braces, catwalks and roof remnants.
+- `Ruin_Industrial_Grate`: dark iron grid for catwalks, drains and service floors.
+
+Each block has a server item/block definition, localized English name and description, a dedicated texture and automated asset validation. The blocks inherit the vanilla cobblestone baseline rather than redefining vanilla IDs. The factory ruin models remain static props; actual world-generation placement and replacing matching model surfaces with these block IDs require native prefab integration.
