@@ -81,6 +81,18 @@ class ConveyorTransportRuntimeTest {
     }
 
     @Test
+    void prioritizedPassiveRoutesRequireDistinctBoundedEndpoints() {
+        assertTrue(ConveyorTransportRuntime.isValidRouteOffsets(-1, -3, 1, 4));
+        assertTrue(ConveyorTransportRuntime.isValidRouteOffsets(-1, 0, 1, 0));
+        assertFalse(ConveyorTransportRuntime.isValidRouteOffsets(-1, -1, 1, 4));
+        assertFalse(ConveyorTransportRuntime.isValidRouteOffsets(-1, -3, 1, 1));
+        assertFalse(ConveyorTransportRuntime.isValidRouteOffsets(-1, 1, 1, 4));
+        assertFalse(ConveyorTransportRuntime.isValidRouteOffsets(-1, -3, 1, -3));
+        assertFalse(ConveyorTransportRuntime.isValidRouteOffsets(-9, 0, 1, 0));
+        assertFalse(ConveyorTransportRuntime.isValidRouteOffsets(-1, 0, 9, 0));
+    }
+
+    @Test
     void adjacentLogisticsPositionRejectsWorldCoordinateOverflow() {
         assertThrows(IllegalArgumentException.class,
                 () -> ConveyorTransportRuntime.resolveAdjacentPosition(
