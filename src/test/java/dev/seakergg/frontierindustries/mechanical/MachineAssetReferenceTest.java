@@ -102,7 +102,11 @@ class MachineAssetReferenceTest {
                         "LeftCrusher", List.of("BearingCapLeft"),
                         "RightCrusher", List.of("BearingCapRight"))),
                 Map.entry("Saw.blockymodel", Map.of("SawDisk", List.of("ArborCap"))),
-                Map.entry("Drill.blockymodel", Map.of("DrillSpindle", List.of("ChuckCollar"))),
+                Map.entry("Robot_Arm.blockymodel", Map.of(
+                        "GripperPivot", List.of("FingerLeftPivot", "FingerRightPivot"),
+                        "FingerLeftPivot", List.of("GripperFingerLeft", "GripperInnerPadLeft"),
+                        "FingerRightPivot", List.of("GripperFingerRight", "GripperInnerPadRight"))),
+                Map.entry("Drill.blockymodel", Map.of("CutterHeadPivot", List.of("CutterHub", "CutterCenterPlate"))),
                 Map.entry("Encased_Fan.blockymodel", Map.of("FanRotor", List.of("RotorHubCap"))),
                 Map.entry("Steam_Engine.blockymodel", Map.of("Flywheel", List.of("FlywheelRim", "FlywheelHubCap"))),
                 Map.entry("Steam_Boiler.blockymodel", Map.of("PressureValve", List.of("SafetyLever"))),
