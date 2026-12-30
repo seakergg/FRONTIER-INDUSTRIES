@@ -120,7 +120,8 @@ public final class ConveyorTransportRuntime {
     static boolean isValidRouteOffsets(
             int inputOffset, int secondaryInputOffset,
             int outputOffset, int secondaryOutputOffset) {
-        return isValidRouteOffset(inputOffset) && isValidRouteOffset(outputOffset)
+        return inputOffset != 0 && outputOffset != 0
+                && isValidRouteOffset(inputOffset) && isValidRouteOffset(outputOffset)
                 && isValidRouteOffset(secondaryInputOffset) && isValidRouteOffset(secondaryOutputOffset)
                 && inputOffset != outputOffset
                 && (secondaryInputOffset == 0 || secondaryInputOffset != inputOffset)
