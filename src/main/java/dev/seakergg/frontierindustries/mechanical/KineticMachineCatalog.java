@@ -42,7 +42,8 @@ public final class KineticMachineCatalog {
   new MachineProfile("water_cargo_aircraft","Vehicle_Water_Cargo_Aircraft",Module.VEHICLES,true,96,640,0,28,360,"Propeller","0,0,20","MachineRoot > Frame > Propeller"),
   new MachineProfile("sky_freighter","Vehicle_Sky_Freighter",Module.VEHICLES,true,96,640,0,12,600,"PropellerLeft","-20,0,0","MachineRoot > Frame > PropellerLeft"),
   new MachineProfile("river_launch","Vehicle_River_Launch",Module.VEHICLES,true,96,640,0,22,180,"PropellerPivot","-24,5,0","VehicleRoot > PropellerPivot"),
-  new MachineProfile("mechanical_barge","Vehicle_Mechanical_Barge",Module.VEHICLES,true,96,640,0,10,520,"DriveWheelPivot","-28,8,0","VehicleRoot > DriveWheelPivot")
+  new MachineProfile("mechanical_barge","Vehicle_Mechanical_Barge",Module.VEHICLES,true,96,640,0,10,520,"DriveWheelPivot","-28,8,0","VehicleRoot > DriveWheelPivot"),
+  new MachineProfile("offroad_utility","Vehicle_Offroad_Utility",Module.VEHICLES,true,96,640,0,18,240,"WheelFrontLeft","12,1,-10","VehicleRoot > WheelFrontLeft")
  );
  public static List<MachineProfile> inModule(Module module){return MACHINES.stream().filter(m->m.module()==module).toList();}
  public record MachineProfile(String id,String assetId,Module module,boolean generator,double maxRpm,double maxTorqueNm,double loadTorqueNm,double defaultRpm,double defaultTorqueNm,String pivot,String pivotCoordinates,String hierarchy){
