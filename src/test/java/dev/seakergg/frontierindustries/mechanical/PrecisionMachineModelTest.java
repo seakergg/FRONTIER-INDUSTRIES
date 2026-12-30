@@ -196,6 +196,73 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void pumpRotorUsesItsFlywheelAxleAndHasStableDriveGeometry() throws IOException {
+        JsonObject model = read(MODELS.resolve("Pump.blockymodel"));
+        JsonObject animation = read(ANIMATIONS.resolve("pump.blockyanim"));
+        JsonObject rotor = requireNode(model.getAsJsonArray("nodes"), "PumpRotor");
+        JsonObject flywheel = requireNode(rotor.getAsJsonArray("children"), "Flywheel");
+        JsonObject size = flywheel.getAsJsonObject("shape").getAsJsonObject("settings")
+                .getAsJsonObject("size");
+        assertTrue(size.get("x").getAsDouble() > size.get("z").getAsDouble() * 4,
+                "Pump flywheel must be a thin disc perpendicular to its Z axle");
+        assertNotNull(requireNode(rotor.getAsJsonArray("children"), "DriveCrank"));
+        assertNotNull(requireNode(rotor.getAsJsonArray("children"), "ConnectingRod"));
+
+        JsonObject quarterTurn = keyframeAt(animation.getAsJsonObject("nodeAnimations")
+                .getAsJsonObject("PumpRotor").getAsJsonArray("orientation"), 38);
+        assertNotNull(quarterTurn);
+        JsonObject delta = quarterTurn.getAsJsonObject("delta");
+        assertTrue(Math.abs(delta.get("z").getAsDouble()) > 0.7,
+                "Pump rotor must turn around its Z axle");
+        assertEquals(0.0, delta.get("x").getAsDouble(), 0.000001);
+        assertEquals(0.0, delta.get("y").getAsDouble(), 0.000001);
+    }
+
+    @Test
+    void encasedFanRotorSpinsAroundTheDuctAxis() throws IOException {
+        JsonObject model = read(MODELS.resolve("Encased_Fan.blockymodel"));
+        JsonObject animation = read(ANIMATIONS.resolve("encased_fan.blockyanim"));
+        JsonObject rotor = requireNode(model.getAsJsonArray("nodes"), "FanRotor");
+        for (String blade : new String[]{"BladeN", "BladeS", "BladeE", "BladeW"}) {
+            assertNotNull(requireNode(rotor.getAsJsonArray("children"), blade));
+        }
+        JsonObject quarterTurn = keyframeAt(animation.getAsJsonObject("nodeAnimations")
+                .getAsJsonObject("FanRotor").getAsJsonArray("orientation"), 30);
+        assertNotNull(quarterTurn);
+        JsonObject delta = quarterTurn.getAsJsonObject("delta");
+        assertTrue(Math.abs(delta.get("z").getAsDouble()) > 0.7,
+                "Fan rotor must spin around the duct's Z axis");
+        assertEquals(0.0, delta.get("x").getAsDouble(), 0.000001);
+        assertEquals(0.0, delta.get("y").getAsDouble(), 0.000001);
+    }
+
+    @Test
+    void tunnelDrillCutterCompletesAContinuousFullRotation() throws IOException {
+        JsonObject animation = read(ANIMATIONS.resolve("drill.blockyanim"));
+        JsonArray frames = animation.getAsJsonObject("nodeAnimations")
+                .getAsJsonObject("CutterHeadPivot").getAsJsonArray("orientation");
+        JsonObject quarter = keyframeAt(frames, 30);
+        JsonObject half = keyframeAt(frames, 60);
+        JsonObject threeQuarter = keyframeAt(frames, 90);
+        JsonObject full = keyframeAt(frames, 120);
+        assertNotNull(quarter);
+        assertNotNull(half);
+        assertNotNull(threeQuarter);
+        assertNotNull(full);
+
+        assertTrue(quarter.getAsJsonObject("delta").get("z").getAsDouble() > 0.7);
+        assertEquals(1.0, half.getAsJsonObject("delta").get("z").getAsDouble(), 0.000001);
+        JsonObject threeQuarterDelta = threeQuarter.getAsJsonObject("delta");
+        assertTrue(threeQuarterDelta.get("z").getAsDouble() > 0.7,
+                "Cutter must continue forward through 270 degrees, not reverse");
+        assertTrue(threeQuarterDelta.get("w").getAsDouble() < -0.7);
+        JsonObject fullDelta = full.getAsJsonObject("delta");
+        assertEquals(0.0, fullDelta.get("z").getAsDouble(), 0.000001);
+        assertEquals(-1.0, fullDelta.get("w").getAsDouble(), 0.000001,
+                "Full revolution must end at the equivalent negative identity quaternion");
+    }
+
+    @Test
     void mechanicalPressRamMovesVerticallyWithinItsGuides() throws IOException {
         JsonObject model = read(MODELS.resolve("Mechanical_Presser.blockymodel"));
         JsonObject animation = read(ANIMATIONS.resolve("mechanical_presser.blockyanim"));
