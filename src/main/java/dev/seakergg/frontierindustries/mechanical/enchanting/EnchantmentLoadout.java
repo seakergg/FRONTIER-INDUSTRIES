@@ -57,6 +57,11 @@ public final class EnchantmentLoadout {
         return new EnchantmentLoadout(equipmentKind, Map.of());
     }
 
+    /** Restores a validated snapshot produced by a persistence adapter. */
+    public static EnchantmentLoadout fromSnapshot(EquipmentKind equipmentKind, Map<String, Integer> levels) {
+        return new EnchantmentLoadout(equipmentKind, levels);
+    }
+
     /** Returns a new loadout with the requested enchantment level. */
     public EnchantmentLoadout withLevel(String enchantmentId, int level) {
         UtilityEnchantmentCatalog.Definition definition = UtilityEnchantmentCatalog.find(enchantmentId)
