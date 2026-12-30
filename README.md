@@ -301,6 +301,12 @@ Legend: T = tank, B = boiler, E = steam engine, G = gear housing, D = drill, X =
 
 Required features: separated raw-material and finished-goods routes, accessible boiler/tank maintenance, safe machine clearance, visible power distribution, and room for expansion. The boiler and steam engine must not generate power without valid inputs.
 
+### 6.1 Exploration structures and enemies
+
+The planned exploration set now includes three distinct factory ruins (small Abandoned Field Workshop, medium Derelict Processing Plant, and large Foundry Complex), a two-level Kobold Breachhold dungeon inspired by the vanilla Kobold direction in Out of the Breach, and one original Frontier enemy: the Rivetback salvage scavenger. Reuse vanilla Kobold entities where supported; never duplicate them or copy official assets. The complete layouts, encounter pacing, visual rules, loot limits and implementation gates are specified in [Exploration Structures and Hostile Encounters](docs/EXPLORATION_STRUCTURES.md).
+
+These are design specifications, not finished in-game structures or live enemy spawns. Runtime work is gated on verifying the exact Hytale structure/world-generation/entity APIs and completing the current asset-quality priority.
+
 ## 7. Asset and visual standards
 
 - Original Hytale-native .blockymodel, .blockyanim, item/entity definitions, and PNG textures.
