@@ -844,6 +844,26 @@ class PrecisionMachineModelTest {
         assertEquals(-4.392304845, pistonQuarterStroke.get("x").getAsDouble(), 0.000001);
     }
 
+    @Test
+    void steamEngineCrossheadSlidesBetweenFixedParallelGuideRails() throws IOException {
+        JsonObject model = read(MODELS.resolve("Steam_Engine.blockymodel"));
+        JsonArray roots = model.getAsJsonArray("nodes");
+        JsonObject upper = requireNode(roots, "CrossheadGuideUpper");
+        JsonObject lower = requireNode(roots, "CrossheadGuideLower");
+        JsonObject upperSize = upper.getAsJsonObject("shape").getAsJsonObject("settings")
+                .getAsJsonObject("size");
+        JsonObject lowerSize = lower.getAsJsonObject("shape").getAsJsonObject("settings")
+                .getAsJsonObject("size");
+        assertEquals(25.0, upperSize.get("x").getAsDouble(), 0.000001);
+        assertEquals(25.0, lowerSize.get("x").getAsDouble(), 0.000001);
+        assertEquals(4.2, upper.getAsJsonObject("position").get("y").getAsDouble(), 0.000001);
+        assertEquals(-4.2, lower.getAsJsonObject("position").get("y").getAsDouble(), 0.000001);
+        JsonObject piston = requireNode(roots, "PistonRod");
+        assertTrue(contains(piston.getAsJsonArray("children"), "CrossheadShoe"));
+        assertTrue(contains(piston.getAsJsonArray("children"), "CrossheadRetainerUpper"));
+        assertTrue(contains(piston.getAsJsonArray("children"), "CrossheadRetainerLower"));
+    }
+
     private static void collectBounds(JsonArray nodes, double[] parentPosition,
                                       double[] parentOrientation, double[] bounds) {
         for (JsonElement element : nodes) {
