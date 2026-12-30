@@ -215,3 +215,12 @@ Added two separate static lower-level environment models:
 - `Kobold_Breachhold_Lower_Stores.blockymodel`: 21 geometry pieces for the supply room, including a framed entrance, paired storage racks, stacked crates, barrel group, roof supports and a collapsed section.
 
 Both models have matching server model definitions and share the existing 768×128 Industrial Atlas. The new automated test checks landmark nodes, unique IDs, positive dimensions, resource paths and UV bounds. These remain static props: they do not yet create native Kobold spawns, loot containers, collision or world-generation placement.
+
+
+### Breachhold lower main hall
+
+Added `Kobold_Breachhold_Lower_MainHall.blockymodel` with 26 modular geometry pieces: a reinforced chamber shell, four support pillars, central dais and altar, paired guard barricades, torch brackets, roof beams, collapsed rubble and a relic-chest plinth. The matching server model definition reuses the existing Industrial Atlas. Its dedicated automated test checks the named landmarks, unique node IDs, positive box dimensions and atlas-safe UV tile alignment. This remains a static prop model; encounter scripting, native collision, loot containers and world-generation placement are not registered yet.
+
+### Factory ruin atlas regression fix
+
+The latest CI run showed that the small factory ruin still contained legacy UV offsets at 32, 64, 80 and 96 pixels. Reassigned its 19 box nodes to valid 128-pixel atlas tile origins (six horizontal tiles, one row), matching the actual 768×128 Industrial Atlas and the repository-wide model UV test.
