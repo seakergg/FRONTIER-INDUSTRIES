@@ -732,6 +732,39 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void steamEngineCylinderHasAlignedEndCapsAndRadialReinforcementBands() throws IOException {
+        JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
+        JsonObject frontCap = requireNode(roots, "CylinderCap");
+        JsonObject rearCap = requireNode(roots, "RearCylinderCap");
+        assertEquals(-12.0, frontCap.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
+        assertEquals(12.0, rearCap.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
+        for (JsonObject cap : new JsonObject[]{frontCap, rearCap}) {
+            JsonObject size = cap.getAsJsonObject("shape").getAsJsonObject("settings")
+                    .getAsJsonObject("size");
+            assertEquals(3.0, size.get("x").getAsDouble(), 0.000001);
+            assertEquals(16.0, size.get("y").getAsDouble(), 0.000001);
+            assertEquals(15.0, size.get("z").getAsDouble(), 0.000001);
+        }
+        JsonObject frontBand = requireNode(roots, "CylinderBandFront");
+        JsonObject rearBand = requireNode(roots, "CylinderBandRear");
+        assertEquals(-frontBand.get("position").getAsJsonObject().get("x").getAsDouble(),
+                rearBand.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
+        for (JsonObject band : new JsonObject[]{frontBand, rearBand}) {
+            JsonObject size = band.getAsJsonObject("shape").getAsJsonObject("settings")
+                    .getAsJsonObject("size");
+            assertEquals(2.0, size.get("x").getAsDouble(), 0.000001);
+            assertEquals(14.0, size.get("y").getAsDouble(), 0.000001);
+            assertEquals(13.0, size.get("z").getAsDouble(), 0.000001);
+        }
+        for (String name : new String[]{"CylinderFrontBoltUpper", "CylinderFrontBoltLower",
+                "CylinderFrontBoltUpperRearSide", "CylinderFrontBoltLowerRearSide",
+                "CylinderRearBoltUpper", "CylinderRearBoltLower",
+                "CylinderRearBoltUpperRearSide", "CylinderRearBoltLowerRearSide"}) {
+            assertNotNull(requireNode(roots, name), "Cylinder cap fixing missing: " + name);
+        }
+    }
+
+    @Test
     void steamEngineUsesUniquePistonPivotAndMeshNames() throws IOException {
         JsonObject model = read(MODELS.resolve("Steam_Engine.blockymodel"));
         JsonObject animation = read(ANIMATIONS.resolve("steam_engine.blockyanim"));
