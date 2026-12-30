@@ -190,8 +190,10 @@ public final class ConveyorTransportRuntime {
         final Position inputPosition;
         final Position outputPosition;
         try {
-            inputPosition = resolveAdjacentPosition(x, y, z, forward, -1);
-            outputPosition = resolveAdjacentPosition(x, y, z, forward, 1);
+            Vector3i input = resolveAdjacentPosition(x, y, z, forward, -1);
+            Vector3i output = resolveAdjacentPosition(x, y, z, forward, 1);
+            inputPosition = new Position(input.x, input.y, input.z);
+            outputPosition = new Position(output.x, output.y, output.z);
         } catch (IllegalArgumentException invalidPosition) {
             return false;
         }
@@ -221,7 +223,7 @@ public final class ConveyorTransportRuntime {
         return forward;
     }
 
-    static Position resolveAdjacentPosition(
+    static Vector3i resolveAdjacentPosition(
             int x, int y, int z, Vector3i forward, int offset) {
         if (forward == null || Math.abs(forward.x) + Math.abs(forward.y)
                 + Math.abs(forward.z) != 1 || (offset != -1 && offset != 1)) {
@@ -235,7 +237,7 @@ public final class ConveyorTransportRuntime {
                 || targetZ < Integer.MIN_VALUE || targetZ > Integer.MAX_VALUE) {
             throw new IllegalArgumentException("Adjacent logistics position exceeds world coordinate bounds.");
         }
-        return new Position((int) targetX, (int) targetY, (int) targetZ);
+        return new Vector3i((int) targetX, (int) targetY, (int) targetZ);
     }
 
     static Vector3i resolveOffsetPosition(
