@@ -84,7 +84,7 @@ The first geometry pass adds machine-specific fittings rather than applying one 
 | Industrial Basin | Rim fasteners, drain handle/support and outer feet |
 | Crafting Grid | Base rims, grid dividers, press guides, four bronze frame bands and four base mounting bolts |
 | Steam Boiler | Drum hoops, firebox rim, chimney band, safety lever and gauge fittings |
-| Steam Engine | Cylinder bands and bolts, flywheel rim/hub cap, base feet and distinct piston pivot/mesh nodes |
+| Steam Engine | Cylinder bands and bolts, eight flywheel rim fasteners, four base mounts, hub cap and distinct piston pivot/mesh nodes |
 
 ### Essence model detail inventory
 
