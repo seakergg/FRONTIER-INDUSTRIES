@@ -75,6 +75,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     private boolean kineticOverloaded;
     private float environmentalSampleAccumulatorSeconds;
     private float conveyorTransferAccumulatorSeconds;
+    private float robotArmCycleAccumulatorSeconds;
     private float manualInputRemainingSeconds;
 
     public MachineRuntimeComponent() {
@@ -101,6 +102,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         kineticOverloaded = source.kineticOverloaded;
         environmentalSampleAccumulatorSeconds = source.environmentalSampleAccumulatorSeconds;
         conveyorTransferAccumulatorSeconds = source.conveyorTransferAccumulatorSeconds;
+        robotArmCycleAccumulatorSeconds = source.robotArmCycleAccumulatorSeconds;
         manualInputRemainingSeconds = source.manualInputRemainingSeconds;
     }
 
@@ -227,6 +229,27 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         if (overloaded) {
             stopOutput();
         }
+    }
+
+    /**
+     * Runs one robot-arm pick/place cycle per shaft revolution.
+     * The authored 180-frame animation represents one complete cycle at 20 RPM.
+     */
+    public boolean shouldTransferRobotArm(float deltaSeconds) {
+        if (!enabled || !kineticPowered || overloaded || kineticOverloaded
+                || !Double.isFinite(kineticRpm) || kineticRpm <= 0.0
+                || !Double.isFinite(kineticTorqueNm) || kineticTorqueNm <= 0.0
+                || (kineticDirection != -1 && kineticDirection != 1)
+                || !Float.isFinite(deltaSeconds) || deltaSeconds <= 0.0f) {
+            return false;
+        }
+        double cycleSeconds = 60.0 / kineticRpm;
+        if (!Double.isFinite(cycleSeconds)) return false;
+        cycleSeconds = Math.max(0.25, Math.min(10.0, cycleSeconds));
+        robotArmCycleAccumulatorSeconds += Math.min(deltaSeconds, 1.0f);
+        if (robotArmCycleAccumulatorSeconds + 1.0e-6 < cycleSeconds) return false;
+        robotArmCycleAccumulatorSeconds %= (float) cycleSeconds;
+        return true;
     }
 
     /** Limits passive funnel/tunnel item routing to four transfers per second. */
