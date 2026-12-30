@@ -83,6 +83,30 @@ class FactoryRuinModelTest {
                 definition.get("Texture").getAsString());
     }
 
+    @Test
+    void largeFoundryHasDistinctFurnacesCastingLineAndCraneStructure() throws IOException {
+        Path largeModel = RESOURCES.resolve(
+                "Common/Blocks/FrontierIndustries/Ruins/Ruin_Factory_Large.blockymodel");
+        Path largeDefinition = RESOURCES.resolve("Server/Models/Frontier_Ruin_Factory_Large.json");
+        JsonObject model = read(largeModel);
+        assertEquals("prop", model.get("format").getAsString());
+        JsonObject root = model.getAsJsonArray("nodes").get(0).getAsJsonObject();
+        Set<String> names = root.getAsJsonArray("children").asList().stream()
+                .map(node -> node.getAsJsonObject().get("name").getAsString())
+                .collect(Collectors.toSet());
+        assertTrue(names.containsAll(Set.of(
+                "Furnace_A_Body", "Furnace_B_Body", "Casting_Channel_Main",
+                "West_Receiving_Bay", "East_Warehouse_Wall", "Stack_A_Base",
+                "Stack_B_Base", "Crane_Bridge", "Crane_Hook", "Catwalk_West",
+                "Broken_Conveyor_Bridge", "Freight_Gate_Lintel")));
+        assertTrue(names.size() >= 50, "Large foundry must have detailed industrial geometry");
+        JsonObject definition = read(largeDefinition);
+        assertEquals("Blocks/FrontierIndustries/Ruins/Ruin_Factory_Large.blockymodel",
+                definition.get("Model").getAsString());
+        assertEquals("BlockTextures/FrontierIndustries/Industrial_Atlas.png",
+                definition.get("Texture").getAsString());
+    }
+
     private static JsonObject read(Path path) throws IOException {
         assertTrue(Files.isRegularFile(path), "Missing factory ruin asset: " + path);
         try (var reader = Files.newBufferedReader(path)) {
