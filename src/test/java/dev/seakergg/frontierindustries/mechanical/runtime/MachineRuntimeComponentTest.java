@@ -119,6 +119,59 @@ class MachineRuntimeComponentTest {
     }
 
     @Test
+    void robotArmWhitelistAcceptsOnlyConfiguredItemIds() {
+        MachineRuntimeComponent arm = new MachineRuntimeComponent("robot_arm");
+        arm.setRobotArmFilter(true, "minecraft:iron_ingot, minecraft:copper_ingot");
+
+        assertTrue(arm.acceptsRobotArmPickup("minecraft:iron_ingot"));
+        assertTrue(arm.acceptsRobotArmPickup("minecraft:copper_ingot"));
+        assertFalse(arm.acceptsRobotArmPickup("minecraft:gold_ingot"));
+        assertFalse(arm.acceptsRobotArmPickup(""));
+        assertEquals("minecraft:copper_ingot,minecraft:iron_ingot",
+                arm.getRobotArmFilterItemIds());
+    }
+
+    @Test
+    void robotArmBlacklistRejectsConfiguredItemsAndDefaultsToAllowAll() {
+        MachineRuntimeComponent arm = new MachineRuntimeComponent("robot_arm");
+
+        assertTrue(arm.acceptsRobotArmPickup("minecraft:iron_ingot"));
+        arm.setRobotArmFilter(false, "minecraft:stone");
+        assertFalse(arm.acceptsRobotArmPickup("minecraft:stone"));
+        assertTrue(arm.acceptsRobotArmPickup("minecraft:iron_ingot"));
+        arm.setRobotArmFilter(false, "");
+        assertTrue(arm.acceptsRobotArmPickup("minecraft:stone"));
+    }
+
+    @Test
+    void robotArmFilterIsValidatedAndSurvivesClone() {
+        MachineRuntimeComponent arm = new MachineRuntimeComponent("robot_arm");
+        arm.setRobotArmFilter(true, "minecraft:iron_ingot,minecraft:copper_ingot");
+
+        MachineRuntimeComponent copy = (MachineRuntimeComponent) arm.clone();
+
+        assertNotNull(copy);
+        assertTrue(copy.isRobotArmFilterWhitelist());
+        assertEquals(arm.getRobotArmFilterItemIds(), copy.getRobotArmFilterItemIds());
+        assertTrue(copy.acceptsRobotArmPickup("minecraft:iron_ingot"));
+        assertThrows(IllegalArgumentException.class,
+                () -> arm.setRobotArmFilter(true, "invalid id with spaces"));
+        assertThrows(IllegalStateException.class,
+                () -> new MachineRuntimeComponent("conveyor_belt")
+                        .setRobotArmFilter(true, "minecraft:iron_ingot"));
+    }
+
+    @Test
+    void robotArmFilterRejectsMoreThanThirtyTwoUniqueItems() {
+        MachineRuntimeComponent arm = new MachineRuntimeComponent("robot_arm");
+        String ids = java.util.stream.IntStream.range(0, 33)
+                .mapToObj(index -> "frontier:item_" + index)
+                .collect(java.util.stream.Collectors.joining(","));
+
+        assertThrows(IllegalArgumentException.class, () -> arm.setRobotArmFilter(true, ids));
+    }
+
+    @Test
     void robotArmRunsOneTransferPerShaftRevolution() {
         MachineRuntimeComponent machine = new MachineRuntimeComponent("robot_arm");
         machine.applyKineticState(new KineticNetwork.KineticState(20.0, 1, 52.8, true, false));
