@@ -25,6 +25,12 @@ class CrystalContainerAssetTest {
         assertEquals("Frontier_OpenMachineContainer",
                 block.getAsJsonObject("Interactions").get("Primary").getAsString());
 
+        JsonObject openInteraction = read(Path.of(
+                "src/main/resources/Server/Item/RootInteractions/Frontier_OpenMachineContainer.json"));
+        assertEquals("OpenContainer",
+                openInteraction.getAsJsonArray("Interactions").get(0).getAsJsonObject()
+                        .get("Type").getAsString());
+
         JsonObject container = block.getAsJsonObject("BlockEntity")
                 .getAsJsonObject("Components").getAsJsonObject("ItemContainerBlock");
         assertEquals(36, container.get("Capacity").getAsInt());

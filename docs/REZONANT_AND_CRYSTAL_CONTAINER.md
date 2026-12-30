@@ -21,13 +21,16 @@ Both recipes use the existing server-authoritative machine processing pipeline. 
 
 Rezonant must never replace Copper, inherit Copper's generation asset, edit Copper's generation entries, or share Copper's placement mask. It must use independent Rezonant-owned worldgen assets and preserve Copper unchanged.
 
-The Hytale 0.9.0 worldgen migration uses typed assets. Legacy WorldGen V1 JSON does not load unchanged. The typed asset families include Worlds, Zones, Biomes, Layers, Noises, PrefabPatterns, Covers and ClimateMasks. Biome layer memberships are declared by the layer asset's `Biomes` list; biome assets retain `Layers.Default` and `Layers.Environment`, rather than the retired `Layers.Static` / `Layers.Dynamic` arrays.
+The official Hytale pre-release 0.9.0-pre.2 asset reference confirms two separate generator systems:
+- Typed WorldGen V1 assets such as `Server/WorldGen/Layers/*.json`. A static layer has ordered block entries and absolute `Min` / `Max` Y bounds. This is a vertical layer/strata mechanism, not by itself a Copper-equivalent ore-vein placement system.
+- HytaleGenerator assets such as `Server/HytaleGenerator/Props/*.json`, `PropDistributions/*.json`, `Assignments/*.json` and `Density/*.json`. A `Density` prop has a density input, material selector and 3D bounds. A `VerticalBound` prop distribution can wrap another distribution with a `RangeY` interval. An `Assigned` distribution can connect a prop distribution to an assignment graph.
 
-The correct implementation path is therefore to inspect the installed 0.9.0 server assets, identify the exact zone 1, 2 and 3 biome keys and their current ore-generation mechanism, then add Rezonant-owned placement assets/memberships without modifying vanilla Copper assets. The layer schema alone does not establish a safe ore-placement configuration or the exact native density/noise values.
+This establishes the likely typed asset route for independent Rezonant placement, but not the complete native registration chain. The installed 0.9.0 server assets are still needed to verify the world-structure/biome assignment keys, material selector representation, stone replacement constraints and the native Copper density/noise values. Do not invent these references or ship disconnected generator assets that never enter the world pipeline.
 
-Acceptance criteria:
-- Generate in zones 1, 2 and 3 only.
-- Use Rezonant-owned placement assets and a separate seed/mask.
+Implementation requirements:
+- Add Rezonant-owned HytaleGenerator prop, density, prop-distribution and assignment assets.
+- Connect only to verified zone 1, 2 and 3 world structures / biome assignments.
+- Use Rezonant-owned seeds and masks.
 - Never edit, override, replace, or inherit Copper placement.
 - Use non-overlapping vertical bands relative to Copper in each supported zone.
 - Tune total frequency toward Copper-like abundance only after comparing the actual vanilla distributions.
@@ -37,8 +40,10 @@ No world-generation implementation or in-game generation validation is claimed y
 
 ## Crystal Container
 
-The native container foundation is a 36-slot (4×9) `ItemContainerBlock` using the existing native open-container interaction. The requested recipe is 1 chest, 10 any stone, 10 Plant Fiber and 2 any crystal block.
+The native container foundation is a 36-slot (4×9) `ItemContainerBlock` using the native `OpenContainer` root interaction. Its block item points to a dedicated BlockyModel, a dedicated 256×128 pixel-art texture atlas and a 64×64 inventory icon.
 
-Hytale 0.9.0 standalone recipes live in `Server/Item/Recipes/*.json` and support `ItemId`, `ResourceTypeId` and `ItemTag` inputs. Plant Fiber is confirmed as `Ingredient_Fibre`; `Rock` is already used by the repository as a generic resource input. The exact vanilla chest ID and actual crystal-block item tags still require confirmation from the matching server assets, so the recipe is not registered with guessed identifiers.
+The texture atlas now has a distinct top tile with the requested black circled five-point star and a separate side tile with restrained rune/tribal linework. The model's lid top maps to the emblem tile; its side faces map to the rune tile. Automated tests validate the image dimensions, image readability, dark emblem pixels, model UV tile mapping, item references, 36-slot capacity and native OpenContainer interaction wiring.
 
-Crystal-specific textures, black circled five-point star, side runes, Shift-hover preview and in-game persistence validation remain outstanding.
+The requested recipe is 1 chest, 10 any stone, 10 Plant Fiber and 2 any crystal block. Hytale 0.9.0 standalone recipes live in `Server/Item/Recipes/*.json` and support `ItemId`, `ResourceTypeId` and `ItemTag` inputs. Plant Fiber is confirmed as `Ingredient_Fibre`; `Rock` is already used by the repository as a generic resource input. The exact vanilla chest ID and actual crystal-block item tags still require confirmation from the matching server assets, so the recipe is not registered with guessed identifiers.
+
+Crystal-specific texture selection based on the exact crystal used in the recipe still needs a verified metadata/variant mechanism. Shift-hover content preview and in-game persistence validation are also outstanding. The presence of a native 36-slot container component is not a substitute for in-game save/reload testing.

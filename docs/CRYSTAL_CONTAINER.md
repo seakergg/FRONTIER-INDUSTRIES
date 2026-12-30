@@ -4,16 +4,19 @@
 
 - Registered the Crystal Container as a native Hytale block item.
 - Uses Hytale's native `ItemContainerBlock` with a fixed capacity of 36 slots (4 rows × 9 columns).
-- Opens through the existing native `Frontier_OpenMachineContainer` interaction, preserving native item-stack handling and container persistence behavior.
-- Added a dedicated BlockyModel with a stone shell, raised lid, rim, latch, and restrained side details.
+- Opens through the native `OpenContainer` root interaction.
+- Added a dedicated BlockyModel with a stone shell, raised lid, rim, latch and side details.
+- Added a dedicated 256×128 pixel-art texture atlas and a 64×64 inventory icon.
+- The lid top maps to the atlas tile containing the black circled five-point star. Side faces map to the separate restrained rune/tribal pattern tile.
+- Automated tests validate the item references, image readability/dimensions, emblem pixels, UV tile mapping, 36-slot capacity and root interaction wiring.
 
 ## Verified 0.9.0 recipe format
 
-Hytale 0.9.0-pre.1 defines standalone crafting recipes under `Server/Item/Recipes/*.json`. A recipe input supports `ItemId`, `ResourceTypeId`, or `ItemTag`, plus `Quantity`; recipes also support `Output`, `PrimaryOutput`, `OutputQuantity`, `BenchRequirement`, and `TimeSeconds`.
+The official Hytale pre-release 0.9.0 recipe reference defines standalone crafting recipes under `Server/Item/Recipes/*.json`. Each input supports `ItemId`, `ResourceTypeId` or `ItemTag`, plus `Quantity`.
 
-The Plant Fiber item ID is verified as `Ingredient_Fibre`. The repository's existing native workbench recipes also use `ResourceTypeId: "Rock"` for a generic rock input.
+The Plant Fiber item ID is verified as `Ingredient_Fibre`. The repository's existing native workbench recipe uses `ResourceTypeId: "Rock"` for a generic rock input.
 
-The Crystal Container recipe is not yet registered. The exact vanilla chest ID and the actual item-tag membership used by the vanilla crystal-block family still need confirmation from the matching 0.9.0 server assets. Do not guess these values or create duplicate crystal assets. Once verified, the recipe will use the generic tag inputs rather than enumerate individual crystal colors.
+The Crystal Container recipe is not yet registered. The exact vanilla chest ID and the actual item-tag membership used by the vanilla crystal-block family still need confirmation from the matching 0.9.0 server assets. Do not guess these values or create duplicate crystal assets. Once verified, the recipe will use generic tag/resource inputs rather than enumerate individual crystal colors.
 
 Target recipe:
 - 1 vanilla chest
@@ -22,16 +25,15 @@ Target recipe:
 - 2 any vanilla crystal block
 - Output: 1 `Frontier_Crystal_Container`
 
-## Remaining visual work
+## Remaining visual and interaction work
 
-- Crystal-specific texture variants require verified vanilla crystal texture references and a supported recipe/output-variant mechanism.
-- The current model uses the existing industrial atlas as a neutral material source; it does not yet satisfy the requested crystal-colored variants or the black circled five-point star.
-- Side runes and tribal details need a dedicated, correctly UV-mapped texture pass.
+- Crystal-specific texture selection based on the exact crystal used in the recipe needs a verified recipe metadata/output-variant mechanism.
 - Shift-hover content preview is not claimed: no verified 0.9.0 tooltip extension API has been established.
+- The native container save/reload and multiplayer behavior have not been tested in-game.
 
 ## Required validation
 
 - Verify 36-slot UI layout and native save/reload behavior on a Hytale 0.9.0 server.
-- Verify item movement, stacking, container break/replacement behavior, and multiplayer access.
-- Complete the recipe after confirming the chest ID and crystal item tags in the actual 0.9.0 server assets.
+- Verify item movement, stacking, container break/replacement behavior and multiplayer access.
+- Complete the recipe after confirming the chest ID and crystal-block item tags in the actual 0.9.0 server assets.
 - Complete per-crystal visual variants and test them in-game.
