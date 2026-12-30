@@ -82,6 +82,27 @@ public final class SteamPlantNetworkAdapter {
                 output);
     }
 
+    /**
+     * Publishes the result of a completed plant tick to a registered kinetic
+     * generator. A non-powered plant explicitly clears its previous output.
+     */
+    public static void publishToKineticNetwork(
+            NetworkTick tick,
+            KineticNetwork kineticNetwork,
+            String generatorNodeId) {
+        Objects.requireNonNull(tick, "tick");
+        Objects.requireNonNull(kineticNetwork, "kineticNetwork");
+        requireId(generatorNodeId, "generatorNodeId");
+        KineticNetwork.KineticState output = tick.kineticOutput();
+        if (output.powered()) {
+            kineticNetwork.setGeneratorOutput(
+                    generatorNodeId, output.rpm(), output.torqueNm(),
+                    output.direction());
+        } else {
+            kineticNetwork.clearGeneratorOutput(generatorNodeId);
+        }
+    }
+
     private static String requireId(String value, String name) {
         Objects.requireNonNull(value, name);
         String id = value.trim();
