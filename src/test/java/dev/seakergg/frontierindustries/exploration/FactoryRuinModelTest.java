@@ -107,6 +107,55 @@ class FactoryRuinModelTest {
                 definition.get("Texture").getAsString());
     }
 
+    @Test
+    void allThreeRuinModelsHaveUniqueIdsPositiveGeometryAndAtlasSafeUvs() throws IOException {
+        for (String modelName : Set.of(
+                "Ruin_Factory_Small.blockymodel",
+                "Ruin_Factory_Medium.blockymodel",
+                "Ruin_Factory_Large.blockymodel")) {
+            Path modelPath = RESOURCES.resolve(
+                    "Common/Blocks/FrontierIndustries/Ruins").resolve(modelName);
+            JsonObject model = read(modelPath);
+            Set<String> ids = new java.util.HashSet<>();
+            for (var element : model.getAsJsonArray("nodes")) {
+                validateRuinNode(element.getAsJsonObject(), ids, modelPath);
+            }
+            assertFalse(ids.isEmpty(), modelName + " must contain model nodes");
+        }
+    }
+
+    private static void validateRuinNode(JsonObject node, Set<String> ids, Path modelPath) {
+        String id = node.get("id").getAsString();
+        assertTrue(ids.add(id), modelPath + " has duplicate node id " + id);
+        if (node.has("shape") && node.get("shape").isJsonObject()) {
+            JsonObject shape = node.getAsJsonObject("shape");
+            if (shape.has("settings") && shape.getAsJsonObject("settings").has("size")) {
+                JsonObject size = shape.getAsJsonObject("settings").getAsJsonObject("size");
+                for (String axis : Set.of("x", "y", "z")) {
+                    double value = size.get(axis).getAsDouble();
+                    assertTrue(Double.isFinite(value) && value > 0,
+                            modelPath + " node " + node.get("name") + " has invalid " + axis);
+                }
+            }
+            if (shape.has("textureLayout")) {
+                for (var face : shape.getAsJsonObject("textureLayout").entrySet()) {
+                    JsonObject offset = face.getValue().getAsJsonObject().getAsJsonObject("offset");
+                    double x = offset.get("x").getAsDouble();
+                    double y = offset.get("y").getAsDouble();
+                    assertTrue(x >= 0 && x <= 640 && x % 128 == 0,
+                            modelPath + " has out-of-atlas X UV " + x);
+                    assertTrue(y >= 0 && y <= 384 && y % 128 == 0,
+                            modelPath + " has out-of-atlas Y UV " + y);
+                }
+            }
+        }
+        if (node.has("children")) {
+            for (var child : node.getAsJsonArray("children")) {
+                validateRuinNode(child.getAsJsonObject(), ids, modelPath);
+            }
+        }
+    }
+
     private static JsonObject read(Path path) throws IOException {
         assertTrue(Files.isRegularFile(path), "Missing factory ruin asset: " + path);
         try (var reader = Files.newBufferedReader(path)) {
