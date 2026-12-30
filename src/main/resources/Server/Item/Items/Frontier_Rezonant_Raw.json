@@ -1,5 +1,5 @@
 {
-  "Parent": "Ore_Iron",
+  "Parent": "Ore_Silver",
   "TranslationProperties": {
     "Name": "server.items.Frontier_Rezonant_Raw.name",
     "Description": "server.items.Frontier_Rezonant_Raw.description"
