@@ -272,3 +272,10 @@ Expanded the small abandoned workshop with eight static details: a two-part salv
 ### Foundation machine kinetic transmission pass
 
 Expanded the live kinetic runtime with explicit transmission ratios and efficiencies for the mixer, millstone, crushing wheels, saw, drill, encased fan, pump, deployer arm and robot arm. Existing gearbox, presser and reversing conveyor behavior remains explicit. Reduction stages trade speed for torque; speed-up stages trade torque for speed. Added runtime-level tests for each profile and a connected generator → gearbox → millstone graph, verifying both machines receive the expected RPM and torque progression. These are server-side kinetic calculations; the model animations remain presentation-only and do not determine machine power.
+
+
+### Coupled steam plant control pass
+
+Added a deterministic plant controller that coordinates the existing boiler and engine balance models. Water and heat inputs are rate-limited; the boiler converts only available water and heat into stored steam; the engine consumes only steam actually present after production. Surplus steam persists between ticks, and sub-minimum supply is retained rather than silently discarded. Tests cover same-tick boiler-to-engine transfer, stored steam across ticks, minimum operating threshold, input rate limits and invalid state rejection.
+
+This pass establishes the tested server-independent control layer. Native world integration still requires a persistent boiler heat state and verified Hytale fluid transfer/interaction wiring; the current static boiler and engine assets are not yet represented as a fully connected in-world steam network.
