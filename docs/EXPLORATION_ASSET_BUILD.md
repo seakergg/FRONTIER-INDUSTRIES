@@ -197,3 +197,11 @@ As with the small and medium assets, this is a static model only. World-generati
 Implemented `Kobold_Breachhold.blockymodel` as a 29-piece static prop kit with a tunnel floor and side walls, paired timber braces, raised watch platform, mine cart, supply rack, relic cradle, warning totem and collapsed rubble. The model definition reuses the existing Industrial Atlas. `KoboldBreachholdModelTest` checks the expected landmarks, unique node IDs, positive geometry and atlas-safe UV offsets.
 
 This asset is an environment model only. It does not register a dungeon prefab, spawn vanilla Kobolds, create loot containers or implement encounter logic. The existing vanilla Kobold species remains the intended encounter species; native dungeon placement and spawn integration stay behind the Hytale schema verification gate.
+
+### Kobold Breachhold upper level
+
+Added `Kobold_Breachhold_UpperLevel.blockymodel`, a 34-piece static upper-floor environment kit. It contains a raised ritual chamber and altar, a barred cell section, paired guard posts, ladder access, storage platform, hanging-chain anchors and a collapsed balcony. A dedicated model definition and automated geometry/UV test accompany the asset.
+
+### Industrial atlas UV correction
+
+The industrial atlas is 768×128 pixels. All four ruin models now use UV tile offsets that fit its actual dimensions: six 128-pixel columns and one 128-pixel row. The factory-ruin test now checks the real atlas height instead of the earlier assumed multi-row layout. This also addresses the repository-wide machine asset test, which validates every BlockyModel under the FrontierIndustries block directory.
