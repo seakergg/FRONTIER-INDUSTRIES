@@ -7,10 +7,10 @@ A placed `Machine_Conveyor_Belt` has:
 - a native one-slot `ItemContainerBlock` buffer;
 - the primary `Frontier_OpenMachineContainer` interaction so a player can insert or remove items.
 
-When the belt is enabled, not overloaded, and receiving kinetic power, it attempts one transfer every 0.25 seconds.
+When the belt is enabled, not overloaded, and receiving kinetic power, it attempts a bounded batch of up to 16 single-item transfers every 0.25 seconds (up to 64 items/second when inventories and item types permit).
 
-1. If its buffer is empty, it tries to pull one item from the adjacent container behind the belt.
-2. If its buffer contains an item, it tries to push one item into the adjacent container in front of the belt.
+1. If its buffer is empty, it tries to pull up to 16 items from the adjacent container behind the belt.
+2. If its buffer contains an item, it tries to push up to 16 items into the adjacent container in front of the belt.
 3. Direction is the block's local +X axis transformed by the placed block's Hytale rotation.
 4. Transfers use Hytale's native `ItemContainer.moveItemStackFromSlot` transaction, preserving the original stack data rather than rebuilding stacks from item IDs.
 5. The transfer only examines the two adjacent block positions and skips positions without loaded chunk storage.
@@ -25,7 +25,7 @@ When the belt is enabled, not overloaded, and receiving kinetic power, it attemp
 
 ## Current limits
 
-- Transfer is discrete, one item per 0.25-second interval, not continuous visual item movement.
+- Transfer is discrete and transaction-based, capped at 16 items per 0.25-second interval; it is not continuous visual item movement. Partial progress is retained if the destination fills mid-batch.
 - No item filtering, split-lane routing, vertical belt lift, or automatic junction selection yet.
 - A blocked output leaves the item safely in the belt buffer.
 - A disconnected or unpowered belt does not transfer items.
