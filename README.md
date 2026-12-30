@@ -107,7 +107,7 @@ These are project requirements, not claims that all systems are already implemen
 
 ### 4.2 Item logistics
 
-**Implemented first slice:** powered conveyor, robot-arm, and deployer-arm item hand-offs plus passive funnel/tunnel transfer use bounded one-slot native inventories. The deployer is currently a powered item relay; world-block placement and item-use automation are not implemented. See [Logistics transport](docs/LOGISTICS_TRANSPORT.md) for placement rules and current limits.
+**Implemented first slice:** powered conveyor, robot-arm, and deployer-arm item hand-offs plus passive funnel/tunnel transfer use bounded native inventories. Robot Arm pickup/drop offsets (1–8 blocks) and a 32-entry whitelist/blacklist pickup filter are persisted in its runtime component. The deployer is currently a powered item relay; world-block placement and item-use automation are not implemented. See [Logistics transport](docs/LOGISTICS_TRANSPORT.md) for placement rules and current limits.
 
 - Move items on conveyors and through tunnels, funnels, and robot/deployer interfaces.
 - Support insertion, extraction, filtering, routing, and machine input/output rules.
@@ -201,7 +201,7 @@ The 24-machine Foundation catalogue and native Workbench recipes are present, bu
 
 - **Encased Fan:** model/animation and recipe exist; airflow-based processing and world interaction are not implemented.
 - **Deployer Arm:** currently performs powered item relay between adjacent containers; actual item use and block placement are not implemented.
-- **Robot Arm:** currently performs bounded powered container-to-container transfer; configurable pickup/drop positions and filters are not implemented.
+- **Robot Arm:** performs bounded powered container-to-container transfer with persisted pickup/drop offsets and whitelist/blacklist pickup filtering; player-facing configuration UI and multi-target routing are not implemented.
 - **Fluid Pipe / Tank / Pump / Spout:** network, storage, water intake, canister interaction and discrete spout transfer foundations exist; full pressure/backflow, all machine-to-machine transfer paths, and live persistence behavior need validation.
 - **Funnel / Tunnel / Conveyor:** basic adjacent-container transfer exists; filtering, routing, multi-slot throughput, and robust blocked-route behavior remain.
 - **Mechanical Crafting Grid:** one gear assembly recipe is implemented; recipe selection/configuration and a broader production catalogue remain.
@@ -336,13 +336,13 @@ These are design specifications, not finished in-game structures or live enemy s
 | Foundation machine models and item references | Assets implemented and reference-checked; runtime integration incomplete |
 | Essence machine models | Assets implemented; processing behavior incomplete |
 | Civilian vehicle models and rotor animation tracks | Assets implemented; vehicle runtime and controls incomplete |
-| Persistent machine runtime components | Attached to all 24 Foundation and 6 Essence machine blocks; CI verification pending for this branch |
+| Persistent machine runtime components | Attached to all 24 Foundation and 6 Essence machine blocks; build and automated tests pass on the latest verified commits |
 | Frontier Workbench | Native CraftingBench, SimpleCrafting interaction, craftable station recipe, and 29 machine/component recipes implemented; research gates and live-server verification pending |
 | Expanded custom ore family | Design defined; item/block definitions and recolored textures pending |
 | Silver-template ore recolor workflow | Defined; verified Silver source texture not yet available |
 | Waterwheel fluid sampling | Implemented as a conservative opposing-fluid-level gradient estimate; live-world calibration pending |
 | Kinetic network integration with Hytale block entities | First runtime slice implemented: face-adjacent machines, bounded graph discovery, 4 Hz refresh; live-server verification pending |
-| Item transport and routing | Not implemented; conveyor currently receives rotational state only |
+| Item transport and routing | First slice implemented: powered conveyor/deployer transfer, Robot Arm pick-and-place with configurable offsets and pickup filters, passive funnel/tunnel transfer; adjacent-container routing only, live-server verification pending |
 | Fluid network | First runtime slice implemented: persistent storage, powered pump intake, spout output, canister transfer, 2×2 infinite water-source handling for the Frontier canister, and 2×2 infinite water preservation for the vanilla wooden bucket; live-server verification pending |
 | Processing recipes and complete production chains | Initial 8-recipe chain plus tested steam-cycle domain model; live-server verification pending |
 | Machine state animations and configuration UI | Animation runtime is rate-limited; configuration UI remains incomplete |
