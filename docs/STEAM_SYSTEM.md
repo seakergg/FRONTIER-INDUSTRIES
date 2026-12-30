@@ -69,3 +69,11 @@ The kinetic graph then propagates the output through connected shafts, gearboxes
 The server-side boiler tick can publish its `NetworkTick` to the `MachineRuntimeComponent` belonging to the `steam_engine` block through `SteamPlantNetworkAdapter.publishToMachineComponent(...)`. The adapter validates the machine identity and updates the same generator output fields read by `KineticNetworkRuntime`.
 
 This keeps the steam simulation independent from world discovery while allowing the existing bounded kinetic refresh to distribute power to connected machines. Disabled engines and non-powered ticks clear the saved generator output; invalid ratings are marked overloaded and stopped. The server tick owner must invoke this handoff after a successful plant-state update.
+
+## Persistent boiler state
+
+Each boiler can now hold a registered `SteamPlantComponent` containing water, steam and stored heat. The component validates all three values against the configured `BoilerSpec`, supports safe clone/persistence, and rejects invalid state updates before mutation.
+
+`SteamPlantNetworkAdapter.advanceAndCommit(...)` reads the persisted state, advances the coupled water/heat/steam/engine simulation, drains only the water accepted by the boiler, and commits the returned boiler state. A disabled plant retains its stored contents, draws no water and returns stopped kinetic output. The plugin registers the component with the ChunkStore registry.
+
+The server tick owner still has to call this adapter with the real world fluid network and publish the returned kinetic output to the matching machine component. Registration and tested state transitions do not by themselves establish that world-tick binding.
