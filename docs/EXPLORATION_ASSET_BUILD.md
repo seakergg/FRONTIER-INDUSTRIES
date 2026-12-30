@@ -191,3 +191,9 @@ The model is an asset only. It is not yet a registered world-generation prefab a
 Implemented `Ruin_Factory_Large.blockymodel` as a static prop with 57 named geometry nodes. The 39×31-block foundry layout includes two furnace bodies and crowns, a casting channel, west receiving bay, east warehouse aisles, twin stacks, a spanning crane with hoist and hook, separated catwalks, a broken conveyor bridge, freight gate and collapsed wall sections. The model uses the existing Industrial Atlas and has a server model definition and automated structural test.
 
 As with the small and medium assets, this is a static model only. World-generation placement, collision, loot persistence, and native interaction behavior are not registered yet.
+
+### Kobold Breachhold environment model
+
+Implemented `Kobold_Breachhold.blockymodel` as a 29-piece static prop kit with a tunnel floor and side walls, paired timber braces, raised watch platform, mine cart, supply rack, relic cradle, warning totem and collapsed rubble. The model definition reuses the existing Industrial Atlas. `KoboldBreachholdModelTest` checks the expected landmarks, unique node IDs, positive geometry and atlas-safe UV offsets.
+
+This asset is an environment model only. It does not register a dungeon prefab, spawn vanilla Kobolds, create loot containers or implement encounter logic. The existing vanilla Kobold species remains the intended encounter species; native dungeon placement and spawn integration stay behind the Hytale schema verification gate.
