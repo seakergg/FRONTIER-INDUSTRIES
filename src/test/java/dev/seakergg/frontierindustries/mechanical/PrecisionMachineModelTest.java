@@ -1059,6 +1059,43 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void steamEngineSliderCrankRemainsClosedAtAllThirtyThreeAnimationSamples() throws IOException {
+        JsonObject tracks = read(ANIMATIONS.resolve("steam_engine.blockyanim"))
+                .getAsJsonObject("nodeAnimations");
+        JsonArray flywheel = tracks.getAsJsonObject("Flywheel").getAsJsonArray("orientation");
+        JsonArray piston = tracks.getAsJsonObject("PistonRod").getAsJsonArray("position");
+        JsonArray rod = tracks.getAsJsonObject("ConnectingRodPivot").getAsJsonArray("orientation");
+        assertEquals(33, flywheel.size());
+        assertEquals(33, piston.size());
+        assertEquals(33, rod.size());
+
+        double crankRadius = 6.0;
+        double rodLength = 12.0;
+        for (int i = 0; i < 33; i++) {
+            JsonObject crankQ = flywheel.get(i).getAsJsonObject().getAsJsonObject("delta");
+            double crankAngle = 2.0 * Math.atan2(crankQ.get("z").getAsDouble(),
+                    crankQ.get("w").getAsDouble());
+            JsonObject pistonDelta = piston.get(i).getAsJsonObject().getAsJsonObject("delta");
+            JsonObject rodQ = rod.get(i).getAsJsonObject().getAsJsonObject("delta");
+            double rodAngle = 2.0 * Math.atan2(rodQ.get("z").getAsDouble(),
+                    rodQ.get("w").getAsDouble());
+
+            double pinX = 12.0 + crankRadius * Math.cos(crankAngle);
+            double pinY = crankRadius * Math.sin(crankAngle);
+            double smallEndX = 6.0 + pistonDelta.get("x").getAsDouble();
+            double bigEndX = smallEndX + rodLength * Math.cos(rodAngle);
+            double bigEndY = rodLength * Math.sin(rodAngle);
+
+            assertEquals(pinX, bigEndX, 0.00002,
+                    "Connecting rod must reach the eccentric pin in X at sample " + i);
+            assertEquals(pinY, bigEndY, 0.00002,
+                    "Connecting rod must reach the eccentric pin in Y at sample " + i);
+            assertEquals(rodLength, Math.hypot(bigEndX - smallEndX, bigEndY), 0.00002,
+                    "Connecting rod length must remain constant at sample " + i);
+        }
+    }
+
+    @Test
     void steamEnginePistonStrokeMatchesConnectingRodCrankGeometry() throws IOException {
         JsonObject animation = read(ANIMATIONS.resolve("steam_engine.blockyanim"));
         JsonObject tracks = animation.getAsJsonObject("nodeAnimations");
