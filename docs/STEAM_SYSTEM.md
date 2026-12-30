@@ -95,3 +95,9 @@ The coordinator returns the engine's kinetic output for the caller to publish th
 ## Generator direction persistence
 
 Steam-engine output now persists its signed rotation direction alongside RPM and torque. The kinetic graph runtime reads this value when it registers a generator, so reverse-driven steam engines no longer silently become forward-rotating after a graph refresh. Invalid directions are rejected and stop the generator; clone/persistence tests cover the reverse direction.
+
+## Boiler block persistence
+
+The placed `Machine_Steam_Boiler` block now declares both `FrontierSteamPlant` and `FrontierSteamBurner` in its BlockEntity components, initialized with empty, enabled state. Its two-slot native item container is exposed through the existing machine-container interaction. This makes the persisted state components part of the actual boiler block asset rather than registration-only types.
+
+The container is currently an inventory surface; automatic fuel-item recognition and insertion into `SteamBurnerComponent` still require the fuel-item catalog and runtime inventory adapter. The boiler-to-engine and boiler-to-tank world adjacency tick is also not yet bound.
