@@ -1,0 +1,21 @@
+{
+  "Model": "Items/FrontierIndustries/Vehicle_Offroad_Utility.blockymodel",
+  "Texture": "BlockTextures/FrontierIndustries/Industrial_Atlas.png",
+  "HitBox": {
+    "Min": {
+      "X": -1.25,
+      "Y": -0.35,
+      "Z": -0.72
+    },
+    "Max": {
+      "X": 1.25,
+      "Y": 1.45,
+      "Z": 0.72
+    }
+  },
+  "PhysicsValues": {
+    "Mass": 2.4,
+    "DragCoefficient": 0.58
+  },
+  "EyeHeight": 1.25
+}
