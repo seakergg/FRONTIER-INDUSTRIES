@@ -161,7 +161,7 @@ public final class ConveyorTransportRuntime {
     static Vector3i resolveOffsetPosition(
             int x, int y, int z, Vector3i forward, int offset) {
         if (forward == null || Math.abs(forward.x) + Math.abs(forward.y)
-                + Math.abs(forward.z) != 1 || offset == 0 || Math.abs(offset) > 8) {
+                + Math.abs(forward.z) != 1 || offset == 0 || (offset < -8 || offset > 8)) {
             throw new IllegalArgumentException("A cardinal axis and a non-zero offset within eight blocks are required.");
         }
         return new Vector3i(
