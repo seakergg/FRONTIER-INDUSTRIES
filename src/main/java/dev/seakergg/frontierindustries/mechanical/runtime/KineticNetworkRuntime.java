@@ -91,10 +91,7 @@ public final class KineticNetworkRuntime {
             network.registerNode(nodeId, profile.nodeSpec());
             nodeIds.put(entry.getKey(), nodeId);
             componentsByNodeId.put(nodeId, machine);
-            Transmission transmission = transmissionFor(machine.getMachineId());
-            machineTransmissions.put(nodeId,
-                    new KineticShaftNetworkAdapter.TransmissionProfile(
-                            transmission.ratio(), transmission.reverse(), transmission.efficiency()));
+            machineTransmissions.put(nodeId, transmissionFor(machine.getMachineId()));
 
             if (profile.generator() && machine.isEnabled()
                     && machine.getOutputRpm() > 0.0 && machine.getOutputTorqueNm() > 0.0) {
@@ -232,12 +229,24 @@ public final class KineticNetworkRuntime {
         return result;
     }
 
-    private static Transmission transmissionFor(String machineId) {
+    static KineticShaftNetworkAdapter.TransmissionProfile transmissionFor(String machineId) {
+        if (machineId == null || machineId.isBlank()) {
+            throw new IllegalArgumentException("Machine ID cannot be blank.");
+        }
         return switch (machineId) {
-            case "gear_housing" -> new Transmission(2.0, false, 0.95);
-            case "mechanical_presser" -> new Transmission(0.25, false, 0.90);
-            case "conveyor_belt" -> new Transmission(1.0, true, 0.95);
-            default -> new Transmission(1.0, false, 0.95);
+            case "gear_housing" -> new KineticShaftNetworkAdapter.TransmissionProfile(2.0, false, 0.95);
+            case "mechanical_presser" -> new KineticShaftNetworkAdapter.TransmissionProfile(0.25, false, 0.90);
+            case "conveyor_belt" -> new KineticShaftNetworkAdapter.TransmissionProfile(1.0, true, 0.95);
+            case "mixer" -> new KineticShaftNetworkAdapter.TransmissionProfile(0.75, false, 0.94);
+            case "millstone" -> new KineticShaftNetworkAdapter.TransmissionProfile(0.50, false, 0.93);
+            case "crushing_wheels" -> new KineticShaftNetworkAdapter.TransmissionProfile(0.50, false, 0.92);
+            case "saw" -> new KineticShaftNetworkAdapter.TransmissionProfile(1.50, false, 0.92);
+            case "drill" -> new KineticShaftNetworkAdapter.TransmissionProfile(1.25, false, 0.90);
+            case "encased_fan" -> new KineticShaftNetworkAdapter.TransmissionProfile(1.50, false, 0.93);
+            case "pump" -> new KineticShaftNetworkAdapter.TransmissionProfile(0.75, false, 0.92);
+            case "deployer_arm" -> new KineticShaftNetworkAdapter.TransmissionProfile(0.50, false, 0.90);
+            case "robot_arm" -> new KineticShaftNetworkAdapter.TransmissionProfile(0.50, false, 0.90);
+            default -> new KineticShaftNetworkAdapter.TransmissionProfile(1.0, false, 0.95);
         };
     }
 
@@ -256,8 +265,6 @@ public final class KineticNetworkRuntime {
         }
     }
 
-    private record Transmission(double ratio, boolean reverse, double efficiency) {
-    }
 
     private record RefreshState(long refreshedAtNanos, Set<BlockPosition> positions) {
     }
