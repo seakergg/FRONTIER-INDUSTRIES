@@ -45,3 +45,15 @@ Steam pipes use the existing `FluidNetwork` graph and the fluid ID `Fluid_Steam`
 Venting is rate-limited and conserves the network's remaining fluid volume. The result reports whether pressure remains above the pipe's working limit. It does not destroy pipes or silently discard contents. The adapter should use that status to warn or stop the connected machine.
 
 These additions remain server-independent domain logic. Native Hytale pipe interactions, persistent fluid transfer and vent visuals still require target-version runtime validation.
+
+## Fluid-network water intake and kinetic output
+
+`SteamPlantNetworkAdapter.advanceFromWaterNode(...)` connects a named water node in the existing `FluidNetwork` to the deterministic boiler/engine controller.
+
+- It accepts only the configured water fluid ID; other fluids are left untouched.
+- The boiler's configured intake rate and remaining capacity limit the accepted amount.
+- The fluid source is drained by exactly the amount accepted by the boiler.
+- The returned plant state contains the updated water, steam and heat inventory.
+- The returned kinetic state represents the engine output and can be published to a registered kinetic generator after the caller persists the new plant state.
+
+The adapter is a deterministic integration boundary, not a complete native Hytale machine lifecycle. The server runtime still needs to serialize the fluid and plant updates on its world thread and persist both states together. The adapter intentionally does not write to the kinetic graph itself; the runtime owns generator registration and publication.
