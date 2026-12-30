@@ -38,8 +38,31 @@
           "Capacity": 100,
           "MaxPressure": 80,
           "Enabled": true
+        },
+        "FrontierSteamPlant": {
+          "Water": 0,
+          "Steam": 0,
+          "StoredHeat": 0,
+          "Enabled": true
+        },
+        "FrontierSteamBurner": {
+          "FuelId": "",
+          "FuelUnits": 0,
+          "BurnTimeRemaining": 0,
+          "Enabled": true
+        },
+        "ItemContainerBlock": {
+          "ItemContainer": {
+            "Id": "Simple",
+            "Capacity": 2
+          },
+          "Capacity": 2,
+          "StayOpenWhenEmpty": true
         }
       }
+    },
+    "Interactions": {
+      "Primary": "Frontier_OpenMachineContainer"
     }
   },
   "Recipe": {
