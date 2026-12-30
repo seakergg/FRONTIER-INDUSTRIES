@@ -107,6 +107,22 @@ class SteamPlantRuntimeControllerTest {
     }
 
     @Test
+    void retainsProducedSteamUntilAnAdjacentEngineIsConnected() {
+        var tank = waterSource("Fluid_Water", 30.0);
+        var plant = new SteamPlantComponent();
+        var burner = loadedBurner();
+
+        var tick = SteamPlantRuntimeController.advance(
+                tank, "Fluid_Water", plant, BOILER, burner,
+                BURNER_SPEC, FUEL, PLANT_SPEC, 1.0, false);
+
+        assertEquals(5.0, plant.getSteam(), 1.0e-9);
+        assertEquals(0.0, tick.plantTick().steamConsumed(), 1.0e-9);
+        assertFalse(tick.kineticOutput().powered());
+        assertEquals(25.0, tank.getVolume(), 1.0e-9);
+    }
+
+    @Test
     void rejectsMismatchedBoilerSpecBeforeChangingPersistentState() {
         var tank = waterSource("Fluid_Water", 30.0);
         var plant = new SteamPlantComponent();
