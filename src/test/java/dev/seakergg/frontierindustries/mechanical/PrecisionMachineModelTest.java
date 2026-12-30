@@ -123,6 +123,79 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void millstoneRotorUsesUniqueBodyNodeAndVerticalRotationAxis() throws IOException {
+        JsonObject model = read(MODELS.resolve("Millstone.blockymodel"));
+        JsonObject animation = read(ANIMATIONS.resolve("millstone.blockyanim"));
+        JsonObject pivot = requireNode(model.getAsJsonArray("nodes"), "UpperStone");
+        assertNotNull(requireNode(pivot.getAsJsonArray("children"), "UpperStoneBody"));
+        assertFalse(pivot.getAsJsonArray("children").asList().stream()
+                .anyMatch(n -> n.getAsJsonObject().get("name").getAsString().equals("UpperStone")),
+                "Rotor body must not reuse its animated pivot name");
+
+        JsonArray frames = animation.getAsJsonObject("nodeAnimations")
+                .getAsJsonObject("UpperStone").getAsJsonArray("orientation");
+        JsonObject quarterTurn = keyframeAt(frames, 45);
+        assertNotNull(quarterTurn);
+        JsonObject delta = quarterTurn.getAsJsonObject("delta");
+        assertTrue(Math.abs(delta.get("y").getAsDouble()) > 0.7,
+                "Horizontal millstone must rotate around its vertical Y axis");
+        assertEquals(0.0, delta.get("x").getAsDouble(), 0.000001);
+        assertEquals(0.0, delta.get("z").getAsDouble(), 0.000001);
+    }
+
+    @Test
+    void crushingWheelsHaveAxialDrumsAndOppositeCounterRotation() throws IOException {
+        JsonObject model = read(MODELS.resolve("Crushing_Wheels.blockymodel"));
+        JsonObject animation = read(ANIMATIONS.resolve("crushing_wheels.blockyanim"));
+        JsonArray roots = model.getAsJsonArray("nodes");
+        JsonObject tracks = animation.getAsJsonObject("nodeAnimations");
+
+        for (String side : new String[]{"LeftCrusher", "RightCrusher"}) {
+            JsonObject pivot = requireNode(roots, side);
+            JsonObject drum = requireNode(pivot.getAsJsonArray("children"), side + "Drum");
+            JsonObject size = drum.getAsJsonObject("shape").getAsJsonObject("settings")
+                    .getAsJsonObject("size");
+            assertTrue(size.get("z").getAsDouble() > size.get("x").getAsDouble() * 2,
+                    side + " drum axle must run through the machine depth");
+            for (String suffix : new String[]{"ToothTop", "ToothBottom", "ToothFront", "ToothRear"}) {
+                assertNotNull(requireNode(pivot.getAsJsonArray("children"), side + suffix),
+                        side + " is missing radial crushing teeth");
+            }
+        }
+
+        JsonObject left = keyframeAt(tracks.getAsJsonObject("LeftCrusher")
+                .getAsJsonArray("orientation"), 45);
+        JsonObject right = keyframeAt(tracks.getAsJsonObject("RightCrusher")
+                .getAsJsonArray("orientation"), 45);
+        assertNotNull(left);
+        assertNotNull(right);
+        double leftZ = left.getAsJsonObject("delta").get("z").getAsDouble();
+        double rightZ = right.getAsJsonObject("delta").get("z").getAsDouble();
+        assertTrue(leftZ * rightZ < 0,
+                "Crusher drums must counter-rotate around their shared Z axle direction");
+    }
+
+    @Test
+    void sawBladeRotatesAroundItsArborAxis() throws IOException {
+        JsonObject model = read(MODELS.resolve("Saw.blockymodel"));
+        JsonObject animation = read(ANIMATIONS.resolve("saw.blockyanim"));
+        JsonObject disk = requireNode(model.getAsJsonArray("nodes"), "SawDisk");
+        JsonObject blade = requireNode(disk.getAsJsonArray("children"), "SawBlade");
+        JsonObject size = blade.getAsJsonObject("shape").getAsJsonObject("settings")
+                .getAsJsonObject("size");
+        assertTrue(size.get("y").getAsDouble() > size.get("x").getAsDouble() * 5,
+                "Saw blade must remain a thin disk perpendicular to its X arbor");
+
+        JsonObject quarterTurn = keyframeAt(animation.getAsJsonObject("nodeAnimations")
+                .getAsJsonObject("SawDisk").getAsJsonArray("orientation"), 30);
+        assertNotNull(quarterTurn);
+        JsonObject delta = quarterTurn.getAsJsonObject("delta");
+        assertTrue(Math.abs(delta.get("x").getAsDouble()) > 0.7,
+                "Saw blade must rotate around the X arbor");
+        assertEquals(0.0, delta.get("z").getAsDouble(), 0.000001);
+    }
+
+    @Test
     void mechanicalPressRamMovesVerticallyWithinItsGuides() throws IOException {
         JsonObject model = read(MODELS.resolve("Mechanical_Presser.blockymodel"));
         JsonObject animation = read(ANIMATIONS.resolve("mechanical_presser.blockyanim"));
