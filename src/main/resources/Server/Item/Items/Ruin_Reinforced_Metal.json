@@ -1,0 +1,24 @@
+{
+  "Parent": "Rock_Stone_Cobble",
+  "TranslationProperties": {
+    "Name": "server.items.Ruin_Reinforced_Metal.name",
+    "Description": "server.items.Ruin_Reinforced_Metal.description"
+  },
+  "MaxStack": 64,
+  "ItemSoundSetId": "ISS_Blocks_Stone",
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Cube",
+    "Group": "Stone",
+    "Flags": {},
+    "Textures": [
+      {
+        "Weight": 1,
+        "All": "BlockTextures/FrontierIndustries/Ruins/Ruin_Reinforced_Metal.png"
+      }
+    ],
+    "ParticleColor": "#59616B",
+    "BlockParticleSetId": "Stone",
+    "BlockSoundSetId": "Stone"
+  }
+}
