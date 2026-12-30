@@ -98,7 +98,7 @@ public final class ConveyorTransportRuntime {
         ItemContainer destination = pullIntoBelt ? belt : adjacent;
         int moved = 0;
         for (short slot = 0; slot < source.getCapacity() && moved < itemLimit; slot++) {
-            while (moved < MAX_ITEMS_PER_CYCLE && source.getItemStack(slot) != null) {
+            while (moved < itemLimit && source.getItemStack(slot) != null) {
                 if (!source.moveItemStackFromSlot(slot, 1, destination, true, false).succeeded()) {
                     break;
                 }
