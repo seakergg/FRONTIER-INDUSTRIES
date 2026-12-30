@@ -56,7 +56,7 @@ class ItemAssetUniquenessTest {
         Set<String> uniqueIds = itemIds.stream().collect(Collectors.toUnmodifiableSet());
         assertEquals(itemIds.size(), uniqueIds.size(),
                 "Two item assets must never register the same basename ID.");
-        assertEquals(56, itemIds.size(),
+        assertEquals(57, itemIds.size(),
                 "Update the item asset audit when adding or removing an item definition.");
 
         for (String vanillaId : List.of(
@@ -76,5 +76,6 @@ class ItemAssetUniquenessTest {
         assertTrue(uniqueIds.contains("Ore_Zinc_Stone"));
         assertTrue(uniqueIds.contains("Frontier_Fluid_Canister"));
         assertTrue(uniqueIds.contains("Frontier_Workbench"));
+        assertTrue(uniqueIds.contains("Frontier_Rivetback_Plate"));
     }
 }
