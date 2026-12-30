@@ -15,7 +15,7 @@
 | Machine_Millstone | UpperStone | 0,5,0 | Paired millstones and feed hopper |
 | Machine_Crushing_Wheels | LeftCrusher | -7,0,0 | Twin toothed crusher drums |
 | Machine_Saw | SawDisk | 0,3,0 | Guarded vertical circular saw |
-| Machine_Drill | DrillSpindle | 0,12,0 | Column drill and feed lever |
+| Machine_Drill | CutterHeadPivot | 0,12,0 | Tracked tunnel boring machine with shielded multi-tooth cutter head |
 | Machine_Encased_Fan | FanRotor | 0,0,0 | Ducted fan with recessed rotor |
 | Machine_Deployer_Arm | DeployPivot | 0,8,0 | Articulated tool placement arm |
 | Machine_Robot_Arm | ShoulderPivot | -8,8,0 | Three-joint workshop arm |
@@ -96,6 +96,10 @@ The first geometry pass adds machine-specific fittings rather than applying one 
 | Printing Press | Bed rails, guide bolts, feed-roller caps and lamp housing rim |
 | Essence Trapdoor | Hatch plate, three hinge barrels, latch plate and latch pin |
 | Essence Lantern | Foot/cap bands, cage braces, handle loops and core retainer |
+
+### Precision model corrections
+
+The Robot Arm uses a nested shoulder, upper-arm, elbow and wrist hierarchy. Its parallel gripper has two independent finger pivots, each carrying its own finger and contact pad. The Drill is a tracked tunnel-boring machine with a shielded cutter head, eight rim segments and eight cutting teeth; it is not a column drill. The cutter assembly rotates as one dedicated pivot.
 
 ### Animation hierarchy alignment
 
