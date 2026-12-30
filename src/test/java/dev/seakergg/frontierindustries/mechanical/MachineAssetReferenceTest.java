@@ -213,7 +213,7 @@ class MachineAssetReferenceTest {
         }
 
         if (node.has("children")) {
-            validateModelGeometry(node.get("children"), modelPath);
+            validateModelGeometry(node.get("children"), modelPath, atlasWidth, atlasHeight);
         }
     }
 
