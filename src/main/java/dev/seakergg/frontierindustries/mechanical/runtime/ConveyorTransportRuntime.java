@@ -23,7 +23,31 @@ public final class ConveyorTransportRuntime {
             int z,
             ItemContainerBlock beltBlock,
             ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType) {
-        if (reader == null || beltBlock == null || itemContainerComponentType == null) return false;
+        return advanceWithLimit(reader, x, y, z, beltBlock, itemContainerComponentType,
+                MAX_ITEMS_PER_CYCLE);
+    }
+
+    /** Executes exactly one pick/place item transfer for a robot-arm cycle. */
+    public boolean advanceRobotArm(
+            SectionReader reader,
+            int x,
+            int y,
+            int z,
+            ItemContainerBlock armBlock,
+            ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType) {
+        return advanceWithLimit(reader, x, y, z, armBlock, itemContainerComponentType, 1);
+    }
+
+    private boolean advanceWithLimit(
+            SectionReader reader,
+            int x,
+            int y,
+            int z,
+            ItemContainerBlock beltBlock,
+            ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType,
+            int itemLimit) {
+        if (reader == null || beltBlock == null || itemContainerComponentType == null
+                || itemLimit <= 0) return false;
 
         ItemContainer belt = beltBlock.getItemContainer();
         if (belt == null || belt.getCapacity() <= 0) return false;
@@ -40,9 +64,9 @@ public final class ConveyorTransportRuntime {
                 x + forward.x, y + forward.y, z + forward.z);
 
         if (belt.isEmpty()) {
-            return transferBatch(reader, inputPosition, itemContainerComponentType, belt, true) > 0;
+            return transferBatch(reader, inputPosition, itemContainerComponentType, belt, true, itemLimit) > 0;
         }
-        return transferBatch(reader, outputPosition, itemContainerComponentType, belt, false) > 0;
+        return transferBatch(reader, outputPosition, itemContainerComponentType, belt, false, itemLimit) > 0;
     }
 
     /**
@@ -54,7 +78,8 @@ public final class ConveyorTransportRuntime {
             Position adjacentPosition,
             ComponentType<ChunkStore, ItemContainerBlock> componentType,
             ItemContainer belt,
-            boolean pullIntoBelt) {
+            boolean pullIntoBelt,
+            int itemLimit) {
         if (!reader.hasStorageInMemory(
                 adjacentPosition.x(), adjacentPosition.y(), adjacentPosition.z())) {
             return 0;
@@ -72,7 +97,7 @@ public final class ConveyorTransportRuntime {
         ItemContainer source = pullIntoBelt ? adjacent : belt;
         ItemContainer destination = pullIntoBelt ? belt : adjacent;
         int moved = 0;
-        for (short slot = 0; slot < source.getCapacity() && moved < MAX_ITEMS_PER_CYCLE; slot++) {
+        for (short slot = 0; slot < source.getCapacity() && moved < itemLimit; slot++) {
             while (moved < MAX_ITEMS_PER_CYCLE && source.getItemStack(slot) != null) {
                 if (!source.moveItemStackFromSlot(slot, 1, destination, true, false).succeeded()) {
                     break;
