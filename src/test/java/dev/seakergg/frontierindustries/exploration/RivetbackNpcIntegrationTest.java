@@ -62,7 +62,26 @@ class RivetbackNpcIntegrationTest {
         JsonObject modify = role.getAsJsonObject("Modify");
         assertEquals("Rivetback", modify.get("Appearance").getAsString());
         assertEquals("Drop_Rivetback", modify.get("DropList").getAsString());
-        assertTrue(Files.isRegularFile(SERVER.resolve("Drops/Drop_Rivetback.json")));
+        Path dropPath = SERVER.resolve("Drops/Drop_Rivetback.json");
+        assertTrue(Files.isRegularFile(dropPath));
+        JsonObject drop = read(dropPath);
+        JsonObject root = drop.getAsJsonObject("Container");
+        assertEquals("Multiple", root.get("Type").getAsString());
+        var containers = root.getAsJsonArray("Containers");
+        assertEquals(2, containers.size());
+        assertEquals("Single", containers.get(0).getAsJsonObject().get("Type").getAsString());
+        assertEquals("Ingredient_Bone",
+                containers.get(0).getAsJsonObject().getAsJsonObject("Item").get("ItemId").getAsString());
+        JsonObject rareChoice = containers.get(1).getAsJsonObject();
+        assertEquals("Choice", rareChoice.get("Type").getAsString());
+        var rareEntries = rareChoice.getAsJsonArray("Containers");
+        assertEquals(2, rareEntries.size());
+        assertEquals("Frontier_Rivetback_Plate",
+                rareEntries.get(0).getAsJsonObject().getAsJsonObject("Item").get("ItemId").getAsString());
+        assertEquals("Empty", rareEntries.get(1).getAsJsonObject().get("Type").getAsString());
+        Path plateItem = SERVER.resolve("Item/Items/Frontier_Rivetback_Plate.json");
+        assertTrue(Files.isRegularFile(plateItem));
+        assertEquals("Frontier_Iron_Plate", read(plateItem).get("Parent").getAsString());
         assertTrue(Files.isRegularFile(SERVER.resolve("Languages/en-US/server.lang")));
     }
 
