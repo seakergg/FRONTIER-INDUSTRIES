@@ -148,19 +148,25 @@ class MachineAssetReferenceTest {
         }
 
         assertFalse(models.isEmpty(), "The machine model directory must not be empty");
+        Path atlasPath = COMMON.resolve("BlockTextures/FrontierIndustries/Industrial_Atlas.png");
+        BufferedImage atlas = ImageIO.read(atlasPath.toFile());
+        assertNotNull(atlas, "The industrial model atlas must be a readable PNG");
+        assertEquals(768, atlas.getWidth(), "The industrial atlas must contain six 128-pixel material columns");
+        assertEquals(128, atlas.getHeight(), "The industrial atlas currently contains one 128-pixel material row");
+
         for (Path modelPath : models) {
             JsonObject model = readJson(modelPath);
-            validateModelGeometry(model.getAsJsonArray("nodes"), modelPath);
+            validateModelGeometry(model.getAsJsonArray("nodes"), modelPath, atlas.getWidth(), atlas.getHeight());
         }
     }
 
-    private static void validateModelGeometry(JsonElement element, Path modelPath) {
+    private static void validateModelGeometry(JsonElement element, Path modelPath, int atlasWidth, int atlasHeight) {
         if (element == null || element.isJsonNull()) {
             return;
         }
         if (element.isJsonArray()) {
             for (JsonElement child : element.getAsJsonArray()) {
-                validateModelGeometry(child, modelPath);
+                validateModelGeometry(child, modelPath, atlasWidth, atlasHeight);
             }
             return;
         }
@@ -196,12 +202,12 @@ class MachineAssetReferenceTest {
                     JsonObject offset = faceLayout.getAsJsonObject("offset");
                     double x = offset.get("x").getAsDouble();
                     double y = offset.get("y").getAsDouble();
-                    assertTrue(Double.isFinite(x) && x >= 0 && x <= 640 && x % 128 == 0,
+                    assertTrue(Double.isFinite(x) && x >= 0 && x % 128 == 0 && x + 128 <= atlasWidth,
                             modelPath + " node " + node.get("name") + " face " + face.getKey()
-                                    + " has an invalid atlas tile X offset " + x);
-                    assertTrue(Double.isFinite(y) && y >= 0 && y % 128 == 0,
+                                    + " selects a 128-pixel tile outside the atlas width: " + x);
+                    assertTrue(Double.isFinite(y) && y >= 0 && y % 128 == 0 && y + 128 <= atlasHeight,
                             modelPath + " node " + node.get("name") + " face " + face.getKey()
-                                    + " has an invalid atlas tile Y offset " + y);
+                                    + " selects a 128-pixel tile outside the atlas height: " + y);
                 }
             }
         }
