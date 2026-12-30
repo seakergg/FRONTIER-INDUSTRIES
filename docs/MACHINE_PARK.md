@@ -117,6 +117,6 @@ Atlas: 768×128 RGBA; six individually shaded 128×128 material tiles, offsets 0
 - Essence: #2EB8AC / #1A6B70 / #78F0DC
 - Waxed canvas: #D4C3A1 / #9C8768 / #F0E5C9
 
-32 model units = one block; target 1 texel per model unit. Nearest-neighbour only. Keep pixel edges hard, bevel bands one pixel wide, and use restrained hue shifts only. Every animated node has a matching case-sensitive named pivot and a paired Blocky animation track.
+32 model units = one block; target 1 texel per model unit. Nearest-neighbour only. Keep pixel edges hard, bevel bands one pixel wide, and use restrained hue shifts only. Every animated node has a matching case-sensitive named pivot and a paired Blocky animation track. The automated model audit now reads the actual 768×128 industrial atlas and rejects UV tile offsets whose full 128×128 region would extend beyond its pixel bounds, including nested model nodes.
 
 Vehicle profile JSON is a mod-owned transport configuration schema, not a native Hytale NPC/entity definition. Native vehicle spawning, seats, physics and control still require runtime implementation.
