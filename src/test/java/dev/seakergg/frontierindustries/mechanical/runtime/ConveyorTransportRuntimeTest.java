@@ -70,6 +70,16 @@ class ConveyorTransportRuntimeTest {
     }
 
     @Test
+    void robotArmRejectsIntegerOverflowOffsetsBeforeAccessingWorldState() {
+        ConveyorTransportRuntime transport = new ConveyorTransportRuntime();
+
+        assertFalse(transport.advanceRobotArm(null, 0, 0, 0, null, null,
+                1, Integer.MIN_VALUE, 1));
+        assertFalse(transport.advanceRobotArm(null, 0, 0, 0, null, null,
+                1, 1, Integer.MAX_VALUE));
+    }
+
+    @Test
     void invalidKineticDirectionIsRejected() {
         assertThrows(IllegalArgumentException.class,
                 () -> ConveyorTransportRuntime.resolveForward(0, 0));
