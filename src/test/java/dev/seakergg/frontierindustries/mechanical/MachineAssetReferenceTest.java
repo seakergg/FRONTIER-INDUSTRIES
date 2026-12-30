@@ -897,7 +897,8 @@ class MachineAssetReferenceTest {
                 }
             }
             assertTrue(colors.size() >= 4,
-                    "Material tile " + tile + " must contain multiple tonal values, not a flat fill");
+                    "Material tile " + tile + " must contain at least four distinct RGB values; found "
+                            + colors.size());
             double texelCount = 128.0 * 128.0;
             averageColors.add(new double[]{red / texelCount, green / texelCount, blue / texelCount});
         }
