@@ -14,6 +14,8 @@ import org.joml.Vector3i;
  * Only the two immediately adjacent block containers are inspected; chunks are never loaded.
  */
 public final class ConveyorTransportRuntime {
+    private static final int MAX_ITEMS_PER_CYCLE = 16;
+
     public boolean advance(
             SectionReader reader,
             int x,
@@ -38,12 +40,16 @@ public final class ConveyorTransportRuntime {
                 x + forward.x, y + forward.y, z + forward.z);
 
         if (belt.isEmpty()) {
-            return transferOne(reader, inputPosition, itemContainerComponentType, belt, true);
+            return transferBatch(reader, inputPosition, itemContainerComponentType, belt, true) > 0;
         }
-        return transferOne(reader, outputPosition, itemContainerComponentType, belt, false);
+        return transferBatch(reader, outputPosition, itemContainerComponentType, belt, false) > 0;
     }
 
-    private static boolean transferOne(
+    /**
+     * Moves a bounded batch of single items. Each native move remains an independent
+     * inventory transaction, so a full destination cannot delete or duplicate a stack.
+     */
+    private static int transferBatch(
             SectionReader reader,
             Position adjacentPosition,
             ComponentType<ChunkStore, ItemContainerBlock> componentType,
@@ -51,27 +57,30 @@ public final class ConveyorTransportRuntime {
             boolean pullIntoBelt) {
         if (!reader.hasStorageInMemory(
                 adjacentPosition.x(), adjacentPosition.y(), adjacentPosition.z())) {
-            return false;
+            return 0;
         }
 
         Holder<ChunkStore> holder = reader.getBlockComponentHolder(
                 adjacentPosition.x(), adjacentPosition.y(), adjacentPosition.z());
-        if (holder == null) return false;
+        if (holder == null) return 0;
 
         ItemContainerBlock adjacentBlock = holder.getComponent(componentType);
-        if (adjacentBlock == null) return false;
+        if (adjacentBlock == null) return 0;
         ItemContainer adjacent = adjacentBlock.getItemContainer();
-        if (adjacent == null) return false;
+        if (adjacent == null) return 0;
 
         ItemContainer source = pullIntoBelt ? adjacent : belt;
         ItemContainer destination = pullIntoBelt ? belt : adjacent;
-        for (short slot = 0; slot < source.getCapacity(); slot++) {
-            if (source.getItemStack(slot) == null) continue;
-            if (source.moveItemStackFromSlot(slot, 1, destination, true, false).succeeded()) {
-                return true;
+        int moved = 0;
+        for (short slot = 0; slot < source.getCapacity() && moved < MAX_ITEMS_PER_CYCLE; slot++) {
+            while (moved < MAX_ITEMS_PER_CYCLE && source.getItemStack(slot) != null) {
+                if (!source.moveItemStackFromSlot(slot, 1, destination, true, false).succeeded()) {
+                    break;
+                }
+                moved++;
             }
         }
-        return false;
+        return moved;
     }
 
     private record Position(int x, int y, int z) {
