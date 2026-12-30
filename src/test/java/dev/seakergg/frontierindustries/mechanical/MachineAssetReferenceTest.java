@@ -872,6 +872,52 @@ class MachineAssetReferenceTest {
     }
 
     @Test
+    void industrialAtlasContainsSixDistinctReadableMaterialTiles() throws IOException {
+        Path atlasPath = COMMON.resolve("BlockTextures/FrontierIndustries/Industrial_Atlas.png");
+        BufferedImage atlas = ImageIO.read(atlasPath.toFile());
+        assertNotNull(atlas, "The industrial atlas must be a readable PNG");
+        assertEquals(768, atlas.getWidth(), "The industrial atlas must retain six 128-pixel columns");
+        assertEquals(128, atlas.getHeight(), "The industrial atlas must retain its 128-pixel tile height");
+
+        List<double[]> averageColors = new ArrayList<>();
+        for (int tile = 0; tile < 6; tile++) {
+            long red = 0;
+            long green = 0;
+            long blue = 0;
+            java.util.Set<Integer> colors = new java.util.HashSet<>();
+            for (int y = 0; y < 128; y++) {
+                for (int x = tile * 128; x < (tile + 1) * 128; x++) {
+                    int argb = atlas.getRGB(x, y);
+                    assertTrue(((argb >>> 24) & 0xFF) > 0,
+                            "Material tile " + tile + " must not contain fully transparent texels");
+                    red += (argb >>> 16) & 0xFF;
+                    green += (argb >>> 8) & 0xFF;
+                    blue += argb & 0xFF;
+                    colors.add(argb & 0x00FFFFFF);
+                }
+            }
+            assertTrue(colors.size() >= 24,
+                    "Material tile " + tile + " must contain clustered tonal variation, not a flat fill");
+            double texelCount = 128.0 * 128.0;
+            averageColors.add(new double[]{red / texelCount, green / texelCount, blue / texelCount});
+        }
+
+        for (int first = 0; first < averageColors.size(); first++) {
+            for (int second = first + 1; second < averageColors.size(); second++) {
+                double[] a = averageColors.get(first);
+                double[] b = averageColors.get(second);
+                double distance = Math.sqrt(
+                        Math.pow(a[0] - b[0], 2)
+                                + Math.pow(a[1] - b[1], 2)
+                                + Math.pow(a[2] - b[2], 2));
+                assertTrue(distance >= 8.0,
+                        "Material tiles " + first + " and " + second
+                                + " must remain visually distinguishable by their base palette");
+            }
+        }
+    }
+
+    @Test
     void everyBoxModelFaceHasValidAtlasUvMetadata() throws IOException {
         Path atlasPath = COMMON.resolve("BlockTextures/FrontierIndustries/Industrial_Atlas.png");
         BufferedImage atlas = ImageIO.read(atlasPath.toFile());
