@@ -1302,7 +1302,7 @@ class PrecisionMachineModelTest {
 
         JsonObject rotationTrack = read(ANIMATIONS.resolve("steam_engine.blockyanim"))
                 .getAsJsonObject("nodeAnimations").getAsJsonObject("ConnectingRodPivot");
-        JsonArray rotations = rotationTrack.getAsJsonObject("orientation").getAsJsonArray();
+        JsonArray rotations = rotationTrack.getAsJsonArray("orientation");
         assertEquals(33, rotations.size(), "Connecting rod must follow all 33 synchronized cycle samples");
         for (int i = 0; i < rotations.size(); i++) {
             JsonObject q = rotations.get(i).getAsJsonObject().getAsJsonObject("delta");
