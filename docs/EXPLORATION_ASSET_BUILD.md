@@ -205,3 +205,13 @@ Added `Kobold_Breachhold_UpperLevel.blockymodel`, a 34-piece static upper-floor 
 ### Industrial atlas UV correction
 
 The industrial atlas is 768×128 pixels. All four ruin models now use UV tile offsets that fit its actual dimensions: six 128-pixel columns and one 128-pixel row. The factory-ruin test now checks the real atlas height instead of the earlier assumed multi-row layout. This also addresses the repository-wide machine asset test, which validates every BlockyModel under the FrontierIndustries block directory.
+
+
+### Kobold Breachhold lower-level rooms
+
+Added two separate static lower-level environment models:
+
+- `Kobold_Breachhold_Lower_Camp.blockymodel`: 18 geometry pieces for the Kobold camp, including a stone-ring cookfire, two bedrolls, timber barricade, raised lookout, ladder, hanging cage frame and rubble.
+- `Kobold_Breachhold_Lower_Stores.blockymodel`: 21 geometry pieces for the supply room, including a framed entrance, paired storage racks, stacked crates, barrel group, roof supports and a collapsed section.
+
+Both models have matching server model definitions and share the existing 768×128 Industrial Atlas. The new automated test checks landmark nodes, unique IDs, positive dimensions, resource paths and UV bounds. These remain static props: they do not yet create native Kobold spawns, loot containers, collision or world-generation placement.
