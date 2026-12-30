@@ -1,0 +1,22 @@
+{
+  "Id": "offroad_utility",
+  "DisplayName": "Vehicle Offroad Utility",
+  "Model": "Blocks/FrontierIndustries/Vehicle_Offroad_Utility.blockymodel",
+  "Animation": "Blocks/Animations/FrontierIndustries/offroad_utility.blockyanim",
+  "Category": "Vehicle",
+  "Role": "Transport",
+  "CombatEnabled": false,
+  "Movement": {
+    "Grounded": true,
+    "PoweredByKinetics": true,
+    "MaxSpeed": 18
+  },
+  "Capacity": {
+    "Passengers": 4,
+    "CargoSlots": 8
+  },
+  "Terrain": {
+    "OffRoad": true,
+    "AllTerrainWheels": true
+  }
+}
