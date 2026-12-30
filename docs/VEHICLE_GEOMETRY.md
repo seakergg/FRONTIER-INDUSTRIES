@@ -23,3 +23,7 @@ The six craft use the shared 32-unit material convention, with larger dimensions
 Both are non-combat watercraft and use the shared industrial material atlas. Their profiles describe intended transport properties; native spawning, steering, buoyancy, collision, seating and cargo interaction still require runtime integration with the Hytale vehicle API.
 
 | Offroad utility | WheelFrontLeft, WheelFrontRight, WheelRearLeft, WheelRearRight | Boxy four-seat cabin, raised chassis, front/rear bumpers, roof rack, spare wheel and four animated wheels | 4 passengers, 8 cargo slots |
+
+## Runtime cargo-slot semantics
+
+The server-agnostic vehicle registry reserves a fixed indexed slot array for each registered vehicle. Empty slots remain addressable; removing cargo from one slot does not shift the contents of later slots, and the next insertion reuses the first available slot. Snapshot cargo entries are represented as `Optional<Cargo>` values so integrations can preserve slot indices. This is domain logic only: native inventory UI, item transfer validation and Hytale entity synchronization are not yet connected.
