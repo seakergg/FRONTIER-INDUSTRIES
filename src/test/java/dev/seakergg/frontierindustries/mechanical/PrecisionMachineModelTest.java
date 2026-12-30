@@ -1263,8 +1263,8 @@ class PrecisionMachineModelTest {
             assertNotNull(requireNode(fittings, "ConnectingRod" + end + "Cap"));
             JsonObject left = requireNode(fittings, "ConnectingRod" + end + "BoltLeft");
             JsonObject right = requireNode(fittings, "ConnectingRod" + end + "BoltRight");
-            assertEquals(-left.get("position").getAsJsonObject().get("x").getAsDouble(),
-                    right.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
+            assertEquals(-18.0, left.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
+            assertEquals(0.0, right.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
         }
     }
 
@@ -1289,13 +1289,50 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void steamEngineCrossheadRemainsInsideGuideAndWearStripTravelAcrossFullCycle() throws IOException {
+        JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
+        JsonObject animation = read(ANIMATIONS.resolve("steam_engine.blockyanim"));
+        JsonObject piston = requireNode(roots, "PistonRod");
+        JsonObject shoe = requireNode(piston.getAsJsonArray("children"), "CrossheadShoe");
+        double shoeHalfLength = shoe.getAsJsonObject("shape").getAsJsonObject("settings")
+                .getAsJsonObject("size").get("x").getAsDouble() / 2.0;
+        double shoeLocalX = shoe.get("position").getAsJsonObject().get("x").getAsDouble();
+        double pistonOriginX = piston.get("position").getAsJsonObject().get("x").getAsDouble();
+        JsonObject rail = requireNode(roots, "CrossheadGuideUpper");
+        JsonObject railSize = rail.getAsJsonObject("shape").getAsJsonObject("settings").getAsJsonObject("size");
+        double railMin = rail.get("position").getAsJsonObject().get("x").getAsDouble()
+                - railSize.get("x").getAsDouble() / 2.0;
+        double railMax = rail.get("position").getAsJsonObject().get("x").getAsDouble()
+                + railSize.get("x").getAsDouble() / 2.0;
+        JsonObject strip = requireNode(roots, "GuideWearStripUpper");
+        JsonObject stripSize = strip.getAsJsonObject("shape").getAsJsonObject("settings").getAsJsonObject("size");
+        double stripMin = strip.get("position").getAsJsonObject().get("x").getAsDouble()
+                - stripSize.get("x").getAsDouble() / 2.0;
+        double stripMax = strip.get("position").getAsJsonObject().get("x").getAsDouble()
+                + stripSize.get("x").getAsDouble() / 2.0;
+        JsonArray keys = animation.getAsJsonObject("nodeAnimations").getAsJsonObject("PistonRod")
+                .getAsJsonArray("position");
+        assertEquals(33, keys.size());
+        for (int i = 0; i < keys.size(); i++) {
+            double deltaX = keys.get(i).getAsJsonObject().getAsJsonObject("delta").get("x").getAsDouble();
+            double centerX = pistonOriginX + deltaX + shoeLocalX;
+            double minX = centerX - shoeHalfLength;
+            double maxX = centerX + shoeHalfLength;
+            assertTrue(minX >= railMin && maxX <= railMax,
+                    "Crosshead leaves fixed guide rail at keyframe " + i + ": [" + minX + ", " + maxX + "]");
+            assertTrue(minX >= stripMin && maxX <= stripMax,
+                    "Crosshead leaves bronze wear strip at keyframe " + i + ": [" + minX + ", " + maxX + "]");
+        }
+    }
+
+    @Test
     void steamEngineGuideRailsHaveBronzeWearStripsAndSymmetricEndClamps() throws IOException {
         JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
         for (String name : new String[]{"GuideWearStripUpper", "GuideWearStripLower"}) {
             JsonObject strip = requireNode(roots, name);
             JsonObject size = strip.getAsJsonObject("shape").getAsJsonObject("settings")
                     .getAsJsonObject("size");
-            assertEquals(23.0, size.get("x").getAsDouble(), 0.000001);
+            assertEquals(18.0, size.get("x").getAsDouble(), 0.000001);
             assertEquals(0.35, size.get("y").getAsDouble(), 0.000001);
             assertEquals(128, strip.getAsJsonObject("shape").getAsJsonObject("textureLayout")
                     .getAsJsonObject("front").getAsJsonObject("offset").get("x").getAsInt());
@@ -1318,8 +1355,10 @@ class PrecisionMachineModelTest {
                 .getAsJsonObject("size");
         JsonObject lowerSize = lower.getAsJsonObject("shape").getAsJsonObject("settings")
                 .getAsJsonObject("size");
-        assertEquals(25.0, upperSize.get("x").getAsDouble(), 0.000001);
-        assertEquals(25.0, lowerSize.get("x").getAsDouble(), 0.000001);
+        assertEquals(20.0, upperSize.get("x").getAsDouble(), 0.000001);
+        assertEquals(20.0, lowerSize.get("x").getAsDouble(), 0.000001);
+        assertEquals(-9.0, upper.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
+        assertEquals(-9.0, lower.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
         assertEquals(4.2, upper.get("position").getAsJsonObject().get("y").getAsDouble(), 0.000001);
         assertEquals(-4.2, lower.get("position").getAsJsonObject().get("y").getAsDouble(), 0.000001);
         JsonObject piston = requireNode(roots, "PistonRod");
