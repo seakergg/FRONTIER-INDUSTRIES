@@ -170,7 +170,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                     && steamBurner != null && steamPlant != null && fluidStorage != null
                     && itemContainerBlock != null) {
                 advanceSteamBoiler(machine, steamBurner, steamPlant, fluidStorage,
-                        itemContainerBlock, reader, worldPosition);
+                        itemContainerBlock, reader, worldPosition, deltaSeconds);
             }
             if ("spout".equals(machine.getMachineId())
                     && fluidStorage != null
@@ -213,6 +213,134 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
         if (processing != null && itemContainerBlock != null) {
             advanceProcessing(machine, processing, itemContainerBlock, fluidStorage, deltaSeconds);
         }
+    }
+
+    private void advanceSteamBoiler(
+            MachineRuntimeComponent boilerMachine,
+            SteamBurnerComponent burner,
+            SteamPlantComponent plant,
+            FluidStorageComponent waterStorage,
+            ItemContainerBlock itemContainerBlock,
+            SectionReader reader,
+            Vector3i boilerPosition,
+            float deltaSeconds) {
+        if (!boilerMachine.isEnabled() || !burner.isEnabled() || !plant.isEnabled()
+                || !waterStorage.isEnabled() || !waterStorage.isValid()
+                || !Float.isFinite(deltaSeconds) || deltaSeconds <= 0.0f) {
+            publishSteamOutput(reader, boilerPosition, KineticNetwork.KineticState.stopped());
+            return;
+        }
+
+        ItemContainer inventoryContainer = itemContainerBlock.getItemContainer();
+        Map<String, Integer> inventory = ITEM_CONTAINER_ADAPTER.read(inventoryContainer);
+        Map<String, Integer> stagedInventory = new HashMap<>(inventory);
+        SteamBurnerComponent stagedBurner = (SteamBurnerComponent) burner.clone();
+        SteamPlantComponent stagedPlant = (SteamPlantComponent) plant.clone();
+        FluidStorageComponent stagedWater = (FluidStorageComponent) waterStorage.clone();
+
+        SteamFuelSystem.FuelProfile fuelProfile =
+                SteamFuelCatalog.profileFor(stagedBurner.getFuelId());
+        boolean inventoryChanged = false;
+        if (stagedBurner.getFuelId().isBlank()) {
+            for (Map.Entry<String, SteamFuelSystem.FuelProfile> entry
+                    : SteamFuelCatalog.profiles().entrySet()) {
+                int available = stagedInventory.getOrDefault(entry.getKey(), 0);
+                int freeCapacity = (int) Math.floor(
+                        SteamFuelCatalog.BURNER.fuelSlotCapacity() - stagedBurner.getFuelUnits());
+                int accepted = Math.min(available, Math.max(0, freeCapacity));
+                if (accepted <= 0) continue;
+                stagedBurner.refuel(SteamFuelCatalog.BURNER, entry.getValue(), accepted);
+                int remaining = available - accepted;
+                if (remaining == 0) stagedInventory.remove(entry.getKey());
+                else stagedInventory.put(entry.getKey(), remaining);
+                inventoryChanged = true;
+                fuelProfile = entry.getValue();
+                break;
+            }
+        }
+        if (fuelProfile == null && stagedBurner.getFuelId().isBlank()) {
+            fuelProfile = SteamFuelCatalog.defaultProfile();
+        }
+        if (fuelProfile == null) {
+            publishSteamOutput(reader, boilerPosition, KineticNetwork.KineticState.stopped());
+            return;
+        }
+
+        SteamPlantRuntimeController.RuntimeTick tick;
+        try {
+            tick = SteamPlantRuntimeController.advance(
+                    stagedWater,
+                    SteamFuelCatalog.WATER_FLUID_ID,
+                    stagedPlant,
+                    SteamFuelCatalog.BOILER,
+                    stagedBurner,
+                    SteamFuelCatalog.BURNER,
+                    fuelProfile,
+                    SteamFuelCatalog.PLANT,
+                    deltaSeconds);
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            publishSteamOutput(reader, boilerPosition, KineticNetwork.KineticState.stopped());
+            return;
+        }
+
+        if (inventoryChanged
+                && !ITEM_CONTAINER_ADAPTER.replaceContents(inventoryContainer, stagedInventory)) {
+            return;
+        }
+        waterStorage.copyStateFrom(stagedWater);
+        plant.copyStateFrom(stagedPlant, SteamFuelCatalog.BOILER);
+        burner.copyStateFrom(stagedBurner, SteamFuelCatalog.BURNER.fuelSlotCapacity());
+        publishSteamOutput(reader, boilerPosition, tick.kineticOutput());
+    }
+
+    private void publishSteamOutput(
+            SectionReader reader,
+            Vector3i boilerPosition,
+            KineticNetwork.KineticState output) {
+        MachineRuntimeComponent engine = findAdjacentSteamEngine(reader, boilerPosition);
+        if (engine != null) engine.applySteamEngineOutput(output);
+    }
+
+    private MachineRuntimeComponent findAdjacentSteamEngine(
+            SectionReader reader, Vector3i position) {
+        int[][] directions = {
+                {1, 0, 0}, {-1, 0, 0},
+                {0, 1, 0}, {0, -1, 0},
+                {0, 0, 1}, {0, 0, -1}
+        };
+        for (int[] direction : directions) {
+            int x = position.x + direction[0];
+            int y = position.y + direction[1];
+            int z = position.z + direction[2];
+            if (!reader.hasStorageInMemory(x, y, z)) continue;
+            Holder<ChunkStore> holder = reader.getBlockComponentHolder(x, y, z);
+            if (holder == null) continue;
+            MachineRuntimeComponent candidate = holder.getComponent(componentType);
+            if (candidate != null && "steam_engine".equals(candidate.getMachineId())) return candidate;
+        }
+        return null;
+    }
+
+    private boolean hasAdjacentSteamBoiler(SectionReader reader, Vector3i position) {
+        if (steamPlantComponentType == null) return false;
+        int[][] directions = {
+                {1, 0, 0}, {-1, 0, 0},
+                {0, 1, 0}, {0, -1, 0},
+                {0, 0, 1}, {0, 0, -1}
+        };
+        for (int[] direction : directions) {
+            int x = position.x + direction[0];
+            int y = position.y + direction[1];
+            int z = position.z + direction[2];
+            if (!reader.hasStorageInMemory(x, y, z)) continue;
+            Holder<ChunkStore> holder = reader.getBlockComponentHolder(x, y, z);
+            if (holder == null) continue;
+            MachineRuntimeComponent candidate = holder.getComponent(componentType);
+            SteamPlantComponent plant = holder.getComponent(steamPlantComponentType);
+            if (candidate != null && plant != null
+                    && "steam_boiler".equals(candidate.getMachineId())) return true;
+        }
+        return false;
     }
 
     private static void advanceProcessing(
