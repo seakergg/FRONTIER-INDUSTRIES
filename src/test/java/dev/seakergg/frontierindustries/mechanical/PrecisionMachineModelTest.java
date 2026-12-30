@@ -845,6 +845,18 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void steamEnginePistonStrokeMatchesConnectingRodCrankGeometry() throws IOException {
+        JsonObject animation = read(ANIMATIONS.resolve("steam_engine.blockyanim"));
+        JsonArray pistonKeys = animation.getAsJsonObject("nodeAnimations")
+                .getAsJsonObject("PistonRod").getAsJsonArray("position");
+        assertEquals(0.0, pistonKeys.get(0).getAsJsonObject("delta").get("x").getAsDouble(), 0.000001);
+        assertEquals(-7.608, pistonKeys.get(1).getAsJsonObject("delta").get("x").getAsDouble(), 0.001);
+        assertEquals(-12.0, pistonKeys.get(2).getAsJsonObject("delta").get("x").getAsDouble(), 0.000001);
+        assertEquals(-7.608, pistonKeys.get(3).getAsJsonObject("delta").get("x").getAsDouble(), 0.001);
+        assertEquals(0.0, pistonKeys.get(4).getAsJsonObject("delta").get("x").getAsDouble(), 0.000001);
+    }
+
+    @Test
     void steamEngineConnectingRodBeamHasSymmetricSideRibsAndWeb() throws IOException {
         JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
         JsonObject piston = requireNode(roots, "PistonRod");
