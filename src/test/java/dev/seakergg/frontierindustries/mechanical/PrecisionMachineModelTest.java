@@ -1090,6 +1090,43 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void steamEngineAnimationTracksUseSynchronizedEvenlySpacedNormalizedKeyframes() throws IOException {
+        JsonObject animation = read(ANIMATIONS.resolve("steam_engine.blockyanim"));
+        JsonObject tracks = animation.getAsJsonObject("nodeAnimations");
+        JsonArray flywheel = tracks.getAsJsonObject("Flywheel").getAsJsonArray("orientation");
+        JsonArray piston = tracks.getAsJsonObject("PistonRod").getAsJsonArray("position");
+        JsonArray rod = tracks.getAsJsonObject("ConnectingRodPivot").getAsJsonArray("orientation");
+        double duration = animation.get("duration").getAsDouble();
+        assertEquals(33, flywheel.size());
+        assertEquals(33, piston.size());
+        assertEquals(33, rod.size());
+        for (int i = 0; i < 33; i++) {
+            double expectedTime = duration * i / 32.0;
+            JsonObject flywheelKey = flywheel.get(i).getAsJsonObject();
+            JsonObject pistonKey = piston.get(i).getAsJsonObject();
+            JsonObject rodKey = rod.get(i).getAsJsonObject();
+            assertEquals(expectedTime, flywheelKey.get("time").getAsDouble(), 0.000001);
+            assertEquals(expectedTime, pistonKey.get("time").getAsDouble(), 0.000001);
+            assertEquals(expectedTime, rodKey.get("time").getAsDouble(), 0.000001);
+            JsonObject flyQ = flywheelKey.getAsJsonObject("delta");
+            JsonObject rodQ = rodKey.getAsJsonObject("delta");
+            double flyNorm = Math.sqrt(Math.pow(flyQ.get("x").getAsDouble(), 2)
+                    + Math.pow(flyQ.get("y").getAsDouble(), 2)
+                    + Math.pow(flyQ.get("z").getAsDouble(), 2)
+                    + Math.pow(flyQ.get("w").getAsDouble(), 2));
+            double rodNorm = Math.sqrt(Math.pow(rodQ.get("x").getAsDouble(), 2)
+                    + Math.pow(rodQ.get("y").getAsDouble(), 2)
+                    + Math.pow(rodQ.get("z").getAsDouble(), 2)
+                    + Math.pow(rodQ.get("w").getAsDouble(), 2));
+            assertEquals(1.0, flyNorm, 0.000001, "Flywheel quaternion must be normalized at " + i);
+            assertEquals(1.0, rodNorm, 0.000001, "Connecting-rod quaternion must be normalized at " + i);
+            assertEquals("linear", flywheelKey.get("interpolationType").getAsString());
+            assertEquals("linear", pistonKey.get("interpolationType").getAsString());
+            assertEquals("linear", rodKey.get("interpolationType").getAsString());
+        }
+    }
+
+    @Test
     void steamEngineConnectingRodEndsAlignWithSliderAndEccentricPinAcrossFullCycle() throws IOException {
         JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
         JsonObject piston = requireNode(roots, "PistonRod");
