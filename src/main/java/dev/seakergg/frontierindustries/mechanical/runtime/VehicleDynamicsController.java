@@ -84,7 +84,7 @@ public final class VehicleDynamicsController {
                     speed, false, previous.simulationTicks() + 1);
         }
 
-        double availableTorque = drive.powered() ? drive.torqueNm() : 0.0;
+        double availableTorque = drive.powered() && drive.rpm() > 0.0 ? drive.torqueNm() : 0.0;
         double powerFactor = Math.min(1.0, availableTorque / profile.torqueRequired());
         double requestedAcceleration = input.throttle() * profile.acceleration() * powerFactor;
 
