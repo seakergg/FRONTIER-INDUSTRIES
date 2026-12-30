@@ -350,7 +350,8 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         if (!"funnel".equals(machineId) && !"tunnel".equals(machineId)) {
             throw new IllegalStateException("Route offsets can only be set on a funnel or tunnel.");
         }
-        if (!isValidLogisticsRouteOffset(inputOffset)
+        if (inputOffset == 0 || outputOffset == 0
+                || !isValidLogisticsRouteOffset(inputOffset)
                 || !isValidLogisticsRouteOffset(outputOffset)
                 || !isValidLogisticsRouteOffset(secondaryInputOffset)
                 || !isValidLogisticsRouteOffset(secondaryOutputOffset)
