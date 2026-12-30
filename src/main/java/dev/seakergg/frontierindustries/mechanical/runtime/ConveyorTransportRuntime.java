@@ -23,8 +23,20 @@ public final class ConveyorTransportRuntime {
             int z,
             ItemContainerBlock beltBlock,
             ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType) {
+        return advance(reader, x, y, z, beltBlock, itemContainerComponentType, 1);
+    }
+
+    /** Powered transport follows the live kinetic direction as well as block rotation. */
+    public boolean advance(
+            SectionReader reader,
+            int x,
+            int y,
+            int z,
+            ItemContainerBlock beltBlock,
+            ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType,
+            int kineticDirection) {
         return advanceWithLimit(reader, x, y, z, beltBlock, itemContainerComponentType,
-                MAX_ITEMS_PER_CYCLE);
+                MAX_ITEMS_PER_CYCLE, kineticDirection);
     }
 
     /** Executes exactly one pick/place item transfer for a robot-arm cycle. */
@@ -35,7 +47,20 @@ public final class ConveyorTransportRuntime {
             int z,
             ItemContainerBlock armBlock,
             ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType) {
-        return advanceWithLimit(reader, x, y, z, armBlock, itemContainerComponentType, 1);
+        return advanceRobotArm(reader, x, y, z, armBlock, itemContainerComponentType, 1);
+    }
+
+    /** Robot-arm pickup/drop sides reverse when the connected shaft reverses. */
+    public boolean advanceRobotArm(
+            SectionReader reader,
+            int x,
+            int y,
+            int z,
+            ItemContainerBlock armBlock,
+            ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType,
+            int kineticDirection) {
+        return advanceWithLimit(reader, x, y, z, armBlock, itemContainerComponentType,
+                1, kineticDirection);
     }
 
     private boolean advanceWithLimit(
@@ -45,18 +70,16 @@ public final class ConveyorTransportRuntime {
             int z,
             ItemContainerBlock beltBlock,
             ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType,
-            int itemLimit) {
+            int itemLimit,
+            int kineticDirection) {
         if (reader == null || beltBlock == null || itemContainerComponentType == null
-                || itemLimit <= 0) return false;
+                || itemLimit <= 0 || (kineticDirection != -1 && kineticDirection != 1)) return false;
 
         ItemContainer belt = beltBlock.getItemContainer();
         if (belt == null || belt.getCapacity() <= 0) return false;
 
         int rotationIndex = reader.getRotationIndex(x, y, z);
-        RotationTuple rotation = rotationIndex >= 0 && rotationIndex < RotationTuple.VALUES.length
-                ? RotationTuple.get(rotationIndex) : RotationTuple.NONE;
-        Vector3i forward = new Vector3i(1, 0, 0);
-        rotation.applyRotationTo(forward);
+        Vector3i forward = resolveForward(rotationIndex, kineticDirection);
 
         Position inputPosition = new Position(
                 x - forward.x, y - forward.y, z - forward.z);
@@ -73,6 +96,18 @@ public final class ConveyorTransportRuntime {
      * Moves a bounded batch of single items. Each native move remains an independent
      * inventory transaction, so a full destination cannot delete or duplicate a stack.
      */
+    static Vector3i resolveForward(int rotationIndex, int kineticDirection) {
+        if (kineticDirection != -1 && kineticDirection != 1) {
+            throw new IllegalArgumentException("Kinetic direction must be -1 or 1.");
+        }
+        RotationTuple rotation = rotationIndex >= 0 && rotationIndex < RotationTuple.VALUES.length
+                ? RotationTuple.get(rotationIndex) : RotationTuple.NONE;
+        Vector3i forward = new Vector3i(1, 0, 0);
+        rotation.applyRotationTo(forward);
+        if (kineticDirection < 0) forward.negate();
+        return forward;
+    }
+
     private static int transferBatch(
             SectionReader reader,
             Position adjacentPosition,
