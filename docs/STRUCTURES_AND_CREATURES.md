@@ -18,3 +18,8 @@ The Rezonant Wisp has an original 3D model and 128×128 pixel texture. Its model
 ## World generation and validation
 
 Prefab placements are connected through the current repository's HytaleGenerator assignment/biome graph. Because Hytale's newer typed WorldGen asset system supersedes legacy generator JSON in newer builds, this wiring must be checked against the exact target server build before claiming compatibility. CI validates JSON wiring and prefab coordinates; fresh-world in-game placement, encounter loading and NPC animation still require runtime testing.
+
+
+## Kobold Sentry
+
+The dungeon prefab now carries three spawn-marker entities linked to `Frontier_Kobold_Dungeon`. The original `Frontier_Kobold_Sentry` has a custom BlockyModel and 64×64 pixel-art texture, a server model definition, a hostile NPC role with a movement profile, and a dedicated dungeon beacon. It is a Frontier-owned creature, not a copied Goblin model. Its encounter behavior and fresh-world spawn behavior still require in-game validation.

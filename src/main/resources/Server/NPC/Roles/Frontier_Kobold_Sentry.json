@@ -1,0 +1,22 @@
+{
+  "Type": "Generic",
+  "Appearance": "Frontier_Kobold_Sentry",
+  "MaxHealth": 55,
+  "NameTranslationKey": "server.npcRoles.Frontier_Kobold_Sentry.name",
+  "MotionControllerList": [
+    {
+      "Type": "Walk",
+      "MaxWalkSpeed": 5,
+      "Gravity": 10,
+      "RunThreshold": 0.3,
+      "MaxFallSpeed": 15,
+      "MaxRotationSpeed": 360,
+      "Acceleration": 10,
+      "JumpHeight": 1.2,
+      "MaxClimbHeight": 2
+    }
+  ],
+  "DefaultPlayerAttitude": "Hostile",
+  "DefaultNPCAttitude": "Ignore",
+  "KnockbackScale": 0.65
+}

@@ -68,3 +68,4 @@ server.items.Frontier_Crystal_Container_White.description = A 36-slot storage co
 
 server.items.Frontier_Crystal_Container_Yellow.name = Yellow Crystal Container
 server.items.Frontier_Crystal_Container_Yellow.description = A 36-slot storage container capped with yellow crystal.
+server.npcRoles.Frontier_Kobold_Sentry.name = Kobold Sentry
