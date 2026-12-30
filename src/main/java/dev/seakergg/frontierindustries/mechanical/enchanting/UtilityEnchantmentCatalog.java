@@ -6,7 +6,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Canonical definitions and deterministic level scaling for Frontier utility
+ * Canonical definitions and deterministic level scaling for Frontier
  * enchantments. This catalog deliberately contains no Hytale item mutation:
  * the 0.9.0 item-component/application hook is kept in a separate adapter.
  */
@@ -14,6 +14,9 @@ public final class UtilityEnchantmentCatalog {
     public static final String EFFICIENT_MINING = "frontier:efficient_mining";
     public static final String DURABILITY = "frontier:durability";
     public static final String PROSPECTOR = "frontier:prospector";
+    public static final String SHARPNESS = "frontier:sharpness";
+    public static final String FIRE_ASPECT = "frontier:fire_aspect";
+    public static final String LOOTING = "frontier:looting";
 
     private static final Map<String, Definition> DEFINITIONS = Map.of(
             EFFICIENT_MINING, new Definition(
@@ -27,7 +30,19 @@ public final class UtilityEnchantmentCatalog {
             PROSPECTOR, new Definition(
                     PROSPECTOR, "Prospector", 2,
                     SetKind.MINING_TOOLS, 0.05, 0.10,
-                    "Adds a 5% chance per level to reveal an eligible bonus resource.")
+                    "Adds a 5% chance per level to reveal an eligible bonus resource."),
+            SHARPNESS, new Definition(
+                    SHARPNESS, "Sharpness", 5,
+                    SetKind.WEAPONS, 0.5, 2.5,
+                    "Adds 0.5 bonus melee damage per level."),
+            FIRE_ASPECT, new Definition(
+                    FIRE_ASPECT, "Fire Aspect", 2,
+                    SetKind.WEAPONS, 4.0, 8.0,
+                    "Adds 4 seconds of burn duration per level to eligible melee hits."),
+            LOOTING, new Definition(
+                    LOOTING, "Looting", 3,
+                    SetKind.WEAPONS, 0.10, 0.30,
+                    "Adds a 10% eligible bonus-drop chance per level on player melee kills.")
     );
 
     private UtilityEnchantmentCatalog() { }
@@ -43,6 +58,10 @@ public final class UtilityEnchantmentCatalog {
         return Optional.ofNullable(DEFINITIONS.get(id));
     }
 
+    /**
+     * Returns the definition's documented per-level magnitude multiplied by
+     * the requested level. The unit is defined by each enchantment's description.
+     */
     public static double magnitude(String id, int level) {
         Definition definition = find(id)
                 .orElseThrow(() -> new IllegalArgumentException("Unknown enchantment: " + id));
@@ -54,7 +73,8 @@ public final class UtilityEnchantmentCatalog {
 
     public enum SetKind {
         MINING_TOOLS,
-        DURABLE_TOOLS
+        DURABLE_TOOLS,
+        WEAPONS
     }
 
     public record Definition(
