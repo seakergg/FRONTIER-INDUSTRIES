@@ -703,6 +703,33 @@ class MachineAssetReferenceTest {
 
 
     @Test
+    void steamBoilerDeclaresPersistentPlantBurnerAndFuelInventory() throws IOException {
+        Path itemPath = RESOURCES.resolve("Server/Item/Items/Machine_Steam_Boiler.json");
+        JsonObject item = readJson(itemPath);
+        JsonObject block = item.getAsJsonObject("BlockType");
+        JsonObject components = block.getAsJsonObject("BlockEntity").getAsJsonObject("Components");
+
+        assertTrue(components.has("FrontierSteamPlant"));
+        JsonObject plant = components.getAsJsonObject("FrontierSteamPlant");
+        assertEquals(0.0, plant.get("Water").getAsDouble(), 0.0001);
+        assertEquals(0.0, plant.get("Steam").getAsDouble(), 0.0001);
+        assertEquals(0.0, plant.get("StoredHeat").getAsDouble(), 0.0001);
+        assertTrue(plant.get("Enabled").getAsBoolean());
+
+        assertTrue(components.has("FrontierSteamBurner"));
+        JsonObject burner = components.getAsJsonObject("FrontierSteamBurner");
+        assertEquals("", burner.get("FuelId").getAsString());
+        assertEquals(0.0, burner.get("FuelUnits").getAsDouble(), 0.0001);
+        assertTrue(burner.get("Enabled").getAsBoolean());
+
+        assertTrue(components.has("ItemContainerBlock"));
+        assertEquals(2, components.getAsJsonObject("ItemContainerBlock")
+                .get("Capacity").getAsInt());
+        assertEquals("Frontier_OpenMachineContainer",
+                block.getAsJsonObject("Interactions").get("Primary").getAsString());
+    }
+
+    @Test
     void everyVehicleProfileResolvesItsModelAndAnimation() throws IOException {
         Path directory = RESOURCES.resolve("Server/Entity/VehicleProfiles");
         List<Path> profiles;
