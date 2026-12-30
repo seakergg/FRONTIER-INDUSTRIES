@@ -1127,6 +1127,56 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void steamEngineEveryAnimationTrackTargetsAnExistingNodeAndStaysInsideItsTimeline() throws IOException {
+        JsonObject model = read(MODELS.resolve("Steam_Engine.blockymodel"));
+        JsonObject animation = read(ANIMATIONS.resolve("steam_engine.blockyanim"));
+        Set<String> nodeNames = new HashSet<>();
+        collectNodeNames(model.getAsJsonArray("nodes"), nodeNames);
+        double duration = animation.get("duration").getAsDouble();
+        assertTrue(duration > 0.0, "Animation duration must be positive");
+
+        JsonObject tracks = animation.getAsJsonObject("nodeAnimations");
+        assertFalse(tracks.entrySet().isEmpty(), "Steam engine animation must contain tracks");
+        for (var entry : tracks.entrySet()) {
+            String nodeName = entry.getKey();
+            assertTrue(nodeNames.contains(nodeName),
+                    "Animation track references missing model node: " + nodeName);
+            JsonObject channels = entry.getValue().getAsJsonObject();
+            for (String channel : new String[]{"position", "orientation", "shapeStretch",
+                    "shapeVisible", "shapeUvOffset"}) {
+                if (!channels.has(channel) || !channels.get(channel).isJsonArray()) continue;
+                JsonArray keys = channels.getAsJsonArray(channel);
+                double previousTime = -1.0;
+                for (int i = 0; i < keys.size(); i++) {
+                    JsonObject key = keys.get(i).getAsJsonObject();
+                    double time = key.get("time").getAsDouble();
+                    assertTrue(Double.isFinite(time), nodeName + "." + channel + " has non-finite time");
+                    assertTrue(time >= 0.0 && time <= duration,
+                            nodeName + "." + channel + " keyframe lies outside animation duration");
+                    assertTrue(time > previousTime,
+                            nodeName + "." + channel + " keyframe times must be strictly increasing");
+                    previousTime = time;
+                    if (key.has("delta") && key.get("delta").isJsonObject()) {
+                        JsonObject delta = key.getAsJsonObject("delta");
+                        for (var component : delta.entrySet()) {
+                            assertTrue(Double.isFinite(component.getValue().getAsDouble()),
+                                    nodeName + "." + channel + " contains a non-finite delta");
+                        }
+                        if ("orientation".equals(channel)) {
+                            double norm = Math.sqrt(Math.pow(delta.get("x").getAsDouble(), 2)
+                                    + Math.pow(delta.get("y").getAsDouble(), 2)
+                                    + Math.pow(delta.get("z").getAsDouble(), 2)
+                                    + Math.pow(delta.get("w").getAsDouble(), 2));
+                            assertEquals(1.0, norm, 0.000001,
+                                    nodeName + " orientation quaternion must be normalized at keyframe " + i);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
     void steamEngineConnectingRodEndsAlignWithSliderAndEccentricPinAcrossFullCycle() throws IOException {
         JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
         JsonObject piston = requireNode(roots, "PistonRod");
@@ -1276,6 +1326,17 @@ class PrecisionMachineModelTest {
         assertTrue(contains(piston.getAsJsonArray("children"), "CrossheadShoe"));
         assertTrue(contains(piston.getAsJsonArray("children"), "CrossheadRetainerUpper"));
         assertTrue(contains(piston.getAsJsonArray("children"), "CrossheadRetainerLower"));
+    }
+
+    private static void collectNodeNames(JsonArray nodes, Set<String> names) {
+        for (JsonElement element : nodes) {
+            JsonObject node = element.getAsJsonObject();
+            String name = node.get("name").getAsString();
+            assertTrue(names.add(name), "Duplicate model node name: " + name);
+            if (node.has("children")) {
+                collectNodeNames(node.getAsJsonArray("children"), names);
+            }
+        }
     }
 
     private static void collectBounds(JsonArray nodes, double[] parentPosition,
