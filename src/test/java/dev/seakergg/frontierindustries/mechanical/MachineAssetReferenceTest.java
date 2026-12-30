@@ -133,6 +133,39 @@ class MachineAssetReferenceTest {
     }
 
     @Test
+    void everyAnimatedPivotResolvesToExactlyOneModelNode() throws IOException {
+        Path itemsDirectory = RESOURCES.resolve("Server/Item/Items");
+        List<Path> items;
+        try (Stream<Path> paths = Files.list(itemsDirectory)) {
+            items = paths.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().matches("(Machine|Essence|Vehicle)_.*\\.json"))
+                    .sorted()
+                    .toList();
+        }
+
+        for (Path itemPath : items) {
+            JsonObject item = readJson(itemPath);
+            if (!item.has("BlockType")) {
+                continue;
+            }
+
+            JsonObject block = item.getAsJsonObject("BlockType");
+            String modelPath = requiredString(block, "CustomModel", itemPath);
+            String animationPath = requiredString(block, "CustomModelAnimation", itemPath);
+            JsonObject model = readJson(COMMON.resolve(modelPath));
+            JsonObject animation = readJson(COMMON.resolve(animationPath));
+            JsonObject tracks = animation.getAsJsonObject("nodeAnimations");
+
+            for (String animatedNode : tracks.keySet()) {
+                int matches = countNamedNodes(model.get("nodes"), animatedNode);
+                assertEquals(1, matches,
+                        animationPath + " animated pivot " + animatedNode + " must resolve to exactly one node in "
+                                + modelPath + "; found " + matches);
+            }
+        }
+    }
+
+    @Test
     void allMachineModelGeometryAndAtlasOffsetsAreValid() throws IOException {
         Path modelsDirectory = COMMON.resolve("Blocks/FrontierIndustries");
         List<Path> models;
@@ -1050,6 +1083,29 @@ class MachineAssetReferenceTest {
         if (node.has("children")) {
             collectNodeIds(node.get("children"), ids, modelPath);
         }
+    }
+
+    private static int countNamedNodes(JsonElement element, String name) {
+        if (element == null || element.isJsonNull()) {
+            return 0;
+        }
+        if (element.isJsonArray()) {
+            int count = 0;
+            for (JsonElement child : element.getAsJsonArray()) {
+                count += countNamedNodes(child, name);
+            }
+            return count;
+        }
+        if (!element.isJsonObject()) {
+            return 0;
+        }
+
+        JsonObject object = element.getAsJsonObject();
+        int count = object.has("name") && name.equals(object.get("name").getAsString()) ? 1 : 0;
+        if (object.has("children")) {
+            count += countNamedNodes(object.get("children"), name);
+        }
+        return count;
     }
 
     private static boolean containsNamedNode(JsonElement element, String name) {
