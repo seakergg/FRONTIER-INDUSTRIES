@@ -18,10 +18,10 @@ class FrontierStructureWorldgenWiringTest {
         assertAssignment("Frontier_Factory_Ruin_Small", "Factory_Ruin_Small.prefab.json");
         assertAssignment("Frontier_Factory_Ruin_Medium", "Factory_Ruin_Medium.prefab.json");
         assertAssignment("Frontier_Factory_Ruin_Large", "Factory_Ruin_Large.prefab.json");
-        assertAssignment("Frontier_Kobold_Scrap_Dungeon", "Kobold_Scrap_Dungeon.prefab.json");
+        assertAssignment("Frontier_Goblin_Scrap_Dungeon", "Goblin_Scrap_Dungeon.prefab.json");
 
         assertBiome("Plains1/Plains1_Oak.json", "Frontier_Factory_Ruin_Small");
-        assertBiome("Plains1/Plains1_Oak.json", "Frontier_Kobold_Scrap_Dungeon");
+        assertBiome("Plains1/Plains1_Oak.json", "Frontier_Goblin_Scrap_Dungeon");
         assertBiome("Desert1/Desert1_Rocky.json", "Frontier_Factory_Ruin_Medium");
         assertBiome("Taiga1/Taiga1_Mountains.json", "Frontier_Factory_Ruin_Large");
         assertBiome("Taiga1/Taiga1_Mountains.json", "Frontier_Rezonant_Zone3");

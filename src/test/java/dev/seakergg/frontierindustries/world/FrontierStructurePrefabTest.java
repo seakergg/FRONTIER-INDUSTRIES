@@ -14,7 +14,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FrontierStructurePrefabTest {
-    private static final Path ROOT = Path.of("src/main/resources/Server/Prefabs/FrontierIndustries");
+    private static final Path ROOT = Path.of("src/main/resources/Server/WorldgenAlt/Prefabs/FrontierIndustries");
 
     @Test
     void allFourPrefabsHaveUniqueCoordinatesAndValidBlockNames() throws IOException {
@@ -22,7 +22,7 @@ class FrontierStructurePrefabTest {
                 "Factory_Ruin_Small.prefab.json",
                 "Factory_Ruin_Medium.prefab.json",
                 "Factory_Ruin_Large.prefab.json",
-                "Kobold_Scrap_Dungeon.prefab.json"
+                "Goblin_Scrap_Dungeon.prefab.json"
         }) {
             JsonObject prefab = read(file);
             assertEquals(8, prefab.get("version").getAsInt(), file);
@@ -57,12 +57,28 @@ class FrontierStructurePrefabTest {
 
     @Test
     void dungeonContainsDistinctCentralAndWorkshopAreas() throws IOException {
-        JsonArray blocks = read("Kobold_Scrap_Dungeon.prefab.json").getAsJsonArray("blocks");
+        JsonArray blocks = read("Goblin_Scrap_Dungeon.prefab.json").getAsJsonArray("blocks");
         assertTrue(hasBlock(blocks, "Frontier_Crystal_Container"));
         assertTrue(hasBlock(blocks, "Furniture_Goblin_Chest_Small"));
         assertTrue(hasBlock(blocks, "Machine_Gear_Housing"));
         assertTrue(hasBlock(blocks, "Frontier_Workbench"));
         assertTrue(hasBlock(blocks, "Rock_Stone_Brick_Mossy"));
+        JsonObject dungeon = read("Goblin_Scrap_Dungeon.prefab.json");
+        Set<String> spawnRoles = new HashSet<>();
+        for (var entity : dungeon.getAsJsonArray("entities")) {
+            spawnRoles.add(entity.getAsJsonObject().getAsJsonObject("Components")
+                    .getAsJsonObject("SpawnMarkerComponent").get("SpawnMarker").getAsString());
+        }
+        assertTrue(spawnRoles.contains("Goblin_Scrapper"));
+        assertTrue(spawnRoles.contains("Goblin_Miner"));
+        assertTrue(spawnRoles.contains("Frontier_Rezonant_Wisp"));
+
+        JsonObject role = JsonParser.parseString(Files.readString(Path.of(
+                "src/main/resources/Server/NPC/Roles/Creature/Mythic/Frontier_Rezonant_Wisp.json")))
+                .getAsJsonObject();
+        assertEquals("Template_Spirit", role.get("Reference").getAsString());
+        assertEquals("Frontier_Rezonant_Wisp",
+                role.getAsJsonObject("Modify").get("Appearance").getAsString());
     }
 
     private static boolean hasBlock(JsonArray blocks, String name) {

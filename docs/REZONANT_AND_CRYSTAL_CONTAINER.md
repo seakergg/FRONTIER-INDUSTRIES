@@ -66,16 +66,16 @@ Automated asset tests validate the assignment graphs, host patterns, independent
 
 ## Original world structures
 
-Four original, block-level prefab layouts are included under `Server/Prefabs/FrontierIndustries`:
+Four original, block-level prefab layouts are included under `Server/WorldgenAlt/Prefabs/FrontierIndustries`:
 
 - `Factory_Ruin_Small.prefab.json`: compact 9×9 workshop ruin.
 - `Factory_Ruin_Medium.prefab.json`: 13×11 production-yard ruin.
 - `Factory_Ruin_Large.prefab.json`: 17×13 multi-bay factory ruin.
-- `Kobold_Scrap_Dungeon.prefab.json`: 15×11 underground chamber layout with side cells, a central dais, scrap machinery and storage.
+- `Goblin_Scrap_Dungeon.prefab.json`: 15×11 underground chamber layout with side cells, a central dais, scrap machinery and storage.
 
 The factory variants use existing Frontier Industries machine block IDs and vanilla stone/wood blocks. The dungeon is an original layout and uses vanilla goblin-themed chest furniture only as environmental dressing; it does not reuse the Out of the Breach dungeon layout or NPC assets.
 
-These prefabs are connected through four Frontier-owned HytaleGenerator Prefab assignments. The small factory and dungeon are placed sparsely in Plains1_Oak, the medium factory in Desert1_Rocky, and the large factory in Taiga1_Mountains. Existing biome Props arrays are preserved and Frontier entries are appended. Placement frequency is intentionally low to keep the ruins exploratory landmarks rather than dense clutter. Fresh-world placement and terrain-fit still require in-game validation. Chapter I: Out of the Breach features Goblins rather than Kobolds; the mod's Kobold faction and original non-weapon enemy are a separate custom addition and still need their own model, texture, NPC role and spawn integration. No copied Hytale model or texture is included.
+These prefabs are connected through four Frontier-owned HytaleGenerator Prefab assignments. The small factory and dungeon are placed sparsely in Plains1_Oak, the medium factory in Desert1_Rocky, and the large factory in Taiga1_Mountains. Existing biome Props arrays are preserved and Frontier entries are appended. Placement frequency is intentionally low to keep the ruins exploratory landmarks rather than dense clutter. Fresh-world placement and terrain-fit still require in-game validation. Chapter I: Out of the Breach features Goblins rather than Goblins; the mod's Goblin faction and original non-weapon enemy are a separate custom addition and still need their own model, texture, NPC role and spawn integration. No copied Hytale model or texture is included.
 
 ## Crystal Container
 
