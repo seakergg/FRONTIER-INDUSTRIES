@@ -111,7 +111,8 @@ public final class ConveyorTransportRuntime {
         if (reader == null || armBlock == null || itemContainerComponentType == null
                 || (kineticDirection != -1 && kineticDirection != 1) || pickupFilter == null
                 || pickupOffset == 0 || dropOffset == 0 || pickupOffset == dropOffset
-                || Math.abs(pickupOffset) > 8 || Math.abs(dropOffset) > 8) {
+                || pickupOffset < -8 || pickupOffset > 8
+                || dropOffset < -8 || dropOffset > 8) {
             return false;
         }
         ItemContainer arm = armBlock.getItemContainer();
