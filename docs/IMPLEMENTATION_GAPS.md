@@ -20,7 +20,7 @@ Status: engineering audit of repository contents and documented implementation. 
 - [ ] Expand the current eight-recipe catalog into complete production chains for all supported Foundation machines and Rezonant/ore processing.
 - [ ] Implement machine-specific recipes and behavior for Encased Fan; fan currently has no airflow processing.
 - [ ] Implement actual Deployer Arm item-use and block-placement behavior; current behavior is a powered container relay.
-- [ ] Add Robot Arm pickup/drop positions, target selection, filters, and configurable transfer rules; current behavior is bounded adjacent-container transfer.
+- [ ] Add a player-facing Robot Arm configuration UI, item filters, target selection, and configurable transfer rules; persisted pickup/drop offsets (1–8 blocks) are now supported by the runtime.
 - [ ] Add Mechanical Crafting Grid recipe selection and a broader recipe catalog; currently only the initial gear assembly is implemented.
 - [ ] Add processing state/status feedback and configuration UI (idle, running, missing input, missing fluid, insufficient power, blocked output, disabled, overloaded).
 - [ ] Define and test behavior when a saved active recipe is removed, disabled, or changed by a later mod version. An active recipe ID absent from the available catalog currently cannot resume automatically.
@@ -32,7 +32,7 @@ Status: engineering audit of repository contents and documented implementation. 
 - [ ] Replace one-item adjacent-container transfers with stack-aware throughput and explicit route topology.
 - [ ] Implement conveyor multi-block pathing, belt direction, corners, junctions, splitters, and endpoint rules.
 - [ ] Add filters, whitelist/blacklist, priority, extraction/insertion modes, and route selection to Funnels and Tunnels.
-- [ ] Add Robot Arm configurable pickup/drop positions and Deployer item-use targets.
+- [ ] Add Robot Arm player-facing pickup/drop configuration and filters; add Deployer item-use targets.
 - [ ] Handle blocked outputs, full inventories, invalid containers, chunk boundaries, unloaded targets, and machine removal without item loss or duplication.
 - [ ] Verify concurrent transfers and item conservation on a multiplayer server.
 - [ ] Add visible transport state and configuration controls.
