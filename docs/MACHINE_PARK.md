@@ -27,7 +27,7 @@
 | Machine_Tunnel | TunnelGate | 0,0,0 | Framed logistics tunnel |
 | Machine_Crafting_Grid | GridPress | 0,6,0 | Nine-cell assembly table |
 | Machine_Steam_Boiler | PressureValve | 0,14,0 | Boiler drum with gauge, safety valve, sixteen hoop rivets and four foot mounting bolts |
-| Machine_Steam_Engine | PistonRod | -12,0,0 | Horizontal steam cylinder and flywheel |
+| Machine_Steam_Engine | PistonRod | -12,0,0 | Horizontal steam cylinder and flywheel with a uniquely named animated piston mesh |
 
 ## Module II — Essence industry (6)
 
@@ -84,7 +84,7 @@ The first geometry pass adds machine-specific fittings rather than applying one 
 | Industrial Basin | Rim fasteners, drain handle/support and outer feet |
 | Crafting Grid | Base rims, grid dividers, press guides, four bronze frame bands and four base mounting bolts |
 | Steam Boiler | Drum hoops, firebox rim, chimney band, safety lever and gauge fittings |
-| Steam Engine | Cylinder bands and bolts, flywheel rim/hub cap and base feet |
+| Steam Engine | Cylinder bands and bolts, flywheel rim/hub cap, base feet and distinct piston pivot/mesh nodes |
 
 ### Essence model detail inventory
 
