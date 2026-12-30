@@ -194,7 +194,8 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                         itemContainerComponentType,
                         machine.getKineticDirection(),
                         machine.getRobotArmPickupOffset(),
-                        machine.getRobotArmDropOffset());
+                        machine.getRobotArmDropOffset(),
+                        machine::acceptsRobotArmPickup);
             }
             if (("conveyor_belt".equals(machine.getMachineId())
                     || "deployer_arm".equals(machine.getMachineId()))
