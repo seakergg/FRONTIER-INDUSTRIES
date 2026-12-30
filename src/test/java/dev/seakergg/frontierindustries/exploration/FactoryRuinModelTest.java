@@ -50,11 +50,11 @@ class FactoryRuinModelTest {
     }
 
     @Test
-    void ruinDefinitionUsesExistingIndustrialAtlas() throws IOException {
+    void ruinDefinitionUsesDedicatedFactoryMaterialAtlas() throws IOException {
         JsonObject definition = read(DEFINITION);
         assertEquals("Blocks/FrontierIndustries/Ruins/Ruin_Factory_Small.blockymodel",
                 definition.get("Model").getAsString());
-        assertEquals("BlockTextures/FrontierIndustries/Industrial_Atlas.png",
+        assertEquals("BlockTextures/FrontierIndustries/Ruins/Ruin_Atlas.png",
                 definition.get("Texture").getAsString());
         assertTrue(Files.isRegularFile(RESOURCES.resolve("Common").resolve(definition.get("Texture").getAsString())));
     }
@@ -79,7 +79,7 @@ class FactoryRuinModelTest {
         JsonObject definition = read(mediumDefinition);
         assertEquals("Blocks/FrontierIndustries/Ruins/Ruin_Factory_Medium.blockymodel",
                 definition.get("Model").getAsString());
-        assertEquals("BlockTextures/FrontierIndustries/Industrial_Atlas.png",
+        assertEquals("BlockTextures/FrontierIndustries/Ruins/Ruin_Atlas.png",
                 definition.get("Texture").getAsString());
     }
 
@@ -103,7 +103,7 @@ class FactoryRuinModelTest {
         JsonObject definition = read(largeDefinition);
         assertEquals("Blocks/FrontierIndustries/Ruins/Ruin_Factory_Large.blockymodel",
                 definition.get("Model").getAsString());
-        assertEquals("BlockTextures/FrontierIndustries/Industrial_Atlas.png",
+        assertEquals("BlockTextures/FrontierIndustries/Ruins/Ruin_Atlas.png",
                 definition.get("Texture").getAsString());
     }
 
