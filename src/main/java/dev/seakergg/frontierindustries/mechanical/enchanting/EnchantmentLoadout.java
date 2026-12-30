@@ -15,7 +15,7 @@ public final class EnchantmentLoadout {
     public enum EquipmentKind {
         MINING_TOOL(UtilityEnchantmentCatalog.SetKind.MINING_TOOLS),
         DURABLE_TOOL(UtilityEnchantmentCatalog.SetKind.DURABLE_TOOLS),
-        WEAPON(UtilityEnchantmentCatalog.SetKind.WEAPONS);
+        WEAPON(UtilityEnchantmentCatalog.SetKind.WEAPONS),\n        ARMOR(UtilityEnchantmentCatalog.SetKind.ARMOR);
 
         private final UtilityEnchantmentCatalog.SetKind catalogSet;
 
