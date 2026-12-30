@@ -140,6 +140,25 @@ class MachineRuntimeComponentTest {
     }
 
     @Test
+    void passiveLogisticsTransferModesAreConfigurableAndPersisted() {
+        MachineRuntimeComponent funnel = new MachineRuntimeComponent("funnel");
+        assertTrue(funnel.isLogisticsInsertionEnabled());
+        assertTrue(funnel.isLogisticsExtractionEnabled());
+
+        funnel.setLogisticsTransferModes(false, true);
+        MachineRuntimeComponent copy = (MachineRuntimeComponent) funnel.clone();
+        assertFalse(copy.isLogisticsInsertionEnabled());
+        assertTrue(copy.isLogisticsExtractionEnabled());
+
+        copy.setLogisticsTransferModes(true, false);
+        assertTrue(copy.isLogisticsInsertionEnabled());
+        assertFalse(copy.isLogisticsExtractionEnabled());
+        assertThrows(IllegalStateException.class,
+                () -> new MachineRuntimeComponent("conveyor_belt")
+                        .setLogisticsTransferModes(false, false));
+    }
+
+    @Test
     void passiveLogisticsFilterRejectsInvalidIdsAndUnsupportedMachines() {
         MachineRuntimeComponent tunnel = new MachineRuntimeComponent("tunnel");
         assertThrows(IllegalArgumentException.class,
