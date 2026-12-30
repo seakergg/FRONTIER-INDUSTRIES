@@ -33,7 +33,7 @@ class MachineAssetReferenceTest {
                     .toList();
         }
 
-        assertEquals(41, items.size(), "The three modules, four shaft components, and Chunk Loader must expose all 41 items");
+        assertEquals(43, items.size(), "The three modules, four shaft components, Chunk Loader, and two watercraft must expose all 43 items");
 
         for (Path itemPath : items) {
             JsonObject item = readJson(itemPath);
