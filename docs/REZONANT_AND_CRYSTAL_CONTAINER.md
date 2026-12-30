@@ -61,12 +61,23 @@ Implementation must:
 - Add reference-integrity tests for every asset edge and validate with fresh-world generation and block-count sampling in all three zones.
 
 No world-generation implementation or in-game generation validation is claimed yet.
+
 ## Crystal Container
 
 The native container foundation is a 36-slot (4×9) `ItemContainerBlock` using the native `OpenContainer` root interaction. Its block item points to a dedicated BlockyModel, a dedicated 256×128 pixel-art texture atlas and a 64×64 inventory icon.
 
 The texture atlas now has a distinct top tile with the requested black circled five-point star and a separate side tile with restrained rune/tribal linework. The model's lid top maps to the emblem tile; its side faces map to the rune tile. Automated tests validate the image dimensions, image readability, dark emblem pixels, model UV tile mapping, item references, 36-slot capacity and native OpenContainer interaction wiring.
 
-The requested recipe is 1 chest, 10 any stone, 10 Plant Fiber and 2 any crystal block. Hytale 0.9.0 standalone recipes live in `Server/Item/Recipes/*.json` and support `ItemId`, `ResourceTypeId` and `ItemTag` inputs. Plant Fiber is confirmed as `Ingredient_Fibre`; `Rock` is already used by the repository as a generic resource input. The exact vanilla chest ID and actual crystal-block item tags still require confirmation from the matching server assets, so the recipe is not registered with guessed identifiers.
+### Crafting recipe
+
+The standalone recipe is registered at `Server/Item/Recipes/Frontier_Crystal_Container.json`:
+- 1 `Furniture_Crude_Chest_Small` (the vanilla Crude Chest)
+- 10 `Rock` resource units (any compatible stone)
+- 10 `Ingredient_Fibre` (Plant Fiber)
+- 2 items matching `Family=Crystal` (any vanilla crystal block)
+- Output: 1 `Frontier_Crystal_Container`
+- Station: `Frontier_Workbench`, category `Frontier`
+
+The crystal family selector is based on the verified vanilla crystal block assets: Blue, Cyan, Green, Pink, Purple, Red, White and Yellow all declare `Tags.Family = ["Crystal"]`. The recipe uses this shared family tag rather than creating duplicate crystal items or hardcoding a single crystal color. The standalone recipe uses the documented Hytale 0.9.0-pre.2 `Input`, `PrimaryOutput`, `BenchRequirement` and `TimeSeconds` fields.
 
 Crystal-specific texture selection based on the exact crystal used in the recipe still needs a verified metadata/variant mechanism. Shift-hover content preview and in-game persistence validation are also outstanding. The presence of a native 36-slot container component is not a substitute for in-game save/reload testing.
