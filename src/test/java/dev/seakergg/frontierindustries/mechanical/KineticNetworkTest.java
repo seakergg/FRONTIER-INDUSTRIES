@@ -67,10 +67,10 @@ class KineticNetworkTest {
     }
 
     @Test void validatesProfilesAndNodeRatings() {
-        assertEquals(36, KineticMachineCatalog.MACHINES.size());
+        assertEquals(39, KineticMachineCatalog.MACHINES.size());
         assertEquals(24, KineticMachineCatalog.inModule(KineticMachineCatalog.Module.FOUNDATION).size());
         assertEquals(6, KineticMachineCatalog.inModule(KineticMachineCatalog.Module.ESSENCE).size());
-        assertEquals(6, KineticMachineCatalog.inModule(KineticMachineCatalog.Module.VEHICLES).size());
+        assertEquals(9, KineticMachineCatalog.inModule(KineticMachineCatalog.Module.VEHICLES).size());
         assertTrue(KineticMachineCatalog.MACHINES.stream().allMatch(m -> !m.pivot().isBlank() && !m.pivotCoordinates().isBlank()));
         assertThrows(IllegalArgumentException.class, () -> new KineticNetwork.NodeSpec(false, 0, 10, 0));
     }
