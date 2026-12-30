@@ -148,10 +148,16 @@ class MachineRuntimeComponentTest {
         }
         assertTrue(machine.shouldTransferRobotArm(0.10f));
 
+        machine.applyKineticState(new KineticNetwork.KineticState(60.0, -1, 52.8, true, false));
+        assertFalse(machine.shouldTransferRobotArm(0.50f),
+                "A fresh half revolution should not trigger a transfer.");
+
         machine.applyKineticState(KineticNetwork.KineticState.stopped());
-        for (int i = 0; i < 40; i++) {
-            assertFalse(machine.shouldTransferRobotArm(0.10f));
-        }
+        assertFalse(machine.shouldTransferRobotArm(0.10f));
+        machine.applyKineticState(new KineticNetwork.KineticState(60.0, -1, 52.8, true, false));
+        assertFalse(machine.shouldTransferRobotArm(0.50f),
+                "Power loss must discard the unfinished revolution.");
+        assertTrue(machine.shouldTransferRobotArm(0.50f));
     }
 
     @Test
