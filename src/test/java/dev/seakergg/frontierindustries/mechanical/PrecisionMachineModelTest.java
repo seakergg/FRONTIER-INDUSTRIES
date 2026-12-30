@@ -781,7 +781,7 @@ class PrecisionMachineModelTest {
         assertEquals(0.7071067811865475, quarter.get("z").getAsDouble(), 0.000001);
         assertEquals(0.0, quarter.get("x").getAsDouble(), 0.000001);
         assertEquals(1.0, keys.get(2).getAsJsonObject().getAsJsonObject("delta")
-                .get("x").getAsDouble(), 0.000001);
+                .get("z").getAsDouble(), 0.000001);
     }
 
     @Test
