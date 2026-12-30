@@ -1,0 +1,36 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Frontier_Crystal_Container_Purple.name",
+    "Description": "server.items.Frontier_Crystal_Container_Purple.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Crystal_Container_Purple.png",
+  "MaxStack": 1,
+  "ItemSoundSetId": "ISS_Blocks_Stone",
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "CustomModel": "Blocks/FrontierIndustries/Crystal_Container.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "BlockTextures/FrontierIndustries/Crystal_Container_Purple.png",
+        "Weight": 1
+      }
+    ],
+    "Flags": {},
+    "BlockEntity": {
+      "Components": {
+        "ItemContainerBlock": {
+          "ItemContainer": {
+            "Id": "Simple",
+            "Capacity": 36
+          },
+          "Capacity": 36,
+          "StayOpenWhenEmpty": true
+        }
+      }
+    },
+    "Interactions": {
+      "Primary": "Frontier_OpenMachineContainer"
+    }
+  }
+}

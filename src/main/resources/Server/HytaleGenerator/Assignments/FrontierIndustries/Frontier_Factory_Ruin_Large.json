@@ -1,0 +1,64 @@
+{
+  "$NodeId": "Frontier_Factory_Ruin_Large-root",
+  "Type": "Constant",
+  "ExportAs": "Frontier_Factory_Ruin_Large",
+  "Prop": {
+    "$NodeId": "Frontier_Factory_Ruin_Large-prefab",
+    "Type": "Prefab",
+    "Skip": false,
+    "WeightedPrefabPaths": [
+      {
+        "$NodeId": "Frontier_Factory_Ruin_Large-path",
+        "Path": "FrontierIndustries/Factory_Ruin_Large.prefab.json",
+        "Weight": 1
+      }
+    ],
+    "LegacyPath": false,
+    "LoadEntities": false,
+    "Directionality": {
+      "$NodeId": "Frontier_Factory_Ruin_Large-direction",
+      "Type": "Random",
+      "Seed": "Frontier_Factory_Large",
+      "Pattern": {
+        "$NodeId": "Frontier_Factory_Ruin_Large-pattern",
+        "Type": "Floor",
+        "Skip": false,
+        "Origin": {
+          "$NodeId": "Frontier_Factory_Ruin_Large-origin",
+          "Type": "BlockType",
+          "Skip": false,
+          "Material": {
+            "$NodeId": "Frontier_Factory_Ruin_Large-empty",
+            "Solid": "Empty"
+          }
+        },
+        "Floor": {
+          "$NodeId": "Frontier_Factory_Ruin_Large-floor",
+          "Type": "BlockSet",
+          "Skip": false,
+          "BlockSet": {
+            "Inclusive": false,
+            "Materials": [
+              {
+                "Solid": "Empty"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "Scanner": {
+      "$NodeId": "Frontier_Factory_Ruin_Large-scanner",
+      "Type": "ColumnLinear",
+      "Skip": false,
+      "MaxY": 100,
+      "MinY": 0,
+      "RelativeToPosition": false,
+      "BaseHeightName": "Base",
+      "TopDownOrder": true,
+      "ResultCap": 1
+    },
+    "MoldingDirection": "None",
+    "MoldingChildren": false
+  }
+}

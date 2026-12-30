@@ -19,6 +19,16 @@ public final class MachineRecipeCatalog {
 
     public static final List<MachineProcessingEngine.Recipe> RECIPES = List.of(
             new MachineProcessingEngine.Recipe(
+                    "frontier:crushed_rezonant", "crushing_wheels",
+                    Map.of("Frontier_Rezonant_Raw", 1),
+                    Map.of("Frontier_Rezonant_Powder", 2),
+                    5.0, 10.0, 14.0),
+            new MachineProcessingEngine.Recipe(
+                    "frontier:crushed_rezonant_millstone", "millstone",
+                    Map.of("Frontier_Rezonant_Raw", 2),
+                    Map.of("Frontier_Rezonant_Powder", 3),
+                    7.0, 8.0, 10.0),
+            new MachineProcessingEngine.Recipe(
                     "frontier:crushed_copper_ore", "crushing_wheels",
                     Map.of("Ore_Copper", 1),
                     Map.of("Frontier_Crushed_Copper_Ore", 2),

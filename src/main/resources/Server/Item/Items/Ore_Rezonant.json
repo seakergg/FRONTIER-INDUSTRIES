@@ -1,0 +1,8 @@
+{
+  "Parent": "Ore_Silver",
+  "TranslationProperties": {
+    "Name": "server.items.Ore_Rezonant.name",
+    "Description": "server.items.Ore_Rezonant.description"
+  },
+  "MaxStack": 64
+}

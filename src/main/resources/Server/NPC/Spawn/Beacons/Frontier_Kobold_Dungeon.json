@@ -1,0 +1,23 @@
+{
+  "MinDistanceFromPlayer": 8,
+  "MaxSpawnedNPCs": 3,
+  "ConcurrentSpawnsRange": [
+    1,
+    2
+  ],
+  "SpawnAfterGameTimeRange": [
+    "PT0S",
+    "PT0S"
+  ],
+  "NPCIdleDespawnTime": 60,
+  "BeaconVacantDespawnGameTime": "PT10M",
+  "BeaconRadius": 24,
+  "SpawnRadius": 10,
+  "TargetDistanceFromPlayer": 14,
+  "NPCs": [
+    {
+      "Weight": 100,
+      "Id": "Frontier_Kobold_Sentry"
+    }
+  ]
+}
