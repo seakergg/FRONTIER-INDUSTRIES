@@ -463,6 +463,34 @@ class PrecisionMachineModelTest {
 
 
     @Test
+    void handCrankGripHasContinuousHandleAndAlignedRetainers() throws IOException {
+        JsonObject model = read(MODELS.resolve("Hand_Crank.blockymodel"));
+        JsonObject rotor = requireNode(model.getAsJsonArray("nodes"), "CrankRotor");
+        JsonArray parts = rotor.getAsJsonArray("children");
+        JsonObject grip = requireNode(parts, "WoodGrip");
+        JsonObject cap = requireNode(parts, "GripEndCap");
+        JsonObject ferrule = requireNode(parts, "GripFerrule");
+        JsonObject retainer = requireNode(parts, "GripRetainer");
+
+        JsonObject gripSize = grip.getAsJsonObject("shape").getAsJsonObject("settings")
+                .getAsJsonObject("size");
+        assertEquals(12.0, gripSize.get("x").getAsDouble(), 0.000001);
+        assertEquals(7.0, gripSize.get("y").getAsDouble(), 0.000001);
+        assertEquals(7.0, gripSize.get("z").getAsDouble(), 0.000001);
+        for (JsonObject fitting : new JsonObject[]{cap, ferrule, retainer}) {
+            assertEquals(0.0, fitting.getAsJsonObject("position").get("z").getAsDouble(), 0.000001);
+        }
+        assertEquals(128.0, ferrule.getAsJsonObject("shape").getAsJsonObject("textureLayout")
+                .getAsJsonObject("front").getAsJsonObject("offset").get("x").getAsDouble(), 0.000001);
+        assertEquals(128.0, retainer.getAsJsonObject("shape").getAsJsonObject("textureLayout")
+                .getAsJsonObject("front").getAsJsonObject("offset").get("x").getAsDouble(), 0.000001);
+
+        JsonObject animation = read(ANIMATIONS.resolve("hand_crank.blockyanim"));
+        assertTrue(animation.getAsJsonObject("nodeAnimations").has("CrankRotor"),
+                "Grip and retainers must follow the rotating crank assembly");
+    }
+
+    @Test
     void waterwheelFitsThreeByThreeByOneBlockEnvelope() throws IOException {
         JsonObject model = read(MODELS.resolve("Waterwheel.blockymodel"));
         JsonObject root = requireNode(model.getAsJsonArray("nodes"), "MachineRoot");
