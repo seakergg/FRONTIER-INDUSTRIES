@@ -184,8 +184,16 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
             fluidLevelVisualRuntime.update(
                     store.getExternalData(), machinePosition, machine.getMachineId(), fluidStorage);
             machineAnimationRuntime.update(store.getExternalData(), machinePosition, machine);
+            if ("robot_arm".equals(machine.getMachineId())
+                    && itemContainerBlock != null
+                    && machine.shouldTransferRobotArm(deltaSeconds)) {
+                conveyorTransportRuntime.advanceRobotArm(
+                        reader,
+                        worldPosition.x, worldPosition.y, worldPosition.z,
+                        itemContainerBlock,
+                        itemContainerComponentType);
+            }
             if (("conveyor_belt".equals(machine.getMachineId())
-                    || "robot_arm".equals(machine.getMachineId())
                     || "deployer_arm".equals(machine.getMachineId()))
                     && itemContainerBlock != null
                     && machine.shouldTransferPoweredLogistics(deltaSeconds)) {
