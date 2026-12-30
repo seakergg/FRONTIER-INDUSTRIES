@@ -32,8 +32,14 @@ class RobotArmDrillAssetQualityTest {
         assertNotNull(elbow, "Elbow must be nested under the upper arm pivot");
         JsonObject gripper = named(children(elbow), "GripperPivot");
         assertNotNull(gripper, "Gripper must follow the forearm and elbow");
-        assertNotNull(named(children(gripper), "GripperFingerLeft"));
-        assertNotNull(named(children(gripper), "GripperFingerRight"));
+        JsonObject leftFinger = named(children(gripper), "FingerLeftPivot");
+        JsonObject rightFinger = named(children(gripper), "FingerRightPivot");
+        assertNotNull(leftFinger, "Left gripper finger needs its own animation pivot");
+        assertNotNull(rightFinger, "Right gripper finger needs its own animation pivot");
+        assertNotNull(named(children(leftFinger), "GripperFingerLeft"));
+        assertNotNull(named(children(leftFinger), "GripperInnerPadLeft"));
+        assertNotNull(named(children(rightFinger), "GripperFingerRight"));
+        assertNotNull(named(children(rightFinger), "GripperInnerPadRight"));
     }
 
     @Test
@@ -49,9 +55,12 @@ class RobotArmDrillAssetQualityTest {
         JsonObject cutter = named(children(root), "CutterHeadPivot");
         assertNotNull(cutter, "Tunnel cutter needs a dedicated animated pivot");
         JsonArray cutterParts = flatten(children(cutter));
-        assertTrue(has(cutterParts, "CutterBackingPlate"));
+        assertTrue(has(cutterParts, "CutterCenterPlate"));
         assertTrue(has(cutterParts, "CutterHub"));
-        assertTrue(has(cutterParts, "CutterRimTop"));
+        for (int segment = 1; segment <= 8; segment++) {
+            assertTrue(has(cutterParts, "CutterRimSegment" + segment),
+                    "Cutter head is missing rim segment " + segment);
+        }
         long teeth = cutterParts.asList().stream()
                 .map(JsonElement::getAsJsonObject)
                 .filter(node -> node.get("name").getAsString().startsWith("CuttingTooth"))
