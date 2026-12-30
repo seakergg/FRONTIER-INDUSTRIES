@@ -201,6 +201,10 @@ class MachineRuntimeComponentTest {
                 () -> funnel.setLogisticsRouteOffsets(-2, -5, 3, -5));
         assertThrows(IllegalArgumentException.class,
                 () -> funnel.setLogisticsRouteOffsets(-9, 0, 3, 0));
+        assertThrows(IllegalArgumentException.class,
+                () -> funnel.setLogisticsRouteOffsets(0, -5, 3, 7));
+        assertThrows(IllegalArgumentException.class,
+                () -> funnel.setLogisticsRouteOffsets(-2, -5, 0, 7));
     }
 
     @Test
