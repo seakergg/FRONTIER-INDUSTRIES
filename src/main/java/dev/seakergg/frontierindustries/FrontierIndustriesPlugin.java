@@ -20,6 +20,7 @@ import dev.seakergg.frontierindustries.mechanical.runtime.StaminaSettings;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingComponent;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineRecipeCatalog;
 import dev.seakergg.frontierindustries.mechanical.processing.SteamBurnerComponent;
+import dev.seakergg.frontierindustries.mechanical.processing.SteamPlantComponent;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidStorageComponent;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidCanisterUseSystem;
 import dev.seakergg.frontierindustries.mechanical.fluid.WoodenBucketInfiniteSourceSystem;
@@ -40,6 +41,7 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
     private ComponentType<ChunkStore, MachineProcessingComponent> machineProcessingComponentType;
     private ComponentType<ChunkStore, FluidStorageComponent> fluidStorageComponentType;
     private ComponentType<ChunkStore, SteamBurnerComponent> steamBurnerComponentType;
+    private ComponentType<ChunkStore, SteamPlantComponent> steamPlantComponentType;
 
     public FrontierIndustriesPlugin(@Nonnull JavaPluginInit init) {
         super(init);
@@ -72,6 +74,10 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
                 SteamBurnerComponent.class,
                 SteamBurnerComponent.COMPONENT_ID,
                 SteamBurnerComponent.CODEC);
+        steamPlantComponentType = getChunkStoreRegistry().registerComponent(
+                SteamPlantComponent.class,
+                SteamPlantComponent.COMPONENT_ID,
+                SteamPlantComponent.CODEC);
         getCommandRegistry().registerCommand(new BalanceCommand(economyService, economyConfig));
         getCommandRegistry().registerCommand(new PayCommand(economyService, economyConfig));
         getCommandRegistry().registerCommand(new EcoCommand(economyService, economyConfig));
@@ -88,7 +94,7 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
                     }
                     return event;
                 }));
-        getLogger().atInfo().log("FRONTIER INDUSTRIES economy, machine runtime, processing, fluid storage, steam burner, shaft components, and persistent Waystone registry registered.");
+        getLogger().atInfo().log("FRONTIER INDUSTRIES economy, machine runtime, processing, fluid storage, steam burner, persistent steam plant, shaft components, and persistent Waystone registry registered.");
     }
 
     @Override
