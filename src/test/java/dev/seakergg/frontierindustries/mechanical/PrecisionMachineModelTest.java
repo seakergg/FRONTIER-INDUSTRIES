@@ -845,6 +845,27 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void steamEngineConnectingRodBeamHasSymmetricSideRibsAndWeb() throws IOException {
+        JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
+        JsonObject piston = requireNode(roots, "PistonRod");
+        JsonObject link = requireNode(piston.getAsJsonArray("children"), "ConnectingRodPivot");
+        JsonObject beam = requireNode(link.getAsJsonArray("children"), "ConnectingRodBeam");
+        JsonArray details = beam.getAsJsonArray("children");
+        JsonObject front = requireNode(details, "ConnectingRodSideRibFront");
+        JsonObject rear = requireNode(details, "ConnectingRodSideRibRear");
+        assertEquals(9.0, front.getAsJsonObject("shape").getAsJsonObject("settings")
+                .getAsJsonObject("size").get("x").getAsDouble(), 0.000001);
+        assertEquals(-front.getAsJsonObject("position").get("z").getAsDouble(),
+                rear.getAsJsonObject("position").get("z").getAsDouble(), 0.000001);
+        assertNotNull(requireNode(details, "ConnectingRodWebCenter"));
+        for (String name : new String[]{"ConnectingRodRibBoltFrontLeft",
+                "ConnectingRodRibBoltFrontRight", "ConnectingRodRibBoltRearLeft",
+                "ConnectingRodRibBoltRearRight"}) {
+            assertNotNull(requireNode(details, name));
+        }
+    }
+
+    @Test
     void steamEngineConnectingRodEndsHaveSeparateBearingCapsAndBolts() throws IOException {
         JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
         JsonObject piston = requireNode(roots, "PistonRod");
