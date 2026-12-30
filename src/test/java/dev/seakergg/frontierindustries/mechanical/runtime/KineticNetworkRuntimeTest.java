@@ -61,6 +61,29 @@ class KineticNetworkRuntimeTest {
         assertTrue(states.get("millstone").torqueNm() > states.get("gearbox").torqueNm());
     }
 
+    @Test
+    void steamEngineOutputFeedsThePersistentGeneratorFields() {
+        MachineRuntimeComponent machine = new MachineRuntimeComponent("steam_engine");
+        machine.applySteamEngineOutput(new KineticNetwork.KineticState(
+                24.0, 1, 280.0, true, false));
+
+        assertEquals(24.0, machine.getOutputRpm(), 1.0e-9);
+        assertEquals(280.0, machine.getOutputTorqueNm(), 1.0e-9);
+
+        machine.setEnabled(false);
+        machine.applySteamEngineOutput(new KineticNetwork.KineticState(
+                24.0, 1, 280.0, true, false));
+        assertEquals(0.0, machine.getOutputRpm(), 1.0e-9);
+        assertEquals(0.0, machine.getOutputTorqueNm(), 1.0e-9);
+    }
+
+    @Test
+    void steamOutputRejectsNonSteamGeneratorMachines() {
+        MachineRuntimeComponent machine = new MachineRuntimeComponent("waterwheel");
+        assertThrows(IllegalStateException.class,
+                () -> machine.applySteamEngineOutput(KineticNetwork.KineticState.stopped()));
+    }
+
     private static void assertProfile(
             String machineId, double ratio, boolean reverse, double efficiency) {
         var actual = KineticNetworkRuntime.transmissionFor(machineId);
