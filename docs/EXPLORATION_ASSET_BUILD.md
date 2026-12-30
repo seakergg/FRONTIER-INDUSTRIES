@@ -252,3 +252,8 @@ Added `Common/BlockTextures/FrontierIndustries/Ruins/Ruin_Atlas.png` (768×128).
 ### Medium factory interior detail pass
 
 Expanded the medium processing-plant prop with eight additional named interior pieces: a two-part operator console, a horizontal utility pipe and riser, a receiving-area storage rack with shelf, and a salvage workbench with a separate forged-metal top. Each piece uses the dedicated six-material ruin atlas and remains a static visual prop; the console and workbench are not interactable machines. The factory model test now asserts all eight landmarks and the increased geometry count.
+
+
+### Large foundry furnace and casting detail pass
+
+Expanded the large foundry model with eight static geometry pieces: paired furnace-mouth frames and feed pipes, two raised casting-channel rails, a pouring trough, and a valve-control console. Material faces use the dedicated ruin atlas (forged metal, rusted metal and industrial grate tiles). The large-foundry model test now asserts each new landmark and requires at least 58 named child pieces. These are scenery props only; no furnace, valve or casting interaction is implied.
