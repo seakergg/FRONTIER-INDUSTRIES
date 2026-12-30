@@ -731,6 +731,20 @@ class PrecisionMachineModelTest {
         }
     }
 
+    @Test
+    void steamEngineUsesUniquePistonPivotAndMeshNames() throws IOException {
+        JsonObject model = read(MODELS.resolve("Steam_Engine.blockymodel"));
+        JsonObject animation = read(ANIMATIONS.resolve("steam_engine.blockyanim"));
+        JsonArray nodes = model.getAsJsonArray("nodes");
+        JsonObject pistonPivot = requireNode(nodes, "PistonRod");
+        JsonObject pistonMesh = requireNode(pistonPivot.getAsJsonArray("children"), "PistonRodMesh");
+        assertEquals("none", pistonPivot.getAsJsonObject("shape").get("type").getAsString());
+        assertEquals("box", pistonMesh.getAsJsonObject("shape").get("type").getAsString());
+        assertTrue(animation.getAsJsonObject("nodeAnimations").has("PistonRod"),
+                "Piston animation must target the pivot");
+        assertFalse(animation.getAsJsonObject("nodeAnimations").has("PistonRodMesh"));
+    }
+
     private static void collectBounds(JsonArray nodes, double[] parentPosition,
                                       double[] parentOrientation, double[] bounds) {
         for (JsonElement element : nodes) {
