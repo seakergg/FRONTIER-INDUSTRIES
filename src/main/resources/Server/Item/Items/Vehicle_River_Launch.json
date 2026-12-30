@@ -1,0 +1,9 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Vehicle_River_Launch.name",
+    "Description": "server.items.Vehicle_River_Launch.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Vehicle_Craft.png",
+  "MaxStack": 1,
+  "ItemSoundSetId": "ISS_Blocks_Stone"
+}
