@@ -59,6 +59,30 @@ class FactoryRuinModelTest {
         assertTrue(Files.isRegularFile(RESOURCES.resolve("Common").resolve(definition.get("Texture").getAsString())));
     }
 
+    @Test
+    void mediumFactoryRuinHasExpandedIndustrialHallAndDistinctWings() throws IOException {
+        Path mediumModel = RESOURCES.resolve(
+                "Common/Blocks/FrontierIndustries/Ruins/Ruin_Factory_Medium.blockymodel");
+        Path mediumDefinition = RESOURCES.resolve("Server/Models/Frontier_Ruin_Factory_Medium.json");
+        JsonObject model = read(mediumModel);
+        assertEquals("prop", model.get("format").getAsString());
+        JsonObject root = model.getAsJsonArray("nodes").get(0).getAsJsonObject();
+        Set<String> names = root.getAsJsonArray("children").asList().stream()
+                .map(node -> node.getAsJsonObject().get("name").getAsString())
+                .collect(Collectors.toSet());
+        assertTrue(names.containsAll(Set.of(
+                "Hall_West_Wall", "Hall_East_Wall", "Receiving_Wing_West",
+                "Utility_Wing_East", "Stack_A_Base", "Stack_B_Base",
+                "Boiler_Shell", "Conveyor_Bridge", "Catwalk_Main",
+                "Crane_Pillar", "Crane_Arm", "Broken_Gantry")));
+        assertTrue(names.size() >= 30, "Medium ruin must have detailed modular geometry");
+        JsonObject definition = read(mediumDefinition);
+        assertEquals("Blocks/FrontierIndustries/Ruins/Ruin_Factory_Medium.blockymodel",
+                definition.get("Model").getAsString());
+        assertEquals("BlockTextures/FrontierIndustries/Industrial_Atlas.png",
+                definition.get("Texture").getAsString());
+    }
+
     private static JsonObject read(Path path) throws IOException {
         assertTrue(Files.isRegularFile(path), "Missing factory ruin asset: " + path);
         try (var reader = Files.newBufferedReader(path)) {
