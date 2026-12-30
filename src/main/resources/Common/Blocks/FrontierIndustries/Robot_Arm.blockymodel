@@ -2365,8 +2365,8 @@
                           "name": "GripperFingerLeft",
                           "position": {
                             "x": 6,
-                            "y": 2.5,
-                            "z": 2.8
+                            "y": 3,
+                            "z": 0
                           },
                           "orientation": {
                             "x": 0,
@@ -2390,7 +2390,7 @@
                               "size": {
                                 "x": 7,
                                 "y": 2,
-                                "z": 2
+                                "z": 3
                               }
                             },
                             "visible": true,
@@ -2473,8 +2473,8 @@
                           "name": "GripperFingerRight",
                           "position": {
                             "x": 6,
-                            "y": -2.5,
-                            "z": -2.8
+                            "y": -3,
+                            "z": 0
                           },
                           "orientation": {
                             "x": 0,
@@ -2498,7 +2498,7 @@
                               "size": {
                                 "x": 7,
                                 "y": 2,
-                                "z": 2
+                                "z": 3
                               }
                             },
                             "visible": true,
