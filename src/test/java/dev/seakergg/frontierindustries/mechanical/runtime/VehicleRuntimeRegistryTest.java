@@ -146,6 +146,10 @@ class VehicleRuntimeRegistryTest {
         var registry = new VehicleRuntimeRegistry();
         assertThrows(IllegalArgumentException.class,
                 () -> registry.register(UUID.randomUUID(), "unknown_vehicle"));
+        assertThrows(IllegalArgumentException.class,
+                () -> registry.register(UUID.randomUUID(), ""));
+        assertThrows(IllegalArgumentException.class,
+                () -> registry.register(UUID.randomUUID(), null));
     }
 
     @Test
