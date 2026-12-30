@@ -56,6 +56,15 @@ class VehicleDynamicsControllerTest {
     }
 
     @Test
+    void kineticDriveAtZeroRpmCannotProduceVehicleMotion() {
+        var stationaryDrive = new VehicleDynamicsController.Drive(0, 300, true);
+        var next = CONTROLLER.step(OFFROAD, VehicleDynamicsController.State.stopped(),
+                new VehicleDynamicsController.Input(1, 0, false),
+                new VehicleDynamicsController.Environment(false, true), stationaryDrive, 0.1);
+        assertEquals(0.0, next.speed(), 1e-9);
+    }
+
+    @Test
     void offroadVehicleUsesGroundContactInsteadOfWaterContact() {
         var next = CONTROLLER.step(OFFROAD, VehicleDynamicsController.State.stopped(),
                 new VehicleDynamicsController.Input(1, 0, false),
