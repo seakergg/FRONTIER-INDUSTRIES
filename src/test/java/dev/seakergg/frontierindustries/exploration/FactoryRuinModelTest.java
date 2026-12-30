@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class FactoryRuinModelTest {
     private static final Path RESOURCES = Path.of("src/main/resources");
     private static final Path MODEL = RESOURCES.resolve(
-            "Common/Blocks/FrontierIndustries/Ruin_Factory_Small.blockymodel");
+            "Common/Blocks/FrontierIndustries/Ruins/Ruin_Factory_Small.blockymodel");
     private static final Path DEFINITION = RESOURCES.resolve(
             "Server/Models/Frontier_Ruin_Factory_Small.json");
 
@@ -56,7 +56,7 @@ class FactoryRuinModelTest {
                 definition.get("Model").getAsString());
         assertEquals("BlockTextures/FrontierIndustries/Industrial_Atlas.png",
                 definition.get("Texture").getAsString());
-        assertTrue(Files.isRegularFile(RESOURCES.resolve(definition.get("Texture").getAsString())));
+        assertTrue(Files.isRegularFile(RESOURCES.resolve("Common").resolve(definition.get("Texture").getAsString())));
     }
 
     private static JsonObject read(Path path) throws IOException {
