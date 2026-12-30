@@ -13,56 +13,55 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CrystalContainerRecipeAssetTest {
-    private static final Path RECIPE = Path.of(
-            "src/main/resources/Server/Item/Recipes/Frontier_Crystal_Container.json");
+    private static final Path RECIPES = Path.of("src/main/resources/Server/Item/Recipes");
+    private static final Map<String, String> CRYSTALS = Map.of(
+            "Blue", "Rock_Crystal_Blue_Block",
+            "Cyan", "Rock_Crystal_Cyan_Block",
+            "Green", "Rock_Crystal_Green_Block",
+            "Pink", "Rock_Crystal_Pink_Block",
+            "Purple", "Rock_Crystal_Purple_Block",
+            "Red", "Rock_Crystal_Red_Block",
+            "White", "Rock_Crystal_White_Block",
+            "Yellow", "Rock_Crystal_Yellow_Block"
+    );
 
     @Test
-    void recipeUsesTheRequestedFourIngredientQuantitiesAndOutputsOneContainer() throws IOException {
-        JsonObject recipe = read(RECIPE);
-        JsonArray inputs = recipe.getAsJsonArray("Input");
-        assertEquals(4, inputs.size());
-
-        assertIngredient(inputs, "ItemId", "Furniture_Crude_Chest_Small", 1);
-        assertIngredient(inputs, "ResourceTypeId", "Rock", 10);
-        assertIngredient(inputs, "ItemId", "Ingredient_Fibre", 10);
-        assertIngredient(inputs, "ItemTag", "Family=Crystal", 2);
-
-        JsonObject output = recipe.getAsJsonObject("PrimaryOutput");
-        assertEquals("Frontier_Crystal_Container", output.get("ItemId").getAsString());
-        assertEquals(1, output.get("Quantity").getAsInt());
-    }
-
-    @Test
-    void recipeIsAvailableAtTheFrontierWorkbench() throws IOException {
-        JsonObject recipe = read(RECIPE);
-        JsonArray requirements = recipe.getAsJsonArray("BenchRequirement");
-        assertEquals(1, requirements.size());
-
-        JsonObject requirement = requirements.get(0).getAsJsonObject();
-        assertEquals("Crafting", requirement.get("Type").getAsString());
-        assertEquals("Frontier_Workbench", requirement.get("Id").getAsString());
-        assertEquals("Frontier", requirement.getAsJsonArray("Categories").get(0).getAsString());
-        assertEquals(0, requirement.get("RequiredTierLevel").getAsInt());
-        assertEquals(4.0, recipe.get("TimeSeconds").getAsDouble(), 0.0001);
-    }
-
-    @Test
-    void recipeDoesNotRegisterDuplicateVanillaCrystalOrChestItems() throws IOException {
-        JsonObject recipe = read(RECIPE);
-        for (var element : recipe.getAsJsonArray("Input")) {
-            JsonObject input = element.getAsJsonObject();
-            if (input.has("ItemId")) {
-                String id = input.get("ItemId").getAsString();
-                assertFalse(id.startsWith("Frontier_Rock_Crystal"),
-                        "Use the existing vanilla crystal family, not duplicate mod items");
-                assertFalse(id.equals("Frontier_Chest"),
-                        "Use the existing vanilla chest item");
-            }
+    void everyVanillaCrystalCraftsItsMatchingContainerVariant() throws IOException {
+        assertEquals(8, CRYSTALS.size());
+        for (var entry : CRYSTALS.entrySet()) {
+            String color = entry.getKey();
+            String itemId = color.equals("Blue") ? "Frontier_Crystal_Container"
+                    : "Frontier_Crystal_Container_" + color;
+            String recipeFile = color.equals("Blue") ? "Frontier_Crystal_Container.json"
+                    : "Frontier_Crystal_Container_" + color + ".json";
+            JsonObject recipe = read(recipeFile);
+            JsonArray inputs = recipe.getAsJsonArray("Input");
+            assertEquals(4, inputs.size(), color);
+            assertIngredient(inputs, "ItemId", "Furniture_Crude_Chest_Small", 1);
+            assertIngredient(inputs, "ResourceTypeId", "Rock", 10);
+            assertIngredient(inputs, "ItemId", "Ingredient_Fibre", 10);
+            assertIngredient(inputs, "ItemId", entry.getValue(), 2);
+            assertTrue(inputs.asList().stream().noneMatch(input -> input.getAsJsonObject().has("ItemTag")),
+                    color + " recipe must consume the exact crystal variant");
+            JsonObject output = recipe.getAsJsonObject("PrimaryOutput");
+            assertEquals(itemId, output.get("ItemId").getAsString(), color);
+            assertEquals(1, output.get("Quantity").getAsInt(), color);
         }
-        assertTrue(recipe.getAsJsonArray("Input").asList().stream()
-                .anyMatch(input -> input.getAsJsonObject().has("ItemTag")
-                        && "Family=Crystal".equals(input.getAsJsonObject()
-                        .get("ItemTag").getAsString())));
+    }
+
+    @Test
+    void allColourRecipesUseTheFrontierWorkbench() throws IOException {
+        for (String color : CRYSTALS.keySet()) {
+            String recipeFile = color.equals("Blue") ? "Frontier_Crystal_Container.json"
+                    : "Frontier_Crystal_Container_" + color + ".json";
+            JsonObject recipe = read(recipeFile);
+            JsonObject requirement = recipe.getAsJsonArray("BenchRequirement").get(0).getAsJsonObject();
+            assertEquals("Crafting", requirement.get("Type").getAsString());
+            assertEquals("Frontier_Workbench", requirement.get("Id").getAsString());
+            assertEquals("Frontier", requirement.getAsJsonArray("Categories").get(0).getAsString());
+            assertEquals(0, requirement.get("RequiredTierLevel").getAsInt());
+            assertEquals(4.0, recipe.get("TimeSeconds").getAsDouble(), 0.0001);
+        }
     }
 
     private static void assertIngredient(JsonArray inputs, String key, String value, int quantity) {
@@ -74,7 +73,8 @@ class CrystalContainerRecipeAssetTest {
         assertEquals(1, matches, "Expected exactly one ingredient " + key + "=" + value);
     }
 
-    private static JsonObject read(Path path) throws IOException {
+    private static JsonObject read(String file) throws IOException {
+        Path path = RECIPES.resolve(file);
         assertTrue(Files.isRegularFile(path), "Missing recipe asset: " + path);
         return JsonParser.parseString(Files.readString(path)).getAsJsonObject();
     }

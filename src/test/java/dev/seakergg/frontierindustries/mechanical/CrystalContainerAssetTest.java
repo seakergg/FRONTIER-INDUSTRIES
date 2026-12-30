@@ -45,9 +45,9 @@ class CrystalContainerAssetTest {
     void crystalContainerUsesDedicatedPixelArtTextureAndInventoryIcon() throws IOException {
         JsonObject item = read(ITEMS.resolve("Frontier_Crystal_Container.json"));
         JsonObject block = item.getAsJsonObject("BlockType");
-        assertEquals("Icons/ItemsGenerated/Crystal_Container.png",
+        assertEquals("Icons/ItemsGenerated/Crystal_Container_Blue.png",
                 item.get("Icon").getAsString());
-        assertEquals("BlockTextures/FrontierIndustries/Crystal_Container.png",
+        assertEquals("BlockTextures/FrontierIndustries/Crystal_Container_Blue.png",
                 block.getAsJsonArray("CustomModelTexture").get(0).getAsJsonObject()
                         .get("Texture").getAsString());
 
