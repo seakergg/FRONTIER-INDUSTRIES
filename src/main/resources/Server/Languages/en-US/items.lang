@@ -31,3 +31,6 @@ server.items.Frontier_Fluid_Canister.interaction_hint = Use a fluid canister to 
 server.items.Vehicle_Offroad_Utility.name = Offroad Utility
 server.items.Vehicle_Offroad_Utility.description = A rugged four-wheel utility vehicle. Use it on a clear block to deploy it, then interact with the driver's seat to drive.
 server.npcRoles.Frontier_Offroad_Utility.name = Offroad Utility
+
+server.items.Frontier_Crystal_Container.name = Crystal Container
+server.items.Frontier_Crystal_Container.description = A crystal-capped storage container with 36 inventory slots.
