@@ -95,6 +95,34 @@ class MachineRuntimeComponentTest {
     }
 
     @Test
+    void robotArmRunsOneTransferPerShaftRevolution() {
+        MachineRuntimeComponent machine = new MachineRuntimeComponent("robot_arm");
+        machine.applyKineticState(new KineticNetwork.KineticState(20.0, 1, 52.8, true, false));
+
+        for (int i = 0; i < 29; i++) {
+            assertFalse(machine.shouldTransferRobotArm(0.10f));
+        }
+        assertTrue(machine.shouldTransferRobotArm(0.10f));
+        assertFalse(machine.shouldTransferRobotArm(0.10f));
+    }
+
+    @Test
+    void robotArmCycleRateTracksRpmAndStopsWithoutValidPower() {
+        MachineRuntimeComponent machine = new MachineRuntimeComponent("robot_arm");
+        machine.applyKineticState(new KineticNetwork.KineticState(40.0, -1, 52.8, true, false));
+
+        for (int i = 0; i < 14; i++) {
+            assertFalse(machine.shouldTransferRobotArm(0.10f));
+        }
+        assertTrue(machine.shouldTransferRobotArm(0.10f));
+
+        machine.applyKineticState(KineticNetwork.KineticState.stopped());
+        for (int i = 0; i < 40; i++) {
+            assertFalse(machine.shouldTransferRobotArm(0.10f));
+        }
+    }
+
+    @Test
     void passiveLogisticsTransfersAreThrottledButDoNotNeedKineticPower() {
         MachineRuntimeComponent machine = new MachineRuntimeComponent();
 
