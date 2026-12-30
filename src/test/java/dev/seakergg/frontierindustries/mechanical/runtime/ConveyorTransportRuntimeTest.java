@@ -70,6 +70,29 @@ class ConveyorTransportRuntimeTest {
     }
 
     @Test
+    void robotArmOffsetResolutionRejectsWorldCoordinateOverflow() {
+        assertThrows(IllegalArgumentException.class,
+                () -> ConveyorTransportRuntime.resolveOffsetPosition(
+                        Integer.MAX_VALUE, 64, 0, new Vector3i(1, 0, 0), 1));
+        assertThrows(IllegalArgumentException.class,
+                () -> ConveyorTransportRuntime.resolveOffsetPosition(
+                        Integer.MIN_VALUE, 64, 0, new Vector3i(-1, 0, 0), 1));
+        assertThrows(IllegalArgumentException.class,
+                () -> ConveyorTransportRuntime.resolveOffsetPosition(
+                        0, Integer.MAX_VALUE, 0, new Vector3i(0, 1, 0), 8));
+        assertThrows(IllegalArgumentException.class,
+                () -> ConveyorTransportRuntime.resolveOffsetPosition(
+                        0, Integer.MIN_VALUE, 0, new Vector3i(0, -1, 0), 8));
+    }
+
+    @Test
+    void robotArmRejectsWorldCoordinateOverflowWithoutThrowing() {
+        ConveyorTransportRuntime transport = new ConveyorTransportRuntime();
+        assertFalse(transport.advanceRobotArm(null, Integer.MAX_VALUE, 0, 0,
+                null, null, 1, 1, 2));
+    }
+
+    @Test
     void robotArmRejectsIntegerOverflowOffsetsBeforeAccessingWorldState() {
         ConveyorTransportRuntime transport = new ConveyorTransportRuntime();
 
