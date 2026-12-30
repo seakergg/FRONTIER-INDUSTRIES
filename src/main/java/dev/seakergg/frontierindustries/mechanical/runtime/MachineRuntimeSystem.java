@@ -216,7 +216,9 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                         reader,
                         worldPosition.x, worldPosition.y, worldPosition.z,
                         itemContainerBlock,
-                        itemContainerComponentType);
+                        itemContainerComponentType,
+                        1,
+                        machine::acceptsLogisticsPickup);
             }
         } else {
             machine.advance(deltaSeconds);
