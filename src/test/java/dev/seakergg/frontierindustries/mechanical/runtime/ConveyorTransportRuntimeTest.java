@@ -78,7 +78,7 @@ class ConveyorTransportRuntimeTest {
                 () -> ConveyorTransportRuntime.resolveAdjacentPosition(
                         Integer.MIN_VALUE, 64, 0, new Vector3i(-1, 0, 0), -1));
         assertEquals(9, ConveyorTransportRuntime.resolveAdjacentPosition(
-                10, 64, 0, new Vector3i(1, 0, 0), -1).x());
+                10, 64, 0, new Vector3i(1, 0, 0), -1).x);
     }
 
     @Test
