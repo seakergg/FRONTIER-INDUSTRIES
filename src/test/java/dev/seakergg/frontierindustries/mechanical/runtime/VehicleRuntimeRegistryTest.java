@@ -232,4 +232,39 @@ class VehicleRuntimeRegistryTest {
                 VehicleDynamicsController.Drive.unpowered(), 0.05));
     }
 
+    @Test
+    void removingCargoDoesNotShiftOtherCargoSlots() {
+        var registry = new VehicleRuntimeRegistry();
+        UUID vehicle = UUID.randomUUID();
+        registry.register(vehicle, "mechanical_barge");
+        var first = new VehicleRuntimeRegistry.Cargo("frontier:gear", 4);
+        var second = new VehicleRuntimeRegistry.Cargo("frontier:plate", 2);
+        var replacement = new VehicleRuntimeRegistry.Cargo("frontier:mortar", 1);
+
+        assertTrue(registry.storeCargo(vehicle, first));
+        assertTrue(registry.storeCargo(vehicle, second));
+        assertEquals(first, registry.takeCargo(vehicle, 0).orElseThrow());
+
+        var afterRemoval = registry.snapshot(vehicle).orElseThrow().cargo();
+        assertTrue(afterRemoval.get(0).isEmpty());
+        assertEquals(second, afterRemoval.get(1).orElseThrow());
+
+        assertTrue(registry.storeCargo(vehicle, replacement));
+        var afterInsert = registry.snapshot(vehicle).orElseThrow().cargo();
+        assertEquals(replacement, afterInsert.get(0).orElseThrow());
+        assertEquals(second, afterInsert.get(1).orElseThrow());
+    }
+
+    @Test
+    void cargoSnapshotPreservesEveryConfiguredSlotIncludingEmptySlots() {
+        var registry = new VehicleRuntimeRegistry();
+        UUID vehicle = UUID.randomUUID();
+        registry.register(vehicle, "river_launch");
+
+        var slots = registry.snapshot(vehicle).orElseThrow().cargo();
+        assertEquals(2, slots.size());
+        assertTrue(slots.stream().allMatch(java.util.Optional::isEmpty));
+        assertThrows(UnsupportedOperationException.class, () -> slots.set(0, java.util.Optional.empty()));
+    }
+
 }
