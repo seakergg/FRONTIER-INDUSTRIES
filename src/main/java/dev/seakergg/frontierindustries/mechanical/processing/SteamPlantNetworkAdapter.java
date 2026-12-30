@@ -96,7 +96,7 @@ public final class SteamPlantNetworkAdapter {
             double incomingHeat,
             double deltaSeconds) {
         Objects.requireNonNull(plant, "plant");
-        SteamPlantController.PlantState current = plant.toPlantState(plantSpec);
+        SteamPlantController.PlantState current = plant.toPlantState(plantSpec.boiler());
         if (!plant.isEnabled()) {
             return new NetworkTick(
                     current, 0.0, 0.0, 0.0, 0.0,
