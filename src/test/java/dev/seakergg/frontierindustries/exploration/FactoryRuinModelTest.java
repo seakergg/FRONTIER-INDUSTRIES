@@ -103,8 +103,12 @@ class FactoryRuinModelTest {
                 "Furnace_A_Body", "Furnace_B_Body", "Casting_Channel_Main",
                 "West_Receiving_Bay", "East_Warehouse_Wall", "Stack_A_Base",
                 "Stack_B_Base", "Crane_Bridge", "Crane_Hook", "Catwalk_West",
-                "Broken_Conveyor_Bridge", "Freight_Gate_Lintel")));
-        assertTrue(names.size() >= 50, "Large foundry must have detailed industrial geometry");
+                "Broken_Conveyor_Bridge", "Freight_Gate_Lintel",
+                "Furnace_A_Mouth_Frame", "Furnace_B_Mouth_Frame",
+                "Furnace_A_Feed_Pipe", "Furnace_B_Feed_Pipe",
+                "Casting_Channel_West_Rail", "Casting_Channel_East_Rail",
+                "Pouring_Trough", "Foundry_Valve_Console")));
+        assertTrue(names.size() >= 58, "Large foundry must have detailed industrial geometry");
         JsonObject definition = read(largeDefinition);
         assertEquals("Blocks/FrontierIndustries/Ruins/Ruin_Factory_Large.blockymodel",
                 definition.get("Model").getAsString());
