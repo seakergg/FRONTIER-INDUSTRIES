@@ -194,4 +194,42 @@ class VehicleRuntimeRegistryTest {
         assertFalse(state.afloat());
     }
 
+    @Test
+    void promotedPassengerCanSimulateAndFormerDriverCannot() {
+        var registry = new VehicleRuntimeRegistry();
+        UUID vehicle = UUID.randomUUID();
+        UUID formerDriver = UUID.randomUUID();
+        UUID promotedDriver = UUID.randomUUID();
+        registry.register(vehicle, "mechanical_barge");
+        registry.board(vehicle, formerDriver);
+        registry.board(vehicle, promotedDriver);
+        assertTrue(registry.leave(vehicle, formerDriver));
+
+        var input = new VehicleDynamicsController.Input(1.0, 0.0, false);
+        var environment = new VehicleDynamicsController.Environment(true, false);
+        var drive = new VehicleDynamicsController.Drive(240.0, 400.0, true);
+
+        assertTrue(registry.simulate(vehicle, formerDriver, input, environment, drive, 0.1).isEmpty());
+        var state = registry.simulate(vehicle, promotedDriver, input, environment, drive, 0.1).orElseThrow();
+        assertTrue(state.speed() > 0.0);
+        assertEquals(state, registry.snapshot(vehicle).orElseThrow().motion());
+    }
+
+    @Test
+    void simulationRejectsNullVehicleInputsAndUnknownEntity() {
+        var registry = new VehicleRuntimeRegistry();
+        UUID vehicle = UUID.randomUUID();
+        UUID driver = UUID.randomUUID();
+        registry.register(vehicle, "offroad_utility");
+        registry.board(vehicle, driver);
+
+        assertThrows(IllegalArgumentException.class, () -> registry.simulate(
+                UUID.randomUUID(), driver, VehicleDynamicsController.Input.neutral(),
+                new VehicleDynamicsController.Environment(false, true),
+                VehicleDynamicsController.Drive.unpowered(), 0.05));
+        assertThrows(NullPointerException.class, () -> registry.simulate(
+                vehicle, driver, null, new VehicleDynamicsController.Environment(false, true),
+                VehicleDynamicsController.Drive.unpowered(), 0.05));
+    }
+
 }
