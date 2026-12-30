@@ -879,7 +879,7 @@ class PrecisionMachineModelTest {
     }
 
     @Test
-    void steamEngineConnectingRodEndsAlignWithSliderAndEccentricPin() throws IOException {
+    void steamEngineConnectingRodEndsAlignWithSliderAndEccentricPinAcrossFullCycle() throws IOException {
         JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
         JsonObject piston = requireNode(roots, "PistonRod");
         JsonObject link = requireNode(piston.getAsJsonArray("children"), "ConnectingRodPivot");
@@ -887,23 +887,50 @@ class PrecisionMachineModelTest {
         JsonObject bigEnd = requireNode(link.getAsJsonArray("children"), "ConnectingRodBigEnd");
         JsonObject flywheel = requireNode(roots, "Flywheel");
         JsonObject crankPin = requireNode(flywheel.getAsJsonArray("children"), "EccentricCrankPin");
+        JsonObject animation = read(ANIMATIONS.resolve("steam_engine.blockyanim"));
+        JsonObject tracks = animation.getAsJsonObject("nodeAnimations");
+        JsonArray pistonKeys = tracks.getAsJsonObject("PistonRod").getAsJsonArray("position");
+        JsonArray rodKeys = tracks.getAsJsonObject("ConnectingRodPivot").getAsJsonArray("orientation");
+        JsonArray flywheelKeys = tracks.getAsJsonObject("Flywheel").getAsJsonArray("orientation");
 
-        double smallEndWorldX = piston.get("position").getAsJsonObject().get("x").getAsDouble()
+        double pistonBaseX = piston.get("position").getAsJsonObject().get("x").getAsDouble()
                 + link.get("position").getAsJsonObject().get("x").getAsDouble()
                 + smallEnd.get("position").getAsJsonObject().get("x").getAsDouble();
-        double bigEndWorldX = smallEndWorldX
-                + bigEnd.get("position").getAsJsonObject().get("x").getAsDouble();
-        double crankPinWorldX = flywheel.get("position").getAsJsonObject().get("x").getAsDouble()
-                + crankPin.get("position").getAsJsonObject().get("x").getAsDouble();
+        double crankCenterX = flywheel.get("position").getAsJsonObject().get("x").getAsDouble();
+        double crankCenterY = flywheel.get("position").getAsJsonObject().get("y").getAsDouble();
+        double crankRadius = crankPin.get("position").getAsJsonObject().get("x").getAsDouble();
+        double rodLength = bigEnd.get("position").getAsJsonObject().get("x").getAsDouble()
+                - smallEnd.get("position").getAsJsonObject().get("x").getAsDouble();
 
-        assertEquals(6.0, smallEndWorldX, 0.000001,
-                "Connecting rod small end must share the piston wrist-pin axis");
-        assertEquals(18.0, bigEndWorldX, 0.000001,
-                "Connecting rod big end must meet the eccentric crank pin");
-        assertEquals(crankPinWorldX, bigEndWorldX, 0.000001,
-                "Connecting rod big end and crank pin must be coaxial at neutral");
-        assertEquals(12.0, bigEndWorldX - smallEndWorldX, 0.000001,
-                "Connecting rod centre distance must match its kinematic length");
+        assertEquals(5, pistonKeys.size());
+        assertEquals(5, rodKeys.size());
+        assertEquals(5, flywheelKeys.size());
+        for (int i = 0; i < 5; i++) {
+            JsonObject pistonDelta = pistonKeys.get(i).getAsJsonObject().getAsJsonObject("delta");
+            JsonObject rodRotation = rodKeys.get(i).getAsJsonObject().getAsJsonObject("delta");
+            JsonObject flywheelRotation = flywheelKeys.get(i).getAsJsonObject().getAsJsonObject("delta");
+
+            double pistonX = pistonBaseX + pistonDelta.get("x").getAsDouble();
+            double rodSin = 2.0 * rodRotation.get("z").getAsDouble() * rodRotation.get("w").getAsDouble();
+            double rodCos = 1.0 - 2.0 * rodRotation.get("z").getAsDouble()
+                    * rodRotation.get("z").getAsDouble();
+            double bigEndX = pistonX + rodLength * rodCos;
+            double bigEndY = rodLength * rodSin;
+
+            double crankSin = 2.0 * flywheelRotation.get("z").getAsDouble()
+                    * flywheelRotation.get("w").getAsDouble();
+            double crankCos = 1.0 - 2.0 * flywheelRotation.get("z").getAsDouble()
+                    * flywheelRotation.get("z").getAsDouble();
+            double crankPinX = crankCenterX + crankRadius * crankCos;
+            double crankPinY = crankCenterY + crankRadius * crankSin;
+
+            assertEquals(crankPinX, bigEndX, 0.00001,
+                    "Connecting rod big end must meet the crank pin on X at keyframe " + i);
+            assertEquals(crankPinY, bigEndY, 0.00001,
+                    "Connecting rod big end must meet the crank pin on Y at keyframe " + i);
+            assertEquals(rodLength, Math.hypot(bigEndX - pistonX, bigEndY), 0.00001,
+                    "Connecting rod length must remain constant at keyframe " + i);
+        }
     }
 
     @Test
