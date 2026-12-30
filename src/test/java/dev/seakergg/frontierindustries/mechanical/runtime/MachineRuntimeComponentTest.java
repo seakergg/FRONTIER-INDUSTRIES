@@ -107,6 +107,23 @@ class MachineRuntimeComponentTest {
     }
 
     @Test
+    void robotArmRevolutionProgressSurvivesComponentClone() {
+        MachineRuntimeComponent original = new MachineRuntimeComponent("robot_arm");
+        original.applyKineticState(new KineticNetwork.KineticState(20.0, 1, 52.8, true, false));
+        for (int i = 0; i < 15; i++) {
+            assertFalse(original.shouldTransferRobotArm(0.10f));
+        }
+
+        MachineRuntimeComponent copy = (MachineRuntimeComponent) original.clone();
+        assertNotNull(copy);
+        copy.applyKineticState(new KineticNetwork.KineticState(20.0, 1, 52.8, true, false));
+        for (int i = 0; i < 14; i++) {
+            assertFalse(copy.shouldTransferRobotArm(0.10f));
+        }
+        assertTrue(copy.shouldTransferRobotArm(0.10f));
+    }
+
+    @Test
     void robotArmCycleRateTracksRpmAndStopsWithoutValidPower() {
         MachineRuntimeComponent machine = new MachineRuntimeComponent("robot_arm");
         machine.applyKineticState(new KineticNetwork.KineticState(40.0, -1, 52.8, true, false));
