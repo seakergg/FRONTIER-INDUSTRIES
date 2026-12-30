@@ -1341,6 +1341,49 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void steamEngineCrossheadWearPadsAndRetainersRemainSymmetricAndMoveWithShoe() throws IOException {
+        JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
+        JsonObject piston = requireNode(roots, "PistonRod");
+        JsonArray moving = piston.getAsJsonArray("children");
+        JsonObject shoe = requireNode(moving, "CrossheadShoe");
+        JsonObject front = requireNode(moving, "CrossheadWearPadFront");
+        JsonObject rear = requireNode(moving, "CrossheadWearPadRear");
+        JsonObject upper = requireNode(moving, "CrossheadRetainerUpper");
+        JsonObject lower = requireNode(moving, "CrossheadRetainerLower");
+
+        for (String axis : new String[]{"x", "y"}) {
+            assertEquals(front.get("position").getAsJsonObject().get(axis).getAsDouble(),
+                    rear.get("position").getAsJsonObject().get(axis).getAsDouble(), 0.000001,
+                    "Wear pads must share their longitudinal and vertical center");
+        }
+        assertEquals(-front.get("position").getAsJsonObject().get("z").getAsDouble(),
+                rear.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001,
+                "Front and rear wear pads must be mirrored across the shoe center plane");
+        assertEquals(-upper.get("position").getAsJsonObject().get("y").getAsDouble(),
+                lower.get("position").getAsJsonObject().get("y").getAsDouble(), 0.000001,
+                "Retainers must be vertically symmetric");
+        assertEquals(upper.getAsJsonObject("shape").getAsJsonObject("settings")
+                        .getAsJsonObject("size").get("x").getAsDouble(),
+                lower.getAsJsonObject("shape").getAsJsonObject("settings")
+                        .getAsJsonObject("size").get("x").getAsDouble(), 0.000001);
+        assertEquals(upper.getAsJsonObject("shape").getAsJsonObject("settings")
+                        .getAsJsonObject("size").get("z").getAsDouble(),
+                lower.getAsJsonObject("shape").getAsJsonObject("settings")
+                        .getAsJsonObject("size").get("z").getAsDouble(), 0.000001);
+
+        JsonObject tracks = read(ANIMATIONS.resolve("steam_engine.blockyanim"))
+                .getAsJsonObject("nodeAnimations");
+        assertTrue(tracks.has("PistonRod"), "Crosshead carrier must have a movement track");
+        for (String name : new String[]{"CrossheadShoe", "CrossheadWearPadFront",
+                "CrossheadWearPadRear", "CrossheadRetainerUpper", "CrossheadRetainerLower",
+                "CrossheadGreaseCupUpper", "CrossheadGreaseCupLower"}) {
+            assertFalse(tracks.has(name), name + " must inherit movement from the PistonRod hierarchy");
+            assertNotNull(requireNode(moving, name), name + " must be a child of the moving crosshead");
+        }
+        assertNotNull(shoe);
+    }
+
+    @Test
     void steamEngineCrossheadRemainsInsideGuideAndWearStripTravelAcrossFullCycle() throws IOException {
         JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
         JsonObject animation = read(ANIMATIONS.resolve("steam_engine.blockyanim"));
