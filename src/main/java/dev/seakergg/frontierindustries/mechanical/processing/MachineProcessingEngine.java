@@ -66,8 +66,10 @@ public final class MachineProcessingEngine {
     }
 
     private static boolean hasPower(KineticNetwork.KineticState power, Recipe recipe) {
-        return power != null && power.powered()
-                && Double.isFinite(power.rpm()) && Double.isFinite(power.torqueNm())
+        return power != null && power.powered() && !power.overloaded()
+                && Double.isFinite(power.rpm()) && power.rpm() > 0.0
+                && Double.isFinite(power.torqueNm()) && power.torqueNm() > 0.0
+                && (power.direction() == -1 || power.direction() == 1)
                 && power.rpm() + 1.0e-9 >= recipe.minimumRpm()
                 && power.torqueNm() + 1.0e-9 >= recipe.minimumTorqueNm();
     }
