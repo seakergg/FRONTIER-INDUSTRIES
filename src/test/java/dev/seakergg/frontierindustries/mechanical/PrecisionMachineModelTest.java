@@ -903,6 +903,37 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void steamEngineBearingOilCupsAreFixedAndAlignedAboveBothBearingHousings() throws IOException {
+        JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
+        String[] oilCupNodes = {
+                "FrontBearingOilCupBase", "FrontBearingOilCupReservoir",
+                "FrontBearingOilCupCap", "FrontBearingOilCupSightPlug",
+                "RearBearingOilCupBase", "RearBearingOilCupReservoir",
+                "RearBearingOilCupCap", "RearBearingOilCupSightPlug"
+        };
+        for (String name : oilCupNodes) {
+            assertNotNull(find(roots, name), "Missing bearing oil-cup component: " + name);
+            assertFalse(contains(requireNode(roots, "Flywheel").getAsJsonArray("children"), name),
+                    "Oil cup must remain stationary: " + name);
+        }
+        JsonObject frontBase = requireNode(roots, "FrontBearingOilCupBase");
+        JsonObject rearBase = requireNode(roots, "RearBearingOilCupBase");
+        assertEquals(12.0, frontBase.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
+        assertEquals(12.0, rearBase.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
+        assertEquals(15.5, frontBase.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
+        assertEquals(-13.5, rearBase.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
+        for (String prefix : new String[]{"Front", "Rear"}) {
+            JsonObject base = requireNode(roots, prefix + "BearingOilCupBase");
+            JsonObject reservoir = requireNode(roots, prefix + "BearingOilCupReservoir");
+            JsonObject cap = requireNode(roots, prefix + "BearingOilCupCap");
+            assertTrue(base.get("position").getAsJsonObject().get("y").getAsDouble()
+                    < reservoir.get("position").getAsJsonObject().get("y").getAsDouble());
+            assertTrue(reservoir.get("position").getAsJsonObject().get("y").getAsDouble()
+                    < cap.get("position").getAsJsonObject().get("y").getAsDouble());
+        }
+    }
+
+    @Test
     void steamEngineUsesUniquePistonPivotAndMeshNames() throws IOException {
         JsonObject model = read(MODELS.resolve("Steam_Engine.blockymodel"));
         JsonObject animation = read(ANIMATIONS.resolve("steam_engine.blockyanim"));
