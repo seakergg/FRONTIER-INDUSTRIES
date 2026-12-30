@@ -70,7 +70,7 @@ class SteamPlantNetworkAdapterTest {
         kinetic.registerNode("steam-engine", new KineticNetwork.NodeSpec(
                 true, 200.0, 50.0, 0.0));
         kinetic.registerNode("millstone", new KineticNetwork.NodeSpec(
-                false, 200.0, 50.0, 0.0));
+                false, 200.0, 80.0, 0.0));
         kinetic.connect("steam-engine", "millstone", 0.5, false, 0.9);
 
         SteamPlantNetworkAdapter.publishToKineticNetwork(tick, kinetic, "steam-engine");
