@@ -67,6 +67,25 @@ class VehicleRuntimeRegistryTest {
     }
 
     @Test
+    void vehicleStopsWhenItsLastDriverLeaves() {
+        var registry = new VehicleRuntimeRegistry();
+        UUID vehicle = UUID.randomUUID();
+        UUID driver = UUID.randomUUID();
+        registry.register(vehicle, "offroad_utility");
+        registry.board(vehicle, driver);
+        var moving = new VehicleDynamicsController.State(4, 7, 1.2, 8, false, 12);
+        assertTrue(registry.updateMotion(vehicle, driver, moving));
+
+        assertTrue(registry.leave(vehicle, driver));
+        var stopped = registry.snapshot(vehicle).orElseThrow().motion();
+        assertEquals(4, stopped.x());
+        assertEquals(7, stopped.z());
+        assertEquals(1.2, stopped.headingRadians());
+        assertEquals(0, stopped.speed());
+        assertEquals(12, stopped.simulationTicks());
+    }
+
+    @Test
     void cargoCannotExceedSlotCapacityAndCanBeRemoved() {
         var registry = new VehicleRuntimeRegistry();
         UUID vehicle = UUID.randomUUID();
