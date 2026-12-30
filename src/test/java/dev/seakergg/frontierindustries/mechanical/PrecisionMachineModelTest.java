@@ -796,7 +796,7 @@ class PrecisionMachineModelTest {
         assertTrue(contains(piston.getAsJsonArray("children"), "PistonRodCollar"));
         assertTrue(contains(piston.getAsJsonArray("children"), "PistonRodEndCap"));
         JsonObject bearing = requireNode(pin.getAsJsonArray("children"), "CrankPinBearing");
-        assertEquals(7.0, bearing.getAsJsonObject("shape").getAsJsonObject("settings")
+        assertEquals(8.0, bearing.getAsJsonObject("shape").getAsJsonObject("settings")
                 .getAsJsonObject("size").get("x").getAsDouble(), 0.000001);
     }
 
@@ -828,6 +828,20 @@ class PrecisionMachineModelTest {
         JsonObject halfStroke = anims.getAsJsonObject("PistonRod").getAsJsonArray("position")
                 .get(2).getAsJsonObject().getAsJsonObject("delta");
         assertEquals(-12.0, halfStroke.get("x").getAsDouble(), 0.00001);
+        JsonObject beam = requireNode(link.getAsJsonArray("children"), "ConnectingRodBeam");
+        assertEquals(12.0, beam.getAsJsonObject("shape").getAsJsonObject("settings")
+                .getAsJsonObject("size").get("x").getAsDouble(), 0.000001);
+        JsonObject crankPinPosition = crankPin.getAsJsonObject("position");
+        assertEquals(6.0, crankPinPosition.get("x").getAsDouble(), 0.000001);
+        assertEquals(0.0, crankPinPosition.get("y").getAsDouble(), 0.000001);
+        JsonArray rodOrientations = anims.getAsJsonObject("ConnectingRodPivot")
+                .getAsJsonArray("orientation");
+        JsonObject quarterTurn = rodOrientations.get(1).getAsJsonObject().getAsJsonObject("delta");
+        assertEquals(Math.sin(Math.PI / 12.0), quarterTurn.get("z").getAsDouble(), 0.000001);
+        assertEquals(Math.cos(Math.PI / 12.0), quarterTurn.get("w").getAsDouble(), 0.000001);
+        JsonObject pistonQuarterStroke = anims.getAsJsonObject("PistonRod")
+                .getAsJsonArray("position").get(1).getAsJsonObject().getAsJsonObject("delta");
+        assertEquals(-4.392304845, pistonQuarterStroke.get("x").getAsDouble(), 0.000001);
     }
 
     private static void collectBounds(JsonArray nodes, double[] parentPosition,
