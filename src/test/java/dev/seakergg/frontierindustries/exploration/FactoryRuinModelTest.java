@@ -144,7 +144,7 @@ class FactoryRuinModelTest {
                     double y = offset.get("y").getAsDouble();
                     assertTrue(x >= 0 && x <= 640 && x % 128 == 0,
                             modelPath + " has out-of-atlas X UV " + x);
-                    assertTrue(y >= 0 && y <= 384 && y % 128 == 0,
+                    assertTrue(y == 0.0,
                             modelPath + " has out-of-atlas Y UV " + y);
                 }
             }
