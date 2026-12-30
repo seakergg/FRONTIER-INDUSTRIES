@@ -412,6 +412,8 @@ The packaged plugin JAR is written to build/libs/.
 - [First Foundation machine test](docs/FIRST_MACHINE_TEST.md)\n- [Shaft topology](docs/SHAFT_TOPOLOGY.md)
 - [Ore and resource progression](docs/RESOURCES_AND_ORES.md)
 - [Frontier Workbench](docs/WORKBENCH.md)\n- [Steam System](docs/STEAM_SYSTEM.md)\n- [Performance and optimizer compatibility](docs/PERFORMANCE.md)\n- [Chunk Loader](docs/CHUNK_LOADER.md)
+- [Exploration structure and encounter design](docs/EXPLORATION_STRUCTURES.md)
+- [Exploration asset build specification](docs/EXPLORATION_ASSET_BUILD.md)
 - [CurseForge publishing](docs/PUBLISHING.md)
 
 ## 13. License
