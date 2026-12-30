@@ -824,6 +824,45 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void steamEngineFlywheelHasCoaxialAxleStubsAndSymmetricHubBolts() throws IOException {
+        JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
+        JsonObject flywheel = requireNode(roots, "Flywheel");
+        JsonArray children = flywheel.getAsJsonArray("children");
+        JsonObject frontAxle = requireNode(children, "FlywheelFrontAxleStub");
+        JsonObject rearAxle = requireNode(children, "FlywheelRearAxleStub");
+        JsonObject frontCollar = requireNode(children, "FlywheelFrontAxleCollar");
+        JsonObject rearCollar = requireNode(children, "FlywheelRearAxleCollar");
+        for (JsonObject axle : new JsonObject[]{frontAxle, rearAxle}) {
+            JsonObject pos = axle.getAsJsonObject("position");
+            JsonObject size = axle.getAsJsonObject("shape").getAsJsonObject("settings").getAsJsonObject("size");
+            assertEquals(0.0, pos.get("x").getAsDouble(), 0.000001);
+            assertEquals(0.0, pos.get("y").getAsDouble(), 0.000001);
+            assertEquals(4.0, size.get("x").getAsDouble(), 0.000001);
+            assertEquals(4.0, size.get("y").getAsDouble(), 0.000001);
+        }
+        assertEquals(9.5, frontAxle.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
+        assertEquals(-7.5, rearAxle.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
+        assertEquals(12.2, frontCollar.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
+        assertEquals(-10.2, rearCollar.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
+        JsonObject upperLeft = requireNode(children, "FlywheelHubBoltUpperLeft");
+        JsonObject upperRight = requireNode(children, "FlywheelHubBoltUpperRight");
+        JsonObject lowerLeft = requireNode(children, "FlywheelHubBoltLowerLeft");
+        JsonObject lowerRight = requireNode(children, "FlywheelHubBoltLowerRight");
+        assertEquals(-upperLeft.get("position").getAsJsonObject().get("x").getAsDouble(),
+                upperRight.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
+        assertEquals(upperLeft.get("position").getAsJsonObject().get("y").getAsDouble(),
+                upperRight.get("position").getAsJsonObject().get("y").getAsDouble(), 0.000001);
+        assertEquals(upperLeft.get("position").getAsJsonObject().get("x").getAsDouble(),
+                lowerLeft.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
+        assertEquals(-upperLeft.get("position").getAsJsonObject().get("y").getAsDouble(),
+                lowerLeft.get("position").getAsJsonObject().get("y").getAsDouble(), 0.000001);
+        assertEquals(upperRight.get("position").getAsJsonObject().get("x").getAsDouble(),
+                lowerRight.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
+        assertEquals(-upperRight.get("position").getAsJsonObject().get("y").getAsDouble(),
+                lowerRight.get("position").getAsJsonObject().get("y").getAsDouble(), 0.000001);
+    }
+
+    @Test
     void steamEngineUsesUniquePistonPivotAndMeshNames() throws IOException {
         JsonObject model = read(MODELS.resolve("Steam_Engine.blockymodel"));
         JsonObject animation = read(ANIMATIONS.resolve("steam_engine.blockyanim"));
