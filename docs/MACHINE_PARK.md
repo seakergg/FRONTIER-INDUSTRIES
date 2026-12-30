@@ -62,7 +62,7 @@ The first geometry pass adds machine-specific fittings rather than applying one 
 | Model | Added mechanical detail |
 |---|---|
 | Waterwheel | Eight-part outer rim, eight spokes, eight bucket paddles, bronze hub, paired bucket side straps and retaining lips; centered 3×3×1 rotor assembly |
-| Hand Crank | Bearing collar, hub cap, mounting fasteners and rotating grip end cap |
+| Hand Crank | Bearing collar, hub cap, four mounting fasteners, lengthened oak grip, bronze ferrule and end retainer parented to the rotating crank |
 | Windmill Shaft | Hub face plate, hub bolts and four sail-edge reinforcements carried by the rotor |
 | Gear Housing | Case ribs, inspection latch, shaft collars and cover bolts |
 | Mechanical Presser | Bed rim, foot pads, ram guides and flywheel rivet |
