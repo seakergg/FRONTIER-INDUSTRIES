@@ -814,6 +814,13 @@ class PrecisionMachineModelTest {
         assertTrue(contains(link.getAsJsonArray("children"), "ConnectingRodBeam"));
         assertTrue(contains(link.getAsJsonArray("children"), "ConnectingRodBigEnd"));
         assertTrue(contains(link.getAsJsonArray("children"), "ConnectingRodSmallEnd"));
+        JsonObject crankPin = requireNode(model.getAsJsonArray("nodes"), "EccentricCrankPin");
+        JsonObject bearing = requireNode(crankPin.getAsJsonArray("children"), "CrankPinBearing");
+        assertEquals(0.0, bearing.getAsJsonObject("position").get("x").getAsDouble(), 0.000001);
+        assertEquals(3.0, bearing.getAsJsonObject("shape").getAsJsonObject("settings")
+                .getAsJsonObject("size").get("z").getAsDouble(), 0.000001);
+        assertEquals(3.2, requireNode(crankPin.getAsJsonArray("children"), "CrankPinRetainer")
+                .getAsJsonObject("position").get("z").getAsDouble(), 0.000001);
         JsonObject anims = animation.getAsJsonObject("nodeAnimations");
         assertEquals(5, anims.getAsJsonObject("PistonRod").getAsJsonArray("position").size());
         assertEquals(5, anims.getAsJsonObject("ConnectingRodPivot")
