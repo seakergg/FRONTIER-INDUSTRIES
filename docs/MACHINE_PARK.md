@@ -99,7 +99,7 @@ The first geometry pass adds machine-specific fittings rather than applying one 
 
 ### Precision model corrections
 
-The Robot Arm uses a nested shoulder, upper-arm, elbow and wrist hierarchy. Its parallel gripper has two independent finger pivots, each carrying its own finger and contact pad. The Drill is a tracked tunnel-boring machine with a shielded cutter head, eight rim segments and eight cutting teeth; it is not a column drill. The cutter assembly rotates as one dedicated pivot.
+The Robot Arm uses a nested shoulder, upper-arm, elbow and wrist hierarchy. Its parallel gripper has two independent finger pivots, each carrying its own finger and contact pad. The Drill is a tracked tunnel-boring machine with a shielded cutter head, eight rim segments and eight cutting teeth; it is not a column drill. The cutter assembly rotates as one dedicated pivot. The Mechanical Presser flywheel now rotates around its transverse X axle, matching the disc plane; its ram retains a separate guided vertical stroke. The Mixer uses a vertical Y-axis shaft with two crossed paddles, and its rotation track is checked against that axis.
 
 ### Animation hierarchy alignment
 
