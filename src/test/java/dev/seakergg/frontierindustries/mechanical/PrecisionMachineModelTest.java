@@ -863,6 +863,46 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void steamEngineFlywheelBearingsStayFixedOutsideRotatingFlywheelHierarchy() throws IOException {
+        JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
+        JsonObject flywheel = requireNode(roots, "Flywheel");
+        JsonArray rotatingChildren = flywheel.getAsJsonArray("children");
+        String[] fixedNames = {
+                "FlywheelFrontBearingPedestalLeft", "FlywheelFrontBearingPedestalRight",
+                "FlywheelRearBearingPedestalLeft", "FlywheelRearBearingPedestalRight",
+                "FlywheelFrontBearingTop", "FlywheelFrontBearingBottom",
+                "FlywheelRearBearingTop", "FlywheelRearBearingBottom",
+                "FlywheelFrontBearingBoltUpperLeft", "FlywheelFrontBearingBoltUpperRight",
+                "FlywheelRearBearingBoltUpperLeft", "FlywheelRearBearingBoltUpperRight"
+        };
+        for (String name : fixedNames) {
+            assertNotNull(find(roots, name), "Missing stationary bearing component: " + name);
+            assertFalse(contains(rotatingChildren, name),
+                    "Bearing component must not rotate with the flywheel: " + name);
+        }
+        JsonObject frontLeft = requireNode(roots, "FlywheelFrontBearingPedestalLeft");
+        JsonObject frontRight = requireNode(roots, "FlywheelFrontBearingPedestalRight");
+        JsonObject rearLeft = requireNode(roots, "FlywheelRearBearingPedestalLeft");
+        JsonObject rearRight = requireNode(roots, "FlywheelRearBearingPedestalRight");
+        assertEquals(24.0, frontLeft.get("position").getAsJsonObject().get("x").getAsDouble()
+                + frontRight.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
+        assertEquals(24.0, rearLeft.get("position").getAsJsonObject().get("x").getAsDouble()
+                + rearRight.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
+        assertEquals(frontLeft.get("position").getAsJsonObject().get("z").getAsDouble(),
+                frontRight.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
+        assertEquals(rearLeft.get("position").getAsJsonObject().get("z").getAsDouble(),
+                rearRight.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
+        JsonObject frontTop = requireNode(roots, "FlywheelFrontBearingTop");
+        JsonObject frontBottom = requireNode(roots, "FlywheelFrontBearingBottom");
+        assertEquals(0.0, frontTop.get("position").getAsJsonObject().get("y").getAsDouble()
+                + frontBottom.get("position").getAsJsonObject().get("y").getAsDouble(), 0.000001);
+        JsonObject rearTop = requireNode(roots, "FlywheelRearBearingTop");
+        JsonObject rearBottom = requireNode(roots, "FlywheelRearBearingBottom");
+        assertEquals(0.0, rearTop.get("position").getAsJsonObject().get("y").getAsDouble()
+                + rearBottom.get("position").getAsJsonObject().get("y").getAsDouble(), 0.000001);
+    }
+
+    @Test
     void steamEngineUsesUniquePistonPivotAndMeshNames() throws IOException {
         JsonObject model = read(MODELS.resolve("Steam_Engine.blockymodel"));
         JsonObject animation = read(ANIMATIONS.resolve("steam_engine.blockyanim"));
