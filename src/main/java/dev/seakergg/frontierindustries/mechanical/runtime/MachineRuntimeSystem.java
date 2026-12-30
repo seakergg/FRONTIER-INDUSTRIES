@@ -117,6 +117,10 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
         MachineProcessingComponent processing = chunk.getComponent(index, processingComponentType);
         ItemContainerBlock itemContainerBlock = chunk.getComponent(index, itemContainerComponentType);
         FluidStorageComponent fluidStorage = chunk.getComponent(index, fluidStorageComponentType);
+        SteamBurnerComponent steamBurner = steamBurnerComponentType == null
+                ? null : chunk.getComponent(index, steamBurnerComponentType);
+        SteamPlantComponent steamPlant = steamPlantComponentType == null
+                ? null : chunk.getComponent(index, steamPlantComponentType);
         if (machine == null) {
             return;
         }
@@ -134,6 +138,10 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                         machine.isEnabled());
             }
             SectionReader reader = new SectionReader(store.getExternalData());
+            if ("steam_engine".equals(machine.getMachineId())
+                    && !hasAdjacentSteamBoiler(reader, worldPosition)) {
+                machine.applySteamEngineOutput(KineticNetwork.KineticState.stopped());
+            }
             if ("waterwheel".equals(machine.getMachineId())
                     && machine.shouldSampleEnvironmentalInput(deltaSeconds)) {
                 machine.setEnvironmentalInput(WaterFlowSampler.sample(
@@ -158,6 +166,12 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                     fluidStorageComponentType,
                     componentType,
                     deltaSeconds);
+            if ("steam_boiler".equals(machine.getMachineId())
+                    && steamBurner != null && steamPlant != null && fluidStorage != null
+                    && itemContainerBlock != null) {
+                advanceSteamBoiler(machine, steamBurner, steamPlant, fluidStorage,
+                        itemContainerBlock, reader, worldPosition);
+            }
             if ("spout".equals(machine.getMachineId())
                     && fluidStorage != null
                     && machine.shouldTransferPoweredLogistics(deltaSeconds)) {
