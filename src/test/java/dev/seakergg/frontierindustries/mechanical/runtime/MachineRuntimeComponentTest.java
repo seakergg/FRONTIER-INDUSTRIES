@@ -159,6 +159,25 @@ class MachineRuntimeComponentTest {
     }
 
     @Test
+    void passiveLogisticsRouteOffsetsAreBoundedAndPersistAcrossClone() {
+        MachineRuntimeComponent tunnel = new MachineRuntimeComponent("tunnel");
+        assertEquals(-1, tunnel.getLogisticsInputOffset());
+        assertEquals(1, tunnel.getLogisticsOutputOffset());
+
+        tunnel.setLogisticsRouteOffsets(-4, 7);
+        MachineRuntimeComponent copy = (MachineRuntimeComponent) tunnel.clone();
+        assertEquals(-4, copy.getLogisticsInputOffset());
+        assertEquals(7, copy.getLogisticsOutputOffset());
+
+        assertThrows(IllegalArgumentException.class, () -> tunnel.setLogisticsRouteOffsets(0, 1));
+        assertThrows(IllegalArgumentException.class, () -> tunnel.setLogisticsRouteOffsets(-1, -1));
+        assertThrows(IllegalArgumentException.class, () -> tunnel.setLogisticsRouteOffsets(-9, 1));
+        assertThrows(IllegalArgumentException.class, () -> tunnel.setLogisticsRouteOffsets(-1, 9));
+        assertThrows(IllegalStateException.class,
+                () -> new MachineRuntimeComponent("conveyor_belt").setLogisticsRouteOffsets(-1, 1));
+    }
+
+    @Test
     void passiveLogisticsFilterRejectsInvalidIdsAndUnsupportedMachines() {
         MachineRuntimeComponent tunnel = new MachineRuntimeComponent("tunnel");
         assertThrows(IllegalArgumentException.class,
