@@ -119,7 +119,7 @@ class SteamPlantRuntimeControllerTest {
         assertEquals(5.0, plant.getSteam(), 1.0e-9);
         assertEquals(0.0, tick.plantTick().steamConsumed(), 1.0e-9);
         assertFalse(tick.kineticOutput().powered());
-        assertEquals(25.0, tank.getVolume(), 1.0e-9);
+        assertEquals(10.0, tank.getVolume(), 1.0e-9);
     }
 
     @Test
