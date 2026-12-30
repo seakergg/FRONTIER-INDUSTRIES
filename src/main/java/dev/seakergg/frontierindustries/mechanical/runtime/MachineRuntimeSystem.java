@@ -212,7 +212,9 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                     || "tunnel".equals(machine.getMachineId()))
                     && itemContainerBlock != null
                     && machine.shouldTransferPassiveLogistics(deltaSeconds)) {
-                conveyorTransportRuntime.advance(
+                ItemContainer logisticsBuffer = itemContainerBlock.getItemContainer();
+                boolean bufferHadItems = logisticsBuffer != null && !logisticsBuffer.isEmpty();
+                boolean transferred = conveyorTransportRuntime.advance(
                         reader,
                         worldPosition.x, worldPosition.y, worldPosition.z,
                         itemContainerBlock,
@@ -226,11 +228,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                         machine.getLogisticsOutputOffset(),
                         machine.getLogisticsSecondaryOutputOffset(),
                         machine.isLogisticsSecondaryOutputPreferred());
-                if (machine.isLogisticsExtractionEnabled()
-                        && itemContainerBlock.getItemContainer() != null
-                        && !itemContainerBlock.getItemContainer().isEmpty()) {
-                    machine.advanceLogisticsOutputPriority();
-                }
+                machine.recordLogisticsOutputTransfer(bufferHadItems, transferred);
             }
         } else {
             machine.advance(deltaSeconds);
