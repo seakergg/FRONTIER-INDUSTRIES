@@ -60,7 +60,7 @@ All 29 machine/component recipes require the `Frontier_Workbench` crafting bench
 
 ## Tier 2 — Essence Enchanting
 
-The Frontier Workbench now has a native Tier 2 upgrade path. The upgrade consumes 12 Copper Bars, 8 Iron Bars and 2 vanilla Void Essence over 12 seconds. Tier 2 grants one additional input slot, one additional output slot and a 15% crafting-time reduction.
+The Frontier Workbench has a native Tier 2 upgrade path. The upgrade consumes 12 Copper Bars, 8 Iron Bars and 2 vanilla Void Essence over 12 seconds. Tier 2 grants one additional input slot, one additional output slot and a 15% crafting-time reduction.
 
 Tier 2 adds the **Essence Enchanting** category. Its first three progression components are:
 
@@ -72,19 +72,25 @@ Tier 2 adds the **Essence Enchanting** category. Its first three progression com
 
 All three recipes require Frontier_Workbench, category Frontier_Enchanting, and RequiredTierLevel 2. The recipes use the existing vanilla Ingredient_Void_Essence; no duplicate essence item is registered.
 
-### Enchantment scope and implementation boundary
+### Enchantment catalog
 
-The intended first enchantments are limited to utility effects:
-- Prospector I–II: improves eligible resource discovery.
-- Durability I–II: slows tool durability loss.
-- Efficient Mining I–II: improves eligible mining speed.
+The server-side `UtilityEnchantmentCatalog` defines six enchantments with stable IDs, eligible equipment sets, level caps and deterministic magnitudes.
 
-The current code also defines a validated server-side utility enchantment catalog in `UtilityEnchantmentCatalog`:
-- Efficient Mining I–II: 8% / 16% mining-work reduction.
-- Durability I–II: 15% / 30% durability-consumption reduction.
-- Prospector I–II: 5% / 10% eligible bonus-resource discovery chance.
+| Enchantment | Max level | Effect per level | Eligible set |
+|---|---:|---|---|
+| Efficient Mining | II | 8% less eligible block-break work | Mining tools |
+| Durability | II | 15% less eligible durability consumption | Durable tools |
+| Prospector | II | 5% eligible bonus-resource discovery chance | Mining tools |
+| Sharpness | V | +0.5 melee damage | Weapons |
+| Fire Aspect | II | +4 seconds burn duration on eligible melee hits | Weapons |
+| Looting | III | +10% eligible bonus-drop chance on player melee kills | Weapons |
 
-The catalog centralizes stable IDs, eligible tool-set classifications, level caps and deterministic magnitudes, with automated tests for invalid IDs and levels. These are effect parameters, not yet active gameplay effects. Enchantments are not yet attached to player item stacks, and no mining, durability or resource-drop event is modified by this catalog. That final integration requires a verified Hytale 0.9.0 item metadata/component and event API; the implementation must not silently fall back to an incompatible third-party dependency.
+The three combat enchantments are restricted to the weapon equipment set. Their level limits are Sharpness V, Fire Aspect II and Looting III. These are Frontier's own documented balancing values; Looting is implemented as an explicit bonus-drop chance parameter rather than claiming exact vanilla drop-table parity.
+
+### Runtime implementation boundary
+
+The catalog and its level/eligibility validation are implemented and covered by automated tests. Enchantments are not yet attached to player item stacks, and these definitions do not yet change melee damage, burn state, mob drops, mining work, durability or resource discovery. Applying them in-game still requires verified Hytale 0.9.0 item metadata/component and combat/drop event integration. No third-party enchantment dependency or unverified API is introduced.
+
 ## Starter progression
 
 The Hand Crank and Waterwheel recipes intentionally use only vanilla gathering resources and Iron Bars. Neither requires a Frontier processed component or another machine. This avoids a progression deadlock where the player would need an already-powered production chain to craft the first power source.
@@ -97,6 +103,7 @@ The next production steps can then use the starter power source to operate the M
 - Add further Workbench tiers and upgrade materials only when those materials are registered.
 - Review recipe balance after live testing and actual resource acquisition rates are measured.
 - Implement the missing runtime behavior for the Encased Fan, Deployer Arm, steam boiler/engine, and remaining utility machines; a registered crafting recipe does not imply a complete machine simulation.
+- Integrate persistent enchantment item data and verified combat/drop hooks for the six catalog entries.
 - Live-test opening the bench, recipe visibility, crafting, inventory capacity, and multiplayer behavior on Hytale 0.9.0 pre-release.
 
 The current implementation uses the built-in Simple Crafting page; it is not a custom Frontier UI. Recipe and interaction asset validation is automated in `WorkbenchCraftingAssetTest`.
