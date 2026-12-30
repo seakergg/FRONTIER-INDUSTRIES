@@ -59,8 +59,41 @@ public final class ConveyorTransportRuntime {
             ItemContainerBlock armBlock,
             ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType,
             int kineticDirection) {
-        return advanceWithLimit(reader, x, y, z, armBlock, itemContainerComponentType,
-                1, kineticDirection);
+        return advanceRobotArm(reader, x, y, z, armBlock, itemContainerComponentType,
+                kineticDirection, -1, 1);
+    }
+
+    /**
+     * Executes one transfer between explicitly configured positions along the arm's
+     * oriented axis. Positions are bounded to eight blocks and never load chunks.
+     */
+    public boolean advanceRobotArm(
+            SectionReader reader,
+            int x,
+            int y,
+            int z,
+            ItemContainerBlock armBlock,
+            ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType,
+            int kineticDirection,
+            int pickupOffset,
+            int dropOffset) {
+        if (reader == null || armBlock == null || itemContainerComponentType == null
+                || (kineticDirection != -1 && kineticDirection != 1)
+                || pickupOffset == 0 || dropOffset == 0 || pickupOffset == dropOffset
+                || Math.abs(pickupOffset) > 8 || Math.abs(dropOffset) > 8) {
+            return false;
+        }
+        ItemContainer arm = armBlock.getItemContainer();
+        if (arm == null || arm.getCapacity() <= 0) return false;
+
+        Vector3i forward = resolveForward(reader.getRotationIndex(x, y, z), kineticDirection);
+        int offset = arm.isEmpty() ? pickupOffset : dropOffset;
+        Position target = new Position(
+                x + forward.x * offset,
+                y + forward.y * offset,
+                z + forward.z * offset);
+        return transferBatch(reader, target, itemContainerComponentType, arm,
+                arm.isEmpty(), 1) > 0;
     }
 
     private boolean advanceWithLimit(
