@@ -32,6 +32,16 @@ public final class KineticNetwork {
         lastSnapshot = Map.of();
     }
 
+    /** Stops a generator without removing its node or downstream connections. */
+    public synchronized void clearGeneratorOutput(String id) {
+        Node node = requireNode(id);
+        if (!node.spec.generator()) {
+            throw new IllegalArgumentException("Node is not a generator: " + id);
+        }
+        generators.remove(node.id);
+        lastSnapshot = Map.of();
+    }
+
     public synchronized void connect(String inputId, String outputId,
                                      double ratio, boolean reverse, double efficiency) {
         Node input = requireNode(inputId);
