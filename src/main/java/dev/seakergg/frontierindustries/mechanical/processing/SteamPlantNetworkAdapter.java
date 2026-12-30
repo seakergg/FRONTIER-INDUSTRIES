@@ -84,6 +84,32 @@ public final class SteamPlantNetworkAdapter {
     }
 
     /**
+     * Advances and commits a persistent plant component. Disabled plants retain
+     * their stored contents and do not draw water or generate kinetic output.
+     */
+    public static NetworkTick advanceAndCommit(
+            FluidNetwork fluidNetwork,
+            String waterNodeId,
+            String waterFluidId,
+            SteamPlantController.PlantSpec plantSpec,
+            SteamPlantComponent plant,
+            double incomingHeat,
+            double deltaSeconds) {
+        Objects.requireNonNull(plant, "plant");
+        SteamPlantController.PlantState current = plant.toPlantState(plantSpec);
+        if (!plant.isEnabled()) {
+            return new NetworkTick(
+                    current, 0.0, 0.0, 0.0, 0.0,
+                    KineticNetwork.KineticState.stopped());
+        }
+        NetworkTick tick = advanceFromWaterNode(
+                fluidNetwork, waterNodeId, waterFluidId,
+                plantSpec, current, incomingHeat, deltaSeconds);
+        plant.apply(tick.state(), plantSpec.boiler());
+        return tick;
+    }
+
+    /**
      * Publishes the result of a completed plant tick to a registered kinetic
      * generator. A non-powered plant explicitly clears its previous output.
      */
