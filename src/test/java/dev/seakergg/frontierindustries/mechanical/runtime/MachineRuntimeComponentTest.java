@@ -113,6 +113,10 @@ class MachineRuntimeComponentTest {
         assertThrows(IllegalArgumentException.class, () -> arm.setRobotArmPositions(0, 1));
         assertThrows(IllegalArgumentException.class, () -> arm.setRobotArmPositions(-1, -1));
         assertThrows(IllegalArgumentException.class, () -> arm.setRobotArmPositions(-9, 1));
+        assertThrows(IllegalArgumentException.class,
+                () -> arm.setRobotArmPositions(Integer.MIN_VALUE, 1));
+        assertThrows(IllegalArgumentException.class,
+                () -> arm.setRobotArmPositions(1, Integer.MAX_VALUE));
         assertThrows(IllegalArgumentException.class, () -> arm.setRobotArmPositions(-1, 9));
         assertThrows(IllegalStateException.class,
                 () -> new MachineRuntimeComponent("conveyor_belt").setRobotArmPositions(-1, 1));
