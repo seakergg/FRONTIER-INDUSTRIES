@@ -52,7 +52,7 @@ class FactoryRuinModelTest {
     @Test
     void ruinDefinitionUsesExistingIndustrialAtlas() throws IOException {
         JsonObject definition = read(DEFINITION);
-        assertEquals("Blocks/FrontierIndustries/Ruin_Factory_Small.blockymodel",
+        assertEquals("Blocks/FrontierIndustries/Ruins/Ruin_Factory_Small.blockymodel",
                 definition.get("Model").getAsString());
         assertEquals("BlockTextures/FrontierIndustries/Industrial_Atlas.png",
                 definition.get("Texture").getAsString());
