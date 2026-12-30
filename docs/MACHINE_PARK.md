@@ -84,7 +84,7 @@ The first geometry pass adds machine-specific fittings rather than applying one 
 | Industrial Basin | Rim fasteners, drain handle/support and outer feet |
 | Crafting Grid | Base rims, grid dividers, press guides, four bronze frame bands and four base mounting bolts |
 | Steam Boiler | Drum hoops, firebox rim, chimney band, safety lever and gauge fittings |
-| Steam Engine | Axle-aligned flywheel, 6-unit eccentric throw, 12-unit connecting rod, animated slider-crank geometry, bronze crank bearings/retainers and piston-rod fittings |
+| Steam Engine | Axle-aligned flywheel, 6-unit eccentric throw, 12-unit connecting rod, bronze crank bearings, moving crosshead shoe with retainers and paired fixed guide rails |
 
 ### Essence model detail inventory
 
