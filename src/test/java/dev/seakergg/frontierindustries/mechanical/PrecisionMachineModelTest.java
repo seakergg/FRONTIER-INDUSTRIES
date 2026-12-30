@@ -987,10 +987,10 @@ class PrecisionMachineModelTest {
         assertEquals(0.0, pin.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
         JsonArray keys = animation.getAsJsonObject("nodeAnimations")
                 .getAsJsonObject("Flywheel").getAsJsonArray("orientation");
-        JsonObject quarter = keys.get(1).getAsJsonObject().getAsJsonObject("delta");
+        JsonObject quarter = keys.get(8).getAsJsonObject().getAsJsonObject("delta");
         assertEquals(0.7071067811865475, quarter.get("z").getAsDouble(), 0.000001);
         assertEquals(0.0, quarter.get("x").getAsDouble(), 0.000001);
-        assertEquals(1.0, keys.get(2).getAsJsonObject().getAsJsonObject("delta")
+        assertEquals(1.0, keys.get(16).getAsJsonObject().getAsJsonObject("delta")
                 .get("z").getAsDouble(), 0.000001);
     }
 
@@ -1032,11 +1032,11 @@ class PrecisionMachineModelTest {
         assertEquals(3.2, requireNode(crankPin.getAsJsonArray("children"), "CrankPinRetainer")
                 .get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
         JsonObject anims = animation.getAsJsonObject("nodeAnimations");
-        assertEquals(5, anims.getAsJsonObject("PistonRod").getAsJsonArray("position").size());
-        assertEquals(5, anims.getAsJsonObject("ConnectingRodPivot")
+        assertEquals(33, anims.getAsJsonObject("PistonRod").getAsJsonArray("position").size());
+        assertEquals(33, anims.getAsJsonObject("ConnectingRodPivot")
                 .getAsJsonArray("orientation").size());
         JsonObject halfStroke = anims.getAsJsonObject("PistonRod").getAsJsonArray("position")
-                .get(2).getAsJsonObject().getAsJsonObject("delta");
+                .get(16).getAsJsonObject().getAsJsonObject("delta");
         assertEquals(-12.0, halfStroke.get("x").getAsDouble(), 0.00001);
         JsonObject beam = requireNode(link.getAsJsonArray("children"), "ConnectingRodBeam");
         assertEquals(12.0, beam.getAsJsonObject("shape").getAsJsonObject("settings")
@@ -1046,14 +1046,14 @@ class PrecisionMachineModelTest {
         assertEquals(0.0, crankPinPosition.get("y").getAsDouble(), 0.000001);
         JsonArray rodOrientations = anims.getAsJsonObject("ConnectingRodPivot")
                 .getAsJsonArray("orientation");
-        JsonObject quarterTurn = rodOrientations.get(1).getAsJsonObject().getAsJsonObject("delta");
+        JsonObject quarterTurn = rodOrientations.get(8).getAsJsonObject().getAsJsonObject("delta");
         assertEquals(Math.sin(Math.PI / 12.0), quarterTurn.get("z").getAsDouble(), 0.000001);
         assertEquals(Math.cos(Math.PI / 12.0), quarterTurn.get("w").getAsDouble(), 0.000001);
         JsonObject pistonQuarterStroke = anims.getAsJsonObject("PistonRod")
-                .getAsJsonArray("position").get(1).getAsJsonObject().getAsJsonObject("delta");
+                .getAsJsonArray("position").get(8).getAsJsonObject().getAsJsonObject("delta");
         assertEquals(-4.392304845, pistonQuarterStroke.get("x").getAsDouble(), 0.000001);
         JsonObject connectingRodQuarterTurn = anims.getAsJsonObject("ConnectingRodPivot")
-                .getAsJsonArray("orientation").get(1).getAsJsonObject().getAsJsonObject("delta");
+                .getAsJsonArray("orientation").get(8).getAsJsonObject().getAsJsonObject("delta");
         assertEquals(Math.sin(Math.PI / 12.0), connectingRodQuarterTurn.get("z").getAsDouble(), 0.000001);
         assertEquals(Math.cos(Math.PI / 12.0), connectingRodQuarterTurn.get("w").getAsDouble(), 0.000001);
     }
