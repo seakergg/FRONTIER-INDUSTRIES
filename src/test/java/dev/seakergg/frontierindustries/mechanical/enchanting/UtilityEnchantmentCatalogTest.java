@@ -6,14 +6,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class UtilityEnchantmentCatalogTest {
     @Test
-    void exposesAllSixPlannedUtilityAndCombatEnchantments() {
-        assertEquals(6, UtilityEnchantmentCatalog.all().size());
+    void exposesThePlannedEnchantmentCatalog() {
+        assertEquals(7, UtilityEnchantmentCatalog.all().size());
         assertTrue(UtilityEnchantmentCatalog.find(UtilityEnchantmentCatalog.EFFICIENT_MINING).isPresent());
         assertTrue(UtilityEnchantmentCatalog.find(UtilityEnchantmentCatalog.DURABILITY).isPresent());
         assertTrue(UtilityEnchantmentCatalog.find(UtilityEnchantmentCatalog.PROSPECTOR).isPresent());
         assertTrue(UtilityEnchantmentCatalog.find(UtilityEnchantmentCatalog.SHARPNESS).isPresent());
         assertTrue(UtilityEnchantmentCatalog.find(UtilityEnchantmentCatalog.FIRE_ASPECT).isPresent());
         assertTrue(UtilityEnchantmentCatalog.find(UtilityEnchantmentCatalog.LOOTING).isPresent());
+        assertTrue(UtilityEnchantmentCatalog.find(UtilityEnchantmentCatalog.PROTECTION).isPresent());
         assertTrue(UtilityEnchantmentCatalog.find("frontier:missing").isEmpty());
     }
 
@@ -33,6 +34,8 @@ class UtilityEnchantmentCatalogTest {
                 UtilityEnchantmentCatalog.FIRE_ASPECT, 2), 1.0e-9);
         assertEquals(0.30, UtilityEnchantmentCatalog.magnitude(
                 UtilityEnchantmentCatalog.LOOTING, 3), 1.0e-9);
+        assertEquals(0.16, UtilityEnchantmentCatalog.magnitude(
+                UtilityEnchantmentCatalog.PROTECTION, 4), 1.0e-9);
     }
 
     @Test
