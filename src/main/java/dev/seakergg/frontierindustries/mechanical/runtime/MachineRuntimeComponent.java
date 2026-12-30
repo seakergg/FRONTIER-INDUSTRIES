@@ -237,11 +237,15 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
      * Fractional revolution progress is preserved across ticks and RPM changes.
      */
     public boolean shouldTransferRobotArm(float deltaSeconds) {
+        if (!Float.isFinite(deltaSeconds) || deltaSeconds <= 0.0f) {
+            return false;
+        }
         if (!enabled || !kineticPowered || overloaded || kineticOverloaded
                 || !Double.isFinite(kineticRpm) || kineticRpm <= 0.0
                 || !Double.isFinite(kineticTorqueNm) || kineticTorqueNm <= 0.0
-                || (kineticDirection != -1 && kineticDirection != 1)
-                || !Float.isFinite(deltaSeconds) || deltaSeconds <= 0.0f) {
+                || (kineticDirection != -1 && kineticDirection != 1)) {
+            // A stopped or invalid drive cannot retain a partially completed physical cycle.
+            robotArmRevolutionProgress = 0.0;
             return false;
         }
         double elapsed = Math.min(deltaSeconds, 1.0f);
