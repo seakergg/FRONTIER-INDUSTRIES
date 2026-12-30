@@ -1,0 +1,108 @@
+package dev.seakergg.frontierindustries.mechanical;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class PrecisionMachineModelTest {
+    private static final Path MODELS = Path.of(
+            "src/main/resources/Common/Blocks/FrontierIndustries");
+    private static final Path ANIMATIONS = Path.of(
+            "src/main/resources/Common/Blocks/Animations/FrontierIndustries");
+
+    @Test
+    void robotArmUsesACompleteNestedArticulationInsteadOfAStaticCluster() throws IOException {
+        JsonObject model = read(MODELS.resolve("Robot_Arm.blockymodel"));
+        JsonObject animation = read(ANIMATIONS.resolve("robot_arm.blockyanim"));
+        JsonArray roots = model.getAsJsonArray("nodes");
+
+        JsonObject shoulder = requireNode(roots, "ShoulderPivot");
+        JsonObject upperArm = requireNode(shoulder.getAsJsonArray("children"), "UpperArmPivot");
+        JsonObject elbow = requireNode(upperArm.getAsJsonArray("children"), "ElbowPivot");
+        JsonObject gripper = requireNode(elbow.getAsJsonArray("children"), "GripperPivot");
+
+        assertTrue(contains(roots, "TurntableBase"), "Robot arm needs a stable rotating base");
+        assertTrue(contains(shoulder.getAsJsonArray("children"), "ShoulderHousing"));
+        assertTrue(contains(upperArm.getAsJsonArray("children"), "UpperArmHousing"));
+        assertTrue(contains(elbow.getAsJsonArray("children"), "ForearmHousing"));
+        assertTrue(contains(gripper.getAsJsonArray("children"), "GripperPalm"));
+        assertTrue(contains(gripper.getAsJsonArray("children"), "GripperFingerLeft"));
+        assertTrue(contains(gripper.getAsJsonArray("children"), "GripperFingerRight"));
+
+        JsonObject tracks = animation.getAsJsonObject("nodeAnimations");
+        for (String pivot : new String[]{"ShoulderPivot", "UpperArmPivot", "ElbowPivot", "GripperPivot"}) {
+            assertTrue(tracks.has(pivot), "Robot arm animation is missing articulated pivot " + pivot);
+            assertTrue(contains(roots, pivot), "Animation pivot " + pivot + " is absent from the model");
+        }
+        assertFalse(tracks.has("DeployPivot"),
+                "Robot arm must not accidentally reuse the separate Deployer Arm pivot");
+    }
+
+    @Test
+    void tunnelDrillHasAFullCutterHeadAndAnimatesOnlyItsDedicatedRotor() throws IOException {
+        JsonObject model = read(MODELS.resolve("Drill.blockymodel"));
+        JsonObject animation = read(ANIMATIONS.resolve("drill.blockyanim"));
+        JsonArray roots = model.getAsJsonArray("nodes");
+        JsonObject cutter = requireNode(roots, "CutterHeadPivot");
+        JsonArray cutterParts = cutter.getAsJsonArray("children");
+
+        assertTrue(contains(roots, "CrawlerChassis"), "Tunnel drill needs a crawler chassis");
+        assertTrue(contains(roots, "TrackLeft"), "Tunnel drill is missing its left track");
+        assertTrue(contains(roots, "TrackRight"), "Tunnel drill is missing its right track");
+        assertTrue(contains(roots, "MainShield"), "Tunnel drill is missing the cutter shield");
+        assertTrue(contains(roots, "RearDriveHousing"), "Tunnel drill is missing its rear drive housing");
+
+        Set<String> teeth = new HashSet<>();
+        Set<String> rim = new HashSet<>();
+        for (JsonElement element : cutterParts) {
+            String name = element.getAsJsonObject().get("name").getAsString();
+            if (name.matches("CuttingTooth[1-8]")) teeth.add(name);
+            if (name.matches("CutterRimSegment[1-8]")) rim.add(name);
+        }
+        assertEquals(8, teeth.size(), "Cutter head must have eight distinct cutting teeth");
+        assertEquals(8, rim.size(), "Cutter head must have eight rim segments");
+        assertTrue(contains(cutterParts, "CutterHub"), "Cutter head needs a central drive hub");
+        assertTrue(contains(cutterParts, "CutterCenterPlate"), "Cutter head needs a center plate");
+
+        JsonObject tracks = animation.getAsJsonObject("nodeAnimations");
+        assertTrue(tracks.has("CutterHeadPivot"), "Tunnel drill must animate its actual cutter head");
+        assertFalse(tracks.has("DrillSpindle"), "Obsolete column-drill animation pivot must not remain");
+    }
+
+    private static JsonObject read(Path path) throws IOException {
+        assertTrue(Files.isRegularFile(path), "Missing model asset: " + path);
+        return JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+    }
+
+    private static JsonObject requireNode(JsonArray nodes, String name) {
+        JsonObject node = find(nodes, name);
+        assertNotNull(node, "Missing model node " + name);
+        return node;
+    }
+
+    private static boolean contains(JsonArray nodes, String name) {
+        return find(nodes, name) != null;
+    }
+
+    private static JsonObject find(JsonArray nodes, String name) {
+        for (JsonElement element : nodes) {
+            JsonObject node = element.getAsJsonObject();
+            if (name.equals(node.get("name").getAsString())) return node;
+            if (node.has("children")) {
+                JsonObject nested = find(node.getAsJsonArray("children"), name);
+                if (nested != null) return nested;
+            }
+        }
+        return null;
+    }
+}
