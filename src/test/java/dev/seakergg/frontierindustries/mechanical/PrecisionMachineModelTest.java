@@ -461,6 +461,35 @@ class PrecisionMachineModelTest {
                 .count(), "Fan must have four blade-tip reinforcements");
     }
 
+
+    @Test
+    void waterwheelFitsThreeByThreeByOneBlockEnvelope() throws IOException {
+        JsonObject model = read(MODELS.resolve("Waterwheel.blockymodel"));
+        JsonObject root = requireNode(model.getAsJsonArray("nodes"), "MachineRoot");
+        JsonObject rotor = requireNode(root.getAsJsonArray("children"), "WheelRotor");
+        JsonObject axle = requireNode(rotor.getAsJsonArray("children"), "Axle");
+        JsonObject axleSize = axle.getAsJsonObject("shape").getAsJsonObject("settings")
+                .getAsJsonObject("size");
+        assertEquals(16.0, axleSize.get("z").getAsDouble(), 0.000001,
+                "Waterwheel axle must fit within one block of depth");
+        for (int i = 1; i <= 8; i++) {
+            assertNotNull(requireNode(rotor.getAsJsonArray("children"), "RimSegment" + i));
+            assertNotNull(requireNode(rotor.getAsJsonArray("children"), "Spoke" + i));
+            assertNotNull(requireNode(rotor.getAsJsonArray("children"), "WaterBucket" + i));
+        }
+        double maxRadius = 0.0;
+        for (int i = 1; i <= 8; i++) {
+            JsonObject bucket = requireNode(rotor.getAsJsonArray("children"), "WaterBucket" + i);
+            JsonObject pos = bucket.getAsJsonObject("position");
+            JsonObject size = bucket.getAsJsonObject("shape").getAsJsonObject("settings")
+                    .getAsJsonObject("size");
+            maxRadius = Math.max(maxRadius, Math.hypot(pos.get("x").getAsDouble(),
+                    pos.get("y").getAsDouble()) + size.get("x").getAsDouble() / 2.0);
+        }
+        assertTrue(maxRadius <= 24.0,
+                "Waterwheel must stay inside the 3x3-block (48 model-unit) face");
+    }
+
     private static JsonObject read(Path path) throws IOException {
         assertTrue(Files.isRegularFile(path), "Missing model asset: " + path);
         return JsonParser.parseString(Files.readString(path)).getAsJsonObject();
