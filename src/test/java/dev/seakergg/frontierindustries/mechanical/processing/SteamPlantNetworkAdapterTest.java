@@ -1,5 +1,6 @@
 package dev.seakergg.frontierindustries.mechanical.processing;
 
+import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidNetwork;
 import org.junit.jupiter.api.Test;
 
@@ -54,6 +55,57 @@ class SteamPlantNetworkAdapterTest {
         assertEquals(30.0, network.snapshot().get("water-source").volume(), 1.0e-9);
         assertFalse(tick.kineticOutput().powered());
         assertEquals(0.0, tick.steamProduced(), 1.0e-9);
+    }
+
+    @Test
+    void publishesSteamEngineOutputToConnectedKineticMachines() {
+        var water = waterNetwork("Fluid_Water", 30.0);
+        var tick = SteamPlantNetworkAdapter.advanceFromWaterNode(
+                water, "water-source", "Fluid_Water", spec(),
+                new SteamPlantController.PlantState(
+                        new SteamCycle.BoilerState(0.0, 0.0, 0.0)),
+                10.0, 1.0);
+
+        var kinetic = new KineticNetwork();
+        kinetic.registerNode("steam-engine", new KineticNetwork.NodeSpec(
+                true, 200.0, 50.0, 0.0));
+        kinetic.registerNode("millstone", new KineticNetwork.NodeSpec(
+                false, 200.0, 50.0, 0.0));
+        kinetic.connect("steam-engine", "millstone", 0.5, false, 0.9);
+
+        SteamPlantNetworkAdapter.publishToKineticNetwork(tick, kinetic, "steam-engine");
+        var states = kinetic.tick();
+
+        assertTrue(states.get("steam-engine").powered());
+        assertTrue(states.get("millstone").powered());
+        assertEquals(120.0, states.get("steam-engine").rpm(), 1.0e-9);
+        assertEquals(60.0, states.get("millstone").rpm(), 1.0e-9);
+        assertEquals(54.0, states.get("millstone").torqueNm(), 1.0e-9);
+    }
+
+    @Test
+    void stoppedSteamPlantClearsPreviousGeneratorOutput() {
+        var water = waterNetwork("Fluid_Water", 30.0);
+        var poweredTick = SteamPlantNetworkAdapter.advanceFromWaterNode(
+                water, "water-source", "Fluid_Water", spec(),
+                new SteamPlantController.PlantState(
+                        new SteamCycle.BoilerState(0.0, 0.0, 0.0)),
+                10.0, 1.0);
+
+        var kinetic = new KineticNetwork();
+        kinetic.registerNode("steam-engine", new KineticNetwork.NodeSpec(
+                true, 200.0, 50.0, 0.0));
+        SteamPlantNetworkAdapter.publishToKineticNetwork(poweredTick, kinetic, "steam-engine");
+        assertTrue(kinetic.tick().get("steam-engine").powered());
+
+        var stoppedTick = new SteamPlantNetworkAdapter.NetworkTick(
+                new SteamPlantController.PlantState(
+                        new SteamCycle.BoilerState(0.0, 0.0, 0.0)),
+                0.0, 0.0, 0.0, 0.0,
+                KineticNetwork.KineticState.stopped());
+        SteamPlantNetworkAdapter.publishToKineticNetwork(stoppedTick, kinetic, "steam-engine");
+
+        assertFalse(kinetic.tick().get("steam-engine").powered());
     }
 
     @Test
