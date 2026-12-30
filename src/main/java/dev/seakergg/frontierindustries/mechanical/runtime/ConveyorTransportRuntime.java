@@ -187,10 +187,14 @@ public final class ConveyorTransportRuntime {
         int rotationIndex = reader.getRotationIndex(x, y, z);
         Vector3i forward = resolveForward(rotationIndex, kineticDirection);
 
-        Position inputPosition = new Position(
-                x - forward.x, y - forward.y, z - forward.z);
-        Position outputPosition = new Position(
-                x + forward.x, y + forward.y, z + forward.z);
+        final Position inputPosition;
+        final Position outputPosition;
+        try {
+            inputPosition = resolveAdjacentPosition(x, y, z, forward, -1);
+            outputPosition = resolveAdjacentPosition(x, y, z, forward, 1);
+        } catch (IllegalArgumentException invalidPosition) {
+            return false;
+        }
 
         if (belt.isEmpty()) {
             if (!insertionEnabled) return false;
@@ -215,6 +219,23 @@ public final class ConveyorTransportRuntime {
         rotation.applyRotationTo(forward);
         if (kineticDirection < 0) forward.negate();
         return forward;
+    }
+
+    static Position resolveAdjacentPosition(
+            int x, int y, int z, Vector3i forward, int offset) {
+        if (forward == null || Math.abs(forward.x) + Math.abs(forward.y)
+                + Math.abs(forward.z) != 1 || (offset != -1 && offset != 1)) {
+            throw new IllegalArgumentException("A cardinal axis and a one-block offset are required.");
+        }
+        long targetX = (long) x + (long) forward.x * offset;
+        long targetY = (long) y + (long) forward.y * offset;
+        long targetZ = (long) z + (long) forward.z * offset;
+        if (targetX < Integer.MIN_VALUE || targetX > Integer.MAX_VALUE
+                || targetY < Integer.MIN_VALUE || targetY > Integer.MAX_VALUE
+                || targetZ < Integer.MIN_VALUE || targetZ > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("Adjacent logistics position exceeds world coordinate bounds.");
+        }
+        return new Position((int) targetX, (int) targetY, (int) targetZ);
     }
 
     static Vector3i resolveOffsetPosition(
