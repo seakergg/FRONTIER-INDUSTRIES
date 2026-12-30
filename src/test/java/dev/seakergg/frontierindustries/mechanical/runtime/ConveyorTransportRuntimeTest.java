@@ -95,6 +95,14 @@ class ConveyorTransportRuntimeTest {
     }
 
     @Test
+    void outputRoutePreferenceRotatesWithoutDisablingPrimaryFallback() {
+        assertEquals(3, ConveyorTransportRuntime.getPreferredOutputOffset(3, 7, false));
+        assertEquals(7, ConveyorTransportRuntime.getPreferredOutputOffset(3, 7, true));
+        assertEquals(3, ConveyorTransportRuntime.getPreferredOutputOffset(3, 0, true));
+        assertEquals(7, ConveyorTransportRuntime.getPreferredOutputOffset(0, 7, false));
+    }
+
+    @Test
     void adjacentLogisticsPositionRejectsWorldCoordinateOverflow() {
         assertThrows(IllegalArgumentException.class,
                 () -> ConveyorTransportRuntime.resolveAdjacentPosition(
