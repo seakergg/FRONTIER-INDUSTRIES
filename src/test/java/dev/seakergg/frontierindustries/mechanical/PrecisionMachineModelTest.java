@@ -800,6 +800,29 @@ class PrecisionMachineModelTest {
                 .getAsJsonObject("size").get("x").getAsDouble(), 0.000001);
     }
 
+    @Test
+    void steamEngineSliderCrankHasAlignedFlywheelAndAnimatedConnectingRod() throws IOException {
+        JsonObject model = read(MODELS.resolve("Steam_Engine.blockymodel"));
+        JsonObject animation = read(ANIMATIONS.resolve("steam_engine.blockyanim"));
+        JsonObject flywheel = requireNode(model.getAsJsonArray("nodes"), "Flywheel");
+        JsonObject disc = requireNode(flywheel.getAsJsonArray("children"), "FlywheelDisc");
+        JsonObject discSize = disc.getAsJsonObject("shape").getAsJsonObject("settings").getAsJsonObject("size");
+        assertEquals(4.0, discSize.get("z").getAsDouble(), 0.000001);
+        assertEquals(22.0, discSize.get("x").getAsDouble(), 0.000001);
+        JsonObject piston = requireNode(model.getAsJsonArray("nodes"), "PistonRod");
+        JsonObject link = requireNode(piston.getAsJsonArray("children"), "ConnectingRodPivot");
+        assertTrue(contains(link.getAsJsonArray("children"), "ConnectingRodBeam"));
+        assertTrue(contains(link.getAsJsonArray("children"), "ConnectingRodBigEnd"));
+        assertTrue(contains(link.getAsJsonArray("children"), "ConnectingRodSmallEnd"));
+        JsonObject anims = animation.getAsJsonObject("nodeAnimations");
+        assertEquals(5, anims.getAsJsonObject("PistonRod").getAsJsonArray("position").size());
+        assertEquals(5, anims.getAsJsonObject("ConnectingRodPivot")
+                .getAsJsonArray("orientation").size());
+        JsonObject halfStroke = anims.getAsJsonObject("PistonRod").getAsJsonArray("position")
+                .get(2).getAsJsonObject().getAsJsonObject("delta");
+        assertEquals(-12.0, halfStroke.get("x").getAsDouble(), 0.00001);
+    }
+
     private static void collectBounds(JsonArray nodes, double[] parentPosition,
                                       double[] parentOrientation, double[] bounds) {
         for (JsonElement element : nodes) {
