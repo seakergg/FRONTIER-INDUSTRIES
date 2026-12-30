@@ -63,3 +63,9 @@ The adapter is a deterministic integration boundary, not a complete native Hytal
 After the caller has accepted the `NetworkTick` and persisted the returned plant state, `SteamPlantNetworkAdapter.publishToKineticNetwork(...)` publishes the engine RPM, torque and rotation direction to a registered kinetic generator node. When the plant is not powered, the adapter clears the generator output instead of leaving the previous tick's RPM active.
 
 The kinetic graph then propagates the output through connected shafts, gearboxes and processing machines using their configured ratios, direction changes and efficiencies. This remains an explicit two-stage server operation: persist the successful plant tick, then publish its output on the world thread.
+
+## Persistent machine-runtime handoff
+
+The server-side boiler tick can publish its `NetworkTick` to the `MachineRuntimeComponent` belonging to the `steam_engine` block through `SteamPlantNetworkAdapter.publishToMachineComponent(...)`. The adapter validates the machine identity and updates the same generator output fields read by `KineticNetworkRuntime`.
+
+This keeps the steam simulation independent from world discovery while allowing the existing bounded kinetic refresh to distribute power to connected machines. Disabled engines and non-powered ticks clear the saved generator output; invalid ratings are marked overloaded and stopped. The server tick owner must invoke this handoff after a successful plant-state update.
