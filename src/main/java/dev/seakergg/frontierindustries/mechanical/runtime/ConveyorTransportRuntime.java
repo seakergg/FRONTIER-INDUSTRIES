@@ -78,8 +78,23 @@ public final class ConveyorTransportRuntime {
             int kineticDirection,
             int pickupOffset,
             int dropOffset) {
+        return advanceRobotArm(reader, x, y, z, armBlock, itemContainerComponentType,
+                kineticDirection, pickupOffset, dropOffset, itemId -> true);
+    }
+
+    public boolean advanceRobotArm(
+            SectionReader reader,
+            int x,
+            int y,
+            int z,
+            ItemContainerBlock armBlock,
+            ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType,
+            int kineticDirection,
+            int pickupOffset,
+            int dropOffset,
+            java.util.function.Predicate<String> pickupFilter) {
         if (reader == null || armBlock == null || itemContainerComponentType == null
-                || (kineticDirection != -1 && kineticDirection != 1)
+                || (kineticDirection != -1 && kineticDirection != 1) || pickupFilter == null
                 || pickupOffset == 0 || dropOffset == 0 || pickupOffset == dropOffset
                 || Math.abs(pickupOffset) > 8 || Math.abs(dropOffset) > 8) {
             return false;
@@ -93,7 +108,7 @@ public final class ConveyorTransportRuntime {
         Position target = new Position(targetOffset.x, targetOffset.y, targetOffset.z);
         if (arm.isEmpty()) {
             return transferBatch(reader, target, itemContainerComponentType, arm, true, 1,
-                    armStack -> true) > 0;
+                    pickupFilter) > 0;
         }
         return transferBatch(reader, target, itemContainerComponentType, arm, false, 1) > 0;
     }
