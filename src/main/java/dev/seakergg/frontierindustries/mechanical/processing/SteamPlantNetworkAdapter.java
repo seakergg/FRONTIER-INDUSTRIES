@@ -43,6 +43,19 @@ public final class SteamPlantNetworkAdapter {
             SteamPlantController.PlantState plantState,
             double incomingHeat,
             double deltaSeconds) {
+        return advanceFromWaterNode(fluidNetwork, waterNodeId, waterFluidId,
+                plantSpec, plantState, incomingHeat, deltaSeconds, true);
+    }
+
+    public static NetworkTick advanceFromWaterNode(
+            FluidNetwork fluidNetwork,
+            String waterNodeId,
+            String waterFluidId,
+            SteamPlantController.PlantSpec plantSpec,
+            SteamPlantController.PlantState plantState,
+            double incomingHeat,
+            double deltaSeconds,
+            boolean engineConnected) {
         Objects.requireNonNull(fluidNetwork, "fluidNetwork");
         requireId(waterNodeId, "waterNodeId");
         requireId(waterFluidId, "waterFluidId");
@@ -58,7 +71,7 @@ public final class SteamPlantNetworkAdapter {
         double availableWater = waterFluidId.equals(source.fluidId()) ? source.volume() : 0.0;
 
         SteamPlantController.PlantTick plantTick = SteamPlantController.advance(
-                plantSpec, plantState, availableWater, incomingHeat, deltaSeconds);
+                plantSpec, plantState, availableWater, incomingHeat, deltaSeconds, engineConnected);
 
         double drained = 0.0;
         if (plantTick.waterAccepted() > EPSILON) {
@@ -95,6 +108,19 @@ public final class SteamPlantNetworkAdapter {
             SteamPlantComponent plant,
             double incomingHeat,
             double deltaSeconds) {
+        return advanceAndCommit(fluidNetwork, waterNodeId, waterFluidId,
+                plantSpec, plant, incomingHeat, deltaSeconds, true);
+    }
+
+    public static NetworkTick advanceAndCommit(
+            FluidNetwork fluidNetwork,
+            String waterNodeId,
+            String waterFluidId,
+            SteamPlantController.PlantSpec plantSpec,
+            SteamPlantComponent plant,
+            double incomingHeat,
+            double deltaSeconds,
+            boolean engineConnected) {
         Objects.requireNonNull(plant, "plant");
         SteamPlantController.PlantState current = plant.toPlantState(plantSpec.boiler());
         if (!plant.isEnabled()) {
@@ -104,7 +130,7 @@ public final class SteamPlantNetworkAdapter {
         }
         NetworkTick tick = advanceFromWaterNode(
                 fluidNetwork, waterNodeId, waterFluidId,
-                plantSpec, current, incomingHeat, deltaSeconds);
+                plantSpec, current, incomingHeat, deltaSeconds, engineConnected);
         plant.apply(tick.state(), plantSpec.boiler());
         return tick;
     }
