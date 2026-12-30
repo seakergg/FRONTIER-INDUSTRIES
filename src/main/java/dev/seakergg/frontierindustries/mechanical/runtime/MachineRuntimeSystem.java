@@ -231,6 +231,8 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
             return;
         }
 
+        MachineRuntimeComponent adjacentEngine = findAdjacentSteamEngine(reader, boilerPosition);
+        boolean engineConnected = adjacentEngine != null;
         ItemContainer inventoryContainer = itemContainerBlock.getItemContainer();
         Map<String, Integer> inventory = ITEM_CONTAINER_ADAPTER.read(inventoryContainer);
         Map<String, Integer> stagedInventory = new HashMap<>(inventory);
@@ -277,7 +279,8 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                     SteamFuelCatalog.BURNER,
                     fuelProfile,
                     SteamFuelCatalog.PLANT,
-                    deltaSeconds);
+                    deltaSeconds,
+                    engineConnected);
         } catch (IllegalArgumentException | IllegalStateException ex) {
             publishSteamOutput(reader, boilerPosition, KineticNetwork.KineticState.stopped());
             return;
@@ -290,7 +293,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
         waterStorage.copyStateFrom(stagedWater);
         plant.copyStateFrom(stagedPlant, SteamFuelCatalog.BOILER);
         burner.copyStateFrom(stagedBurner, SteamFuelCatalog.BURNER.fuelSlotCapacity());
-        publishSteamOutput(reader, boilerPosition, tick.kineticOutput());
+        if (adjacentEngine != null) adjacentEngine.applySteamEngineOutput(tick.kineticOutput());
     }
 
     private void publishSteamOutput(
