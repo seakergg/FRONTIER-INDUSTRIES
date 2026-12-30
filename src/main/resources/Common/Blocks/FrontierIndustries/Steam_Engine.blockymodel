@@ -5162,7 +5162,7 @@
         },
         {
           "id": "13",
-          "name": "CylinderBoltLeft",
+          "name": "CylinderFrontBoltUpper",
           "position": {
             "x": -13.8,
             "y": 5.5,
@@ -5270,7 +5270,7 @@
         },
         {
           "id": "14",
-          "name": "CylinderBoltRight",
+          "name": "CylinderFrontBoltLower",
           "position": {
             "x": -13.8,
             "y": -5.5,
