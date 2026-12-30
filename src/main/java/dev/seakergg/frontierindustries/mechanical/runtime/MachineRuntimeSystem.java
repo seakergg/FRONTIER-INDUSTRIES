@@ -218,7 +218,9 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                         itemContainerBlock,
                         itemContainerComponentType,
                         1,
-                        machine::acceptsLogisticsPickup);
+                        machine::acceptsLogisticsPickup,
+                        machine.isLogisticsInsertionEnabled(),
+                        machine.isLogisticsExtractionEnabled());
             }
         } else {
             machine.advance(deltaSeconds);
