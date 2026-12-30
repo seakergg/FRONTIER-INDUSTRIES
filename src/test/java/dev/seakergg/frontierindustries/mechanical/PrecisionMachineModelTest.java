@@ -755,9 +755,9 @@ class PrecisionMachineModelTest {
             JsonObject bolt = requireNode(flywheelChildren, "FlywheelRimBolt" + i);
             JsonObject size = bolt.getAsJsonObject("shape").getAsJsonObject("settings")
                     .getAsJsonObject("size");
-            assertEquals(1.5, size.get("x").getAsDouble(), 0.000001);
+            assertEquals(2.0, size.get("x").getAsDouble(), 0.000001);
             assertEquals(2.0, size.get("y").getAsDouble(), 0.000001);
-            assertEquals(2.0, size.get("z").getAsDouble(), 0.000001);
+            assertEquals(1.5, size.get("z").getAsDouble(), 0.000001);
             assertEquals(128, bolt.getAsJsonObject("shape").getAsJsonObject("textureLayout")
                     .getAsJsonObject("front").getAsJsonObject("offset").get("x").getAsInt());
         }
@@ -773,13 +773,13 @@ class PrecisionMachineModelTest {
         JsonObject animation = read(ANIMATIONS.resolve("steam_engine.blockyanim"));
         JsonObject flywheel = requireNode(model.getAsJsonArray("nodes"), "Flywheel");
         JsonObject pin = requireNode(flywheel.getAsJsonArray("children"), "EccentricCrankPin");
-        assertEquals(2.5, pin.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
-        assertEquals(6.0, pin.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
+        assertEquals(6.0, pin.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
+        assertEquals(0.0, pin.get("position").getAsJsonObject().get("z").getAsDouble(), 0.000001);
         JsonArray keys = animation.getAsJsonObject("nodeAnimations")
                 .getAsJsonObject("Flywheel").getAsJsonArray("orientation");
         JsonObject quarter = keys.get(1).getAsJsonObject().getAsJsonObject("delta");
-        assertEquals(0.7071067811865475, quarter.get("x").getAsDouble(), 0.000001);
-        assertEquals(0.0, quarter.get("z").getAsDouble(), 0.000001);
+        assertEquals(0.7071067811865475, quarter.get("z").getAsDouble(), 0.000001);
+        assertEquals(0.0, quarter.get("x").getAsDouble(), 0.000001);
         assertEquals(1.0, keys.get(2).getAsJsonObject().getAsJsonObject("delta")
                 .get("x").getAsDouble(), 0.000001);
     }
