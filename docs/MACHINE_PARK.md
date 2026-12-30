@@ -26,7 +26,7 @@
 | Machine_Funnel | FunnelGate | 0,-8,0 | Tapered hopper with sliding gate |
 | Machine_Tunnel | TunnelGate | 0,0,0 | Framed logistics tunnel |
 | Machine_Crafting_Grid | GridPress | 0,6,0 | Nine-cell assembly table |
-| Machine_Steam_Boiler | PressureValve | 0,14,0 | Boiler drum with gauge and safety valve |
+| Machine_Steam_Boiler | PressureValve | 0,14,0 | Boiler drum with gauge, safety valve, sixteen hoop rivets and four foot mounting bolts |
 | Machine_Steam_Engine | PistonRod | -12,0,0 | Horizontal steam cylinder and flywheel |
 
 ## Module II — Essence industry (6)
