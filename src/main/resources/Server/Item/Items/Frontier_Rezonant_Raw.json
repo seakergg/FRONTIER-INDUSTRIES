@@ -1,0 +1,8 @@
+{
+  "Parent": "Ore_Iron",
+  "TranslationProperties": {
+    "Name": "server.items.Frontier_Rezonant_Raw.name",
+    "Description": "server.items.Frontier_Rezonant_Raw.description"
+  },
+  "MaxStack": 64
+}
