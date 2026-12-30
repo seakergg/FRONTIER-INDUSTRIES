@@ -21,23 +21,46 @@ Both recipes use the existing server-authoritative machine processing pipeline. 
 
 Rezonant must never replace Copper, inherit Copper's generation asset, edit Copper's generation entries, or share Copper's placement mask. It must use independent Rezonant-owned worldgen assets and preserve Copper unchanged.
 
-The official Hytale pre-release 0.9.0-pre.2 asset reference confirms two separate generator systems:
-- Typed WorldGen V1 assets such as `Server/WorldGen/Layers/*.json`. A static layer has ordered block entries and absolute `Min` / `Max` Y bounds. This is a vertical layer/strata mechanism, not by itself a Copper-equivalent ore-vein placement system.
-- HytaleGenerator assets such as `Server/HytaleGenerator/Props/*.json`, `PropDistributions/*.json`, `Assignments/*.json` and `Density/*.json`. A `Density` prop has a density input, material selector and 3D bounds. A `VerticalBound` prop distribution can wrap another distribution with a `RangeY` interval. An `Assigned` distribution can connect a prop distribution to an assignment graph.
+### Confirmed 0.9.0-pre.2 generator architecture
 
-This establishes the likely typed asset route for independent Rezonant placement, but not the complete native registration chain. The installed 0.9.0 server assets are still needed to verify the world-structure/biome assignment keys, material selector representation, stone replacement constraints and the native Copper density/noise values. Do not invent these references or ship disconnected generator assets that never enter the world pipeline.
+The current HytaleGenerator documentation describes a graph-based world generator with separate stages for world structure, biome terrain, material providers, props, prop distributions, block masks and assignments. A World Structure selects which biomes can appear; each biome controls its terrain, Material Provider and local Props. The current generator is not the old legacy JSON worldgen format.
 
-Implementation requirements:
-- Add Rezonant-owned HytaleGenerator prop, density, prop-distribution and assignment assets.
-- Connect only to verified zone 1, 2 and 3 world structures / biome assignments.
-- Use Rezonant-owned seeds and masks.
-- Never edit, override, replace, or inherit Copper placement.
-- Use non-overlapping vertical bands relative to Copper in each supported zone.
-- Tune total frequency toward Copper-like abundance only after comparing the actual vanilla distributions.
-- Verify with fresh-world generation and block-count sampling in all three zones.
+For a localized ore deposit, the documented building blocks are:
+- A `Density` Prop, which generates content from a 3D Density field and a Material Provider, bounded by its configured reach.
+- A Prop Distribution, which determines the positions at which the Prop is evaluated.
+- A Block Mask, which explicitly controls which source materials may replace which existing destination materials.
+- A verified Biome Prop / assignment connection so the generator actually evaluates the deposit in the intended biome.
+- A verified World Structure / biome membership route so the deposit is present only in the requested world regions.
+
+Typed WorldGen V1 assets under `Server/WorldGen` are a separate system. Static V1 layers define vertical block strata; they are not a substitute for a registered HytaleGenerator ore-deposit graph. Do not mix the V1 layer schema with HytaleGenerator V2 graph assets.
+
+Official schema references:
+- [HytaleGenerator node reference](https://pre-release.docs.hytale.com/hytale-generator/)
+- [Biome authoring and world-structure membership](https://pre-release.docs.hytale.com/creating-content/world-generation/how-to-edit-and-create-biomes/)
+- [Density Prop schema](https://pre-release.docs.hytale.com/hytale-generator/prop/)
+- [Block Mask behavior](https://pre-release.docs.hytale.com/hytale-generator/block-mask/)
+- [World Structure schema](https://pre-release.docs.hytale.com/hytale-generator/world-structure/)
+
+### Implementation requirements and remaining verification
+
+The official node documentation confirms the necessary node categories, but it does not provide the exact vanilla Copper deposit graph or all of its native references. The matching installed Hytale 0.9.0 server assets are still required to verify:
+- the actual Copper Density graph, distribution and seed;
+- the biome Prop graph and exact world-structure membership for zones 1, 2 and 3;
+- the vanilla stone BlockSet / Material selectors that Copper can replace;
+- the valid asset serialization for the required density and prop distribution nodes.
+
+Do not infer those values from Copper's block item parent or use a third-party ore-generation framework as a substitute for native world generation.
+
+Implementation must:
+- Add Rezonant-owned Density, Prop, Prop Distribution, Block Mask and any required supporting assets.
+- Connect only through verified zone 1, 2 and 3 biome/world-structure assignments.
+- Use independent Rezonant seeds, density fields and replacement masks.
+- Keep the Rezonant Y band non-overlapping with Copper in each target zone.
+- Never edit, override, replace, inherit or share Copper's placement graph or mask.
+- Tune frequency toward Copper-like abundance only after comparing the actual vanilla distributions.
+- Add reference-integrity tests for every asset edge and validate with fresh-world generation and block-count sampling in all three zones.
 
 No world-generation implementation or in-game generation validation is claimed yet.
-
 ## Crystal Container
 
 The native container foundation is a 36-slot (4×9) `ItemContainerBlock` using the native `OpenContainer` root interaction. Its block item points to a dedicated BlockyModel, a dedicated 256×128 pixel-art texture atlas and a 64×64 inventory icon.
