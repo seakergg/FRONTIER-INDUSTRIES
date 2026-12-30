@@ -1229,6 +1229,55 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void steamEngineConnectingRodBeamSpansBothBearingCentersAndAllHardwareSharesItsPivot() throws IOException {
+        JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
+        JsonObject piston = requireNode(roots, "PistonRod");
+        JsonObject pivot = requireNode(piston.getAsJsonArray("children"), "ConnectingRodPivot");
+        JsonArray children = pivot.getAsJsonArray("children");
+        JsonObject beam = requireNode(children, "ConnectingRodBeam");
+        JsonObject big = requireNode(children, "ConnectingRodBigEnd");
+        JsonObject small = requireNode(children, "ConnectingRodSmallEnd");
+
+        double beamCenter = beam.getAsJsonObject("position").get("x").getAsDouble();
+        double beamLength = beam.getAsJsonObject("shape").getAsJsonObject("settings")
+                .getAsJsonObject("size").get("x").getAsDouble();
+        double beamMin = beamCenter - beamLength / 2.0;
+        double beamMax = beamCenter + beamLength / 2.0;
+        double smallCenter = small.getAsJsonObject("position").get("x").getAsDouble();
+        double bigCenter = big.getAsJsonObject("position").get("x").getAsDouble();
+        assertEquals(smallCenter, beamMin, 0.000001,
+                "Connecting rod beam must begin at the small-end bearing center");
+        assertEquals(bigCenter, beamMax, 0.000001,
+                "Connecting rod beam must terminate at the big-end bearing center");
+
+        for (String end : new String[]{"BigEnd", "SmallEnd"}) {
+            JsonObject bearing = requireNode(children, "ConnectingRod" + end);
+            JsonArray fittings = bearing.getAsJsonArray("children");
+            JsonObject cap = requireNode(fittings, "ConnectingRod" + end + "Cap");
+            JsonObject left = requireNode(fittings, "ConnectingRod" + end + "BoltLeft");
+            JsonObject right = requireNode(fittings, "ConnectingRod" + end + "BoltRight");
+            assertEquals(0.0, cap.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
+            assertEquals(-left.get("position").getAsJsonObject().get("x").getAsDouble(),
+                    right.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
+            assertTrue(left.get("position").getAsJsonObject().get("z").getAsDouble() > 0.0);
+            assertTrue(right.get("position").getAsJsonObject().get("z").getAsDouble() > 0.0);
+        }
+
+        JsonObject rotationTrack = read(ANIMATIONS.resolve("steam_engine.blockyanim"))
+                .getAsJsonObject("nodeAnimations").getAsJsonObject("ConnectingRodPivot");
+        JsonArray rotations = rotationTrack.getAsJsonObject("orientation").getAsJsonArray();
+        assertEquals(33, rotations.size(), "Connecting rod must follow all 33 synchronized cycle samples");
+        for (int i = 0; i < rotations.size(); i++) {
+            JsonObject q = rotations.get(i).getAsJsonObject().getAsJsonObject("delta");
+            double norm = Math.sqrt(Math.pow(q.get("x").getAsDouble(), 2)
+                    + Math.pow(q.get("y").getAsDouble(), 2)
+                    + Math.pow(q.get("z").getAsDouble(), 2)
+                    + Math.pow(q.get("w").getAsDouble(), 2));
+            assertEquals(1.0, norm, 0.000001, "Connecting rod rotation must remain normalized");
+        }
+    }
+
+    @Test
     void steamEngineConnectingRodEndsAlignWithSliderAndEccentricPinAcrossFullCycle() throws IOException {
         JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
         JsonObject piston = requireNode(roots, "PistonRod");
