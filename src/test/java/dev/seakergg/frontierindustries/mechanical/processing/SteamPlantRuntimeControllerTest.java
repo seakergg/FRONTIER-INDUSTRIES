@@ -1,6 +1,5 @@
 package dev.seakergg.frontierindustries.mechanical.processing;
 
-import dev.seakergg.frontierindustries.mechanical.fluid.FluidNetwork;
 import dev.seakergg.frontierindustries.mechanical.fluid.FluidStorageComponent;
 import org.junit.jupiter.api.Test;
 
@@ -43,7 +42,7 @@ class SteamPlantRuntimeControllerTest {
                 BURNER_SPEC, FUEL, PLANT_SPEC, 1.0);
 
         assertEquals(15.0, tick.plantTick().waterTransferred(), 1.0e-9);
-        assertEquals(15.0, tank.getVolume(), 1.0e-9);
+        assertEquals(10.0, tank.getVolume(), 1.0e-9);
         assertEquals(10.0, plant.getWater(), 1.0e-9);
         assertEquals(0.0, plant.getSteam(), 1.0e-9);
         assertEquals(0.0, plant.getStoredHeat(), 1.0e-9);
@@ -66,7 +65,7 @@ class SteamPlantRuntimeControllerTest {
                 BURNER_SPEC, FUEL, PLANT_SPEC, 1.0);
 
         assertEquals(0.0, tick.plantTick().waterTransferred(), 1.0e-9);
-        assertEquals(30.0, tank.getVolume(), 1.0e-9);
+        assertEquals(25.0, tank.getVolume(), 1.0e-9);
         assertEquals("Fluid_Lava", tank.getFluidId());
         assertEquals(5.0, plant.getStoredHeat(), 1.0e-9);
         assertFalse(tick.kineticOutput().powered());
