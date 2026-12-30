@@ -149,6 +149,31 @@ public final class VehicleRuntimeRegistry {
         return true;
     }
 
+
+    /**
+     * Advances one server-authoritative simulation tick for the authenticated driver.
+     * Returns empty when the caller is not the current driver. The caller must
+     * obtain input and environment data from trusted server-side Hytale state.
+     */
+    public synchronized Optional<VehicleDynamicsController.State> simulate(
+            UUID entityId, UUID driverId, VehicleDynamicsController.Input input,
+            VehicleDynamicsController.Environment environment,
+            VehicleDynamicsController.Drive drive, double deltaSeconds) {
+        Objects.requireNonNull(driverId, "driverId");
+        Objects.requireNonNull(input, "input");
+        Objects.requireNonNull(environment, "environment");
+        Objects.requireNonNull(drive, "drive");
+        Entry entry = requireVehicle(entityId);
+        if (!driverId.equals(entry.driver)) return Optional.empty();
+        VehicleDynamicsController.Profile profile = VehicleDynamicsCatalog.get(entry.vehicleId);
+        if (profile == null) {
+            throw new IllegalStateException("Registered vehicle has no dynamics profile: " + entry.vehicleId);
+        }
+        entry.motion = new VehicleDynamicsController().step(
+                profile, entry.motion, input, environment, drive, deltaSeconds);
+        return Optional.of(entry.motion);
+    }
+
     public synchronized Optional<Snapshot> snapshot(UUID entityId) {
         Entry entry = vehicles.get(entityId);
         return entry == null ? Optional.empty() : Optional.of(snapshot(entry));
