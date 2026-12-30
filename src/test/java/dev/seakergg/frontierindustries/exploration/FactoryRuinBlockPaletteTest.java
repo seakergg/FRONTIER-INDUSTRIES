@@ -63,6 +63,26 @@ class FactoryRuinBlockPaletteTest {
         }
     }
 
+    @Test
+    void sharedFactoryRuinAtlasContainsSixMaterialTiles() throws IOException {
+        Path atlasPath = RESOURCES.resolve(
+                "Common/BlockTextures/FrontierIndustries/Ruins/Ruin_Atlas.png");
+        assertTrue(Files.isRegularFile(atlasPath), "Missing shared factory ruin atlas");
+        var atlas = ImageIO.read(atlasPath.toFile());
+        assertNotNull(atlas, "Factory ruin atlas must decode as PNG");
+        assertEquals(768, atlas.getWidth());
+        assertEquals(128, atlas.getHeight());
+        for (int tile = 0; tile < 6; tile++) {
+            Set<Integer> colours = new HashSet<>();
+            for (int y = 0; y < atlas.getHeight(); y += 4) {
+                for (int x = tile * 128; x < (tile + 1) * 128; x += 4) {
+                    colours.add(atlas.getRGB(x, y));
+                }
+            }
+            assertTrue(colours.size() >= 8, "Material tile " + tile + " must have pixel detail");
+        }
+    }
+
     private static int readInt(byte[] bytes, int offset) {
         return ((bytes[offset] & 255) << 24) | ((bytes[offset + 1] & 255) << 16)
                 | ((bytes[offset + 2] & 255) << 8) | (bytes[offset + 3] & 255);
