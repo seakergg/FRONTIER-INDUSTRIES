@@ -1,5 +1,6 @@
 package dev.seakergg.frontierindustries.mechanical.runtime;
 
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.RotationTuple;
 import org.joml.Vector3i;
 import org.junit.jupiter.api.Test;
 
@@ -8,18 +9,38 @@ import static org.junit.jupiter.api.Assertions.*;
 class ConveyorTransportRuntimeTest {
     @Test
     void poweredDirectionReversesTheFallbackTransportAxis() {
-        Vector3i forward = ConveyorTransportRuntime.resolveForward(
-                -1, 1);
-        Vector3i reverse = ConveyorTransportRuntime.resolveForward(
-                -1, -1);
+        Vector3i forward = ConveyorTransportRuntime.resolveForward(-1, 1);
+        Vector3i reverse = ConveyorTransportRuntime.resolveForward(-1, -1);
 
         assertEquals(new Vector3i(1, 0, 0), forward);
         assertEquals(new Vector3i(-1, 0, 0), reverse);
     }
 
     @Test
+    void everyBlockRotationProducesAnAxisAndItsExactReverse() {
+        for (int rotationIndex = 0; rotationIndex < RotationTuple.VALUES.length; rotationIndex++) {
+            Vector3i forward = ConveyorTransportRuntime.resolveForward(rotationIndex, 1);
+            Vector3i reverse = ConveyorTransportRuntime.resolveForward(rotationIndex, -1);
+
+            assertEquals(1, Math.abs(forward.x) + Math.abs(forward.y) + Math.abs(forward.z),
+                    "Rotation " + rotationIndex + " must resolve to one cardinal axis.");
+            assertEquals(-forward.x, reverse.x, "X reverse mismatch for rotation " + rotationIndex);
+            assertEquals(-forward.y, reverse.y, "Y reverse mismatch for rotation " + rotationIndex);
+            assertEquals(-forward.z, reverse.z, "Z reverse mismatch for rotation " + rotationIndex);
+        }
+    }
+
+    @Test
     void invalidKineticDirectionIsRejected() {
         assertThrows(IllegalArgumentException.class,
                 () -> ConveyorTransportRuntime.resolveForward(0, 0));
+    }
+
+    @Test
+    void invalidRotationIndexUsesTheDocumentedDefaultAxis() {
+        assertEquals(new Vector3i(1, 0, 0),
+                ConveyorTransportRuntime.resolveForward(-1, 1));
+        assertEquals(new Vector3i(1, 0, 0),
+                ConveyorTransportRuntime.resolveForward(RotationTuple.VALUES.length, 1));
     }
 }
