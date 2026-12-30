@@ -745,6 +745,28 @@ class PrecisionMachineModelTest {
         assertFalse(animation.getAsJsonObject("nodeAnimations").has("PistonRodMesh"));
     }
 
+    @Test
+    void steamEngineFlywheelHasEightRimBoltsAndBaseHasFourMounts() throws IOException {
+        JsonObject model = read(MODELS.resolve("Steam_Engine.blockymodel"));
+        JsonArray nodes = model.getAsJsonArray("nodes");
+        JsonObject flywheel = requireNode(nodes, "Flywheel");
+        JsonArray flywheelChildren = flywheel.getAsJsonArray("children");
+        for (int i = 1; i <= 8; i++) {
+            JsonObject bolt = requireNode(flywheelChildren, "FlywheelRimBolt" + i);
+            JsonObject size = bolt.getAsJsonObject("shape").getAsJsonObject("settings")
+                    .getAsJsonObject("size");
+            assertEquals(1.5, size.get("x").getAsDouble(), 0.000001);
+            assertEquals(2.0, size.get("y").getAsDouble(), 0.000001);
+            assertEquals(2.0, size.get("z").getAsDouble(), 0.000001);
+            assertEquals(128, bolt.getAsJsonObject("shape").getAsJsonObject("textureLayout")
+                    .getAsJsonObject("front").getAsJsonObject("offset").get("x").getAsInt());
+        }
+        for (String name : new String[]{"BaseBoltFrontLeft", "BaseBoltFrontRight",
+                "BaseBoltRearLeft", "BaseBoltRearRight"}) {
+            assertTrue(contains(nodes, name), "Missing steam engine mounting bolt: " + name);
+        }
+    }
+
     private static void collectBounds(JsonArray nodes, double[] parentPosition,
                                       double[] parentOrientation, double[] bounds) {
         for (JsonElement element : nodes) {
