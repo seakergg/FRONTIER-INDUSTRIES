@@ -96,8 +96,8 @@ public final class VehicleDynamicsController {
             speed = approachZeroSigned(speed, profile.drag() * dt);
         }
 
-        double steeringAuthority = speed <= profile.minimumSteeringSpeed()
-                ? 0.0 : Math.min(1.0, speed / Math.max(profile.minimumSteeringSpeed(), 0.1));
+        double steeringAuthority = Math.abs(speed) <= profile.minimumSteeringSpeed()
+                ? 0.0 : Math.min(1.0, Math.abs(speed) / Math.max(profile.minimumSteeringSpeed(), 0.1));
         double travelDirection = Math.signum(speed);\n        double heading = normalizeAngle(previous.headingRadians()\n                + input.steering() * profile.steeringRate() * steeringAuthority * travelDirection * dt);
 
         double x = previous.x() + Math.sin(heading) * speed * dt;
