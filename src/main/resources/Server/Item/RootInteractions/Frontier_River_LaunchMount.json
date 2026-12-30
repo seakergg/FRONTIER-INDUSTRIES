@@ -1,0 +1,13 @@
+{
+  "Interactions": [
+    {
+      "Type": "Mount",
+      "MovementControllerType": "Boat",
+      "AnchorNodeNames": [
+        "DriverSeat",
+        "PassengerSeat"
+      ]
+    }
+  ],
+  "RequireNewClick": true
+}

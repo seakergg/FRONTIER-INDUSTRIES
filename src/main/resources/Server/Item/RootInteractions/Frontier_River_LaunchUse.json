@@ -1,0 +1,16 @@
+{
+  "Interactions": [
+    {
+      "Type": "SpawnBoat",
+      "Model": "Frontier_River_Launch",
+      "ModelInteractions": {
+        "Primary": "Frontier_River_LaunchMount"
+      }
+    }
+  ],
+  "RequireNewClick": true,
+  "Cooldown": {
+    "Id": "frontier_river_launch_spawn",
+    "Cooldown": 0.8
+  }
+}

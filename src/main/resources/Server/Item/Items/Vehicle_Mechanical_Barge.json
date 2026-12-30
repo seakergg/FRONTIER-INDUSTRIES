@@ -5,5 +5,10 @@
   },
   "Icon": "Icons/ItemsGenerated/Vehicle_Craft.png",
   "MaxStack": 1,
-  "ItemSoundSetId": "ISS_Blocks_Stone"
+  "ItemSoundSetId": "ISS_Blocks_Stone",
+  "Interactions": {
+    "Use": "Frontier_Mechanical_BargeUse"
+  },
+  "Model": "Items/FrontierIndustries/Vehicle_Mechanical_Barge.blockymodel",
+  "Texture": "BlockTextures/FrontierIndustries/Industrial_Atlas.png"
 }
