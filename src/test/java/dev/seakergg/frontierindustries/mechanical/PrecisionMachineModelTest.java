@@ -123,6 +123,28 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void mechanicalPressFlywheelRotatesAroundItsAxle() throws IOException {
+        JsonObject model = read(MODELS.resolve("Mechanical_Presser.blockymodel"));
+        JsonObject animation = read(ANIMATIONS.resolve("mechanical_presser.blockyanim"));
+        JsonObject flywheel = requireNode(model.getAsJsonArray("nodes"), "Flywheel");
+        JsonObject disc = requireNode(flywheel.getAsJsonArray("children"), "FlywheelDisc");
+        JsonObject size = disc.getAsJsonObject("shape").getAsJsonObject("settings")
+                .getAsJsonObject("size");
+        assertTrue(size.get("y").getAsDouble() > size.get("x").getAsDouble() * 3,
+                "Flywheel disc must lie in the YZ plane with an X axle");
+
+        JsonArray frames = animation.getAsJsonObject("nodeAnimations")
+                .getAsJsonObject("Flywheel").getAsJsonArray("orientation");
+        JsonObject quarterTurn = keyframeAt(frames, 45);
+        assertNotNull(quarterTurn, "Flywheel needs a quarter-turn keyframe");
+        JsonObject delta = quarterTurn.getAsJsonObject("delta");
+        assertTrue(Math.abs(delta.get("x").getAsDouble()) > 0.7,
+                "Flywheel must rotate around its X axle");
+        assertEquals(0.0, delta.get("z").getAsDouble(), 0.000001,
+                "Flywheel must not rotate around the face normal");
+    }
+
+    @Test
     void conveyorRollersUseTransverseAxlesAndAnimateAroundThoseAxles() throws IOException {
         JsonObject model = read(MODELS.resolve("Conveyor_Belt.blockymodel"));
         JsonObject animation = read(ANIMATIONS.resolve("conveyor_belt.blockyanim"));
