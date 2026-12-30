@@ -25,6 +25,10 @@ Conveyors and Deployer Arms attempt a bounded batch of up to 16 single-item tran
 
 Conveyors, Deployer Arms, and Robot Arms require enabled, non-overloaded kinetic power. Funnels and Tunnels are passive and do not require a shaft connection.
 
+## Route graph foundation
+
+`ConveyorRouteGraph` provides a deterministic, bounded breadth-first planner over a caller-supplied snapshot of directed conveyor connections. It chooses the shortest reachable endpoint, resolves equal-length branches by coordinate order, prevents cycles/duplicate visits, and enforces a maximum visited-node budget. The planner is deliberately world-agnostic: it does not inspect blocks, force-load chunks, or claim that a native conveyor network is active. The server integration still needs verified block-port discovery, loaded-chunk snapshot construction, network invalidation, and transfer execution.
+
 ## Current limits
 
 - Transport is discrete and transaction-based. Conveyors and Deployer Arms are capped at 16 items per 0.25-second interval; the Robot Arm is capped at one item per shaft revolution. This is inventory transfer, not continuous item rendering.
