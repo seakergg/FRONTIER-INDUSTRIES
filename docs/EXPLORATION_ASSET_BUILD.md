@@ -262,3 +262,8 @@ Expanded the large foundry model with eight static geometry pieces: paired furna
 ### Large foundry warehouse and crane detail pass
 
 Added eight static details to the large foundry: two lower warehouse crate stacks, two upper crates, a crane trolley, pulley housing, hook crossbar and a warehouse column brace. The new pieces reuse the dedicated material atlas and are included in the large-foundry geometry test, which now requires at least 66 named child pieces. The crane remains a static visual assembly; it has no movement or lifting interaction.
+
+
+### Small workshop interior detail pass
+
+Expanded the small abandoned workshop with eight static details: a two-part salvage workbench, tool rack and paired tool handles, a power conduit, a valve assembly and a floor grate. The pieces use the dedicated six-material ruin atlas. The small-factory model test now asserts each new landmark and requires at least 27 child pieces. These are non-interactive scenery props; the workbench and valve are not functional machines.
