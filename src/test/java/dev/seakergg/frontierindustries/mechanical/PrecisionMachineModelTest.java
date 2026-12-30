@@ -1115,23 +1115,32 @@ class PrecisionMachineModelTest {
             JsonObject pistonStart = piston.get(i).getAsJsonObject().getAsJsonObject("delta");
             JsonObject pistonEnd = piston.get(i + 1).getAsJsonObject().getAsJsonObject("delta");
 
-            double crankAngle = (zRotation(crankStart) + zRotation(crankEnd)) * 0.5;
-            double rodAngle = (zRotation(rodStart) + zRotation(rodEnd)) * 0.5;
-            double pistonX = (pistonStart.get("x").getAsDouble()
-                    + pistonEnd.get("x").getAsDouble()) * 0.5;
+            double crankStartAngle = zRotation(crankStart);
+            double crankEndAngle = zRotation(crankEnd);
+            double rodStartAngle = zRotation(rodStart);
+            double rodEndAngle = zRotation(rodEnd);
+            double pistonStartX = pistonStart.get("x").getAsDouble();
+            double pistonEndX = pistonEnd.get("x").getAsDouble();
 
-            double pinX = 12.0 + 6.0 * Math.cos(crankAngle);
-            double pinY = 6.0 * Math.sin(crankAngle);
-            double smallEndX = 6.0 + pistonX;
-            double rodEndX = smallEndX + 12.0 * Math.cos(rodAngle);
-            double rodEndY = 12.0 * Math.sin(rodAngle);
-            double error = Math.hypot(pinX - rodEndX, pinY - rodEndY);
-            maximumError = Math.max(maximumError, error);
+            for (int substep = 1; substep <= 3; substep++) {
+                double alpha = substep * 0.25;
+                double crankAngle = crankStartAngle + (crankEndAngle - crankStartAngle) * alpha;
+                double rodAngle = rodStartAngle + (rodEndAngle - rodStartAngle) * alpha;
+                double pistonX = pistonStartX + (pistonEndX - pistonStartX) * alpha;
+
+                double pinX = 12.0 + 6.0 * Math.cos(crankAngle);
+                double pinY = 6.0 * Math.sin(crankAngle);
+                double smallEndX = 6.0 + pistonX;
+                double rodEndX = smallEndX + 12.0 * Math.cos(rodAngle);
+                double rodEndY = 12.0 * Math.sin(rodAngle);
+                double error = Math.hypot(pinX - rodEndX, pinY - rodEndY);
+                maximumError = Math.max(maximumError, error);
+            }
         }
 
         assertTrue(maximumError <= 0.05,
-                "Interpolated linkage must remain within 0.05 model units; maximum error was "
-                        + maximumError);
+                "Interpolated linkage must remain within 0.05 model units at quarter-interval samples; "
+                        + "maximum error was " + maximumError);
     }
 
     private static double zRotation(JsonObject quaternion) {
