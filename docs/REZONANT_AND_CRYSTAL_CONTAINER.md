@@ -64,6 +64,19 @@ Automated asset tests validate the assignment graphs, host patterns, independent
 - [Official biome schema](https://pre-release.docs.hytale.com/assets/hytalegenerator/biomes/)
 - [Official assignment schema](https://pre-release.docs.hytale.com/assets/hytalegenerator/assignments/)
 
+## Original world structures
+
+Four original, block-level prefab layouts are included under `Server/Prefabs/FrontierIndustries`:
+
+- `Factory_Ruin_Small.prefab.json`: compact 9×9 workshop ruin.
+- `Factory_Ruin_Medium.prefab.json`: 13×11 production-yard ruin.
+- `Factory_Ruin_Large.prefab.json`: 17×13 multi-bay factory ruin.
+- `Kobold_Scrap_Dungeon.prefab.json`: 15×11 underground chamber layout with side cells, a central dais, scrap machinery and storage.
+
+The factory variants use existing Frontier Industries machine block IDs and vanilla stone/wood blocks. The dungeon is an original layout and uses vanilla goblin-themed chest furniture only as environmental dressing; it does not reuse the Out of the Breach dungeon layout or NPC assets.
+
+These are prefab assets, not yet connected to biome/world-structure placement or NPC spawn markers. Chapter I: Out of the Breach features Goblins rather than Kobolds; the mod's Kobold faction and original enemy are a separate custom addition and still need their own model, texture, NPC role and spawn integration. No copied Hytale model or texture is included.
+
 ## Crystal Container
 
 The native container foundation is a 36-slot (4×9) `ItemContainerBlock` using the native `OpenContainer` root interaction. Its block item points to a dedicated BlockyModel, a dedicated 256×128 pixel-art texture atlas and a 64×64 inventory icon.
