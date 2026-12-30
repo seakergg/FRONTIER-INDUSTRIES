@@ -679,8 +679,7 @@ class PrecisionMachineModelTest {
             previousZ = z;
             previousW = w;
         }
-        assertEquals(0.0, Math.abs(previousX * 0.0 + previousY * 0.0
-                + previousZ * 0.0 + previousW * 1.0), 0.000001,
+        assertEquals(1.0, Math.abs(previousW), 0.000001,
                 "A full revolution must end at the same physical orientation as its start");
     }
 
