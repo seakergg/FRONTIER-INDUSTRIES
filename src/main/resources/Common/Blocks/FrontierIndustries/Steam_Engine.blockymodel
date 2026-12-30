@@ -685,6 +685,350 @@
                 }
               },
               "children": []
+            },
+            {
+              "id": "32",
+              "name": "ConnectingRodPivot",
+              "position": {
+                "x": 18,
+                "y": 0,
+                "z": 0
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "none"
+              },
+              "children": [
+                {
+                  "id": "33",
+                  "name": "ConnectingRodBeam",
+                  "position": {
+                    "x": 6,
+                    "y": 0,
+                    "z": 0
+                  },
+                  "orientation": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0,
+                    "w": 1
+                  },
+                  "shape": {
+                    "type": "box",
+                    "offset": {
+                      "x": 0,
+                      "y": 0,
+                      "z": 0
+                    },
+                    "stretch": {
+                      "x": 1,
+                      "y": 1,
+                      "z": 1
+                    },
+                    "settings": {
+                      "size": {
+                        "x": 12,
+                        "y": 2.5,
+                        "z": 2.5
+                      }
+                    },
+                    "visible": true,
+                    "doubleSided": false,
+                    "shadingMode": "standard",
+                    "unwrapMode": "custom",
+                    "textureLayout": {
+                      "top": {
+                        "offset": {
+                          "x": 0,
+                          "y": 0
+                        },
+                        "mirror": {
+                          "x": false,
+                          "y": false
+                        },
+                        "angle": 0
+                      },
+                      "bottom": {
+                        "offset": {
+                          "x": 0,
+                          "y": 0
+                        },
+                        "mirror": {
+                          "x": false,
+                          "y": false
+                        },
+                        "angle": 0
+                      },
+                      "front": {
+                        "offset": {
+                          "x": 0,
+                          "y": 0
+                        },
+                        "mirror": {
+                          "x": false,
+                          "y": false
+                        },
+                        "angle": 0
+                      },
+                      "back": {
+                        "offset": {
+                          "x": 0,
+                          "y": 0
+                        },
+                        "mirror": {
+                          "x": false,
+                          "y": false
+                        },
+                        "angle": 0
+                      },
+                      "left": {
+                        "offset": {
+                          "x": 0,
+                          "y": 0
+                        },
+                        "mirror": {
+                          "x": false,
+                          "y": false
+                        },
+                        "angle": 0
+                      },
+                      "right": {
+                        "offset": {
+                          "x": 0,
+                          "y": 0
+                        },
+                        "mirror": {
+                          "x": false,
+                          "y": false
+                        },
+                        "angle": 0
+                      }
+                    }
+                  },
+                  "children": []
+                },
+                {
+                  "id": "34",
+                  "name": "ConnectingRodBigEnd",
+                  "position": {
+                    "x": 11.5,
+                    "y": 0,
+                    "z": 0
+                  },
+                  "orientation": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0,
+                    "w": 1
+                  },
+                  "shape": {
+                    "type": "box",
+                    "offset": {
+                      "x": 0,
+                      "y": 0,
+                      "z": 0
+                    },
+                    "stretch": {
+                      "x": 1,
+                      "y": 1,
+                      "z": 1
+                    },
+                    "settings": {
+                      "size": {
+                        "x": 4,
+                        "y": 5,
+                        "z": 2
+                      }
+                    },
+                    "visible": true,
+                    "doubleSided": false,
+                    "shadingMode": "standard",
+                    "unwrapMode": "custom",
+                    "textureLayout": {
+                      "top": {
+                        "offset": {
+                          "x": 128,
+                          "y": 0
+                        },
+                        "mirror": {
+                          "x": false,
+                          "y": false
+                        },
+                        "angle": 0
+                      },
+                      "bottom": {
+                        "offset": {
+                          "x": 128,
+                          "y": 0
+                        },
+                        "mirror": {
+                          "x": false,
+                          "y": false
+                        },
+                        "angle": 0
+                      },
+                      "front": {
+                        "offset": {
+                          "x": 128,
+                          "y": 0
+                        },
+                        "mirror": {
+                          "x": false,
+                          "y": false
+                        },
+                        "angle": 0
+                      },
+                      "back": {
+                        "offset": {
+                          "x": 128,
+                          "y": 0
+                        },
+                        "mirror": {
+                          "x": false,
+                          "y": false
+                        },
+                        "angle": 0
+                      },
+                      "left": {
+                        "offset": {
+                          "x": 128,
+                          "y": 0
+                        },
+                        "mirror": {
+                          "x": false,
+                          "y": false
+                        },
+                        "angle": 0
+                      },
+                      "right": {
+                        "offset": {
+                          "x": 128,
+                          "y": 0
+                        },
+                        "mirror": {
+                          "x": false,
+                          "y": false
+                        },
+                        "angle": 0
+                      }
+                    }
+                  },
+                  "children": []
+                },
+                {
+                  "id": "35",
+                  "name": "ConnectingRodSmallEnd",
+                  "position": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0
+                  },
+                  "orientation": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0,
+                    "w": 1
+                  },
+                  "shape": {
+                    "type": "box",
+                    "offset": {
+                      "x": 0,
+                      "y": 0,
+                      "z": 0
+                    },
+                    "stretch": {
+                      "x": 1,
+                      "y": 1,
+                      "z": 1
+                    },
+                    "settings": {
+                      "size": {
+                        "x": 4,
+                        "y": 5,
+                        "z": 2
+                      }
+                    },
+                    "visible": true,
+                    "doubleSided": false,
+                    "shadingMode": "standard",
+                    "unwrapMode": "custom",
+                    "textureLayout": {
+                      "top": {
+                        "offset": {
+                          "x": 128,
+                          "y": 0
+                        },
+                        "mirror": {
+                          "x": false,
+                          "y": false
+                        },
+                        "angle": 0
+                      },
+                      "bottom": {
+                        "offset": {
+                          "x": 128,
+                          "y": 0
+                        },
+                        "mirror": {
+                          "x": false,
+                          "y": false
+                        },
+                        "angle": 0
+                      },
+                      "front": {
+                        "offset": {
+                          "x": 128,
+                          "y": 0
+                        },
+                        "mirror": {
+                          "x": false,
+                          "y": false
+                        },
+                        "angle": 0
+                      },
+                      "back": {
+                        "offset": {
+                          "x": 128,
+                          "y": 0
+                        },
+                        "mirror": {
+                          "x": false,
+                          "y": false
+                        },
+                        "angle": 0
+                      },
+                      "left": {
+                        "offset": {
+                          "x": 128,
+                          "y": 0
+                        },
+                        "mirror": {
+                          "x": false,
+                          "y": false
+                        },
+                        "angle": 0
+                      },
+                      "right": {
+                        "offset": {
+                          "x": 128,
+                          "y": 0
+                        },
+                        "mirror": {
+                          "x": false,
+                          "y": false
+                        },
+                        "angle": 0
+                      }
+                    }
+                  },
+                  "children": []
+                }
+              ]
             }
           ]
         },
@@ -734,9 +1078,9 @@
                 },
                 "settings": {
                   "size": {
-                    "x": 4,
-                    "y": 20,
-                    "z": 20
+                    "x": 22,
+                    "y": 22,
+                    "z": 4
                   }
                 },
                 "visible": true,
@@ -950,9 +1294,9 @@
                 },
                 "settings": {
                   "size": {
-                    "x": 3,
-                    "y": 22,
-                    "z": 22
+                    "x": 24,
+                    "y": 24,
+                    "z": 3
                   }
                 },
                 "visible": true,
@@ -1142,7 +1486,7 @@
               "id": "19",
               "name": "FlywheelRimBolt1",
               "position": {
-                "x": 2.1,
+                "x": 0,
                 "y": 10.4,
                 "z": 0
               },
@@ -1166,9 +1510,9 @@
                 },
                 "settings": {
                   "size": {
-                    "x": 1.5,
+                    "x": 2,
                     "y": 2,
-                    "z": 2
+                    "z": 1.5
                   }
                 },
                 "visible": true,
@@ -1250,7 +1594,7 @@
               "id": "20",
               "name": "FlywheelRimBolt2",
               "position": {
-                "x": 2.1,
+                "x": 0,
                 "y": 7.354,
                 "z": 7.354
               },
@@ -1274,9 +1618,9 @@
                 },
                 "settings": {
                   "size": {
-                    "x": 1.5,
+                    "x": 2,
                     "y": 2,
-                    "z": 2
+                    "z": 1.5
                   }
                 },
                 "visible": true,
@@ -1358,7 +1702,7 @@
               "id": "21",
               "name": "FlywheelRimBolt3",
               "position": {
-                "x": 2.1,
+                "x": 0,
                 "y": 0,
                 "z": 10.4
               },
@@ -1382,9 +1726,9 @@
                 },
                 "settings": {
                   "size": {
-                    "x": 1.5,
+                    "x": 2,
                     "y": 2,
-                    "z": 2
+                    "z": 1.5
                   }
                 },
                 "visible": true,
@@ -1466,7 +1810,7 @@
               "id": "22",
               "name": "FlywheelRimBolt4",
               "position": {
-                "x": 2.1,
+                "x": 0,
                 "y": -7.354,
                 "z": 7.354
               },
@@ -1490,9 +1834,9 @@
                 },
                 "settings": {
                   "size": {
-                    "x": 1.5,
+                    "x": 2,
                     "y": 2,
-                    "z": 2
+                    "z": 1.5
                   }
                 },
                 "visible": true,
@@ -1574,7 +1918,7 @@
               "id": "23",
               "name": "FlywheelRimBolt5",
               "position": {
-                "x": 2.1,
+                "x": 0,
                 "y": -10.4,
                 "z": 0
               },
@@ -1598,9 +1942,9 @@
                 },
                 "settings": {
                   "size": {
-                    "x": 1.5,
+                    "x": 2,
                     "y": 2,
-                    "z": 2
+                    "z": 1.5
                   }
                 },
                 "visible": true,
@@ -1682,7 +2026,7 @@
               "id": "24",
               "name": "FlywheelRimBolt6",
               "position": {
-                "x": 2.1,
+                "x": 0,
                 "y": -7.354,
                 "z": -7.354
               },
@@ -1706,9 +2050,9 @@
                 },
                 "settings": {
                   "size": {
-                    "x": 1.5,
+                    "x": 2,
                     "y": 2,
-                    "z": 2
+                    "z": 1.5
                   }
                 },
                 "visible": true,
@@ -1790,7 +2134,7 @@
               "id": "25",
               "name": "FlywheelRimBolt7",
               "position": {
-                "x": 2.1,
+                "x": 0,
                 "y": 0,
                 "z": -10.4
               },
@@ -1814,9 +2158,9 @@
                 },
                 "settings": {
                   "size": {
-                    "x": 1.5,
+                    "x": 2,
                     "y": 2,
-                    "z": 2
+                    "z": 1.5
                   }
                 },
                 "visible": true,
@@ -1898,7 +2242,7 @@
               "id": "26",
               "name": "FlywheelRimBolt8",
               "position": {
-                "x": 2.1,
+                "x": 0,
                 "y": 7.354,
                 "z": -7.354
               },
@@ -1922,9 +2266,9 @@
                 },
                 "settings": {
                   "size": {
-                    "x": 1.5,
+                    "x": 2,
                     "y": 2,
-                    "z": 2
+                    "z": 1.5
                   }
                 },
                 "visible": true,
@@ -2006,9 +2350,9 @@
               "id": "7",
               "name": "EccentricCrankPin",
               "position": {
-                "x": 2.5,
+                "x": 6,
                 "y": 0,
-                "z": 6
+                "z": 0
               },
               "orientation": {
                 "x": 0,
@@ -2113,7 +2457,7 @@
                   "id": "27",
                   "name": "CrankPinBearing",
                   "position": {
-                    "x": 0,
+                    "x": 6,
                     "y": 0,
                     "z": 0
                   },
@@ -2221,7 +2565,7 @@
                   "id": "28",
                   "name": "CrankPinRetainer",
                   "position": {
-                    "x": 3.2,
+                    "x": 6,
                     "y": 0,
                     "z": 0
                   },
@@ -2329,7 +2673,7 @@
                   "id": "29",
                   "name": "CrankPinOuterCap",
                   "position": {
-                    "x": 4.1,
+                    "x": 6,
                     "y": 0,
                     "z": 0
                   },
