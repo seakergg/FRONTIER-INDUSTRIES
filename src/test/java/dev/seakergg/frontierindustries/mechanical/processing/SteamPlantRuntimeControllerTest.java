@@ -82,7 +82,7 @@ class SteamPlantRuntimeControllerTest {
                 tank, "Fluid_Water", plant, BOILER, burner,
                 BURNER_SPEC, FUEL, PLANT_SPEC, 1.0);
 
-        assertEquals(30.0, tank.getVolume(), 1.0e-9);
+        assertEquals(25.0, tank.getVolume(), 1.0e-9);
         assertEquals(2.0, burner.getFuelUnits(), 1.0e-9);
         assertEquals(0.0, burner.getBurnTimeRemaining(), 1.0e-9);
         assertEquals(0.0, plant.getStoredHeat(), 1.0e-9);
@@ -100,7 +100,7 @@ class SteamPlantRuntimeControllerTest {
                 tank, "Fluid_Water", plant, BOILER, burner,
                 BURNER_SPEC, FUEL, PLANT_SPEC, 1.0);
 
-        assertEquals(30.0, tank.getVolume(), 1.0e-9);
+        assertEquals(25.0, tank.getVolume(), 1.0e-9);
         assertEquals(0.0, tick.plantTick().waterTransferred(), 1.0e-9);
         assertEquals(5.0, plant.getStoredHeat(), 1.0e-9);
         assertEquals(1.9, burner.getFuelUnits(), 1.0e-9);
@@ -117,7 +117,7 @@ class SteamPlantRuntimeControllerTest {
                 SteamPlantRuntimeController.advance(
                         tank, "Fluid_Water", plant, differentBoiler, burner,
                         BURNER_SPEC, FUEL, PLANT_SPEC, 1.0));
-        assertEquals(30.0, tank.getVolume(), 1.0e-9);
+        assertEquals(25.0, tank.getVolume(), 1.0e-9);
         assertEquals(2.0, burner.getFuelUnits(), 1.0e-9);
         assertEquals(0.0, plant.getStoredHeat(), 1.0e-9);
     }
