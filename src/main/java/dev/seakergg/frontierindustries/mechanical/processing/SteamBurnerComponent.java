@@ -89,6 +89,16 @@ public final class SteamBurnerComponent implements Component<ChunkStore> {
         burnTimeRemaining = next.burnTimeRemaining();
     }
 
+    void copyStateFrom(SteamBurnerComponent source, double fuelCapacity) {
+        if (source == null || !source.isValid(fuelCapacity)) {
+            throw new IllegalArgumentException("Cannot copy an invalid burner state.");
+        }
+        fuelId = source.fuelId;
+        fuelUnits = source.fuelUnits;
+        burnTimeRemaining = source.burnTimeRemaining;
+        enabled = source.enabled;
+    }
+
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
     }
