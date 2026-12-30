@@ -109,7 +109,7 @@ public final class FrontierIndustriesPlugin extends JavaPlugin {
         getChunkStoreRegistry().registerSystem(new MachineRuntimeSystem(
                 machineRuntimeComponentType, shaftSegmentComponentType,
                 machineProcessingComponentType, fluidStorageComponentType,
-                chunkLoaderRuntime));
+                steamBurnerComponentType, steamPlantComponentType, chunkLoaderRuntime));
         getEntityStoreRegistry().registerSystem(new ManualCrankUseSystem(machineRuntimeComponentType, staminaSettings));
         getEntityStoreRegistry().registerSystem(new FluidCanisterUseSystem(fluidStorageComponentType));
         getEntityStoreRegistry().registerSystem(new WoodenBucketInfiniteSourceSystem());
