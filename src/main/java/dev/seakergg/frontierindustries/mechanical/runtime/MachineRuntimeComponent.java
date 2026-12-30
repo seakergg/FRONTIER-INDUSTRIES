@@ -75,6 +75,12 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
                     .append(new KeyedCodec<>("LogisticsFilterItemIds", Codec.STRING),
                             (state, value) -> state.logisticsFilterItemIds = value == null ? "" : value,
                             state -> state.logisticsFilterItemIds).add()
+                    .append(new KeyedCodec<>("LogisticsInsertionEnabled", Codec.BOOLEAN),
+                            (state, value) -> state.logisticsInsertionEnabled = value,
+                            state -> state.logisticsInsertionEnabled).add()
+                    .append(new KeyedCodec<>("LogisticsExtractionEnabled", Codec.BOOLEAN),
+                            (state, value) -> state.logisticsExtractionEnabled = value,
+                            state -> state.logisticsExtractionEnabled).add()
                     .build();
 
     private static final Map<String, KineticMachineCatalog.MachineProfile> PROFILES =
@@ -104,6 +110,8 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     private String robotArmFilterItemIds = "";
     private boolean logisticsFilterWhitelist;
     private String logisticsFilterItemIds = "";
+    private boolean logisticsInsertionEnabled = true;
+    private boolean logisticsExtractionEnabled = true;
     private transient String robotArmFilterCacheSource;
     private transient Set<String> robotArmFilterCache = Set.of();
     private transient String logisticsFilterCacheSource;
@@ -141,6 +149,8 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         robotArmFilterItemIds = source.robotArmFilterItemIds;
         logisticsFilterWhitelist = source.logisticsFilterWhitelist;
         logisticsFilterItemIds = source.logisticsFilterItemIds;
+        logisticsInsertionEnabled = source.logisticsInsertionEnabled;
+        logisticsExtractionEnabled = source.logisticsExtractionEnabled;
         manualInputRemainingSeconds = source.manualInputRemainingSeconds;
     }
 
@@ -288,6 +298,18 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         if (source == null || source.isBlank()) return Set.of();
         return Set.copyOf(Arrays.asList(source.split(",")));
     }
+
+    /** Controls which side of the passive logistics buffer may transfer items. */
+    public void setLogisticsTransferModes(boolean insertionEnabled, boolean extractionEnabled) {
+        if (!"funnel".equals(machineId) && !"tunnel".equals(machineId)) {
+            throw new IllegalStateException("Transfer modes can only be set on a funnel or tunnel.");
+        }
+        logisticsInsertionEnabled = insertionEnabled;
+        logisticsExtractionEnabled = extractionEnabled;
+    }
+
+    public boolean isLogisticsInsertionEnabled() { return logisticsInsertionEnabled; }
+    public boolean isLogisticsExtractionEnabled() { return logisticsExtractionEnabled; }
 
     public boolean isLogisticsFilterWhitelist() { return logisticsFilterWhitelist; }
     public String getLogisticsFilterItemIds() {
