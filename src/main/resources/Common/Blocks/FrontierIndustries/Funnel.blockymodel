@@ -472,10 +472,10 @@
             },
             {
               "id": "7",
-              "name": "GateHandle",
+              "name": "GateStopLatch",
               "position": {
                 "x": 0,
-                "y": 4,
+                "y": 12,
                 "z": 0
               },
               "orientation": {

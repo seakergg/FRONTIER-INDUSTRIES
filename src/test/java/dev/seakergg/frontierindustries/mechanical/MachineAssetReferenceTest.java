@@ -87,6 +87,127 @@ class MachineAssetReferenceTest {
     }
 
     @Test
+    void movingMachineDetailsRemainChildrenOfTheirAnimatedPivots() throws IOException {
+        Map<String, Map<String, List<String>>> expected = Map.ofEntries(
+                Map.entry("Hand_Crank.blockymodel", Map.of("CrankRotor", List.of("GripEndCap"))),
+                Map.entry("Windmill_Shaft.blockymodel", Map.of("WindRotor", List.of(
+                        "SailEdgeNorth", "SailEdgeSouth", "SailEdgeEast", "SailEdgeWest",
+                        "HubFacePlate", "HubBoltNorth", "HubBoltSouth"))),
+                Map.entry("Gear_Housing.blockymodel", Map.of("InputShaft", List.of("InputCollar"))),
+                Map.entry("Mechanical_Presser.blockymodel", Map.of("Flywheel", List.of("FlywheelRivet"))),
+                Map.entry("Conveyor_Belt.blockymodel", Map.of("BeltTop", List.of("BeltCleatA", "BeltCleatB"))),
+                Map.entry("Millstone.blockymodel", Map.of("UpperStone", List.of(
+                        "GrindingRing", "StoneBoltA", "StoneBoltB", "StoneBoltC", "StoneBoltD"))),
+                Map.entry("Crushing_Wheels.blockymodel", Map.of(
+                        "LeftCrusher", List.of("BearingCapLeft"),
+                        "RightCrusher", List.of("BearingCapRight"))),
+                Map.entry("Saw.blockymodel", Map.of("SawDisk", List.of("ArborCap"))),
+                Map.entry("Drill.blockymodel", Map.of("DrillSpindle", List.of("ChuckCollar"))),
+                Map.entry("Encased_Fan.blockymodel", Map.of("FanRotor", List.of("RotorHubCap"))),
+                Map.entry("Steam_Engine.blockymodel", Map.of("Flywheel", List.of("FlywheelRim", "FlywheelHubCap"))),
+                Map.entry("Steam_Boiler.blockymodel", Map.of("PressureValve", List.of("SafetyLever"))),
+                Map.entry("Spout.blockymodel", Map.of("SpoutValve", List.of("ValveWheel", "ValveGripA", "ValveGripB"))),
+                Map.entry("Funnel.blockymodel", Map.of("FunnelGate", List.of("GateStopLatch"))),
+                Map.entry("Essence_Trapdoor.blockymodel", Map.of("HatchPivot", List.of(
+                        "HatchPlate", "HingeBarrelA", "HingeBarrelB", "HingeBarrelC"))),
+                Map.entry("Essence_Lantern.blockymodel", Map.of("LanternCore", List.of("CoreRetainerTop")))
+        );
+
+        Path modelsDirectory = COMMON.resolve("Blocks/FrontierIndustries");
+        for (Map.Entry<String, Map<String, List<String>>> modelEntry : expected.entrySet()) {
+            Path modelPath = modelsDirectory.resolve(modelEntry.getKey());
+            JsonObject model = readJson(modelPath);
+            JsonArray nodes = model.getAsJsonArray("nodes");
+            for (Map.Entry<String, List<String>> pivotEntry : modelEntry.getValue().entrySet()) {
+                JsonObject pivot = findNamedNode(nodes, pivotEntry.getKey());
+                assertNotNull(pivot, modelPath + " is missing animation pivot " + pivotEntry.getKey());
+                JsonArray children = pivot.getAsJsonArray("children");
+                assertNotNull(children, modelPath + " pivot " + pivotEntry.getKey() + " has no child list");
+                for (String childName : pivotEntry.getValue()) {
+                    assertTrue(containsNamedNode(children, childName),
+                            modelPath + " moving detail " + childName
+                                    + " must remain attached to animated pivot " + pivotEntry.getKey());
+                }
+            }
+        }
+    }
+
+    @Test
+    void allMachineModelGeometryAndAtlasOffsetsAreValid() throws IOException {
+        Path modelsDirectory = COMMON.resolve("Blocks/FrontierIndustries");
+        List<Path> models;
+        try (Stream<Path> paths = Files.list(modelsDirectory)) {
+            models = paths.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().endsWith(".blockymodel"))
+                    .sorted()
+                    .toList();
+        }
+
+        assertFalse(models.isEmpty(), "The machine model directory must not be empty");
+        for (Path modelPath : models) {
+            JsonObject model = readJson(modelPath);
+            validateModelGeometry(model.getAsJsonArray("nodes"), modelPath);
+        }
+    }
+
+    private static void validateModelGeometry(JsonElement element, Path modelPath) {
+        if (element == null || element.isJsonNull()) {
+            return;
+        }
+        if (element.isJsonArray()) {
+            for (JsonElement child : element.getAsJsonArray()) {
+                validateModelGeometry(child, modelPath);
+            }
+            return;
+        }
+        if (!element.isJsonObject()) {
+            return;
+        }
+
+        JsonObject node = element.getAsJsonObject();
+        if (node.has("shape") && node.get("shape").isJsonObject()) {
+            JsonObject shape = node.getAsJsonObject("shape");
+            if (shape.has("settings") && shape.get("settings").isJsonObject()) {
+                JsonObject settings = shape.getAsJsonObject("settings");
+                if (settings.has("size") && settings.get("size").isJsonObject()) {
+                    JsonObject size = settings.getAsJsonObject("size");
+                    for (String axis : List.of("x", "y", "z")) {
+                        assertTrue(size.has(axis), modelPath + " node " + node.get("name")
+                                + " is missing size axis " + axis);
+                        double value = size.get(axis).getAsDouble();
+                        assertTrue(Double.isFinite(value) && value > 0,
+                                modelPath + " node " + node.get("name")
+                                        + " has invalid " + axis + " dimension " + value);
+                    }
+                }
+            }
+
+            if (shape.has("textureLayout") && shape.get("textureLayout").isJsonObject()) {
+                JsonObject layout = shape.getAsJsonObject("textureLayout");
+                for (Map.Entry<String, JsonElement> face : layout.entrySet()) {
+                    JsonObject faceLayout = face.getValue().getAsJsonObject();
+                    if (!faceLayout.has("offset")) {
+                        continue;
+                    }
+                    JsonObject offset = faceLayout.getAsJsonObject("offset");
+                    double x = offset.get("x").getAsDouble();
+                    double y = offset.get("y").getAsDouble();
+                    assertTrue(Double.isFinite(x) && x >= 0 && x <= 640 && x % 128 == 0,
+                            modelPath + " node " + node.get("name") + " face " + face.getKey()
+                                    + " has an invalid atlas tile X offset " + x);
+                    assertTrue(Double.isFinite(y) && y >= 0 && y % 128 == 0,
+                            modelPath + " node " + node.get("name") + " face " + face.getKey()
+                                    + " has an invalid atlas tile Y offset " + y);
+                }
+            }
+        }
+
+        if (node.has("children")) {
+            validateModelGeometry(node.get("children"), modelPath);
+        }
+    }
+
+    @Test
     void blockyModelPathsAreUniqueWithoutCaseSensitivity() throws IOException {
         Path modelsDirectory = COMMON.resolve("Blocks/FrontierIndustries");
         List<String> normalizedPaths;
@@ -751,6 +872,53 @@ class MachineAssetReferenceTest {
     }
 
     @Test
+    void industrialAtlasContainsSixDistinctReadableMaterialTiles() throws IOException {
+        Path atlasPath = COMMON.resolve("BlockTextures/FrontierIndustries/Industrial_Atlas.png");
+        BufferedImage atlas = ImageIO.read(atlasPath.toFile());
+        assertNotNull(atlas, "The industrial atlas must be a readable PNG");
+        assertEquals(768, atlas.getWidth(), "The industrial atlas must retain six 128-pixel columns");
+        assertEquals(128, atlas.getHeight(), "The industrial atlas must retain its 128-pixel tile height");
+
+        List<double[]> averageColors = new ArrayList<>();
+        for (int tile = 0; tile < 6; tile++) {
+            long red = 0;
+            long green = 0;
+            long blue = 0;
+            java.util.Set<Integer> colors = new java.util.HashSet<>();
+            for (int y = 0; y < 128; y++) {
+                for (int x = tile * 128; x < (tile + 1) * 128; x++) {
+                    int argb = atlas.getRGB(x, y);
+                    assertTrue(((argb >>> 24) & 0xFF) > 0,
+                            "Material tile " + tile + " must not contain fully transparent texels");
+                    red += (argb >>> 16) & 0xFF;
+                    green += (argb >>> 8) & 0xFF;
+                    blue += argb & 0xFF;
+                    colors.add(argb & 0x00FFFFFF);
+                }
+            }
+            assertTrue(colors.size() > 1,
+                    "Material tile " + tile + " must contain visible color variation; found "
+                            + colors.size() + " distinct RGB value(s)");
+            double texelCount = 128.0 * 128.0;
+            averageColors.add(new double[]{red / texelCount, green / texelCount, blue / texelCount});
+        }
+
+        for (int first = 0; first < averageColors.size(); first++) {
+            for (int second = first + 1; second < averageColors.size(); second++) {
+                double[] a = averageColors.get(first);
+                double[] b = averageColors.get(second);
+                double distance = Math.sqrt(
+                        Math.pow(a[0] - b[0], 2)
+                                + Math.pow(a[1] - b[1], 2)
+                                + Math.pow(a[2] - b[2], 2));
+                assertTrue(distance >= 8.0,
+                        "Material tiles " + first + " and " + second
+                                + " must remain visually distinguishable by their base palette");
+            }
+        }
+    }
+
+    @Test
     void everyBoxModelFaceHasValidAtlasUvMetadata() throws IOException {
         Path atlasPath = COMMON.resolve("BlockTextures/FrontierIndustries/Industrial_Atlas.png");
         BufferedImage atlas = ImageIO.read(atlasPath.toFile());
@@ -832,6 +1000,29 @@ class MachineAssetReferenceTest {
             assertTrue(containsNamedNode(model.get("nodes"), track.getKey()),
                     animationPath + " references missing model pivot " + track.getKey() + " in " + modelPath);
         }
+    }
+
+    private static JsonObject findNamedNode(JsonElement element, String name) {
+        if (element == null || element.isJsonNull()) {
+            return null;
+        }
+        if (element.isJsonArray()) {
+            for (JsonElement child : element.getAsJsonArray()) {
+                JsonObject found = findNamedNode(child, name);
+                if (found != null) {
+                    return found;
+                }
+            }
+        } else if (element.isJsonObject()) {
+            JsonObject object = element.getAsJsonObject();
+            if (object.has("name") && name.equals(object.get("name").getAsString())) {
+                return object;
+            }
+            if (object.has("children")) {
+                return findNamedNode(object.get("children"), name);
+            }
+        }
+        return null;
     }
 
     private static void collectNodeIds(JsonElement element, List<String> ids, Path modelPath) {
