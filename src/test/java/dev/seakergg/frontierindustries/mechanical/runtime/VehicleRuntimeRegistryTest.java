@@ -296,4 +296,30 @@ class VehicleRuntimeRegistryTest {
         assertEquals(cargoB, slots.get(19).orElseThrow());
     }
 
+    @Test
+    void registryRejectsNullIdentityArgumentsConsistently() {
+        var registry = new VehicleRuntimeRegistry();
+        UUID vehicle = UUID.randomUUID();
+        UUID player = UUID.randomUUID();
+        registry.register(vehicle, "river_launch");
+
+        assertThrows(NullPointerException.class, () -> registry.unregister(null));
+        assertThrows(NullPointerException.class, () -> registry.leave(vehicle, null));
+        assertThrows(NullPointerException.class, () -> registry.snapshot(null));
+        assertThrows(NullPointerException.class, () -> registry.vehicleOf(null));
+        assertThrows(NullPointerException.class, () -> registry.leave(null, player));
+    }
+
+    @Test
+    void cargoRejectsInvalidItemIdentifiersAndQuantities() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new VehicleRuntimeRegistry.Cargo("", 1));
+        assertThrows(IllegalArgumentException.class,
+                () -> new VehicleRuntimeRegistry.Cargo("frontier:gear", 0));
+        assertThrows(IllegalArgumentException.class,
+                () -> new VehicleRuntimeRegistry.Cargo("frontier:gear", -1));
+        assertThrows(IllegalArgumentException.class,
+                () -> new VehicleRuntimeRegistry.Cargo(null, 1));
+    }
+
 }
