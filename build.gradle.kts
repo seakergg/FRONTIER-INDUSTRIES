@@ -1,3 +1,6 @@
+import java.awt.Color
+import java.awt.image.BufferedImage
+
 plugins {
     java
     id("com.azuredoom.hytale-tools") version "1.0.54"
@@ -76,11 +79,11 @@ val generateCrystalContainerVariants = tasks.register("generateCrystalContainerV
         )
 
         fun recolor(source: java.awt.image.BufferedImage, hue: Float, saturation: Float): java.awt.image.BufferedImage {
-            val result = java.awt.image.BufferedImage(source.width, source.height, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            val result = BufferedImage(source.width, source.height, BufferedImage.TYPE_INT_ARGB)
             for (y in 0 until source.height) {
                 for (x in 0 until source.width) {
                     val argb = source.getRGB(x, y)
-                    val alpha = argb ushr 24
+                    val alpha: Int = argb ushr 24
                     if (alpha == 0) {
                         result.setRGB(x, y, argb)
                         continue
@@ -88,13 +91,13 @@ val generateCrystalContainerVariants = tasks.register("generateCrystalContainerV
                     val red = (argb ushr 16) and 0xff
                     val green = (argb ushr 8) and 0xff
                     val blue = argb and 0xff
-                    val hsb = java.awt.Color.RGBtoHSB(red, green, blue, null)
+                    val hsb: FloatArray = Color.RGBtoHSB(red, green, blue, null)
                     if (hsb[2] <= 0.20f) {
                         result.setRGB(x, y, argb)
                     } else {
                         val adjustedSaturation = if (saturation < 0.2f) saturation
                             else (saturation * (0.65f + hsb[1] * 0.35f)).coerceIn(0.0f, 1.0f)
-                        val rgb = java.awt.Color.HSBtoRGB(hue, adjustedSaturation, hsb[2]) and 0x00ffffff
+                        val rgb: Int = Color.HSBtoRGB(hue, adjustedSaturation, hsb[2]) and 0x00ffffff
                         result.setRGB(x, y, (alpha shl 24) or rgb)
                     }
                 }
