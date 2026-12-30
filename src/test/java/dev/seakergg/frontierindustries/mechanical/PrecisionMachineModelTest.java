@@ -1096,6 +1096,50 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void steamEngineSliderCrankInterpolationStaysWithinHalfTenthUnitBetweenKeyframes() throws IOException {
+        JsonObject tracks = read(ANIMATIONS.resolve("steam_engine.blockyanim"))
+                .getAsJsonObject("nodeAnimations");
+        JsonArray flywheel = tracks.getAsJsonObject("Flywheel").getAsJsonArray("orientation");
+        JsonArray piston = tracks.getAsJsonObject("PistonRod").getAsJsonArray("position");
+        JsonArray rod = tracks.getAsJsonObject("ConnectingRodPivot").getAsJsonArray("orientation");
+        assertEquals(33, flywheel.size());
+        assertEquals(flywheel.size(), piston.size());
+        assertEquals(flywheel.size(), rod.size());
+
+        double maximumError = 0.0;
+        for (int i = 0; i < flywheel.size() - 1; i++) {
+            JsonObject crankStart = flywheel.get(i).getAsJsonObject().getAsJsonObject("delta");
+            JsonObject crankEnd = flywheel.get(i + 1).getAsJsonObject().getAsJsonObject("delta");
+            JsonObject rodStart = rod.get(i).getAsJsonObject().getAsJsonObject("delta");
+            JsonObject rodEnd = rod.get(i + 1).getAsJsonObject().getAsJsonObject("delta");
+            JsonObject pistonStart = piston.get(i).getAsJsonObject().getAsJsonObject("delta");
+            JsonObject pistonEnd = piston.get(i + 1).getAsJsonObject().getAsJsonObject("delta");
+
+            double crankAngle = (zRotation(crankStart) + zRotation(crankEnd)) * 0.5;
+            double rodAngle = (zRotation(rodStart) + zRotation(rodEnd)) * 0.5;
+            double pistonX = (pistonStart.get("x").getAsDouble()
+                    + pistonEnd.get("x").getAsDouble()) * 0.5;
+
+            double pinX = 12.0 + 6.0 * Math.cos(crankAngle);
+            double pinY = 6.0 * Math.sin(crankAngle);
+            double smallEndX = 6.0 + pistonX;
+            double rodEndX = smallEndX + 12.0 * Math.cos(rodAngle);
+            double rodEndY = 12.0 * Math.sin(rodAngle);
+            double error = Math.hypot(pinX - rodEndX, pinY - rodEndY);
+            maximumError = Math.max(maximumError, error);
+        }
+
+        assertTrue(maximumError <= 0.05,
+                "Interpolated linkage must remain within 0.05 model units; maximum error was "
+                        + maximumError);
+    }
+
+    private static double zRotation(JsonObject quaternion) {
+        return 2.0 * Math.atan2(quaternion.get("z").getAsDouble(),
+                quaternion.get("w").getAsDouble());
+    }
+
+    @Test
     void steamEnginePistonStrokeMatchesConnectingRodCrankGeometry() throws IOException {
         JsonObject animation = read(ANIMATIONS.resolve("steam_engine.blockyanim"));
         JsonObject tracks = animation.getAsJsonObject("nodeAnimations");
