@@ -6892,8 +6892,8 @@
           "id": "74",
           "name": "CrossheadGuideUpper",
           "position": {
-            "x": 0,
-            "y": 4.2,
+            "x": -9,
+            "y": 4.3,
             "z": 0
           },
           "orientation": {
@@ -6916,7 +6916,7 @@
             },
             "settings": {
               "size": {
-                "x": 25,
+                "x": 20,
                 "y": 1.5,
                 "z": 2
               }
@@ -7000,8 +7000,8 @@
           "id": "75",
           "name": "CrossheadGuideLower",
           "position": {
-            "x": 0,
-            "y": -4.2,
+            "x": -9,
+            "y": -4.3,
             "z": 0
           },
           "orientation": {
@@ -7024,7 +7024,7 @@
             },
             "settings": {
               "size": {
-                "x": 25,
+                "x": 20,
                 "y": 1.5,
                 "z": 2
               }
@@ -7108,8 +7108,8 @@
           "id": "79",
           "name": "GuideWearStripUpper",
           "position": {
-            "x": 0,
-            "y": 3.35,
+            "x": -9,
+            "y": 3.725,
             "z": 0
           },
           "orientation": {
@@ -7132,7 +7132,7 @@
             },
             "settings": {
               "size": {
-                "x": 23,
+                "x": 18,
                 "y": 0.35,
                 "z": 2
               }
@@ -7216,8 +7216,8 @@
           "id": "80",
           "name": "GuideWearStripLower",
           "position": {
-            "x": 0,
-            "y": -3.35,
+            "x": -9,
+            "y": -3.725,
             "z": 0
           },
           "orientation": {
@@ -7240,7 +7240,7 @@
             },
             "settings": {
               "size": {
-                "x": 23,
+                "x": 18,
                 "y": 0.35,
                 "z": 2
               }
@@ -7324,8 +7324,8 @@
           "id": "81",
           "name": "GuideRailEndClampUpperLeft",
           "position": {
-            "x": -11.5,
-            "y": 4.2,
+            "x": -18,
+            "y": 4.3,
             "z": 0
           },
           "orientation": {
@@ -7432,8 +7432,8 @@
           "id": "82",
           "name": "GuideRailEndClampUpperRight",
           "position": {
-            "x": 11.5,
-            "y": 4.2,
+            "x": 0,
+            "y": 4.3,
             "z": 0
           },
           "orientation": {
@@ -7540,8 +7540,8 @@
           "id": "83",
           "name": "GuideRailEndClampLowerLeft",
           "position": {
-            "x": -11.5,
-            "y": -4.2,
+            "x": -18,
+            "y": -4.3,
             "z": 0
           },
           "orientation": {
@@ -7648,8 +7648,8 @@
           "id": "84",
           "name": "GuideRailEndClampLowerRight",
           "position": {
-            "x": 11.5,
-            "y": -4.2,
+            "x": 0,
+            "y": -4.3,
             "z": 0
           },
           "orientation": {
