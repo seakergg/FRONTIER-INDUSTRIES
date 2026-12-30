@@ -196,6 +196,30 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void pumpCylindersHaveSymmetricReinforcementAndFrontFasteners() throws IOException {
+        JsonObject model = read(MODELS.resolve("Pump.blockymodel"));
+        JsonArray roots = model.getAsJsonArray("nodes");
+        for (String side : new String[]{"Left", "Right"}) {
+            JsonObject cylinder = requireNode(roots, "PumpCylinder" + side.substring(0, 1));
+            JsonArray details = cylinder.getAsJsonArray("children");
+            JsonObject lower = requireNode(details, "CylinderLowerBand" + side);
+            JsonObject upper = requireNode(details, "CylinderUpperBand" + side);
+            JsonObject lowBolt = requireNode(details, "CylinderFrontBoltLow" + side);
+            JsonObject highBolt = requireNode(details, "CylinderFrontBoltHigh" + side);
+            assertEquals(-7.0, lower.getAsJsonObject("position").get("y").getAsDouble(), 0.000001);
+            assertEquals(7.0, upper.getAsJsonObject("position").get("y").getAsDouble(), 0.000001);
+            assertEquals(6.7, lowBolt.getAsJsonObject("position").get("z").getAsDouble(), 0.000001);
+            assertEquals(6.7, highBolt.getAsJsonObject("position").get("z").getAsDouble(), 0.000001);
+            for (JsonObject detail : new JsonObject[]{lower, upper, lowBolt, highBolt}) {
+                JsonObject offset = detail.getAsJsonObject("shape").getAsJsonObject("textureLayout")
+                        .getAsJsonObject("front").getAsJsonObject("offset");
+                assertEquals(128, offset.get("x").getAsInt());
+                assertEquals(0, offset.get("y").getAsInt());
+            }
+        }
+    }
+
+    @Test
     void pumpHasTwoIndependentlyAnimatedReciprocatingPistons() throws IOException {
         JsonObject model = read(MODELS.resolve("Pump.blockymodel"));
         JsonObject animation = read(ANIMATIONS.resolve("pump.blockyanim"));
