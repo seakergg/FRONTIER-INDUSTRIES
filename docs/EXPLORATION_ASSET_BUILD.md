@@ -267,3 +267,8 @@ Added eight static details to the large foundry: two lower warehouse crate stack
 ### Small workshop interior detail pass
 
 Expanded the small abandoned workshop with eight static details: a two-part salvage workbench, tool rack and paired tool handles, a power conduit, a valve assembly and a floor grate. The pieces use the dedicated six-material ruin atlas. The small-factory model test now asserts each new landmark and requires at least 27 child pieces. These are non-interactive scenery props; the workbench and valve are not functional machines.
+
+
+### Foundation machine kinetic transmission pass
+
+Expanded the live kinetic runtime with explicit transmission ratios and efficiencies for the mixer, millstone, crushing wheels, saw, drill, encased fan, pump, deployer arm and robot arm. Existing gearbox, presser and reversing conveyor behavior remains explicit. Reduction stages trade speed for torque; speed-up stages trade torque for speed. Added runtime-level tests for each profile and a connected generator → gearbox → millstone graph, verifying both machines receive the expected RPM and torque progression. These are server-side kinetic calculations; the model animations remain presentation-only and do not determine machine power.
