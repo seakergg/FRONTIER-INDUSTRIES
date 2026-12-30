@@ -845,6 +845,26 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void steamEngineCrossheadHasMovingWearPadsAndLubricationCups() throws IOException {
+        JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
+        JsonObject piston = requireNode(roots, "PistonRod");
+        JsonArray moving = piston.getAsJsonArray("children");
+        for (String name : new String[]{"CrossheadWearPadFront", "CrossheadWearPadRear"}) {
+            JsonObject pad = requireNode(moving, name);
+            JsonObject size = pad.getAsJsonObject("shape").getAsJsonObject("settings")
+                    .getAsJsonObject("size");
+            assertEquals(5.0, size.get("x").getAsDouble(), 0.000001);
+            assertEquals(0.7, size.get("z").getAsDouble(), 0.000001);
+            assertEquals(128, pad.getAsJsonObject("shape").getAsJsonObject("textureLayout")
+                    .getAsJsonObject("front").getAsJsonObject("offset").get("x").getAsInt());
+        }
+        JsonObject upper = requireNode(moving, "CrossheadGreaseCupUpper");
+        JsonObject lower = requireNode(moving, "CrossheadGreaseCupLower");
+        assertEquals(-upper.getAsJsonObject("position").get("y").getAsDouble(),
+                lower.getAsJsonObject("position").get("y").getAsDouble(), 0.000001);
+    }
+
+    @Test
     void steamEngineGuideRailsHaveBronzeWearStripsAndSymmetricEndClamps() throws IOException {
         JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
         for (String name : new String[]{"GuideWearStripUpper", "GuideWearStripLower"}) {
