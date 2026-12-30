@@ -4,7 +4,7 @@
 
 | Machine | Pivot | Coordinates | Silhouette |
 |---|---|---|---|
-| Machine_Waterwheel | WheelRotor | 0,0,-4 | Standalone eight-bucket water rotor; no support frame |
+| Machine_Waterwheel | WheelRotor | 0,0,0 | Standalone eight-bucket water rotor; no support frame |
 | Machine_Hand_Crank | CrankRotor | -10,0,0 | Wall-mounted manual crank |
 | Machine_Windmill_Shaft | WindRotor | 0,0,0 | Four-sail wind rotor |
 | Machine_Gear_Housing | InputShaft | -17,0,0 | Enclosed opposed-shaft gearbox |
@@ -124,4 +124,4 @@ Vehicle profile JSON is a mod-owned transport configuration schema, not a native
 
 ### Waterwheel dimensions
 
-The Waterwheel is authored for a 3×3×1 block envelope (48×48×16 model units). The eight rim segments, spokes and water buckets remain attached to the animated `WheelRotor`; the axle is limited to 16 model units in depth. Its block item continues to use the existing industrial atlas and waterwheel animation.
+The Waterwheel is authored for a 3×3×1 block envelope (48×48×16 model units). The eight rim segments, spokes and water buckets remain attached to the animated `WheelRotor`; the axle is limited to 16 model units in depth and centered on the block plane. Its block item continues to use the existing industrial atlas and waterwheel animation.
