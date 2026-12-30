@@ -1,0 +1,129 @@
+package dev.seakergg.frontierindustries.mechanical.runtime;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class VehicleRuntimeRegistryTest {
+    @Test
+    void firstOccupantBecomesDriverAndNextOccupantsBecomePassengers() {
+        var registry = new VehicleRuntimeRegistry();
+        UUID vehicle = UUID.randomUUID();
+        UUID driver = UUID.randomUUID();
+        UUID passenger = UUID.randomUUID();
+
+        registry.register(vehicle, "river_launch");
+        assertTrue(registry.board(vehicle, driver));
+        assertTrue(registry.board(vehicle, passenger));
+
+        var state = registry.snapshot(vehicle).orElseThrow();
+        assertEquals(driver, state.driver());
+        assertEquals(java.util.List.of(passenger), state.passengers());
+        assertEquals(vehicle, registry.vehicleOf(passenger).orElseThrow());
+    }
+
+    @Test
+    void vehicleOccupancyCannotExceedConfiguredCapacity() {
+        var registry = new VehicleRuntimeRegistry();
+        UUID vehicle = UUID.randomUUID();
+        registry.register(vehicle, "river_launch");
+
+        assertTrue(registry.board(vehicle, UUID.randomUUID()));
+        assertTrue(registry.board(vehicle, UUID.randomUUID()));
+        assertFalse(registry.board(vehicle, UUID.randomUUID()));
+    }
+
+    @Test
+    void onePlayerCannotOccupyTwoVehiclesAtOnce() {
+        var registry = new VehicleRuntimeRegistry();
+        UUID player = UUID.randomUUID();
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        registry.register(first, "offroad_utility");
+        registry.register(second, "mechanical_barge");
+
+        assertTrue(registry.board(first, player));
+        assertFalse(registry.board(second, player));
+    }
+
+    @Test
+    void leavingDriverPromotesFirstPassenger() {
+        var registry = new VehicleRuntimeRegistry();
+        UUID vehicle = UUID.randomUUID();
+        UUID driver = UUID.randomUUID();
+        UUID passenger = UUID.randomUUID();
+        registry.register(vehicle, "river_launch");
+        registry.board(vehicle, driver);
+        registry.board(vehicle, passenger);
+
+        assertTrue(registry.leave(vehicle, driver));
+        var state = registry.snapshot(vehicle).orElseThrow();
+        assertEquals(passenger, state.driver());
+        assertTrue(state.passengers().isEmpty());
+        assertEquals(vehicle, registry.vehicleOf(passenger).orElseThrow());
+        assertTrue(registry.vehicleOf(driver).isEmpty());
+    }
+
+    @Test
+    void cargoCannotExceedSlotCapacityAndCanBeRemoved() {
+        var registry = new VehicleRuntimeRegistry();
+        UUID vehicle = UUID.randomUUID();
+        registry.register(vehicle, "river_launch");
+
+        assertTrue(registry.storeCargo(vehicle, new VehicleRuntimeRegistry.Cargo("frontier:gear", 4)));
+        assertTrue(registry.storeCargo(vehicle, new VehicleRuntimeRegistry.Cargo("frontier:plate", 2)));
+        assertFalse(registry.storeCargo(vehicle, new VehicleRuntimeRegistry.Cargo("frontier:mortar", 1)));
+        assertEquals("frontier:gear", registry.takeCargo(vehicle, 0).orElseThrow().itemId());
+        assertTrue(registry.storeCargo(vehicle, new VehicleRuntimeRegistry.Cargo("frontier:mortar", 1)));
+    }
+
+    @Test
+    void onlyOccupiedVehicleAcceptsMotionUpdates() {
+        var registry = new VehicleRuntimeRegistry();
+        UUID vehicle = UUID.randomUUID();
+        registry.register(vehicle, "offroad_utility");
+        var moving = new VehicleDynamicsController.State(1, 2, 0.5, 3, false, 1);
+
+        assertFalse(registry.updateMotion(vehicle, moving));
+        registry.board(vehicle, UUID.randomUUID());
+        assertTrue(registry.updateMotion(vehicle, moving));
+        assertEquals(moving, registry.snapshot(vehicle).orElseThrow().motion());
+    }
+
+    @Test
+    void unregisterReleasesAllOccupantsAndCargoState() {
+        var registry = new VehicleRuntimeRegistry();
+        UUID vehicle = UUID.randomUUID();
+        UUID driver = UUID.randomUUID();
+        UUID passenger = UUID.randomUUID();
+        registry.register(vehicle, "mechanical_barge");
+        registry.board(vehicle, driver);
+        registry.board(vehicle, passenger);
+        registry.storeCargo(vehicle, new VehicleRuntimeRegistry.Cargo("frontier:gear", 1));
+
+        assertTrue(registry.unregister(vehicle));
+        assertTrue(registry.vehicleOf(driver).isEmpty());
+        assertTrue(registry.vehicleOf(passenger).isEmpty());
+        assertTrue(registry.snapshot(vehicle).isEmpty());
+        assertFalse(registry.unregister(vehicle));
+    }
+
+    @Test
+    void unknownVehicleCannotBeRegistered() {
+        var registry = new VehicleRuntimeRegistry();
+        assertThrows(IllegalArgumentException.class,
+                () -> registry.register(UUID.randomUUID(), "unknown_vehicle"));
+    }
+
+    @Test
+    void snapshotsAreImmutable() {
+        var registry = new VehicleRuntimeRegistry();
+        UUID vehicle = UUID.randomUUID();
+        registry.register(vehicle, "river_launch");
+        var snapshot = registry.snapshot(vehicle).orElseThrow();
+        assertThrows(UnsupportedOperationException.class, () -> snapshot.passengers().clear());
+        assertThrows(UnsupportedOperationException.class, () -> snapshot.cargo().clear());
+    }
+}
