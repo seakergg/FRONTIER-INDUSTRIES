@@ -84,6 +84,7 @@ public final class VehicleRuntimeRegistry {
     }
 
     public synchronized boolean unregister(UUID entityId) {
+        Objects.requireNonNull(entityId, "entityId");
         Entry entry = vehicles.remove(entityId);
         if (entry == null) return false;
         if (entry.driver != null) occupiedBy.remove(entry.driver);
@@ -107,6 +108,7 @@ public final class VehicleRuntimeRegistry {
     }
 
     public synchronized boolean leave(UUID entityId, UUID playerId) {
+        Objects.requireNonNull(playerId, "playerId");
         Entry entry = requireVehicle(entityId);
         if (playerId.equals(entry.driver)) {
             if (!entry.passengers.isEmpty()) {
@@ -202,11 +204,13 @@ public final class VehicleRuntimeRegistry {
     }
 
     public synchronized Optional<Snapshot> snapshot(UUID entityId) {
+        Objects.requireNonNull(entityId, "entityId");
         Entry entry = vehicles.get(entityId);
         return entry == null ? Optional.empty() : Optional.of(snapshot(entry));
     }
 
     public synchronized Optional<UUID> vehicleOf(UUID playerId) {
+        Objects.requireNonNull(playerId, "playerId");
         return Optional.ofNullable(occupiedBy.get(playerId));
     }
 
