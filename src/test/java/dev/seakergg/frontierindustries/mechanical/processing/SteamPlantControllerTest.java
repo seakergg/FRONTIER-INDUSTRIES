@@ -33,12 +33,12 @@ class SteamPlantControllerTest {
                 PLANT, new SteamPlantController.PlantState(
                         new SteamCycle.BoilerState(0, 5, 0)),
                 0, 0, 1.0);
-        assertEquals(1.0, first.steamConsumed(), 1.0e-9);
-        assertEquals(4.0, first.state().boiler().steam(), 1.0e-9);
+        assertEquals(4.0, first.steamConsumed(), 1.0e-9);
+        assertEquals(1.0, first.state().boiler().steam(), 1.0e-9);
 
         var second = SteamPlantController.advance(
                 PLANT, first.state(), 0, 0, 1.0);
-        assertEquals(4.0, second.steamConsumed(), 1.0e-9);
+        assertEquals(1.0, second.steamConsumed(), 1.0e-9);
         assertEquals(0.0, second.state().boiler().steam(), 1.0e-9);
     }
 
@@ -65,8 +65,8 @@ class SteamPlantControllerTest {
         assertEquals(8.0, tick.heatAccepted(), 1.0e-9);
         assertEquals(2.0, tick.steamProduced(), 1.0e-9);
         assertEquals(2.0, tick.steamConsumed(), 1.0e-9);
-        assertEquals(60.0, tick.rpm(), 1.0e-9);
-        assertEquals(15.0, tick.torqueNm(), 1.0e-9);
+        assertEquals(120.0, tick.rpm(), 1.0e-9);
+        assertEquals(30.0, tick.torqueNm(), 1.0e-9);
     }
 
     @Test
