@@ -61,6 +61,21 @@ Coordinate origin is the south-west corner; X increases east and Z increases nor
 - Service tunnel: optional short loop connecting the engine annex and warehouse; never a single-entry dead end.
 - Upper catwalks are broken into separate spans, with stairs/ramps at both ends.
 
+### First implemented structure model
+
+The first static geometry asset is now present at
+`Common/Blocks/FrontierIndustries/Ruin_Factory_Small.blockymodel`.
+It contains a foundation, broken perimeter walls, lintel and beam remnants,
+partial roof, chimney, scenery-only machine shell, salvage crates and a short
+catwalk with railing posts. Its server model definition reuses the existing
+`Industrial_Atlas.png`; it does not introduce a duplicate texture atlas.
+
+This is a renderable prop model asset, not a world-generation prefab. It has
+no placement registration, loot container, collision/interaction logic or
+automatic spawning. The matching test verifies its node inventory, positive
+geometry dimensions and texture reference. Medium and large ruin models remain
+unimplemented.
+
 ## 3. Kobold Breachhold modular kit
 
 The dungeon uses the existing vanilla Kobold species and supported variants. New Frontier assets are environmental pieces only.
