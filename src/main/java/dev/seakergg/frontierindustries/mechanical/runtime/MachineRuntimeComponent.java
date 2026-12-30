@@ -93,6 +93,9 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
                     .append(new KeyedCodec<>("LogisticsSecondaryOutputOffset", Codec.INTEGER),
                             (state, value) -> state.logisticsSecondaryOutputOffset = value,
                             state -> state.logisticsSecondaryOutputOffset).add()
+                    .append(new KeyedCodec<>("LogisticsPreferSecondaryOutput", Codec.BOOLEAN),
+                            (state, value) -> state.logisticsPreferSecondaryOutput = value,
+                            state -> state.logisticsPreferSecondaryOutput).add()
                     .build();
 
     private static final Map<String, KineticMachineCatalog.MachineProfile> PROFILES =
@@ -128,6 +131,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     private int logisticsOutputOffset = 1;
     private int logisticsSecondaryInputOffset;
     private int logisticsSecondaryOutputOffset;
+    private boolean logisticsPreferSecondaryOutput;
     private transient String robotArmFilterCacheSource;
     private transient Set<String> robotArmFilterCache = Set.of();
     private transient String logisticsFilterCacheSource;
@@ -171,6 +175,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         logisticsOutputOffset = source.logisticsOutputOffset;
         logisticsSecondaryInputOffset = source.logisticsSecondaryInputOffset;
         logisticsSecondaryOutputOffset = source.logisticsSecondaryOutputOffset;
+        logisticsPreferSecondaryOutput = source.logisticsPreferSecondaryOutput;
         manualInputRemainingSeconds = source.manualInputRemainingSeconds;
     }
 
@@ -378,6 +383,19 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     public int getLogisticsOutputOffset() { return logisticsOutputOffset; }
     public int getLogisticsSecondaryInputOffset() { return logisticsSecondaryInputOffset; }
     public int getLogisticsSecondaryOutputOffset() { return logisticsSecondaryOutputOffset; }
+
+    public boolean isLogisticsSecondaryOutputPreferred() {
+        return logisticsPreferSecondaryOutput && logisticsSecondaryOutputOffset != 0;
+    }
+
+    /** Advances the output start point after one buffered transfer attempt. */
+    public void advanceLogisticsOutputPriority() {
+        if (logisticsSecondaryOutputOffset != 0) {
+            logisticsPreferSecondaryOutput = !logisticsPreferSecondaryOutput;
+        } else {
+            logisticsPreferSecondaryOutput = false;
+        }
+    }
 
     public boolean isLogisticsFilterWhitelist() { return logisticsFilterWhitelist; }
     public String getLogisticsFilterItemIds() {
