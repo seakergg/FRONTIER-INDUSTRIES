@@ -79,7 +79,12 @@ The intended first enchantments are limited to utility effects:
 - Durability I–II: slows tool durability loss.
 - Efficient Mining I–II: improves eligible mining speed.
 
-This pass implements the native Tier 2 bench upgrade, its dedicated category, the three reusable enchanting components and automated asset tests. It does not yet apply enchantments to existing items or implement their gameplay effects. That requires an item-enchantment API/application flow and server-side effect hooks; those are the next implementation stage, not something the component recipes alone claim to provide.
+The current code also defines a validated server-side utility enchantment catalog in `UtilityEnchantmentCatalog`:
+- Efficient Mining I–II: 8% / 16% mining-work reduction.
+- Durability I–II: 15% / 30% durability-consumption reduction.
+- Prospector I–II: 5% / 10% eligible bonus-resource discovery chance.
+
+The catalog centralizes stable IDs, eligible tool-set classifications, level caps and deterministic magnitudes, with automated tests for invalid IDs and levels. These are effect parameters, not yet active gameplay effects. Enchantments are not yet attached to player item stacks, and no mining, durability or resource-drop event is modified by this catalog. That final integration requires a verified Hytale 0.9.0 item metadata/component and event API; the implementation must not silently fall back to an incompatible third-party dependency.
 ## Starter progression
 
 The Hand Crank and Waterwheel recipes intentionally use only vanilla gathering resources and Iron Bars. Neither requires a Frontier processed component or another machine. This avoids a progression deadlock where the player would need an already-powered production chain to craft the first power source.
