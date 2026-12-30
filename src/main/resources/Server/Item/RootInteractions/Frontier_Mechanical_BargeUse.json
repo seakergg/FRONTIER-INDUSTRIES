@@ -1,0 +1,16 @@
+{
+  "Interactions": [
+    {
+      "Type": "SpawnBoat",
+      "Model": "Frontier_Mechanical_Barge",
+      "ModelInteractions": {
+        "Primary": "Frontier_Mechanical_BargeMount"
+      }
+    }
+  ],
+  "RequireNewClick": true,
+  "Cooldown": {
+    "Id": "frontier_mechanical_barge_spawn",
+    "Cooldown": 1
+  }
+}

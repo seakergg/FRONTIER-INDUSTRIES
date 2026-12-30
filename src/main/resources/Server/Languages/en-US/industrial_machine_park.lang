@@ -79,3 +79,11 @@ server.items.Machine_Shaft_Z.name = Shaft Segment (Z Axis)
 server.items.Machine_Shaft_Z.description = Straight forged shaft segment aligned to the Z axis
 server.items.Machine_Shaft_Coupling.name = Three-Axis Shaft Coupling
 server.items.Machine_Shaft_Coupling.description = Mechanical hub for redirecting a shaft run between axes
+
+server.items.Vehicle_River_Launch.name = Vehicle River Launch
+server.items.Vehicle_River_Launch.description = Compact kinetic river boat with a covered passenger cabin
+server.items.Vehicle_Mechanical_Barge.name = Vehicle Mechanical Barge
+server.items.Vehicle_Mechanical_Barge.description = Heavy cargo barge with a paddle-wheel drive and enclosed hold
+
+server.items.Vehicle_Offroad_Utility.name = Vehicle Offroad Utility
+server.items.Vehicle_Offroad_Utility.description = Four-seat all-terrain utility vehicle with roof rack and spare wheel

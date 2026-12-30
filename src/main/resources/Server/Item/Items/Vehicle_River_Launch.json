@@ -1,0 +1,14 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Vehicle_River_Launch.name",
+    "Description": "server.items.Vehicle_River_Launch.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Vehicle_Craft.png",
+  "MaxStack": 1,
+  "ItemSoundSetId": "ISS_Blocks_Stone",
+  "Interactions": {
+    "Use": "Frontier_River_LaunchUse"
+  },
+  "Model": "Items/FrontierIndustries/Vehicle_River_Launch.blockymodel",
+  "Texture": "BlockTextures/FrontierIndustries/Industrial_Atlas.png"
+}

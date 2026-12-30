@@ -1,0 +1,20 @@
+{
+  "Model": "Items/FrontierIndustries/Vehicle_Mechanical_Barge.blockymodel",
+  "Texture": "BlockTextures/FrontierIndustries/Industrial_Atlas.png",
+  "HitBox": {
+    "Min": {
+      "X": -1.75,
+      "Y": -0.3,
+      "Z": -0.75
+    },
+    "Max": {
+      "X": 1.75,
+      "Y": 1.65,
+      "Z": 0.75
+    }
+  },
+  "PhysicsValues": {
+    "Mass": 3.2,
+    "DragCoefficient": 0.48
+  }
+}

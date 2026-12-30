@@ -1,0 +1,22 @@
+{
+  "Id": "river_launch",
+  "DisplayName": "Vehicle River Launch",
+  "Model": "Blocks/FrontierIndustries/Vehicle_River_Launch.blockymodel",
+  "Animation": "Blocks/Animations/FrontierIndustries/river_launch.blockyanim",
+  "Category": "Vehicle",
+  "Role": "Transport",
+  "CombatEnabled": false,
+  "Movement": {
+    "Grounded": false,
+    "PoweredByKinetics": true,
+    "MaxSpeed": 22
+  },
+  "Capacity": {
+    "Passengers": 2,
+    "CargoSlots": 2
+  },
+  "Watercraft": {
+    "WaterOnly": true,
+    "Propulsion": "KineticPropeller"
+  }
+}

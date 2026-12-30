@@ -33,7 +33,7 @@ class MachineAssetReferenceTest {
                     .toList();
         }
 
-        assertEquals(41, items.size(), "The three modules, four shaft components, and Chunk Loader must expose all 41 items");
+        assertEquals(44, items.size(), "The three modules, four shaft components, Chunk Loader, two watercraft, and off-road vehicle must expose all 44 items");
 
         for (Path itemPath : items) {
             JsonObject item = readJson(itemPath);
@@ -236,7 +236,7 @@ class MachineAssetReferenceTest {
                     .toList();
         }
 
-        assertEquals(41, animations.size(), "All 41 machine and vehicle assets must have animation clips");
+        assertEquals(44, animations.size(), "All 44 machine and vehicle assets must have animation clips");
         for (Path animationPath : animations) {
             JsonObject animation = readJson(animationPath);
             int duration = animation.get("duration").getAsInt();
@@ -712,7 +712,7 @@ class MachineAssetReferenceTest {
                     .toList();
         }
 
-        assertEquals(6, profiles.size(), "All six transport craft need a profile");
+        assertEquals(9, profiles.size(), "All nine transport vehicles need a profile");
         for (Path profilePath : profiles) {
             JsonObject profile = readJson(profilePath);
             String model = requiredString(profile, "Model", profilePath);
