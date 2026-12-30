@@ -43,3 +43,7 @@ server.items.Ore_Rezonant.name = Rezonant Ore
 server.items.Ore_Rezonant.description = A common, weathered dark-grey metallic ore found throughout the first three zones.
 server.items.Ore_Rezonant_Stone.name = Rezonant Ore
 server.items.Ore_Rezonant_Stone.description = Dark, worn Rezonant-bearing stone.
+server.items.Ore_Rezonant_Sandstone.name = Rezonant Ore
+server.items.Ore_Rezonant_Sandstone.description = Dark, worn Rezonant-bearing sandstone.
+server.items.Ore_Rezonant_Quartzite.name = Rezonant Ore
+server.items.Ore_Rezonant_Quartzite.description = Dark, worn Rezonant-bearing quartzite.

@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class RezonantHostVariantAssetTest {
     private static final Path ITEMS = Path.of("src/main/resources/Server/Item/Items");
+    private static final Path LANGUAGE = Path.of("src/main/resources/Server/Languages/en-US/items.lang");
 
     @Test
     void zoneTwoRezonantUsesSandstoneHostAndMatchingCobbleDrop() throws IOException {
@@ -31,6 +32,13 @@ class RezonantHostVariantAssetTest {
                 "BlockTextures/Rock_Quartzite.png",
                 "Rock_Quartzite_Cobble"
         );
+    }
+
+    @Test
+    void bothZoneVariantsHaveEnglishTranslations() throws IOException {
+        String language = Files.readString(LANGUAGE);
+        assertTrue(language.contains("server.items.Ore_Rezonant_Sandstone.name = Rezonant Ore"));
+        assertTrue(language.contains("server.items.Ore_Rezonant_Quartzite.name = Rezonant Ore"));
     }
 
     private static void assertHostVariant(
