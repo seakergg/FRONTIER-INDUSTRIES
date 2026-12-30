@@ -5,7 +5,7 @@
 The Foundation logistics blocks now share one bounded, server-authoritative item-transfer path:
 
 - `Machine_Conveyor_Belt`: powered linear transport; it only moves while receiving kinetic power.
-- `Machine_Robot_Arm`: powered pick-and-place transfer using the same bounded one-slot buffer and adjacent input/output contract; batch throughput is capped at 16 items per cycle.
+- `Machine_Robot_Arm`: powered single-item pick-and-place; performs one transfer per shaft revolution, with cycle timing derived from live RPM and the same one-slot buffer and adjacent input/output contract.
 - `Machine_Funnel`: passive directional insertion/extraction buffer; its existing fluid port remains available.
 - `Machine_Tunnel`: passive directional transfer buffer for adjacent logistics containers.
 
@@ -13,10 +13,10 @@ Each block has a one-slot native `ItemContainerBlock` buffer and opens through `
 
 ## Transfer cycle
 
-Every eligible block attempts a bounded batch of up to 16 single-item transfers per 0.25 seconds (up to 64 items/second when inventory capacity permits):
+Conveyors and Deployer Arms attempt a bounded batch of up to 16 single-item transfers per 0.25 seconds. The Robot Arm instead performs one single-item transfer per shaft revolution (20 RPM = one cycle every 3 seconds):
 
-1. If its buffer is empty, it pulls up to 16 items from the adjacent container behind it.
-2. If its buffer contains an item, it pushes up to 16 items into the adjacent container in front of it.
+1. If its buffer is empty, it pulls items from the adjacent container behind it (up to 16 per batch on conveyors/deployer arms; one on the robot arm).
+2. If its buffer contains an item, it pushes items into the adjacent container in front of it (same per-machine limit).
 3. The native Hytale `ItemContainer.moveItemStackFromSlot` transaction performs the move, preserving item stack metadata.
 4. If the destination is full or missing, the source item remains in place.
 5. Only loaded adjacent block storage is inspected; no chunk is force-loaded.
@@ -25,7 +25,7 @@ Conveyors and robot arms require enabled, non-overloaded kinetic power. Funnels 
 
 ## Current limits
 
-- Transport is discrete and transaction-based, capped at 16 items per 0.25-second interval; it is not continuous item rendering. If the destination fills during a batch, earlier successful moves remain committed and later items stay in the source.
+- Transport is discrete and transaction-based. Conveyors and Deployer Arms are capped at 16 items per 0.25-second interval; the Robot Arm is capped at one item per shaft revolution. It is not continuous item rendering. If the destination fills during a batch, earlier successful moves remain committed and later items stay in the source.
 - The current route is strictly linear: one rear input and one front output. The robot arm currently uses this deterministic adjacent-block route; selectable reach, filters, and multi-target placement are not implemented.
 - Filtering, split lanes, junctions, vertical lifts, and multi-output routing are not implemented.
 - Each block has a one-slot buffer, intentionally keeping storage bounded.
