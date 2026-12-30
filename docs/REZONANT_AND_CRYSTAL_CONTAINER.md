@@ -19,46 +19,70 @@ Both recipes use the existing server-authoritative machine processing pipeline. 
 
 ## Copper-independent world generation
 
-Rezonant must never replace Copper, inherit Copper's generation asset, edit Copper's generation entries, or share Copper's placement mask. It must use independent Rezonant-owned worldgen assets and preserve Copper unchanged.
+Rezonant must never replace Copper, inherit Copper's generation asset, edit Copper's generation entries, or share Copper's placement mask. It must use independent Rezonant-owned assignment assets and preserve every vanilla Copper asset unchanged.
 
-### Confirmed 0.9.0-pre.2 generator architecture
+### Confirmed 0.9.0-pre.2 HytaleGenerator structure
 
-The current HytaleGenerator documentation describes a graph-based world generator with separate stages for world structure, biome terrain, material providers, props, prop distributions, block masks and assignments. A World Structure selects which biomes can appear; each biome controls its terrain, Material Provider and local Props. The current generator is not the old legacy JSON worldgen format.
+The inspected vanilla asset snapshot uses the current `Server/HytaleGenerator` graph workflow. A biome's `Props` array contains runtime entries with a `Positions` provider and an `Assignments` reference. Ore placement is implemented through imported `Assignments` assets whose `Density` Prop contains:
+- a `Pattern` describing valid host blocks;
+- a `Scanner` describing the vertical search interval;
+- a `Material` provider selecting the ore block material;
+- a 3D `Density` field controlling the deposit shape;
+- a `PlacementMask` controlling placement and replacement.
 
-For a localized ore deposit, the documented building blocks are:
-- A `Density` Prop, which generates content from a 3D Density field and a Material Provider, bounded by its configured reach.
-- A Prop Distribution, which determines the positions at which the Prop is evaluated.
-- A Block Mask, which explicitly controls which source materials may replace which existing destination materials.
-- A verified Biome Prop / assignment connection so the generator actually evaluates the deposit in the intended biome.
-- A verified World Structure / biome membership route so the deposit is present only in the requested world regions.
+This is the actual vanilla ore pattern to follow. Do not invent a separate Prop Distribution/Block Mask chain where the matching vanilla assignment uses the nested `Density.Prop` structure above. The HytaleGenerator node reference remains the schema authority for the node categories.
 
-Typed WorldGen V1 assets under `Server/WorldGen` are a separate system. Static V1 layers define vertical block strata; they are not a substitute for a registered HytaleGenerator ore-deposit graph. Do not mix the V1 layer schema with HytaleGenerator V2 graph assets.
+### Verified Copper baseline
+
+The matching 0.9.0-pre.2 asset snapshot contains the Copper branch inside `Assignments/Plains1/Plains1_Iron.json`; it is not a standalone Copper assignment:
+- The root is a `Weighted` assignment. The Iron branch has weight 20 and the Copper branch has weight 80.
+- The Copper branch outputs `Ore_Copper_Stone`.
+- Its `ColumnLinear` scanner uses absolute `MinY: 60`, `MaxY: 120`, `BaseHeightName: "Bedrock"`, `RelativeToPosition: false`, and `ResultCap: 1`.
+- The Copper density graph uses a `SimplexNoise3D` node with seed `A`, `ScaleXZ: 4`, `ScaleY: 4`, `Lacunarity: 2`, `Persistence: 0.5`, and `Octaves: 1`, combined with the vanilla normalized cube/anchor density branch.
+- The density Prop range is 2×2×2.
+- `Biomes/Plains1/Plains1_Oak.json` imports `Plains1_Iron` through a `Mesh2D` position generator with `ScaleX/Y/Z: 22`, `Jitter: 0.5`, and position seed `Iron`.
+
+The inspected `Desert1_Iron` and `Taiga1_Iron` assignments output only their respective Iron host variants; they do not contain the Copper branch. Zone 2 and Zone 3 have their own ore assignments, including Thorium in Zone 2 and Cobalt in Zone 3. Their material substrates and vertical bands must be respected when adding Rezonant.
+
+Reference snapshot (commit-pinned):
+- [Plains1 Copper/Iron assignment](https://github.com/ignissak/hytale-assets/blob/00d81895d57e52650e835680f4f51d4428e3a56d/Assets/Server/HytaleGenerator/Assignments/Plains1/Plains1_Iron.json)
+- [Plains1 Oak biome placement reference](https://github.com/ignissak/hytale-assets/blob/00d81895d57e52650e835680f4f51d4428e3a56d/Assets/Server/HytaleGenerator/Biomes/Plains1/Plains1_Oak.json)
+- [Zone 1 world structure](https://github.com/ignissak/hytale-assets/blob/00d81895d57e52650e835680f4f51d4428e3a56d/Assets/Server/HytaleGenerator/WorldStructures/Zone1_Plains1.json)
+- [Zone 2 world structure](https://github.com/ignissak/hytale-assets/blob/00d81895d57e52650e835680f4f51d4428e3a56d/Assets/Server/HytaleGenerator/WorldStructures/Zone2_Desert1.json)
+- [Zone 3 world structure](https://github.com/ignissak/hytale-assets/blob/00d81895d57e52650e835680f4f51d4428e3a56d/Assets/Server/HytaleGenerator/WorldStructures/Zone3_Taiga1.json)
+
+### Rezonant implementation plan
+
+The first candidate for a Copper-independent vertical band is absolute Y 31–59: it sits directly below the verified Copper interval (60–120) and above Zone 2's Bedrock content field at Y 30. This is a candidate only, not a committed worldgen value; it must still be checked against all Zone 1–3 ore assignments and fresh-world sampling before release.
+
+Rezonant's placement should use its own deterministic seed, its own `Density.Prop`, and independent `PlacementMask`. To target Copper-like abundance, start from the verified Copper placement scale (22), jitter (0.5), 2×2×2 range and density shape, but do not reuse Copper's seed, assignment, output material or mask. Tune the final density by comparing generated Rezonant block counts with Copper in fresh test worlds.
+
+Zone substrate variants are required:
+- Zone 1: a stone-host Rezonant block for the verified `Rock_Stone` / `Rock_Marble` host set.
+- Zone 2: a sandstone-host variant; do not place a stone-host ore block into sandstone.
+- Zone 3: a quartzite-host variant; do not place a stone-host ore block into quartzite.
+
+Connect the Rezonant assignment through the intended biome `Props` entries in `Zone1_Plains1`, `Zone2_Desert1` and `Zone3_Taiga1`. The current world-structure assets list the biome IDs available in each zone. Preserve all existing biome props and all Copper/Iron/Thorium/Cobalt assignment references when adding the Rezonant entry.
+
+Typed WorldGen V1 assets under `Server/WorldGen` are a separate system. Do not use static V1 layers as a shortcut for the HytaleGenerator ore-deposit assignment.
 
 Official schema references:
 - [HytaleGenerator node reference](https://pre-release.docs.hytale.com/hytale-generator/)
-- [Biome authoring and world-structure membership](https://pre-release.docs.hytale.com/creating-content/world-generation/how-to-edit-and-create-biomes/)
-- [Density Prop schema](https://pre-release.docs.hytale.com/hytale-generator/prop/)
-- [Block Mask behavior](https://pre-release.docs.hytale.com/hytale-generator/block-mask/)
-- [World Structure schema](https://pre-release.docs.hytale.com/hytale-generator/world-structure/)
+- [Biome asset schema](https://pre-release.docs.hytale.com/assets/hytalegenerator/biomes/)
+- [Assignment node schema](https://pre-release.docs.hytale.com/assets/hytalegenerator/assignments/)
+- [Density Prop schema](https://pre-release.docs.hytale.com/assets/hytalegenerator/props/)
+- [World Structure schema](https://pre-release.docs.hytale.com/assets/hytalegenerator/worldstructures/)
 
-### Implementation requirements and remaining verification
+### Validation requirements
 
-The official node documentation confirms the necessary node categories, but it does not provide the exact vanilla Copper deposit graph or all of its native references. The matching installed Hytale 0.9.0 server assets are still required to verify:
-- the actual Copper Density graph, distribution and seed;
-- the biome Prop graph and exact world-structure membership for zones 1, 2 and 3;
-- the vanilla stone BlockSet / Material selectors that Copper can replace;
-- the valid asset serialization for the required density and prop distribution nodes.
-
-Do not infer those values from Copper's block item parent or use a third-party ore-generation framework as a substitute for native world generation.
-
-Implementation must:
-- Add Rezonant-owned Density, Prop, Prop Distribution, Block Mask and any required supporting assets.
-- Connect only through verified zone 1, 2 and 3 biome/world-structure assignments.
-- Use independent Rezonant seeds, density fields and replacement masks.
-- Keep the Rezonant Y band non-overlapping with Copper in each target zone.
-- Never edit, override, replace, inherit or share Copper's placement graph or mask.
-- Tune frequency toward Copper-like abundance only after comparing the actual vanilla distributions.
-- Add reference-integrity tests for every asset edge and validate with fresh-world generation and block-count sampling in all three zones.
+Worldgen is not implemented yet. Before calling it complete:
+- Add Rezonant-owned assignment assets and zone-specific host variants.
+- Connect the assignment only to the intended Zone 1, 2 and 3 biome props.
+- Prove all imported asset references resolve and every biome retains its existing props.
+- Prove the Rezonant scanner interval does not overlap Copper's 60–120 interval.
+- Prove no Rezonant block mask or assignment references `Ore_Copper_Stone` or any Copper-owned asset.
+- Generate fresh worlds and sample block counts per zone; existing chunks will not retroactively receive the ore.
+- Compare Rezonant abundance to Copper only after the same sample size and world-generation conditions are used.
 
 No world-generation implementation or in-game generation validation is claimed yet.
 
