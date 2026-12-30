@@ -80,7 +80,7 @@ The first geometry pass adds machine-specific fittings rather than applying one 
 | Tank | Upper/lower hoops with eight bronze rivets each, four sight-glass fasteners, drain valve, gauge bezel and lid clamps |
 | Spout | Mount clamps, bronze stem collar, reinforced outlet flange with four bolts, rotating four-spoke valve wheel and grips, outlet lip |
 | Funnel | Four top-rim pieces, neck band, four sloped body braces, six rim fasteners and gate stop latch |
-| Tunnel | Roof ribs, post feet, gate bearings and floor guides |
+| Tunnel | Roof ribs, paired upper/lower post bands, six bronze frame fasteners, reinforced post feet, gate bearings and floor guides |
 | Industrial Basin | Rim fasteners, drain handle/support and outer feet |
 | Crafting Grid | Base rims, grid dividers, press guides |
 | Steam Boiler | Drum hoops, firebox rim, chimney band, safety lever and gauge fittings |
