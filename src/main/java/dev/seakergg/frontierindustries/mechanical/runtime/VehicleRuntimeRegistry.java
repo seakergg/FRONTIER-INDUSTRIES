@@ -109,6 +109,9 @@ public final class VehicleRuntimeRegistry {
                 entry.driver = promoted;
             } else {
                 entry.driver = null;
+                entry.motion = new VehicleDynamicsController.State(
+                        entry.motion.x(), entry.motion.z(), entry.motion.headingRadians(),
+                        0.0, entry.motion.afloat(), entry.motion.simulationTicks());
             }
             occupiedBy.remove(playerId);
             return true;
