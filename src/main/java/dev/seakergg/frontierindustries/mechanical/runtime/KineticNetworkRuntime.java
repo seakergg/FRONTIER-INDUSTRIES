@@ -99,7 +99,7 @@ public final class KineticNetworkRuntime {
                         nodeId,
                         machine.getOutputRpm(),
                         machine.getOutputTorqueNm(),
-                        1);
+                        machine.getOutputDirection());
             }
         }
 
