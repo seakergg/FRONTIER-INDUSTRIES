@@ -191,7 +191,7 @@ class MachineRuntimeComponentTest {
         funnel.recordLogisticsOutputTransfer(true, true);
         assertFalse(funnel.isLogisticsSecondaryOutputPreferred());
 
-        funnel.setLogisticsExtractionEnabled(false);
+        funnel.setLogisticsTransferModes(true, false);
         funnel.recordLogisticsOutputTransfer(true, true);
         assertFalse(funnel.isLogisticsSecondaryOutputPreferred());
     }
