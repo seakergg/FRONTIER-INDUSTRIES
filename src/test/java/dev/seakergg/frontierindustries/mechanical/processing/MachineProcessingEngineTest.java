@@ -57,6 +57,22 @@ class MachineProcessingEngineTest {
         assertEquals(2, machine.inventory().count("hytale:iron_ingot"));
     }
 
+    @Test void refusesProcessingWhenKineticNetworkReportsOverloadOrInvalidDirection() {
+        var machine = new MachineProcessingEngine.MachineState("mechanical_presser", 4, 64);
+        machine.inventory().addItems("hytale:iron_ingot", 2);
+
+        var overloaded = new KineticNetwork.KineticState(8.0, 1, 100.0, true, true);
+        assertEquals(MachineProcessingEngine.Status.WAITING_FOR_POWER,
+                engine.tick(machine, PLATE, overloaded, 1.0).status());
+        assertEquals(2, machine.inventory().count("hytale:iron_ingot"));
+        assertEquals(0.0, machine.progressSeconds());
+
+        var invalidDirection = new KineticNetwork.KineticState(8.0, 0, 100.0, true, false);
+        assertEquals(MachineProcessingEngine.Status.WAITING_FOR_POWER,
+                engine.tick(machine, PLATE, invalidDirection, 1.0).status());
+        assertEquals(2, machine.inventory().count("hytale:iron_ingot"));
+    }
+
     @Test void blocksCompletionWhenOutputCannotFitAndKeepsProgress() {
         var machine = new MachineProcessingEngine.MachineState("mechanical_presser", 2, 64);
         machine.inventory().addItems("hytale:iron_ingot", 2);
