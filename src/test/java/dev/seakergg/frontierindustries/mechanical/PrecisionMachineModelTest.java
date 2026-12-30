@@ -494,6 +494,16 @@ class PrecisionMachineModelTest {
         }
         assertTrue(maxRadius <= 24.0,
                 "Waterwheel must stay inside the 3x3-block (48 model-unit) face");
+        double[] bounds = {Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY,
+                Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY};
+        collectBounds(model.getAsJsonArray("nodes"), new double[]{0, 0, 0},
+                new double[]{0, 0, 0, 1}, bounds);
+        assertTrue(bounds[0] >= -24.0 && bounds[3] <= 24.0,
+                "Waterwheel geometry exceeds the 3-block width: " + bounds[0] + ".." + bounds[3]);
+        assertTrue(bounds[1] >= -24.0 && bounds[4] <= 24.0,
+                "Waterwheel geometry exceeds the 3-block height: " + bounds[1] + ".." + bounds[4]);
+        assertTrue(bounds[2] >= -8.0 && bounds[5] <= 8.0,
+                "Waterwheel geometry exceeds the 1-block depth: " + bounds[2] + ".." + bounds[5]);
     }
 
     @Test
@@ -523,6 +533,70 @@ class PrecisionMachineModelTest {
                 "Waterwheel must continue through 270 degrees without reversing");
         assertEquals(-1.0, full.getAsJsonObject("delta").get("w").getAsDouble(), 0.000001,
                 "Waterwheel must complete a full revolution");
+    }
+
+    private static void collectBounds(JsonArray nodes, double[] parentPosition,
+                                      double[] parentOrientation, double[] bounds) {
+        for (JsonElement element : nodes) {
+            JsonObject node = element.getAsJsonObject();
+            JsonObject position = node.getAsJsonObject("position");
+            JsonObject orientation = node.getAsJsonObject("orientation");
+            double[] localPosition = {position.get("x").getAsDouble(),
+                    position.get("y").getAsDouble(), position.get("z").getAsDouble()};
+            double[] localOrientation = {orientation.get("x").getAsDouble(),
+                    orientation.get("y").getAsDouble(), orientation.get("z").getAsDouble(),
+                    orientation.get("w").getAsDouble()};
+            double[] rotatedPosition = rotate(localPosition, parentOrientation);
+            double[] worldPosition = {parentPosition[0] + rotatedPosition[0],
+                    parentPosition[1] + rotatedPosition[1], parentPosition[2] + rotatedPosition[2]};
+            double[] worldOrientation = multiply(parentOrientation, localOrientation);
+            JsonObject shape = node.getAsJsonObject("shape");
+            if (shape != null && shape.has("settings") && shape.getAsJsonObject("settings").has("size")) {
+                JsonObject size = shape.getAsJsonObject("settings").getAsJsonObject("size");
+                double[] half = {size.get("x").getAsDouble() / 2.0,
+                        size.get("y").getAsDouble() / 2.0, size.get("z").getAsDouble() / 2.0};
+                JsonObject offset = shape.has("offset") ? shape.getAsJsonObject("offset") : null;
+                double[] localOffset = offset == null ? new double[]{0, 0, 0}
+                        : new double[]{offset.get("x").getAsDouble(),
+                        offset.get("y").getAsDouble(), offset.get("z").getAsDouble()};
+                double[] worldOffset = rotate(localOffset, worldOrientation);
+                for (int x : new int[]{-1, 1}) for (int y : new int[]{-1, 1})
+                    for (int z : new int[]{-1, 1}) {
+                        double[] corner = rotate(new double[]{x * half[0], y * half[1], z * half[2]},
+                                worldOrientation);
+                        for (int axis = 0; axis < 3; axis++) {
+                            double value = worldPosition[axis] + worldOffset[axis] + corner[axis];
+                            bounds[axis] = Math.min(bounds[axis], value);
+                            bounds[axis + 3] = Math.max(bounds[axis + 3], value);
+                        }
+                    }
+            }
+            if (node.has("children")) {
+                collectBounds(node.getAsJsonArray("children"), worldPosition, worldOrientation, bounds);
+            }
+        }
+    }
+
+    private static double[] rotate(double[] vector, double[] q) {
+        double dot = q[0] * vector[0] + q[1] * vector[1] + q[2] * vector[2];
+        double norm = q[0] * q[0] + q[1] * q[1] + q[2] * q[2];
+        double[] cross = {q[1] * vector[2] - q[2] * vector[1],
+                q[2] * vector[0] - q[0] * vector[2],
+                q[0] * vector[1] - q[1] * vector[0]};
+        return new double[]{
+                2 * dot * q[0] + (q[3] * q[3] - norm) * vector[0] + 2 * q[3] * cross[0],
+                2 * dot * q[1] + (q[3] * q[3] - norm) * vector[1] + 2 * q[3] * cross[1],
+                2 * dot * q[2] + (q[3] * q[3] - norm) * vector[2] + 2 * q[3] * cross[2]
+        };
+    }
+
+    private static double[] multiply(double[] a, double[] b) {
+        return new double[]{
+                a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+                a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+                a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+                a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]
+        };
     }
 
     private static JsonObject read(Path path) throws IOException {
