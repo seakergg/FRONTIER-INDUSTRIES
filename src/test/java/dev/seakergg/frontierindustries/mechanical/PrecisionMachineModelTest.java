@@ -1411,8 +1411,8 @@ class PrecisionMachineModelTest {
         assertEquals(20.0, lowerSize.get("x").getAsDouble(), 0.000001);
         assertEquals(-9.0, upper.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
         assertEquals(-9.0, lower.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
-        assertEquals(4.2, upper.get("position").getAsJsonObject().get("y").getAsDouble(), 0.000001);
-        assertEquals(-4.2, lower.get("position").getAsJsonObject().get("y").getAsDouble(), 0.000001);
+        assertEquals(4.3, upper.get("position").getAsJsonObject().get("y").getAsDouble(), 0.000001);
+        assertEquals(-4.3, lower.get("position").getAsJsonObject().get("y").getAsDouble(), 0.000001);
         JsonObject piston = requireNode(roots, "PistonRod");
         assertTrue(contains(piston.getAsJsonArray("children"), "CrossheadShoe"));
         assertTrue(contains(piston.getAsJsonArray("children"), "CrossheadRetainerUpper"));
