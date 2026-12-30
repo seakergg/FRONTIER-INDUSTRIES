@@ -191,7 +191,8 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                         reader,
                         worldPosition.x, worldPosition.y, worldPosition.z,
                         itemContainerBlock,
-                        itemContainerComponentType);
+                        itemContainerComponentType,
+                        machine.getKineticDirection());
             }
             if (("conveyor_belt".equals(machine.getMachineId())
                     || "deployer_arm".equals(machine.getMachineId()))
@@ -201,7 +202,8 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                         reader,
                         worldPosition.x, worldPosition.y, worldPosition.z,
                         itemContainerBlock,
-                        itemContainerComponentType);
+                        itemContainerComponentType,
+                        machine.getKineticDirection());
             }
             if (("funnel".equals(machine.getMachineId())
                     || "tunnel".equals(machine.getMachineId()))
