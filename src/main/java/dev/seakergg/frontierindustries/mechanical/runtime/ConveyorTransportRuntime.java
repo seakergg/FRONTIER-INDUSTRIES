@@ -66,10 +66,34 @@ public final class ConveyorTransportRuntime {
             java.util.function.Predicate<String> pickupFilter,
             boolean insertionEnabled,
             boolean extractionEnabled) {
-        if (pickupFilter == null) return false;
+        return advance(reader, x, y, z, beltBlock, itemContainerComponentType,
+                kineticDirection, pickupFilter, insertionEnabled, extractionEnabled, -1, 1);
+    }
+
+    /** Passive logistics can target bounded endpoints on either side of the block. */
+    public boolean advance(
+            SectionReader reader,
+            int x,
+            int y,
+            int z,
+            ItemContainerBlock beltBlock,
+            ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType,
+            int kineticDirection,
+            java.util.function.Predicate<String> pickupFilter,
+            boolean insertionEnabled,
+            boolean extractionEnabled,
+            int inputOffset,
+            int outputOffset) {
+        if (pickupFilter == null || !isValidRouteOffsets(inputOffset, outputOffset)) return false;
         return advanceWithLimit(reader, x, y, z, beltBlock, itemContainerComponentType,
                 MAX_ITEMS_PER_CYCLE, kineticDirection, pickupFilter,
-                insertionEnabled, extractionEnabled);
+                insertionEnabled, extractionEnabled, inputOffset, outputOffset);
+    }
+
+    static boolean isValidRouteOffsets(int inputOffset, int outputOffset) {
+        return inputOffset != 0 && outputOffset != 0 && inputOffset != outputOffset
+                && inputOffset >= -8 && inputOffset <= 8
+                && outputOffset >= -8 && outputOffset <= 8;
     }
 
     /** Executes exactly one pick/place item transfer for a robot-arm cycle. */
@@ -177,7 +201,26 @@ public final class ConveyorTransportRuntime {
             java.util.function.Predicate<String> pickupFilter,
             boolean insertionEnabled,
             boolean extractionEnabled) {
+        return advanceWithLimit(reader, x, y, z, beltBlock, itemContainerComponentType,
+                itemLimit, kineticDirection, pickupFilter, insertionEnabled, extractionEnabled, -1, 1);
+    }
+
+    private boolean advanceWithLimit(
+            SectionReader reader,
+            int x,
+            int y,
+            int z,
+            ItemContainerBlock beltBlock,
+            ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType,
+            int itemLimit,
+            int kineticDirection,
+            java.util.function.Predicate<String> pickupFilter,
+            boolean insertionEnabled,
+            boolean extractionEnabled,
+            int inputOffset,
+            int outputOffset) {
         if (reader == null || beltBlock == null || itemContainerComponentType == null
+                || !isValidRouteOffsets(inputOffset, outputOffset)
                 || itemLimit <= 0 || (kineticDirection != -1 && kineticDirection != 1)
                 || pickupFilter == null) return false;
 
@@ -190,8 +233,8 @@ public final class ConveyorTransportRuntime {
         final Position inputPosition;
         final Position outputPosition;
         try {
-            Vector3i input = resolveAdjacentPosition(x, y, z, forward, -1);
-            Vector3i output = resolveAdjacentPosition(x, y, z, forward, 1);
+            Vector3i input = resolveOffsetPosition(x, y, z, forward, inputOffset);
+            Vector3i output = resolveOffsetPosition(x, y, z, forward, outputOffset);
             inputPosition = new Position(input.x, input.y, input.z);
             outputPosition = new Position(output.x, output.y, output.z);
         } catch (IllegalArgumentException invalidPosition) {
