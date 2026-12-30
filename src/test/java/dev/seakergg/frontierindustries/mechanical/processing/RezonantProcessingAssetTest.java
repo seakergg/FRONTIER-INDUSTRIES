@@ -35,6 +35,8 @@ class RezonantProcessingAssetTest {
         assertEquals("Ore_Silver", raw.get("Parent").getAsString());
         assertEquals("Rubble_Lime", powder.get("Parent").getAsString());
         assertEquals("Ore_Silver", ore.get("Parent").getAsString());
+        assertNotEquals("Ore_Zinc", "Ore_Rezonant", "Zinc and Rezonant are separate resources.");
+        assertNotEquals("Ore_Zinc_Stone", "Ore_Rezonant_Stone", "Their stone ore blocks must have separate IDs.");
         assertEquals(64, ore.get("MaxStack").getAsInt());
         assertEquals(64, raw.get("MaxStack").getAsInt());
         assertEquals(64, powder.get("MaxStack").getAsInt());
