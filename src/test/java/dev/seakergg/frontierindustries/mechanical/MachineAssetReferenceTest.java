@@ -956,6 +956,70 @@ class MachineAssetReferenceTest {
     }
 
     @Test
+    void steamEngineUsesConsistentMaterialTilesAcrossEveryBoxFace() throws IOException {
+        Path modelPath = COMMON.resolve("Blocks/FrontierIndustries/Steam_Engine.blockymodel");
+        JsonObject model = readJson(modelPath);
+        JsonArray nodes = model.getAsJsonArray("nodes");
+        Map<String, Integer> expectedTiles = Map.ofEntries(
+                Map.entry("Cylinder", 0),
+                Map.entry("Base", 0),
+                Map.entry("ConnectingRodBeam", 0),
+                Map.entry("CrossheadGuideUpper", 0),
+                Map.entry("CrossheadGuideLower", 0),
+                Map.entry("CylinderCap", 128),
+                Map.entry("PistonRodMesh", 128),
+                Map.entry("FlywheelDisc", 128),
+                Map.entry("FlywheelRim", 128),
+                Map.entry("FlywheelFrontBearingPedestalLeft", 256),
+                Map.entry("FlywheelRearBearingPedestalRight", 256),
+                Map.entry("FrontBearingOilCupReservoir", 256),
+                Map.entry("RearBearingOilCupReservoir", 256));
+
+        for (Map.Entry<String, Integer> entry : expectedTiles.entrySet()) {
+            JsonObject node = findNamedNode(nodes, entry.getKey());
+            assertNotNull(node, "Steam Engine is missing material node " + entry.getKey());
+            JsonObject shape = node.getAsJsonObject("shape");
+            assertEquals("box", shape.get("type").getAsString(),
+                    entry.getKey() + " must remain a textured box");
+            JsonObject layout = shape.getAsJsonObject("textureLayout");
+            for (String face : List.of("top", "bottom", "front", "back", "left", "right")) {
+                JsonObject offset = layout.getAsJsonObject(face).getAsJsonObject("offset");
+                assertEquals(entry.getValue().doubleValue(), offset.get("x").getAsDouble(),
+                        0.000001, entry.getKey() + " / " + face + " has the wrong material tile");
+                assertEquals(0.0, offset.get("y").getAsDouble(), 0.000001,
+                        entry.getKey() + " / " + face + " must use the single atlas row");
+            }
+        }
+
+        assertUniformFaceTile(nodes, modelPath);
+    }
+
+    private static void assertUniformFaceTile(JsonArray nodes, Path modelPath) {
+        for (JsonElement element : nodes) {
+            JsonObject node = element.getAsJsonObject();
+            if (node.has("shape") && node.getAsJsonObject("shape").has("type")
+                    && "box".equals(node.getAsJsonObject("shape").get("type").getAsString())) {
+                JsonObject layout = node.getAsJsonObject("shape").getAsJsonObject("textureLayout");
+                String material = null;
+                for (String face : List.of("top", "bottom", "front", "back", "left", "right")) {
+                    JsonObject offset = layout.getAsJsonObject(face).getAsJsonObject("offset");
+                    String current = offset.get("x").getAsString() + ":" + offset.get("y").getAsString();
+                    if (material == null) {
+                        material = current;
+                    } else {
+                        assertEquals(material, current, modelPath + " / "
+                                + node.get("name").getAsString()
+                                + " must use one coherent atlas material on all six faces");
+                    }
+                }
+            }
+            if (node.has("children")) {
+                assertUniformFaceTile(node.getAsJsonArray("children"), modelPath);
+            }
+        }
+    }
+
+    @Test
     void everyBoxModelFaceHasValidAtlasUvMetadata() throws IOException {
         Path atlasPath = COMMON.resolve("BlockTextures/FrontierIndustries/Industrial_Atlas.png");
         BufferedImage atlas = ImageIO.read(atlasPath.toFile());
