@@ -72,7 +72,7 @@ public final class VehicleRuntimeRegistry {
 
     public synchronized Snapshot register(UUID entityId, String vehicleId) {
         Objects.requireNonNull(entityId, "entityId");
-        if (!CAPACITIES.containsKey(vehicleId)) {
+        if (vehicleId == null || vehicleId.isBlank() || !CAPACITIES.containsKey(vehicleId)) {
             throw new IllegalArgumentException("Unknown civilian vehicle: " + vehicleId);
         }
         if (vehicles.containsKey(entityId)) {
