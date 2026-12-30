@@ -123,6 +123,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
             stopOutput();
             overloaded = false;
             manualInputRemainingSeconds = 0.0f;
+            robotArmRevolutionProgress = 0.0;
             applyKineticState(null);
         }
     }
