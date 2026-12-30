@@ -3,9 +3,11 @@ package dev.seakergg.frontierindustries.mechanical.runtime;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -23,6 +25,45 @@ public final class ConveyorRouteGraph {
     private static final Comparator<Node> NODE_ORDER = Comparator.naturalOrder();
 
     private ConveyorRouteGraph() {
+    }
+
+    /**
+     * Builds an immutable adjacency snapshot containing only nodes confirmed as loaded.
+     * Connections to unloaded or unknown nodes are discarded, so route planning cannot
+     * accidentally treat an unloaded chunk as traversable.
+     *
+     * @param loadedNodes nodes the caller has already confirmed are loaded conveyors
+     * @param discoveredConnections directed connections discovered without loading chunks
+     */
+    public static Map<Node, List<Node>> loadedSnapshot(
+            Collection<Node> loadedNodes,
+            Map<Node, ? extends Collection<Node>> discoveredConnections) {
+        if (loadedNodes == null || discoveredConnections == null) {
+            throw new IllegalArgumentException("Snapshot inputs must not be null.");
+        }
+
+        TreeSet<Node> orderedLoaded = new TreeSet<>();
+        for (Node node : loadedNodes) {
+            if (node != null) orderedLoaded.add(node);
+        }
+
+        LinkedHashMap<Node, List<Node>> snapshot = new LinkedHashMap<>();
+        for (Node source : orderedLoaded) {
+            Collection<Node> discovered = discoveredConnections.get(source);
+            if (discovered == null || discovered.isEmpty()) {
+                snapshot.put(source, List.of());
+                continue;
+            }
+
+            TreeSet<Node> destinations = new TreeSet<>();
+            for (Node destination : discovered) {
+                if (destination != null && orderedLoaded.contains(destination)) {
+                    destinations.add(destination);
+                }
+            }
+            snapshot.put(source, List.copyOf(destinations));
+        }
+        return Collections.unmodifiableMap(snapshot);
     }
 
     /**
