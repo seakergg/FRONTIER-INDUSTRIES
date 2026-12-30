@@ -60,6 +60,12 @@ class ConveyorTransportRuntimeTest {
                         0, 0, 0, new Vector3i(1, 0, 0), 9));
         assertThrows(IllegalArgumentException.class,
                 () -> ConveyorTransportRuntime.resolveOffsetPosition(
+                        0, 0, 0, new Vector3i(1, 0, 0), Integer.MIN_VALUE));
+        assertThrows(IllegalArgumentException.class,
+                () -> ConveyorTransportRuntime.resolveOffsetPosition(
+                        0, 0, 0, new Vector3i(1, 0, 0), Integer.MAX_VALUE));
+        assertThrows(IllegalArgumentException.class,
+                () -> ConveyorTransportRuntime.resolveOffsetPosition(
                         0, 0, 0, new Vector3i(1, 1, 0), 1));
     }
 
