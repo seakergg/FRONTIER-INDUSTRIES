@@ -642,7 +642,6 @@ class PrecisionMachineModelTest {
                 .getAsJsonObject("position").get("x").getAsDouble(), 0.000001);
         assertEquals(-6.0, requireNode(parts, "SailRootClampWest")
                 .getAsJsonObject("position").get("x").getAsDouble(), 0.000001);
-        }
 
         JsonArray frames = animation.getAsJsonObject("nodeAnimations")
                 .getAsJsonObject("WindRotor").getAsJsonArray("orientation");
