@@ -7,11 +7,13 @@ Rezonant is an original Frontier Industries resource. It is completely separate 
 ## Distribution and drops
 
 - Zones: 1, 2 and 3.
-- Frequency target: comparable to vanilla Copper, not a rare progression ore.
-- Vertical distribution target: comparable to Copper's native height bands in each supported zone.
+- Abundance target: comparable to vanilla Copper overall, without copying Copper's placement configuration.
+- Placement must be independent from Copper: use a Rezonant-specific generation rule and independent density/noise seed or mask; never inherit, overwrite, replace, or edit Copper's generation asset.
+- Rezonant must use a distinct vertical band from Copper in each supported zone. The bands must not overlap, so the two ores are not generated in the same vertical locations. Select the exact Y ranges only after reading the matching Hytale 0.9.0 worldgen assets.
+- Keep Rezonant restricted to zones 1, 2 and 3; do not add it to Copper's biome/zone entries or substitute it for Copper.
 - A mined ore block must yield 1–5 Raw Rezonant, with a uniform inclusive integer roll, plus the normal host stone drop where the verified Hytale drop schema supports it.
 
-The repository does not yet contain a verified 0.9.0 world-generation or random drop-list schema for this custom ore. Therefore the exact zone placement, Copper-equivalent density, and 1–5 drop are explicit acceptance criteria, not claimed as implemented. Do not invent a JSON schema or ship a block that silently drops a fixed amount.
+The repository does not yet contain the matching Hytale 0.9.0 HytaleGenerator biome/density assets or a verified random drop-list schema. Current Hytale world generation is organized around biome assets and referenced density assets; do not use legacy ore-generation JSON or an unverified third-party schema. Therefore exact zone placement, non-overlapping height bands, independent density mask, Copper-comparable abundance, and the 1–5 drop remain acceptance criteria, not implemented behavior. Do not invent a JSON schema or ship a block that silently drops a fixed amount.
 
 ## Mechanical processing
 
@@ -31,8 +33,10 @@ The Crystal Container remains a separate feature. Its target recipe is 1 Chest, 
 ## Required completion checks
 
 - Add a dedicated Rezonant ore block with an original dark, worn metallic texture.
-- Verify and implement zone 1–3 world-generation configuration against Hytale 0.9.0 assets.
-- Match Copper distribution bands and density using the target game's actual generation settings.
+- Inspect the Hytale 0.9.0 biome and density assets for zones 1–3.
+- Add a Rezonant-only density/placement rule with an independent seed/mask; do not inherit or modify Copper's generation rule.
+- Choose a separate, non-overlapping vertical band per zone while keeping total abundance comparable to Copper.
+- Add regression checks that Copper's asset/config remains untouched and Rezonant never shares Copper's configured Y interval.
 - Implement and test a uniform 1–5 Raw Rezonant drop.
 - Test both processing recipes in a live 0.9.0 server, including power pauses, output blocking and save/reload.
 - Complete crystal-specific container variants and confirm native contents persistence in-game.
