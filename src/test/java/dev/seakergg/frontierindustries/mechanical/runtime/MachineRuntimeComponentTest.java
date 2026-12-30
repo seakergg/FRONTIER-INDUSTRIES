@@ -217,6 +217,31 @@ class MachineRuntimeComponentTest {
     }
 
     @Test
+    void steamEngineOutputDirectionPersistsAcrossClone() {
+        MachineRuntimeComponent machine = new MachineRuntimeComponent("steam_engine");
+        machine.applySteamEngineOutput(
+                new KineticNetwork.KineticState(90.0, -1, 20.0, true, false));
+
+        MachineRuntimeComponent copy = (MachineRuntimeComponent) machine.clone();
+
+        assertNotNull(copy);
+        assertEquals(90.0, copy.getOutputRpm(), 1.0e-9);
+        assertEquals(20.0, copy.getOutputTorqueNm(), 1.0e-9);
+        assertEquals(-1, copy.getOutputDirection());
+    }
+
+    @Test
+    void invalidSteamEngineOutputDirectionStopsGenerator() {
+        MachineRuntimeComponent machine = new MachineRuntimeComponent("steam_engine");
+        machine.applySteamEngineOutput(
+                new KineticNetwork.KineticState(90.0, 0, 20.0, true, false));
+
+        assertEquals(0.0, machine.getOutputRpm(), 1.0e-9);
+        assertEquals(0.0, machine.getOutputTorqueNm(), 1.0e-9);
+        assertTrue(machine.isOverloaded());
+    }
+
+    @Test
     void clonePreservesPersistentMachineState() {
         MachineRuntimeComponent original = new MachineRuntimeComponent();
         original.setEnvironmentalInput(0.75);
