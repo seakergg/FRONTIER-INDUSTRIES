@@ -51,6 +51,15 @@ Reference snapshot (commit-pinned):
 - [Zone 2 world structure](https://github.com/ignissak/hytale-assets/blob/00d81895d57e52650e835680f4f51d4428e3a56d/Assets/Server/HytaleGenerator/WorldStructures/Zone2_Desert1.json)
 - [Zone 3 world structure](https://github.com/ignissak/hytale-assets/blob/00d81895d57e52650e835680f4f51d4428e3a56d/Assets/Server/HytaleGenerator/WorldStructures/Zone3_Taiga1.json)
 
+### Zone-specific host block assets
+
+The block assets now include substrate-correct Rezonant variants for the three intended zone families:
+- Zone 1 stone: `Ore_Rezonant_Stone`, using the vanilla stone-host parent and `Rock_Stone.png`.
+- Zone 2 sandstone: `Ore_Rezonant_Sandstone`, using the vanilla `Ore_Iron_Sandstone` parent and `Rock_Sandstone.png`.
+- Zone 3 quartzite: `Ore_Rezonant_Quartzite`, using the vanilla stone-host parent with `Rock_Quartzite.png` as its host texture.
+
+All three variants use the same dedicated Rezonant ore texture and icon, preserve the 1–5 raw Rezonant drop, and return the matching host-material cobble. This prevents a future zone assignment from placing a stone-textured ore block into sandstone or quartzite. These are item/block assets only: they are not yet connected to biome Props or world generation.
+
 ### Rezonant implementation plan
 
 The first candidate for a Copper-independent vertical band is absolute Y 31–59: it sits directly below the verified Copper interval (60–120) and above Zone 2's Bedrock content field at Y 30. This is a candidate only, not a committed worldgen value; it must still be checked against all Zone 1–3 ore assignments and fresh-world sampling before release.
