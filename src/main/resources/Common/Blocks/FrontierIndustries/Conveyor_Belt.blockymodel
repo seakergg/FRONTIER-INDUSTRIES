@@ -689,7 +689,7 @@
           "children": [
             {
               "id": "7",
-              "name": "DriveRoller",
+              "name": "DriveRollerCore",
               "position": {
                 "x": 0,
                 "y": 0,
@@ -715,8 +715,8 @@
                 },
                 "settings": {
                   "size": {
-                    "x": 5,
-                    "y": 22,
+                    "x": 22,
+                    "y": 5,
                     "z": 5
                   }
                 },
@@ -925,7 +925,7 @@
           "children": [
             {
               "id": "10",
-              "name": "ReturnRoller",
+              "name": "ReturnRollerCore",
               "position": {
                 "x": 0,
                 "y": 0,
@@ -951,8 +951,8 @@
                 },
                 "settings": {
                   "size": {
-                    "x": 5,
-                    "y": 22,
+                    "x": 22,
+                    "y": 5,
                     "z": 5
                   }
                 },
