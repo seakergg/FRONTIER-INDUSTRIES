@@ -98,14 +98,20 @@ public final class VehicleDynamicsController {
 
         double steeringAuthority = Math.abs(speed) <= profile.minimumSteeringSpeed()
                 ? 0.0 : Math.min(1.0, Math.abs(speed) / Math.max(profile.minimumSteeringSpeed(), 0.1));
-        double travelDirection = Math.signum(speed);\n        double heading = normalizeAngle(previous.headingRadians()\n                + input.steering() * profile.steeringRate() * steeringAuthority * travelDirection * dt);
+        double travelDirection = Math.signum(speed);
+        double heading = normalizeAngle(previous.headingRadians()
+                + input.steering() * profile.steeringRate() * steeringAuthority * travelDirection * dt);
 
         double x = previous.x() + Math.sin(heading) * speed * dt;
         double z = previous.z() + Math.cos(heading) * speed * dt;
         return new State(x, z, heading, speed, afloat, previous.simulationTicks() + 1);
     }
 
-    private static double approachZeroSigned(double value, double amount) {\n        if (value > 0.0) return Math.max(0.0, value - amount);\n        if (value < 0.0) return Math.min(0.0, value + amount);\n        return 0.0;\n    }
+    private static double approachZeroSigned(double value, double amount) {
+        if (value > 0.0) return Math.max(0.0, value - amount);
+        if (value < 0.0) return Math.min(0.0, value + amount);
+        return 0.0;
+    }
 
     private static double normalizeAngle(double angle) {
         double full = Math.PI * 2.0;
