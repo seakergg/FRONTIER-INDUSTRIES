@@ -87,6 +87,12 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
                     .append(new KeyedCodec<>("LogisticsOutputOffset", Codec.INTEGER),
                             (state, value) -> state.logisticsOutputOffset = value,
                             state -> state.logisticsOutputOffset).add()
+                    .append(new KeyedCodec<>("LogisticsSecondaryInputOffset", Codec.INTEGER),
+                            (state, value) -> state.logisticsSecondaryInputOffset = value,
+                            state -> state.logisticsSecondaryInputOffset).add()
+                    .append(new KeyedCodec<>("LogisticsSecondaryOutputOffset", Codec.INTEGER),
+                            (state, value) -> state.logisticsSecondaryOutputOffset = value,
+                            state -> state.logisticsSecondaryOutputOffset).add()
                     .build();
 
     private static final Map<String, KineticMachineCatalog.MachineProfile> PROFILES =
@@ -120,6 +126,8 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     private boolean logisticsExtractionEnabled = true;
     private int logisticsInputOffset = -1;
     private int logisticsOutputOffset = 1;
+    private int logisticsSecondaryInputOffset;
+    private int logisticsSecondaryOutputOffset;
     private transient String robotArmFilterCacheSource;
     private transient Set<String> robotArmFilterCache = Set.of();
     private transient String logisticsFilterCacheSource;
@@ -161,6 +169,8 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         logisticsExtractionEnabled = source.logisticsExtractionEnabled;
         logisticsInputOffset = source.logisticsInputOffset;
         logisticsOutputOffset = source.logisticsOutputOffset;
+        logisticsSecondaryInputOffset = source.logisticsSecondaryInputOffset;
+        logisticsSecondaryOutputOffset = source.logisticsSecondaryOutputOffset;
         manualInputRemainingSeconds = source.manualInputRemainingSeconds;
     }
 
@@ -326,21 +336,47 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
      * Each endpoint must be 1–8 blocks away; both endpoints must be distinct.
      */
     public void setLogisticsRouteOffsets(int inputOffset, int outputOffset) {
+        setLogisticsRouteOffsets(inputOffset, 0, outputOffset, 0);
+    }
+
+    /**
+     * Configures up to two prioritized input endpoints and two prioritized outputs.
+     * A secondary offset of zero disables that endpoint. The first usable endpoint
+     * wins; a blocked primary output falls through to the secondary output.
+     */
+    public void setLogisticsRouteOffsets(
+            int inputOffset, int secondaryInputOffset,
+            int outputOffset, int secondaryOutputOffset) {
         if (!"funnel".equals(machineId) && !"tunnel".equals(machineId)) {
             throw new IllegalStateException("Route offsets can only be set on a funnel or tunnel.");
         }
-        if (inputOffset == 0 || outputOffset == 0 || inputOffset == outputOffset
-                || inputOffset < -8 || inputOffset > 8
-                || outputOffset < -8 || outputOffset > 8) {
+        if (!isValidLogisticsRouteOffset(inputOffset)
+                || !isValidLogisticsRouteOffset(outputOffset)
+                || !isValidLogisticsRouteOffset(secondaryInputOffset)
+                || !isValidLogisticsRouteOffset(secondaryOutputOffset)
+                || (secondaryInputOffset != 0 && secondaryInputOffset == inputOffset)
+                || (secondaryOutputOffset != 0 && secondaryOutputOffset == outputOffset)
+                || inputOffset == outputOffset
+                || (secondaryInputOffset != 0 && secondaryInputOffset == outputOffset)
+                || (secondaryOutputOffset != 0 && secondaryOutputOffset == inputOffset)
+                || (secondaryInputOffset != 0 && secondaryInputOffset == secondaryOutputOffset)) {
             throw new IllegalArgumentException(
-                    "Funnel/Tunnel route offsets must be distinct, non-zero values within eight blocks.");
+                    "Route endpoints must be distinct offsets within -8..-1 or 1..8; secondary zero disables a route.");
         }
         logisticsInputOffset = inputOffset;
+        logisticsSecondaryInputOffset = secondaryInputOffset;
         logisticsOutputOffset = outputOffset;
+        logisticsSecondaryOutputOffset = secondaryOutputOffset;
+    }
+
+    private static boolean isValidLogisticsRouteOffset(int offset) {
+        return offset == 0 || (offset >= -8 && offset <= 8);
     }
 
     public int getLogisticsInputOffset() { return logisticsInputOffset; }
     public int getLogisticsOutputOffset() { return logisticsOutputOffset; }
+    public int getLogisticsSecondaryInputOffset() { return logisticsSecondaryInputOffset; }
+    public int getLogisticsSecondaryOutputOffset() { return logisticsSecondaryOutputOffset; }
 
     public boolean isLogisticsFilterWhitelist() { return logisticsFilterWhitelist; }
     public String getLogisticsFilterItemIds() {
