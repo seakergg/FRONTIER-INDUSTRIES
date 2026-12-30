@@ -81,6 +81,12 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
                     .append(new KeyedCodec<>("LogisticsExtractionEnabled", Codec.BOOLEAN),
                             (state, value) -> state.logisticsExtractionEnabled = value,
                             state -> state.logisticsExtractionEnabled).add()
+                    .append(new KeyedCodec<>("LogisticsInputOffset", Codec.INTEGER),
+                            (state, value) -> state.logisticsInputOffset = value,
+                            state -> state.logisticsInputOffset).add()
+                    .append(new KeyedCodec<>("LogisticsOutputOffset", Codec.INTEGER),
+                            (state, value) -> state.logisticsOutputOffset = value,
+                            state -> state.logisticsOutputOffset).add()
                     .build();
 
     private static final Map<String, KineticMachineCatalog.MachineProfile> PROFILES =
@@ -112,6 +118,8 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     private String logisticsFilterItemIds = "";
     private boolean logisticsInsertionEnabled = true;
     private boolean logisticsExtractionEnabled = true;
+    private int logisticsInputOffset = -1;
+    private int logisticsOutputOffset = 1;
     private transient String robotArmFilterCacheSource;
     private transient Set<String> robotArmFilterCache = Set.of();
     private transient String logisticsFilterCacheSource;
@@ -151,6 +159,8 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         logisticsFilterItemIds = source.logisticsFilterItemIds;
         logisticsInsertionEnabled = source.logisticsInsertionEnabled;
         logisticsExtractionEnabled = source.logisticsExtractionEnabled;
+        logisticsInputOffset = source.logisticsInputOffset;
+        logisticsOutputOffset = source.logisticsOutputOffset;
         manualInputRemainingSeconds = source.manualInputRemainingSeconds;
     }
 
@@ -310,6 +320,27 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
 
     public boolean isLogisticsInsertionEnabled() { return logisticsInsertionEnabled; }
     public boolean isLogisticsExtractionEnabled() { return logisticsExtractionEnabled; }
+
+    /**
+     * Configures passive Funnel/Tunnel pickup and output endpoints along the facing axis.
+     * Each endpoint must be 1–8 blocks away; both endpoints must be distinct.
+     */
+    public void setLogisticsRouteOffsets(int inputOffset, int outputOffset) {
+        if (!"funnel".equals(machineId) && !"tunnel".equals(machineId)) {
+            throw new IllegalStateException("Route offsets can only be set on a funnel or tunnel.");
+        }
+        if (inputOffset == 0 || outputOffset == 0 || inputOffset == outputOffset
+                || inputOffset < -8 || inputOffset > 8
+                || outputOffset < -8 || outputOffset > 8) {
+            throw new IllegalArgumentException(
+                    "Funnel/Tunnel route offsets must be distinct, non-zero values within eight blocks.");
+        }
+        logisticsInputOffset = inputOffset;
+        logisticsOutputOffset = outputOffset;
+    }
+
+    public int getLogisticsInputOffset() { return logisticsInputOffset; }
+    public int getLogisticsOutputOffset() { return logisticsOutputOffset; }
 
     public boolean isLogisticsFilterWhitelist() { return logisticsFilterWhitelist; }
     public String getLogisticsFilterItemIds() {
