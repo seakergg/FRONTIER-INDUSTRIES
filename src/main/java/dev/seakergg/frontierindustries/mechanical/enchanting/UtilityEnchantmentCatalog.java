@@ -17,6 +17,7 @@ public final class UtilityEnchantmentCatalog {
     public static final String SHARPNESS = "frontier:sharpness";
     public static final String FIRE_ASPECT = "frontier:fire_aspect";
     public static final String LOOTING = "frontier:looting";
+    public static final String PROTECTION = "frontier:protection";
 
     private static final Map<String, Definition> DEFINITIONS = Map.of(
             EFFICIENT_MINING, new Definition(
@@ -42,7 +43,11 @@ public final class UtilityEnchantmentCatalog {
             LOOTING, new Definition(
                     LOOTING, "Looting", 3,
                     SetKind.WEAPONS, 0.10, 0.30,
-                    "Adds a 10% eligible bonus-drop chance per level on player melee kills.")
+                    "Adds a 10% eligible bonus-drop chance per level on player melee kills."),
+            PROTECTION, new Definition(
+                    PROTECTION, "Protection", 4,
+                    SetKind.ARMOR, 0.04, 0.16,
+                    "Reduces eligible incoming damage by 4% per level.")
     );
 
     private UtilityEnchantmentCatalog() { }
