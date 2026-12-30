@@ -32,7 +32,7 @@ class RezonantProcessingAssetTest {
         JsonObject powder = read("Frontier_Rezonant_Powder.json");
         JsonObject ore = read("Ore_Rezonant.json");
 
-        assertEquals("Ore_Iron", raw.get("Parent").getAsString());
+        assertEquals("Ore_Silver", raw.get("Parent").getAsString());
         assertEquals("Rubble_Lime", powder.get("Parent").getAsString());
         assertEquals("Ore_Silver", ore.get("Parent").getAsString());
         assertEquals(64, ore.get("MaxStack").getAsInt());
