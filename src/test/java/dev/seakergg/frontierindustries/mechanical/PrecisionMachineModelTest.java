@@ -845,6 +845,26 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void steamEngineGuideRailsHaveBronzeWearStripsAndSymmetricEndClamps() throws IOException {
+        JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
+        for (String name : new String[]{"GuideWearStripUpper", "GuideWearStripLower"}) {
+            JsonObject strip = requireNode(roots, name);
+            JsonObject size = strip.getAsJsonObject("shape").getAsJsonObject("settings")
+                    .getAsJsonObject("size");
+            assertEquals(23.0, size.get("x").getAsDouble(), 0.000001);
+            assertEquals(0.35, size.get("y").getAsDouble(), 0.000001);
+            assertEquals(128, strip.getAsJsonObject("shape").getAsJsonObject("textureLayout")
+                    .getAsJsonObject("front").getAsJsonObject("offset").get("x").getAsInt());
+        }
+        for (String side : new String[]{"Upper", "Lower"}) {
+            JsonObject left = requireNode(roots, "GuideRailEndClamp" + side + "Left");
+            JsonObject right = requireNode(roots, "GuideRailEndClamp" + side + "Right");
+            assertEquals(-left.getAsJsonObject("position").get("x").getAsDouble(),
+                    right.getAsJsonObject("position").get("x").getAsDouble(), 0.000001);
+        }
+    }
+
+    @Test
     void steamEngineCrossheadSlidesBetweenFixedParallelGuideRails() throws IOException {
         JsonObject model = read(MODELS.resolve("Steam_Engine.blockymodel"));
         JsonArray roots = model.getAsJsonArray("nodes");
