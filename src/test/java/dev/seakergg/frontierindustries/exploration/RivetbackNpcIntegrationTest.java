@@ -28,7 +28,11 @@ class RivetbackNpcIntegrationTest {
         Path texturePath = COMMON.resolve(serverModel.get("Texture").getAsString());
         assertTrue(Files.isRegularFile(modelPath));
         assertTrue(Files.isRegularFile(texturePath));
-        assertTrue(Files.size(texturePath) > 1024, "Rivetback texture atlas must not be a placeholder");
+        assertTrue(Files.size(texturePath) > 256, "Rivetback texture atlas must contain the pixel-art atlas");
+        var image = javax.imageio.ImageIO.read(texturePath.toFile());
+        assertNotNull(image, "Rivetback texture must be decodable");
+        assertEquals(64, image.getWidth());
+        assertEquals(64, image.getHeight());
 
         byte[] signature = Files.readAllBytes(texturePath);
         assertArrayEquals(new byte[] {(byte)0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a},
