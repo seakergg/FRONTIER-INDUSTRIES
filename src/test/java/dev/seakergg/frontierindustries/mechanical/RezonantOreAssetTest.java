@@ -4,6 +4,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,6 +14,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class RezonantOreAssetTest {
     private static final Path ITEMS = Path.of("src/main/resources/Server/Item/Items");
+    private static final Path ORE_TEXTURES =
+            Path.of("src/main/resources/Common/Resources/Ores/Ore_Textures");
+    private static final Path GENERATED_ICONS =
+            Path.of("src/main/resources/Common/Icons/ItemsGenerated");
 
     @Test
     void rezonantOreHasItsOwnSilverInspiredButIndependentBlockAsset() throws IOException {
@@ -47,11 +53,28 @@ class RezonantOreAssetTest {
     }
 
     @Test
-    void rezonantTextureAndIconAreDedicatedAssets() {
-        assertTrue(Files.isRegularFile(Path.of(
-                "src/main/resources/Common/Resources/Ores/Ore_Textures/Rezonant.png")));
-        assertTrue(Files.isRegularFile(Path.of(
-                "src/main/resources/Common/Icons/ItemsGenerated/Ore_Rezonant.png")));
+    void rezonantTextureIsDistinctFromZincAndUsesThirtyTwoPixelOreArt() throws IOException {
+        Path rezonantPath = ORE_TEXTURES.resolve("Rezonant.png");
+        Path zincPath = ORE_TEXTURES.resolve("Zinc.png");
+        assertTrue(Files.isRegularFile(rezonantPath));
+        assertTrue(Files.isRegularFile(zincPath));
+        assertFalse(java.util.Arrays.equals(Files.readAllBytes(rezonantPath),
+                Files.readAllBytes(zincPath)), "Rezonant must not reuse Zinc texture bytes");
+
+        BufferedImage rezonant = ImageIO.read(rezonantPath.toFile());
+        assertNotNull(rezonant, "Rezonant texture must be a readable PNG");
+        assertEquals(32, rezonant.getWidth());
+        assertEquals(32, rezonant.getHeight());
+    }
+
+    @Test
+    void rezonantIconIsAReadableDedicatedPng() throws IOException {
+        Path iconPath = GENERATED_ICONS.resolve("Ore_Rezonant.png");
+        assertTrue(Files.isRegularFile(iconPath));
+        BufferedImage icon = ImageIO.read(iconPath.toFile());
+        assertNotNull(icon, "Rezonant icon must be a readable PNG");
+        assertEquals(32, icon.getWidth());
+        assertEquals(32, icon.getHeight());
     }
 
     private static JsonObject read(String file) throws IOException {
