@@ -187,8 +187,15 @@ class MachineRuntimeComponentTest {
         assertEquals(-5, copy.getLogisticsSecondaryInputOffset());
         assertEquals(3, copy.getLogisticsOutputOffset());
         assertEquals(7, copy.getLogisticsSecondaryOutputOffset());
+        assertFalse(copy.isLogisticsSecondaryOutputPreferred());
+        copy.advanceLogisticsOutputPriority();
+        assertTrue(copy.isLogisticsSecondaryOutputPreferred());
+        MachineRuntimeComponent persistedPriority = (MachineRuntimeComponent) copy.clone();
+        assertTrue(persistedPriority.isLogisticsSecondaryOutputPreferred());
 
         copy.setLogisticsRouteOffsets(-1, 0, 1, 0);
+        copy.advanceLogisticsOutputPriority();
+        assertFalse(copy.isLogisticsSecondaryOutputPreferred());
         assertEquals(0, copy.getLogisticsSecondaryInputOffset());
         assertEquals(0, copy.getLogisticsSecondaryOutputOffset());
         assertThrows(IllegalArgumentException.class,
