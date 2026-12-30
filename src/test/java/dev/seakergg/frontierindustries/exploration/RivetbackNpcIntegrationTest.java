@@ -81,8 +81,20 @@ class RivetbackNpcIntegrationTest {
         assertEquals("Empty", rareEntries.get(1).getAsJsonObject().get("Type").getAsString());
         Path plateItem = SERVER.resolve("Item/Items/Frontier_Rivetback_Plate.json");
         assertTrue(Files.isRegularFile(plateItem));
-        assertEquals("Frontier_Iron_Plate", read(plateItem).get("Parent").getAsString());
-        assertTrue(Files.isRegularFile(SERVER.resolve("Languages/en-US/server.lang")));
+        JsonObject plate = read(plateItem);
+        assertEquals("Frontier_Iron_Plate", plate.get("Parent").getAsString());
+        assertEquals("server.items.Frontier_Rivetback_Plate.name",
+                plate.getAsJsonObject("TranslationProperties").get("Name").getAsString());
+        JsonObject boneDrop = containers.get(0).getAsJsonObject().getAsJsonObject("Item");
+        assertEquals(1, boneDrop.get("QuantityMin").getAsInt());
+        assertEquals(2, boneDrop.get("QuantityMax").getAsInt());
+        assertEquals(35, rareEntries.get(0).getAsJsonObject().get("Weight").getAsInt());
+        assertEquals(65, rareEntries.get(1).getAsJsonObject().get("Weight").getAsInt());
+        Path languagePath = SERVER.resolve("Languages/en-US/server.lang");
+        assertTrue(Files.isRegularFile(languagePath));
+        String language = Files.readString(languagePath);
+        assertTrue(language.contains("items.Frontier_Rivetback_Plate.name = Rivetback Plate"));
+        assertTrue(language.contains("items.Frontier_Rivetback_Plate.description ="));
     }
 
     private static JsonObject read(Path path) throws IOException {
