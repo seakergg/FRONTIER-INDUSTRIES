@@ -8,7 +8,10 @@ import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import dev.seakergg.frontierindustries.mechanical.KineticMachineCatalog;
 import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
 
+import java.util.Arrays;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -59,6 +62,12 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
                     .append(new KeyedCodec<>("RobotArmDropOffset", Codec.INTEGER),
                             (state, value) -> state.robotArmDropOffset = value,
                             state -> state.robotArmDropOffset).add()
+                    .append(new KeyedCodec<>("RobotArmFilterWhitelist", Codec.BOOLEAN),
+                            (state, value) -> state.robotArmFilterWhitelist = value,
+                            state -> state.robotArmFilterWhitelist).add()
+                    .append(new KeyedCodec<>("RobotArmFilterItemIds", Codec.STRING),
+                            (state, value) -> state.robotArmFilterItemIds = value,
+                            state -> state.robotArmFilterItemIds).add()
                     .build();
 
     private static final Map<String, KineticMachineCatalog.MachineProfile> PROFILES =
@@ -84,6 +93,8 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     private double robotArmRevolutionProgress;
     private int robotArmPickupOffset = -1;
     private int robotArmDropOffset = 1;
+    private boolean robotArmFilterWhitelist;
+    private String robotArmFilterItemIds = "";
     private float manualInputRemainingSeconds;
 
     public MachineRuntimeComponent() {
@@ -113,6 +124,8 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         robotArmRevolutionProgress = source.robotArmRevolutionProgress;
         robotArmPickupOffset = source.robotArmPickupOffset;
         robotArmDropOffset = source.robotArmDropOffset;
+        robotArmFilterWhitelist = source.robotArmFilterWhitelist;
+        robotArmFilterItemIds = source.robotArmFilterItemIds;
         manualInputRemainingSeconds = source.manualInputRemainingSeconds;
     }
 
@@ -169,6 +182,46 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
 
     public int getRobotArmPickupOffset() { return robotArmPickupOffset; }
     public int getRobotArmDropOffset() { return robotArmDropOffset; }
+
+    /**
+     * Configures a bounded item-ID filter for Robot Arm pickup.
+     * IDs are comma-separated; whitelist mode accepts only listed items, blacklist
+     * mode rejects listed items. An empty whitelist accepts nothing; an empty
+     * blacklist accepts everything.
+     */
+    public void setRobotArmFilter(boolean whitelist, String commaSeparatedItemIds) {
+        if (!"robot_arm".equals(machineId)) {
+            throw new IllegalStateException("Robot arm filters can only be set on a robot_arm.");
+        }
+        String source = commaSeparatedItemIds == null ? "" : commaSeparatedItemIds.trim();
+        Set<String> ids = new TreeSet<>();
+        if (!source.isEmpty()) {
+            for (String token : source.split(",")) {
+                String id = token.trim();
+                if (id.isEmpty() || !id.matches("[A-Za-z0-9_:.\\-/]+")) {
+                    throw new IllegalArgumentException("Invalid item ID in Robot Arm filter: " + id);
+                }
+                ids.add(id);
+                if (ids.size() > 32) {
+                    throw new IllegalArgumentException("Robot Arm filters support at most 32 item IDs.");
+                }
+            }
+        }
+        robotArmFilterWhitelist = whitelist;
+        robotArmFilterItemIds = String.join(",", ids);
+    }
+
+    public boolean acceptsRobotArmPickup(String itemId) {
+        if (!"robot_arm".equals(machineId) || itemId == null || itemId.isBlank()) return false;
+        Set<String> ids = robotArmFilterItemIds.isBlank()
+                ? Set.of()
+                : Set.copyOf(Arrays.asList(robotArmFilterItemIds.split(",")));
+        boolean listed = ids.contains(itemId);
+        return robotArmFilterWhitelist ? listed : !listed;
+    }
+
+    public boolean isRobotArmFilterWhitelist() { return robotArmFilterWhitelist; }
+    public String getRobotArmFilterItemIds() { return robotArmFilterItemIds; }
 
     public float getManualInputRemainingSeconds() {
         return manualInputRemainingSeconds;
