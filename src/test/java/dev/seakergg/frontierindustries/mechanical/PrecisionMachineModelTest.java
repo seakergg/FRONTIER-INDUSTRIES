@@ -196,6 +196,75 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void pumpHasTwoIndependentlyAnimatedReciprocatingPistons() throws IOException {
+        JsonObject model = read(MODELS.resolve("Pump.blockymodel"));
+        JsonObject animation = read(ANIMATIONS.resolve("pump.blockyanim"));
+        JsonArray roots = model.getAsJsonArray("nodes");
+
+        for (String side : new String[]{"Left", "Right"}) {
+            JsonObject piston = requireNode(roots, "Piston" + side + "Pivot");
+            JsonArray parts = piston.getAsJsonArray("children");
+            JsonObject head = requireNode(parts, "PistonHead" + side);
+            JsonObject rod = requireNode(parts, "PistonRod" + side);
+            assertNotNull(requireNode(parts, "PistonRodCollar" + side));
+            assertEquals(7.0, head.getAsJsonObject("shape").getAsJsonObject("settings")
+                    .getAsJsonObject("size").get("x").getAsDouble(), 0.000001);
+            assertTrue(rod.getAsJsonObject("shape").getAsJsonObject("settings")
+                    .getAsJsonObject("size").get("y").getAsDouble() >= 8.0);
+
+            JsonArray travel = animation.getAsJsonObject("nodeAnimations")
+                    .getAsJsonObject("Piston" + side + "Pivot").getAsJsonArray("position");
+            JsonObject firstStroke = keyframeAt(travel, 38);
+            JsonObject returnStroke = keyframeAt(travel, 113);
+            assertNotNull(firstStroke);
+            assertNotNull(returnStroke);
+            assertNotEquals(0.0, firstStroke.getAsJsonObject("delta").get("y").getAsDouble());
+            assertEquals(-firstStroke.getAsJsonObject("delta").get("y").getAsDouble(),
+                    returnStroke.getAsJsonObject("delta").get("y").getAsDouble(), 0.000001);
+        }
+
+        double leftStroke = keyframeAt(animation.getAsJsonObject("nodeAnimations")
+                .getAsJsonObject("PistonLeftPivot").getAsJsonArray("position"), 38)
+                .getAsJsonObject("delta").get("y").getAsDouble();
+        double rightStroke = keyframeAt(animation.getAsJsonObject("nodeAnimations")
+                .getAsJsonObject("PistonRightPivot").getAsJsonArray("position"), 38)
+                .getAsJsonObject("delta").get("y").getAsDouble();
+        assertEquals(-leftStroke, rightStroke, 0.000001,
+                "The two pump pistons must work in opposite phases");
+    }
+
+    @Test
+    void pumpPistonMaterialsUseDistinctAlignedAtlasTiles() throws IOException {
+        JsonObject model = read(MODELS.resolve("Pump.blockymodel"));
+        JsonArray roots = model.getAsJsonArray("nodes");
+        for (String name : new String[]{"PistonHeadLeft", "PistonRodLeft",
+                "PistonHeadRight", "PistonRodRight", "PistonPackingLeft", "PistonPackingRight"}) {
+            JsonObject part = requireNode(roots, name);
+            JsonObject layout = part.getAsJsonObject("shape").getAsJsonObject("textureLayout");
+            Set<Integer> tiles = new HashSet<>();
+            for (var face : layout.entrySet()) {
+                int x = face.getValue().getAsJsonObject().getAsJsonObject("offset")
+                        .get("x").getAsInt();
+                int y = face.getValue().getAsJsonObject().getAsJsonObject("offset")
+                        .get("y").getAsInt();
+                assertTrue(x >= 0 && x <= 640 && x % 128 == 0,
+                        name + " has an invalid atlas tile");
+                assertEquals(0, y, name + " must use the single-row industrial atlas");
+                tiles.add(x);
+            }
+            assertEquals(1, tiles.size(), name + " must keep a consistent material on all faces");
+        }
+        assertNotEquals(
+                requireNode(roots, "PistonHeadLeft").getAsJsonObject("shape")
+                        .getAsJsonObject("textureLayout").getAsJsonObject("top")
+                        .getAsJsonObject("offset").get("x").getAsInt(),
+                requireNode(roots, "PistonRodLeft").getAsJsonObject("shape")
+                        .getAsJsonObject("textureLayout").getAsJsonObject("top")
+                        .getAsJsonObject("offset").get("x").getAsInt(),
+                "Piston head and rod must use different atlas materials");
+    }
+
+    @Test
     void pumpRotorUsesItsFlywheelAxleAndHasStableDriveGeometry() throws IOException {
         JsonObject model = read(MODELS.resolve("Pump.blockymodel"));
         JsonObject animation = read(ANIMATIONS.resolve("pump.blockyanim"));
