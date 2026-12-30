@@ -784,6 +784,22 @@ class PrecisionMachineModelTest {
                 .get("x").getAsDouble(), 0.000001);
     }
 
+    @Test
+    void steamEngineCrankPinAndPistonRodHaveSeparateBearingFittings() throws IOException {
+        JsonObject model = read(MODELS.resolve("Steam_Engine.blockymodel"));
+        JsonArray nodes = model.getAsJsonArray("nodes");
+        JsonObject pin = requireNode(nodes, "EccentricCrankPin");
+        assertTrue(contains(pin.getAsJsonArray("children"), "CrankPinBearing"));
+        assertTrue(contains(pin.getAsJsonArray("children"), "CrankPinRetainer"));
+        assertTrue(contains(pin.getAsJsonArray("children"), "CrankPinOuterCap"));
+        JsonObject piston = requireNode(nodes, "PistonRod");
+        assertTrue(contains(piston.getAsJsonArray("children"), "PistonRodCollar"));
+        assertTrue(contains(piston.getAsJsonArray("children"), "PistonRodEndCap"));
+        JsonObject bearing = requireNode(pin.getAsJsonArray("children"), "CrankPinBearing");
+        assertEquals(7.0, bearing.getAsJsonObject("shape").getAsJsonObject("settings")
+                .getAsJsonObject("size").get("x").getAsDouble(), 0.000001);
+    }
+
     private static void collectBounds(JsonArray nodes, double[] parentPosition,
                                       double[] parentOrientation, double[] bounds) {
         for (JsonElement element : nodes) {
