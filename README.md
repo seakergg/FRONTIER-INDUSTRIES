@@ -403,6 +403,7 @@ The packaged plugin JAR is written to build/libs/.
 ## 12. Documentation
 
 - [Roadmap](docs/ROADMAP.md)
+- [Complete implementation gap register](docs/IMPLEMENTATION_GAPS.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Economy design](docs/ECONOMY.md)
 - [Compatibility](docs/COMPATIBILITY.md)
