@@ -40,7 +40,7 @@ class KoboldBreachholdStairConnectorTest {
         assertTrue(names.containsAll(Set.of("Stair_Stringer_West", "Stair_Stringer_East",
                 "Lower_Approach_Landing", "Upper_Approach_Landing",
                 "Upper_Landing_Retaining_Beam", "West_Guard_Post", "East_Guard_Post")));
-        assertEquals(16, ids.size(), "Root plus 15 connector pieces expected");
+        assertEquals(17, ids.size(), "Root plus 16 connector pieces expected");
     }
 
     private static void validate(JsonObject node, Set<String> ids) {
