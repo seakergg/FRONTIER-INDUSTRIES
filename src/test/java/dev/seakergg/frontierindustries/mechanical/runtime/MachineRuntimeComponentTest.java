@@ -123,6 +123,39 @@ class MachineRuntimeComponentTest {
     }
 
     @Test
+    void passiveLogisticsWhitelistAndBlacklistAreValidatedAndPersisted() {
+        MachineRuntimeComponent funnel = new MachineRuntimeComponent("funnel");
+        funnel.setLogisticsFilter(true, "minecraft:iron_ingot,minecraft:copper_ingot");
+        assertTrue(funnel.acceptsLogisticsPickup("minecraft:iron_ingot"));
+        assertFalse(funnel.acceptsLogisticsPickup("minecraft:stone"));
+
+        MachineRuntimeComponent copy = (MachineRuntimeComponent) funnel.clone();
+        assertTrue(copy.isLogisticsFilterWhitelist());
+        assertEquals(funnel.getLogisticsFilterItemIds(), copy.getLogisticsFilterItemIds());
+        copy.setLogisticsFilter(false, "minecraft:stone");
+        assertFalse(copy.acceptsLogisticsPickup("minecraft:stone"));
+        assertTrue(copy.acceptsLogisticsPickup("minecraft:iron_ingot"));
+        copy.setLogisticsFilter(false, "");
+        assertTrue(copy.acceptsLogisticsPickup("minecraft:stone"));
+    }
+
+    @Test
+    void passiveLogisticsFilterRejectsInvalidIdsAndUnsupportedMachines() {
+        MachineRuntimeComponent tunnel = new MachineRuntimeComponent("tunnel");
+        assertThrows(IllegalArgumentException.class,
+                () -> tunnel.setLogisticsFilter(true, "minecraft:bad item"));
+        assertThrows(IllegalStateException.class,
+                () -> new MachineRuntimeComponent("conveyor_belt")
+                        .setLogisticsFilter(true, "minecraft:stone"));
+        assertFalse(new MachineRuntimeComponent("robot_arm")
+                .acceptsLogisticsPickup("minecraft:stone"));
+        String ids = java.util.stream.IntStream.range(0, 33)
+                .mapToObj(index -> "frontier:item_" + index)
+                .collect(java.util.stream.Collectors.joining(","));
+        assertThrows(IllegalArgumentException.class, () -> tunnel.setLogisticsFilter(true, ids));
+    }
+
+    @Test
     void robotArmWhitelistAcceptsOnlyConfiguredItemIds() {
         MachineRuntimeComponent arm = new MachineRuntimeComponent("robot_arm");
         arm.setRobotArmFilter(true, "minecraft:iron_ingot, minecraft:copper_ingot");
