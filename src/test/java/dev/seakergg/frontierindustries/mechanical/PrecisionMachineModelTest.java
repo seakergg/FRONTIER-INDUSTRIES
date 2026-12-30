@@ -765,6 +765,34 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void steamEngineHasTopMountedSteamInletAndBoltedInspectionPlate() throws IOException {
+        JsonArray roots = read(MODELS.resolve("Steam_Engine.blockymodel")).getAsJsonArray("nodes");
+        for (String name : new String[]{"SteamInletNeck", "SteamInletPipe", "SteamInletFlange",
+                "SteamInletFlangeBoltFrontLeft", "SteamInletFlangeBoltFrontRight",
+                "SteamInletFlangeBoltRearLeft", "SteamInletFlangeBoltRearRight",
+                "CylinderInspectionPlate"}) {
+            assertNotNull(requireNode(roots, name), "Missing steam cylinder fitting: " + name);
+        }
+        JsonObject neck = requireNode(roots, "SteamInletNeck");
+        JsonObject pipe = requireNode(roots, "SteamInletPipe");
+        JsonObject flange = requireNode(roots, "SteamInletFlange");
+        assertTrue(neck.get("position").getAsJsonObject().get("y").getAsDouble() > 6.5,
+                "Steam inlet neck must sit above the cylinder shell");
+        assertTrue(pipe.get("position").getAsJsonObject().get("y").getAsDouble()
+                > neck.get("position").getAsJsonObject().get("y").getAsDouble(),
+                "Steam inlet pipe must extend upward from the neck");
+        assertEquals(9.0, flange.getAsJsonObject("shape").getAsJsonObject("settings")
+                .getAsJsonObject("size").get("x").getAsDouble(), 0.000001);
+        JsonObject leftFront = requireNode(roots, "SteamInletFlangeBoltFrontLeft");
+        JsonObject rightFront = requireNode(roots, "SteamInletFlangeBoltFrontRight");
+        assertEquals(-leftFront.get("position").getAsJsonObject().get("x").getAsDouble(),
+                rightFront.get("position").getAsJsonObject().get("x").getAsDouble(), 0.000001);
+        JsonObject plate = requireNode(roots, "CylinderInspectionPlate");
+        assertTrue(plate.get("position").getAsJsonObject().get("y").getAsDouble() < -6.5,
+                "Inspection plate must sit beneath the cylinder shell");
+    }
+
+    @Test
     void steamEngineUsesUniquePistonPivotAndMeshNames() throws IOException {
         JsonObject model = read(MODELS.resolve("Steam_Engine.blockymodel"));
         JsonObject animation = read(ANIMATIONS.resolve("steam_engine.blockyanim"));
