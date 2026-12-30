@@ -364,7 +364,7 @@
           "children": [
             {
               "id": "6",
-              "name": "PistonRod",
+              "name": "PistonRodMesh",
               "position": {
                 "x": 9,
                 "y": 0,
