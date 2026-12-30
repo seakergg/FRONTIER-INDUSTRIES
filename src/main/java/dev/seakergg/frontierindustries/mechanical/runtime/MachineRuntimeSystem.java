@@ -3,6 +3,7 @@ package dev.seakergg.frontierindustries.mechanical.runtime;
 import com.hypixel.hytale.component.ArchetypeChunk;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.ComponentType;
+import com.hypixel.hytale.component.Holder;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
@@ -22,8 +23,14 @@ import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingCo
 import dev.seakergg.frontierindustries.mechanical.processing.MachineProcessingEngine;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineItemContainerAdapter;
 import dev.seakergg.frontierindustries.mechanical.processing.MachineRecipeCatalog;
+import dev.seakergg.frontierindustries.mechanical.processing.SteamBurnerComponent;
+import dev.seakergg.frontierindustries.mechanical.processing.SteamFuelCatalog;
+import dev.seakergg.frontierindustries.mechanical.processing.SteamFuelSystem;
+import dev.seakergg.frontierindustries.mechanical.processing.SteamPlantComponent;
+import dev.seakergg.frontierindustries.mechanical.processing.SteamPlantRuntimeController;
 
 import java.util.Map;
+import java.util.HashMap;
 import org.joml.Vector3i;
 
 import javax.annotation.Nonnull;
@@ -34,6 +41,8 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
     private final ComponentType<ChunkStore, ShaftSegmentComponent> shaftSegmentComponentType;
     private final ComponentType<ChunkStore, MachineProcessingComponent> processingComponentType;
     private final ComponentType<ChunkStore, FluidStorageComponent> fluidStorageComponentType;
+    private final ComponentType<ChunkStore, SteamBurnerComponent> steamBurnerComponentType;
+    private final ComponentType<ChunkStore, SteamPlantComponent> steamPlantComponentType;
     private final ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType =
             ItemContainerBlock.getComponentType();
     private final ComponentType<ChunkStore, BlockModule.BlockStateInfo> blockStateInfoType;
@@ -56,7 +65,7 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
             ComponentType<ChunkStore, MachineProcessingComponent> processingComponentType,
             ComponentType<ChunkStore, FluidStorageComponent> fluidStorageComponentType) {
         this(componentType, shaftSegmentComponentType, processingComponentType,
-                fluidStorageComponentType, new ChunkLoaderRuntime());
+                fluidStorageComponentType, null, null, new ChunkLoaderRuntime());
     }
 
     public MachineRuntimeSystem(
@@ -65,10 +74,24 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
             ComponentType<ChunkStore, MachineProcessingComponent> processingComponentType,
             ComponentType<ChunkStore, FluidStorageComponent> fluidStorageComponentType,
             ChunkLoaderRuntime chunkLoaderRuntime) {
+        this(componentType, shaftSegmentComponentType, processingComponentType,
+                fluidStorageComponentType, null, null, chunkLoaderRuntime);
+    }
+
+    public MachineRuntimeSystem(
+            ComponentType<ChunkStore, MachineRuntimeComponent> componentType,
+            ComponentType<ChunkStore, ShaftSegmentComponent> shaftSegmentComponentType,
+            ComponentType<ChunkStore, MachineProcessingComponent> processingComponentType,
+            ComponentType<ChunkStore, FluidStorageComponent> fluidStorageComponentType,
+            ComponentType<ChunkStore, SteamBurnerComponent> steamBurnerComponentType,
+            ComponentType<ChunkStore, SteamPlantComponent> steamPlantComponentType,
+            ChunkLoaderRuntime chunkLoaderRuntime) {
         this.componentType = componentType;
         this.shaftSegmentComponentType = shaftSegmentComponentType;
         this.processingComponentType = processingComponentType;
         this.fluidStorageComponentType = fluidStorageComponentType;
+        this.steamBurnerComponentType = steamBurnerComponentType;
+        this.steamPlantComponentType = steamPlantComponentType;
         this.chunkLoaderRuntime = chunkLoaderRuntime == null
                 ? new ChunkLoaderRuntime() : chunkLoaderRuntime;
         this.blockStateInfoType = BlockModule.BlockStateInfo.getComponentType();
