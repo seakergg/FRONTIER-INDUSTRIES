@@ -14,6 +14,31 @@ class ConveyorRouteGraphTest {
     }
 
     @Test
+    void loadedSnapshotDropsUnloadedNodesAndSortsUniqueConnections() {
+        var start = node(0, 0, 0);
+        var east = node(1, 0, 0);
+        var north = node(0, 0, 1);
+        var unloaded = node(2, 0, 0);
+
+        var snapshot = ConveyorRouteGraph.loadedSnapshot(
+                List.of(north, start, east, unloaded),
+                Map.of(
+                        start, List.of(unloaded, north, east, east),
+                        east, List.of(start, unloaded),
+                        north, List.of(start)
+                ));
+
+        assertEquals(List.of(east, north), snapshot.get(start));
+        assertEquals(List.of(start), snapshot.get(east));
+        assertEquals(List.of(start), snapshot.get(north));
+        assertFalse(snapshot.containsKey(unloaded));
+        assertThrows(UnsupportedOperationException.class,
+                () -> snapshot.put(unloaded, List.of()));
+        assertThrows(UnsupportedOperationException.class,
+                () -> snapshot.get(start).add(unloaded));
+    }
+
+    @Test
     void findsShortestDirectedRouteToAnyOutput() {
         var start = node(0, 64, 0);
         var near = node(1, 64, 0);
