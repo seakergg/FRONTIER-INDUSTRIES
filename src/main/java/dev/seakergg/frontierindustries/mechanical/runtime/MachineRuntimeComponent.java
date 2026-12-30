@@ -53,6 +53,12 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
                     .append(new KeyedCodec<>("Overloaded", Codec.BOOLEAN),
                             (state, value) -> state.overloaded = value,
                             state -> state.overloaded).add()
+                    .append(new KeyedCodec<>("RobotArmPickupOffset", Codec.INTEGER),
+                            (state, value) -> state.robotArmPickupOffset = value,
+                            state -> state.robotArmPickupOffset).add()
+                    .append(new KeyedCodec<>("RobotArmDropOffset", Codec.INTEGER),
+                            (state, value) -> state.robotArmDropOffset = value,
+                            state -> state.robotArmDropOffset).add()
                     .build();
 
     private static final Map<String, KineticMachineCatalog.MachineProfile> PROFILES =
@@ -76,6 +82,8 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     private float environmentalSampleAccumulatorSeconds;
     private float conveyorTransferAccumulatorSeconds;
     private double robotArmRevolutionProgress;
+    private int robotArmPickupOffset = -1;
+    private int robotArmDropOffset = 1;
     private float manualInputRemainingSeconds;
 
     public MachineRuntimeComponent() {
@@ -103,6 +111,8 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         environmentalSampleAccumulatorSeconds = source.environmentalSampleAccumulatorSeconds;
         conveyorTransferAccumulatorSeconds = source.conveyorTransferAccumulatorSeconds;
         robotArmRevolutionProgress = source.robotArmRevolutionProgress;
+        robotArmPickupOffset = source.robotArmPickupOffset;
+        robotArmDropOffset = source.robotArmDropOffset;
         manualInputRemainingSeconds = source.manualInputRemainingSeconds;
     }
 
@@ -139,6 +149,26 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         manualInputRemainingSeconds = Math.min(1.5f, manualInputRemainingSeconds + 0.45f);
         return true;
     }
+
+    /**
+     * Configures the arm's pickup and drop positions along its facing axis.
+     * Offsets are measured in blocks, must be non-zero, distinct, and within reach.
+     */
+    public void setRobotArmPositions(int pickupOffset, int dropOffset) {
+        if (!"robot_arm".equals(machineId)) {
+            throw new IllegalStateException("Robot arm positions can only be set on a robot_arm.");
+        }
+        if (pickupOffset == 0 || dropOffset == 0 || pickupOffset == dropOffset
+                || Math.abs(pickupOffset) > 8 || Math.abs(dropOffset) > 8) {
+            throw new IllegalArgumentException(
+                    "Robot arm offsets must be distinct non-zero values within eight blocks.");
+        }
+        robotArmPickupOffset = pickupOffset;
+        robotArmDropOffset = dropOffset;
+    }
+
+    public int getRobotArmPickupOffset() { return robotArmPickupOffset; }
+    public int getRobotArmDropOffset() { return robotArmDropOffset; }
 
     public float getManualInputRemainingSeconds() {
         return manualInputRemainingSeconds;
