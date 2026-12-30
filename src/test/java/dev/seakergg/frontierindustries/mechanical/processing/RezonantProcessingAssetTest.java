@@ -34,7 +34,8 @@ class RezonantProcessingAssetTest {
 
         assertEquals("Ore_Iron", raw.get("Parent").getAsString());
         assertEquals("Rubble_Lime", powder.get("Parent").getAsString());
-        assertEquals("Ore_Iron", ore.get("Parent").getAsString());
+        assertEquals("Ore_Silver", ore.get("Parent").getAsString());
+        assertEquals(64, ore.get("MaxStack").getAsInt());
         assertEquals(64, raw.get("MaxStack").getAsInt());
         assertEquals(64, powder.get("MaxStack").getAsInt());
     }
