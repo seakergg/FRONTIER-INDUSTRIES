@@ -2361,8 +2361,8 @@
                           "children": []
                         },
                         {
-                          "id": "27",
-                          "name": "GripperFingerLeft",
+                          "id": "31",
+                          "name": "FingerLeftPivot",
                           "position": {
                             "x": 6,
                             "y": 3,
@@ -2375,102 +2375,230 @@
                             "w": 1
                           },
                           "shape": {
-                            "type": "box",
-                            "offset": {
-                              "x": 0,
-                              "y": 0,
-                              "z": 0
-                            },
-                            "stretch": {
-                              "x": 1,
-                              "y": 1,
-                              "z": 1
-                            },
-                            "settings": {
-                              "size": {
-                                "x": 7,
-                                "y": 2,
-                                "z": 3
-                              }
-                            },
-                            "visible": true,
-                            "doubleSided": false,
-                            "shadingMode": "standard",
-                            "unwrapMode": "custom",
-                            "textureLayout": {
-                              "top": {
-                                "offset": {
-                                  "x": 128,
-                                  "y": 0
-                                },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
-                                },
-                                "angle": 0
-                              },
-                              "bottom": {
-                                "offset": {
-                                  "x": 128,
-                                  "y": 0
-                                },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
-                                },
-                                "angle": 0
-                              },
-                              "front": {
-                                "offset": {
-                                  "x": 128,
-                                  "y": 0
-                                },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
-                                },
-                                "angle": 0
-                              },
-                              "back": {
-                                "offset": {
-                                  "x": 128,
-                                  "y": 0
-                                },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
-                                },
-                                "angle": 0
-                              },
-                              "left": {
-                                "offset": {
-                                  "x": 128,
-                                  "y": 0
-                                },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
-                                },
-                                "angle": 0
-                              },
-                              "right": {
-                                "offset": {
-                                  "x": 128,
-                                  "y": 0
-                                },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
-                                },
-                                "angle": 0
-                              }
-                            }
+                            "type": "none"
                           },
-                          "children": []
+                          "children": [
+                            {
+                              "id": "27",
+                              "name": "GripperFingerLeft",
+                              "position": {
+                                "x": 0,
+                                "y": 0,
+                                "z": 0
+                              },
+                              "orientation": {
+                                "x": 0,
+                                "y": 0,
+                                "z": 0,
+                                "w": 1
+                              },
+                              "shape": {
+                                "type": "box",
+                                "offset": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "z": 0
+                                },
+                                "stretch": {
+                                  "x": 1,
+                                  "y": 1,
+                                  "z": 1
+                                },
+                                "settings": {
+                                  "size": {
+                                    "x": 7,
+                                    "y": 2,
+                                    "z": 3
+                                  }
+                                },
+                                "visible": true,
+                                "doubleSided": false,
+                                "shadingMode": "standard",
+                                "unwrapMode": "custom",
+                                "textureLayout": {
+                                  "top": {
+                                    "offset": {
+                                      "x": 128,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  },
+                                  "bottom": {
+                                    "offset": {
+                                      "x": 128,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  },
+                                  "front": {
+                                    "offset": {
+                                      "x": 128,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  },
+                                  "back": {
+                                    "offset": {
+                                      "x": 128,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  },
+                                  "left": {
+                                    "offset": {
+                                      "x": 128,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  },
+                                  "right": {
+                                    "offset": {
+                                      "x": 128,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  }
+                                }
+                              },
+                              "children": []
+                            },
+                            {
+                              "id": "29",
+                              "name": "GripperInnerPadLeft",
+                              "position": {
+                                "x": -1,
+                                "y": -0.5,
+                                "z": 0.8
+                              },
+                              "orientation": {
+                                "x": 0,
+                                "y": 0,
+                                "z": 0,
+                                "w": 1
+                              },
+                              "shape": {
+                                "type": "box",
+                                "offset": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "z": 0
+                                },
+                                "stretch": {
+                                  "x": 1,
+                                  "y": 1,
+                                  "z": 1
+                                },
+                                "settings": {
+                                  "size": {
+                                    "x": 3,
+                                    "y": 1,
+                                    "z": 2
+                                  }
+                                },
+                                "visible": true,
+                                "doubleSided": false,
+                                "shadingMode": "standard",
+                                "unwrapMode": "custom",
+                                "textureLayout": {
+                                  "top": {
+                                    "offset": {
+                                      "x": 384,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  },
+                                  "bottom": {
+                                    "offset": {
+                                      "x": 384,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  },
+                                  "front": {
+                                    "offset": {
+                                      "x": 384,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  },
+                                  "back": {
+                                    "offset": {
+                                      "x": 384,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  },
+                                  "left": {
+                                    "offset": {
+                                      "x": 384,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  },
+                                  "right": {
+                                    "offset": {
+                                      "x": 384,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  }
+                                }
+                              },
+                              "children": []
+                            }
+                          ]
                         },
                         {
-                          "id": "28",
-                          "name": "GripperFingerRight",
+                          "id": "32",
+                          "name": "FingerRightPivot",
                           "position": {
                             "x": 6,
                             "y": -3,
@@ -2483,314 +2611,226 @@
                             "w": 1
                           },
                           "shape": {
-                            "type": "box",
-                            "offset": {
-                              "x": 0,
-                              "y": 0,
-                              "z": 0
+                            "type": "none"
+                          },
+                          "children": [
+                            {
+                              "id": "28",
+                              "name": "GripperFingerRight",
+                              "position": {
+                                "x": 0,
+                                "y": 0,
+                                "z": 0
+                              },
+                              "orientation": {
+                                "x": 0,
+                                "y": 0,
+                                "z": 0,
+                                "w": 1
+                              },
+                              "shape": {
+                                "type": "box",
+                                "offset": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "z": 0
+                                },
+                                "stretch": {
+                                  "x": 1,
+                                  "y": 1,
+                                  "z": 1
+                                },
+                                "settings": {
+                                  "size": {
+                                    "x": 7,
+                                    "y": 2,
+                                    "z": 3
+                                  }
+                                },
+                                "visible": true,
+                                "doubleSided": false,
+                                "shadingMode": "standard",
+                                "unwrapMode": "custom",
+                                "textureLayout": {
+                                  "top": {
+                                    "offset": {
+                                      "x": 128,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  },
+                                  "bottom": {
+                                    "offset": {
+                                      "x": 128,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  },
+                                  "front": {
+                                    "offset": {
+                                      "x": 128,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  },
+                                  "back": {
+                                    "offset": {
+                                      "x": 128,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  },
+                                  "left": {
+                                    "offset": {
+                                      "x": 128,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  },
+                                  "right": {
+                                    "offset": {
+                                      "x": 128,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  }
+                                }
+                              },
+                              "children": []
                             },
-                            "stretch": {
-                              "x": 1,
-                              "y": 1,
-                              "z": 1
-                            },
-                            "settings": {
-                              "size": {
-                                "x": 7,
-                                "y": 2,
-                                "z": 3
-                              }
-                            },
-                            "visible": true,
-                            "doubleSided": false,
-                            "shadingMode": "standard",
-                            "unwrapMode": "custom",
-                            "textureLayout": {
-                              "top": {
-                                "offset": {
-                                  "x": 128,
-                                  "y": 0
-                                },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
-                                },
-                                "angle": 0
+                            {
+                              "id": "30",
+                              "name": "GripperInnerPadRight",
+                              "position": {
+                                "x": -1,
+                                "y": 0.5,
+                                "z": -0.8
                               },
-                              "bottom": {
-                                "offset": {
-                                  "x": 128,
-                                  "y": 0
-                                },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
-                                },
-                                "angle": 0
+                              "orientation": {
+                                "x": 0,
+                                "y": 0,
+                                "z": 0,
+                                "w": 1
                               },
-                              "front": {
+                              "shape": {
+                                "type": "box",
                                 "offset": {
-                                  "x": 128,
-                                  "y": 0
+                                  "x": 0,
+                                  "y": 0,
+                                  "z": 0
                                 },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
+                                "stretch": {
+                                  "x": 1,
+                                  "y": 1,
+                                  "z": 1
                                 },
-                                "angle": 0
+                                "settings": {
+                                  "size": {
+                                    "x": 3,
+                                    "y": 1,
+                                    "z": 2
+                                  }
+                                },
+                                "visible": true,
+                                "doubleSided": false,
+                                "shadingMode": "standard",
+                                "unwrapMode": "custom",
+                                "textureLayout": {
+                                  "top": {
+                                    "offset": {
+                                      "x": 384,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  },
+                                  "bottom": {
+                                    "offset": {
+                                      "x": 384,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  },
+                                  "front": {
+                                    "offset": {
+                                      "x": 384,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  },
+                                  "back": {
+                                    "offset": {
+                                      "x": 384,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  },
+                                  "left": {
+                                    "offset": {
+                                      "x": 384,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  },
+                                  "right": {
+                                    "offset": {
+                                      "x": 384,
+                                      "y": 0
+                                    },
+                                    "mirror": {
+                                      "x": false,
+                                      "y": false
+                                    },
+                                    "angle": 0
+                                  }
+                                }
                               },
-                              "back": {
-                                "offset": {
-                                  "x": 128,
-                                  "y": 0
-                                },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
-                                },
-                                "angle": 0
-                              },
-                              "left": {
-                                "offset": {
-                                  "x": 128,
-                                  "y": 0
-                                },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
-                                },
-                                "angle": 0
-                              },
-                              "right": {
-                                "offset": {
-                                  "x": 128,
-                                  "y": 0
-                                },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
-                                },
-                                "angle": 0
-                              }
+                              "children": []
                             }
-                          },
-                          "children": []
-                        },
-                        {
-                          "id": "29",
-                          "name": "GripperInnerPadLeft",
-                          "position": {
-                            "x": 5,
-                            "y": 2.5,
-                            "z": 0.8
-                          },
-                          "orientation": {
-                            "x": 0,
-                            "y": 0,
-                            "z": 0,
-                            "w": 1
-                          },
-                          "shape": {
-                            "type": "box",
-                            "offset": {
-                              "x": 0,
-                              "y": 0,
-                              "z": 0
-                            },
-                            "stretch": {
-                              "x": 1,
-                              "y": 1,
-                              "z": 1
-                            },
-                            "settings": {
-                              "size": {
-                                "x": 3,
-                                "y": 1,
-                                "z": 2
-                              }
-                            },
-                            "visible": true,
-                            "doubleSided": false,
-                            "shadingMode": "standard",
-                            "unwrapMode": "custom",
-                            "textureLayout": {
-                              "top": {
-                                "offset": {
-                                  "x": 384,
-                                  "y": 0
-                                },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
-                                },
-                                "angle": 0
-                              },
-                              "bottom": {
-                                "offset": {
-                                  "x": 384,
-                                  "y": 0
-                                },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
-                                },
-                                "angle": 0
-                              },
-                              "front": {
-                                "offset": {
-                                  "x": 384,
-                                  "y": 0
-                                },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
-                                },
-                                "angle": 0
-                              },
-                              "back": {
-                                "offset": {
-                                  "x": 384,
-                                  "y": 0
-                                },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
-                                },
-                                "angle": 0
-                              },
-                              "left": {
-                                "offset": {
-                                  "x": 384,
-                                  "y": 0
-                                },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
-                                },
-                                "angle": 0
-                              },
-                              "right": {
-                                "offset": {
-                                  "x": 384,
-                                  "y": 0
-                                },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
-                                },
-                                "angle": 0
-                              }
-                            }
-                          },
-                          "children": []
-                        },
-                        {
-                          "id": "30",
-                          "name": "GripperInnerPadRight",
-                          "position": {
-                            "x": 5,
-                            "y": -2.5,
-                            "z": -0.8
-                          },
-                          "orientation": {
-                            "x": 0,
-                            "y": 0,
-                            "z": 0,
-                            "w": 1
-                          },
-                          "shape": {
-                            "type": "box",
-                            "offset": {
-                              "x": 0,
-                              "y": 0,
-                              "z": 0
-                            },
-                            "stretch": {
-                              "x": 1,
-                              "y": 1,
-                              "z": 1
-                            },
-                            "settings": {
-                              "size": {
-                                "x": 3,
-                                "y": 1,
-                                "z": 2
-                              }
-                            },
-                            "visible": true,
-                            "doubleSided": false,
-                            "shadingMode": "standard",
-                            "unwrapMode": "custom",
-                            "textureLayout": {
-                              "top": {
-                                "offset": {
-                                  "x": 384,
-                                  "y": 0
-                                },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
-                                },
-                                "angle": 0
-                              },
-                              "bottom": {
-                                "offset": {
-                                  "x": 384,
-                                  "y": 0
-                                },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
-                                },
-                                "angle": 0
-                              },
-                              "front": {
-                                "offset": {
-                                  "x": 384,
-                                  "y": 0
-                                },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
-                                },
-                                "angle": 0
-                              },
-                              "back": {
-                                "offset": {
-                                  "x": 384,
-                                  "y": 0
-                                },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
-                                },
-                                "angle": 0
-                              },
-                              "left": {
-                                "offset": {
-                                  "x": 384,
-                                  "y": 0
-                                },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
-                                },
-                                "angle": 0
-                              },
-                              "right": {
-                                "offset": {
-                                  "x": 384,
-                                  "y": 0
-                                },
-                                "mirror": {
-                                  "x": false,
-                                  "y": false
-                                },
-                                "angle": 0
-                              }
-                            }
-                          },
-                          "children": []
+                          ]
                         }
                       ]
                     }
