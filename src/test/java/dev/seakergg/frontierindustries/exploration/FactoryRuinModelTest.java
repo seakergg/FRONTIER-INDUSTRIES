@@ -75,7 +75,12 @@ class FactoryRuinModelTest {
                 "Utility_Wing_East", "Stack_A_Base", "Stack_B_Base",
                 "Boiler_Shell", "Conveyor_Bridge", "Catwalk_Main",
                 "Crane_Pillar", "Crane_Arm", "Broken_Gantry")));
-        assertTrue(names.size() >= 30, "Medium ruin must have detailed modular geometry");
+        assertTrue(names.containsAll(Set.of(
+                "Control_Console_Base", "Control_Console_Panel", "Utility_Pipe_Run",
+                "Utility_Pipe_Riser", "Receiving_Storage_Rack", "Storage_Rack_Shelf",
+                "Salvage_Workbench", "Workbench_Metal_Top")),
+                "Medium ruin must contain readable interior machinery and salvage details");
+        assertTrue(names.size() >= 38, "Medium ruin must have detailed modular geometry");
         JsonObject definition = read(mediumDefinition);
         assertEquals("Blocks/FrontierIndustries/Ruins/Ruin_Factory_Medium.blockymodel",
                 definition.get("Model").getAsString());
