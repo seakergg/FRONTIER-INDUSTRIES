@@ -10,6 +10,7 @@ import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
 
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Function;
@@ -103,6 +104,10 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     private String robotArmFilterItemIds = "";
     private boolean logisticsFilterWhitelist;
     private String logisticsFilterItemIds = "";
+    private transient String robotArmFilterCacheSource;
+    private transient Set<String> robotArmFilterCache = Set.of();
+    private transient String logisticsFilterCacheSource;
+    private transient Set<String> logisticsFilterCache = Set.of();
     private float manualInputRemainingSeconds;
 
     public MachineRuntimeComponent() {
@@ -223,12 +228,17 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
 
     public boolean acceptsRobotArmPickup(String itemId) {
         if (!"robot_arm".equals(machineId) || itemId == null || itemId.isBlank()) return false;
-        String configuredIds = getRobotArmFilterItemIds();
-        Set<String> ids = configuredIds.isBlank()
-                ? Set.of()
-                : Set.copyOf(Arrays.asList(configuredIds.split(",")));
-        boolean listed = ids.contains(itemId);
+        boolean listed = getRobotArmFilterIds().contains(itemId);
         return robotArmFilterWhitelist ? listed : !listed;
+    }
+
+    private Set<String> getRobotArmFilterIds() {
+        String source = getRobotArmFilterItemIds();
+        if (!Objects.equals(source, robotArmFilterCacheSource)) {
+            robotArmFilterCache = parseFilterIds(source);
+            robotArmFilterCacheSource = source;
+        }
+        return robotArmFilterCache;
     }
 
     public boolean isRobotArmFilterWhitelist() { return robotArmFilterWhitelist; }
@@ -261,12 +271,22 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     public boolean acceptsLogisticsPickup(String itemId) {
         if ((!"funnel".equals(machineId) && !"tunnel".equals(machineId))
                 || itemId == null || itemId.isBlank()) return false;
-        String configuredIds = getLogisticsFilterItemIds();
-        Set<String> ids = configuredIds.isBlank()
-                ? Set.of()
-                : Set.copyOf(Arrays.asList(configuredIds.split(",")));
-        boolean listed = ids.contains(itemId);
+        boolean listed = getLogisticsFilterIds().contains(itemId);
         return logisticsFilterWhitelist ? listed : !listed;
+    }
+
+    private Set<String> getLogisticsFilterIds() {
+        String source = getLogisticsFilterItemIds();
+        if (!Objects.equals(source, logisticsFilterCacheSource)) {
+            logisticsFilterCache = parseFilterIds(source);
+            logisticsFilterCacheSource = source;
+        }
+        return logisticsFilterCache;
+    }
+
+    private static Set<String> parseFilterIds(String source) {
+        if (source == null || source.isBlank()) return Set.of();
+        return Set.copyOf(Arrays.asList(source.split(",")));
     }
 
     public boolean isLogisticsFilterWhitelist() { return logisticsFilterWhitelist; }
