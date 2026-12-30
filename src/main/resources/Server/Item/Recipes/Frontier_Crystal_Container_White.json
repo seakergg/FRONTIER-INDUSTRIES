@@ -1,0 +1,35 @@
+{
+  "Input": [
+    {
+      "ItemId": "Furniture_Crude_Chest_Small",
+      "Quantity": 1
+    },
+    {
+      "ResourceTypeId": "Rock",
+      "Quantity": 10
+    },
+    {
+      "ItemId": "Ingredient_Fibre",
+      "Quantity": 10
+    },
+    {
+      "ItemId": "Rock_Crystal_White_Block",
+      "Quantity": 2
+    }
+  ],
+  "PrimaryOutput": {
+    "ItemId": "Frontier_Crystal_Container_White",
+    "Quantity": 1
+  },
+  "BenchRequirement": [
+    {
+      "Type": "Crafting",
+      "Id": "Frontier_Workbench",
+      "Categories": [
+        "Frontier"
+      ],
+      "RequiredTierLevel": 0
+    }
+  ],
+  "TimeSeconds": 4
+}

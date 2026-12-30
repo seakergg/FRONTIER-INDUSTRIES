@@ -32,8 +32,8 @@ server.items.Vehicle_Offroad_Utility.name = Offroad Utility
 server.items.Vehicle_Offroad_Utility.description = A rugged four-wheel utility vehicle. Use it on a clear block to deploy it, then interact with the driver's seat to drive.
 server.npcRoles.Frontier_Offroad_Utility.name = Offroad Utility
 
-server.items.Frontier_Crystal_Container.name = Crystal Container
-server.items.Frontier_Crystal_Container.description = A crystal-capped storage container with 36 inventory slots.
+server.items.Frontier_Crystal_Container.name = Blue Crystal Container
+server.items.Frontier_Crystal_Container.description = A 36-slot storage container capped with blue crystal.
 
 server.items.Frontier_Rezonant_Raw.name = Raw Rezonant
 server.items.Frontier_Rezonant_Raw.description = Unprocessed Rezonant ore, ready for mechanical crushing.
@@ -47,3 +47,24 @@ server.items.Ore_Rezonant_Sandstone.name = Rezonant Ore
 server.items.Ore_Rezonant_Sandstone.description = Dark, worn Rezonant-bearing sandstone.
 server.items.Ore_Rezonant_Quartzite.name = Rezonant Ore
 server.items.Ore_Rezonant_Quartzite.description = Dark, worn Rezonant-bearing quartzite.
+
+server.items.Frontier_Crystal_Container_Cyan.name = Cyan Crystal Container
+server.items.Frontier_Crystal_Container_Cyan.description = A 36-slot storage container capped with cyan crystal.
+
+server.items.Frontier_Crystal_Container_Green.name = Green Crystal Container
+server.items.Frontier_Crystal_Container_Green.description = A 36-slot storage container capped with green crystal.
+
+server.items.Frontier_Crystal_Container_Pink.name = Pink Crystal Container
+server.items.Frontier_Crystal_Container_Pink.description = A 36-slot storage container capped with pink crystal.
+
+server.items.Frontier_Crystal_Container_Purple.name = Purple Crystal Container
+server.items.Frontier_Crystal_Container_Purple.description = A 36-slot storage container capped with purple crystal.
+
+server.items.Frontier_Crystal_Container_Red.name = Red Crystal Container
+server.items.Frontier_Crystal_Container_Red.description = A 36-slot storage container capped with red crystal.
+
+server.items.Frontier_Crystal_Container_White.name = White Crystal Container
+server.items.Frontier_Crystal_Container_White.description = A 36-slot storage container capped with white crystal.
+
+server.items.Frontier_Crystal_Container_Yellow.name = Yellow Crystal Container
+server.items.Frontier_Crystal_Container_Yellow.description = A 36-slot storage container capped with yellow crystal.
