@@ -279,3 +279,8 @@ Expanded the live kinetic runtime with explicit transmission ratios and efficien
 Added a deterministic plant controller that coordinates the existing boiler and engine balance models. Water and heat inputs are rate-limited; the boiler converts only available water and heat into stored steam; the engine consumes only steam actually present after production. Surplus steam persists between ticks, and sub-minimum supply is retained rather than silently discarded. Tests cover same-tick boiler-to-engine transfer, stored steam across ticks, minimum operating threshold, input rate limits and invalid state rejection.
 
 This pass establishes the tested server-independent control layer. Native world integration still requires a persistent boiler heat state and verified Hytale fluid transfer/interaction wiring; the current static boiler and engine assets are not yet represented as a fully connected in-world steam network.
+
+
+### Steam boiler fuel and heat-source pass
+
+Added a deterministic burner model with configurable fuel profiles, whole-item slot capacity, fractional burn persistence and a capped thermal output. Fuel identifiers are supplied by the game adapter rather than guessed, so no unverified vanilla item IDs are introduced. The burner supports continuous multi-item burn across long ticks, pauses without consuming fuel when disabled, and rejects mixed fuel types. Tests cover refuelling, slot limits, partial burn carry-over, multi-item elapsed time, output caps and invalid states. The burner model is not yet attached to a native Hytale inventory interaction or a persisted in-world boiler component; that integration remains separate from this verified domain layer.
