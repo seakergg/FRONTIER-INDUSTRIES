@@ -581,6 +581,76 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void windmillSailsHaveSymmetricOakSparsAndBronzeRootClampsOnTheAnimatedRotor() throws IOException {
+        JsonObject model = read(MODELS.resolve("Windmill_Shaft.blockymodel"));
+        JsonObject animation = read(ANIMATIONS.resolve("windmill_shaft.blockyanim"));
+        JsonObject root = requireNode(model.getAsJsonArray("nodes"), "MachineRoot");
+        JsonObject mast = requireNode(root.getAsJsonArray("children"), "Mast");
+        JsonObject rotor = requireNode(root.getAsJsonArray("children"), "WindRotor");
+        JsonArray parts = rotor.getAsJsonArray("children");
+
+        assertFalse(contains(rotor.getAsJsonArray("children"), "Mast"),
+                "Stationary mast must remain outside the rotating hierarchy");
+        assertNotNull(mast);
+        for (String sail : new String[]{"SailNorth", "SailSouth", "SailEast", "SailWest"}) {
+            assertNotNull(requireNode(parts, sail), "Windmill is missing " + sail);
+        }
+
+        String[] spars = {
+                "SailSparNorthLeft", "SailSparNorthRight",
+                "SailSparSouthLeft", "SailSparSouthRight",
+                "SailSparEastUpper", "SailSparEastLower",
+                "SailSparWestUpper", "SailSparWestLower"
+        };
+        for (String name : spars) {
+            JsonObject spar = requireNode(parts, name);
+            JsonObject shape = spar.getAsJsonObject("shape");
+            JsonObject size = shape.getAsJsonObject("settings").getAsJsonObject("size");
+            assertEquals(256.0, shape.getAsJsonObject("textureLayout")
+                    .getAsJsonObject("front").getAsJsonObject("offset").get("x").getAsDouble(),
+                    0.000001, name + " must use the oak material tile");
+            assertEquals(2.0, size.get("z").getAsDouble(), 0.000001,
+                    name + " must stay flush with the canvas depth");
+        }
+
+        assertEquals(-2.5, requireNode(parts, "SailSparNorthLeft")
+                .getAsJsonObject("position").get("x").getAsDouble(), 0.000001);
+        assertEquals(2.5, requireNode(parts, "SailSparNorthRight")
+                .getAsJsonObject("position").get("x").getAsDouble(), 0.000001);
+        assertEquals(2.5, requireNode(parts, "SailSparEastUpper")
+                .getAsJsonObject("position").get("y").getAsDouble(), 0.000001);
+        assertEquals(-2.5, requireNode(parts, "SailSparEastLower")
+                .getAsJsonObject("position").get("y").getAsDouble(), 0.000001);
+
+        for (String clampName : new String[]{
+                "SailRootClampNorth", "SailRootClampSouth",
+                "SailRootClampEast", "SailRootClampWest"}) {
+            JsonObject clamp = requireNode(parts, clampName);
+            assertEquals(128.0, clamp.getAsJsonObject("shape")
+                    .getAsJsonObject("textureLayout").getAsJsonObject("front")
+                    .getAsJsonObject("offset").get("x").getAsDouble(), 0.000001,
+                    clampName + " must use the bronze material tile");
+        }
+
+        JsonArray frames = animation.getAsJsonObject("nodeAnimations")
+                .getAsJsonObject("WindRotor").getAsJsonArray("orientation");
+        assertEquals(5, frames.size());
+        int[] expectedTimes = {0, 90, 180, 270, 360};
+        for (int i = 0; i < frames.size(); i++) {
+            JsonObject frame = frames.get(i).getAsJsonObject();
+            assertEquals(expectedTimes[i], frame.get("time").getAsInt());
+            JsonObject q = frame.getAsJsonObject("delta");
+            double norm = Math.sqrt(
+                    Math.pow(q.get("x").getAsDouble(), 2)
+                            + Math.pow(q.get("y").getAsDouble(), 2)
+                            + Math.pow(q.get("z").getAsDouble(), 2)
+                            + Math.pow(q.get("w").getAsDouble(), 2));
+            assertEquals(1.0, norm, 0.000001,
+                    "Windmill rotor keyframe quaternion must be normalized");
+        }
+    }
+
+    @Test
     void waterwheelFitsThreeByThreeByOneBlockEnvelope() throws IOException {
         JsonObject model = read(MODELS.resolve("Waterwheel.blockymodel"));
         JsonObject root = requireNode(model.getAsJsonArray("nodes"), "MachineRoot");
