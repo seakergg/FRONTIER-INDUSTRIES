@@ -124,6 +124,21 @@ class MachineRuntimeComponentTest {
     }
 
     @Test
+    void disablingRobotArmResetsAnIncompleteRevolution() {
+        MachineRuntimeComponent machine = new MachineRuntimeComponent("robot_arm");
+        machine.applyKineticState(new KineticNetwork.KineticState(60.0, 1, 52.8, true, false));
+
+        assertFalse(machine.shouldTransferRobotArm(0.50f));
+        machine.setEnabled(false);
+        machine.setEnabled(true);
+        machine.applyKineticState(new KineticNetwork.KineticState(60.0, 1, 52.8, true, false));
+
+        assertFalse(machine.shouldTransferRobotArm(0.50f),
+                "A disabled arm must not resume a stale half-completed revolution.");
+        assertTrue(machine.shouldTransferRobotArm(0.50f));
+    }
+
+    @Test
     void robotArmCycleRateTracksRpmAndStopsWithoutValidPower() {
         MachineRuntimeComponent machine = new MachineRuntimeComponent("robot_arm");
         machine.applyKineticState(new KineticNetwork.KineticState(40.0, -1, 52.8, true, false));
