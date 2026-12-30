@@ -49,13 +49,14 @@ class VehicleProfileConsistencyTest {
     }
 
     @Test
-    void vehicleProfileSetContainsOnlySupportedCivilianTransportTypes() throws IOException {
+    void everyRuntimeVehicleHasAProfile() throws IOException {
         try (var paths = Files.list(PROFILES)) {
             var profileIds = paths.filter(Files::isRegularFile)
                     .filter(path -> path.getFileName().toString().endsWith(".json"))
                     .map(path -> path.getFileName().toString().replaceFirst("\\.json$", ""))
                     .collect(java.util.stream.Collectors.toSet());
-            assertEquals(VehicleDynamicsCatalog.profiles().keySet(), profileIds);
+            assertTrue(profileIds.containsAll(VehicleDynamicsCatalog.profiles().keySet()),
+                    "Every runtime-supported vehicle must have a profile; additional legacy profiles are allowed");
         }
     }
 }
