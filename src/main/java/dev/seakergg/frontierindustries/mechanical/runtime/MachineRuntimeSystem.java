@@ -222,7 +222,9 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                         machine.isLogisticsInsertionEnabled(),
                         machine.isLogisticsExtractionEnabled(),
                         machine.getLogisticsInputOffset(),
-                        machine.getLogisticsOutputOffset());
+                        machine.getLogisticsSecondaryInputOffset(),
+                        machine.getLogisticsOutputOffset(),
+                        machine.getLogisticsSecondaryOutputOffset());
             }
         } else {
             machine.advance(deltaSeconds);
