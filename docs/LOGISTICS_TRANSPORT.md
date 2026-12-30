@@ -27,7 +27,7 @@ Conveyors, Deployer Arms, and Robot Arms require enabled, non-overloaded kinetic
 
 ## Route graph foundation
 
-`ConveyorRouteGraph` provides a deterministic, bounded breadth-first planner over a caller-supplied snapshot of directed conveyor connections. It chooses the shortest reachable endpoint, resolves equal-length branches by coordinate order, prevents cycles/duplicate visits, and enforces a maximum visited-node budget. The planner is deliberately world-agnostic: it does not inspect blocks, force-load chunks, or claim that a native conveyor network is active. The server integration still needs verified block-port discovery, loaded-chunk snapshot construction, network invalidation, and transfer execution.
+`ConveyorRouteGraph` provides a deterministic, bounded breadth-first planner over a caller-supplied snapshot of directed conveyor connections. It chooses the shortest reachable endpoint, resolves equal-length branches by coordinate order, prevents cycles/duplicate visits, and enforces a maximum visited-node budget. Its `loadedSnapshot` builder now creates an immutable, coordinate-sorted adjacency snapshot from caller-confirmed loaded nodes, drops edges to unloaded/unknown nodes, and deduplicates connections. The planner remains world-agnostic: it does not inspect blocks or force-load chunks. The server integration still needs verified native block-port discovery, network invalidation, and transfer execution.
 
 ## Current limits
 
