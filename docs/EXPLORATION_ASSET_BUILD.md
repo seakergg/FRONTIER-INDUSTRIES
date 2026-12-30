@@ -284,3 +284,8 @@ This pass establishes the tested server-independent control layer. Native world 
 ### Steam boiler fuel and heat-source pass
 
 Added a deterministic burner model with configurable fuel profiles, whole-item slot capacity, fractional burn persistence and a capped thermal output. Fuel identifiers are supplied by the game adapter rather than guessed, so no unverified vanilla item IDs are introduced. The burner supports continuous multi-item burn across long ticks, pauses without consuming fuel when disabled, and rejects mixed fuel types. Tests cover refuelling, slot limits, partial burn carry-over, multi-item elapsed time, output caps and invalid states. The burner model is not yet attached to a native Hytale inventory interaction or a persisted in-world boiler component; that integration remains separate from this verified domain layer.
+
+
+### Persistent steam burner component integration
+
+Added and registered `SteamBurnerComponent` in the Hytale chunk-store component registry. It persists fuel ID, fractional fuel units, remaining burn time and enabled state through the existing BuilderCodec pattern. The component delegates fuel calculations to `SteamFuelSystem`, preserving partial burn across ticks and clone/save boundaries. Component tests verify persisted state copying, disabled behavior and validation. The boiler's world interaction and heat-to-fluid network connection are still pending; registration alone does not attach the component to every boiler block.
