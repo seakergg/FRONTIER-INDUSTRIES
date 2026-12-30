@@ -33,5 +33,6 @@ Conveyors, Deployer Arms, and Robot Arms require enabled, non-overloaded kinetic
 - Funnel/Tunnel filters apply only when picking items into their one-slot buffer; already buffered items can still be delivered after a filter change. Each device now also has independently persisted insertion and extraction toggles; disabling insertion prevents pickup, while disabling extraction preserves buffered items until re-enabled. Configuration still requires runtime code. Split lanes, junctions, vertical lifts, and multi-output routing are not implemented.
 - Each block has a one-slot buffer, intentionally keeping storage bounded.
 - Automated world-block placement and item-use actions are not implemented for the Deployer Arm. They require a separately verified Hytale server interaction API and must respect normal item-use rules.
+- Robot Arm target coordinate arithmetic is checked using widened integer calculations; targets outside the signed world-coordinate range are rejected without allowing wraparound or escaping the server tick.
 - Live Hytale server testing is still required for rotation conventions, container interactions, and multi-block route behavior.
 
