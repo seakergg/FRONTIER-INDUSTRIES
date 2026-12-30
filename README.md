@@ -203,7 +203,7 @@ The 24-machine Foundation catalogue and native Workbench recipes are present, bu
 - **Deployer Arm:** currently performs powered item relay between adjacent containers; actual item use and block placement are not implemented.
 - **Robot Arm:** performs bounded powered container-to-container transfer with persisted pickup/drop offsets and whitelist/blacklist pickup filtering; player-facing configuration UI and multi-target routing are not implemented.
 - **Fluid Pipe / Tank / Pump / Spout:** network, storage, water intake, canister interaction and discrete spout transfer foundations exist; full pressure/backflow, all machine-to-machine transfer paths, and live persistence behavior need validation.
-- **Funnel / Tunnel / Conveyor:** basic adjacent-container transfer exists; filtering, routing, multi-slot throughput, and robust blocked-route behavior remain.
+- **Funnel / Tunnel / Conveyor:** basic adjacent-container transfer exists with persisted 32-entry pickup filters and independently configurable insertion/extraction modes; player-facing configuration, route selection, multi-slot throughput, and robust blocked-route behavior remain.
 - **Mechanical Crafting Grid:** one gear assembly recipe is implemented; recipe selection/configuration and a broader production catalogue remain.
 - **Steam Boiler / Steam Engine:** assets and recipes exist; a deterministic, tested water-to-steam and steam-to-kinetic balance model is implemented. Hytale storage binding, persistent steam state, kinetic generator integration, and live-server verification remain incomplete. See [Steam System](docs/STEAM_SYSTEM.md).
 - **Chunk Loader:** holds its containing column resident only; it does not guarantee section ticking or continuous processing.
