@@ -91,3 +91,7 @@ The server tick owner still has to call this adapter with the real world fluid n
 This prevents fuel and boiler state from being committed when validation fails before the water transfer. A disabled boiler neither burns fuel nor draws water. A disabled or mismatched water tank cannot supply water; generated heat may still be stored in an enabled boiler.
 
 The coordinator returns the engine's kinetic output for the caller to publish through the existing machine-component or kinetic-network adapter. It is not yet a registered Hytale tick system: automatic discovery of the paired burner, boiler and tank blocks, fuel insertion from native inventories, and world-tick publication remain separate integration work.
+
+## Generator direction persistence
+
+Steam-engine output now persists its signed rotation direction alongside RPM and torque. The kinetic graph runtime reads this value when it registers a generator, so reverse-driven steam engines no longer silently become forward-rotating after a graph refresh. Invalid directions are rejected and stop the generator; clone/persistence tests cover the reverse direction.
