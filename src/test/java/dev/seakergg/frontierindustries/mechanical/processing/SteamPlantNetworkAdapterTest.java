@@ -109,6 +109,41 @@ class SteamPlantNetworkAdapterTest {
     }
 
     @Test
+    void advanceAndCommitPersistsBoilerStateAndConsumesExactWater() {
+        var water = waterNetwork("Fluid_Water", 30.0);
+        var plant = new SteamPlantComponent();
+
+        var tick = SteamPlantNetworkAdapter.advanceAndCommit(
+                water, "water-source", "Fluid_Water", spec(), plant, 10.0, 1.0);
+
+        assertEquals(15.0, tick.waterTransferred(), 1.0e-9);
+        assertEquals(5.0, plant.getWater(), 1.0e-9);
+        assertEquals(0.0, plant.getSteam(), 1.0e-9);
+        assertEquals(0.0, plant.getStoredHeat(), 1.0e-9);
+        assertTrue(tick.kineticOutput().powered());
+    }
+
+    @Test
+    void disabledPersistentPlantDoesNotConsumeWaterOrChangeStoredContents() {
+        var water = waterNetwork("Fluid_Water", 30.0);
+        var plant = new SteamPlantComponent();
+        plant.apply(new SteamPlantController.PlantState(
+                new SteamCycle.BoilerState(4.0, 7.0, 9.0)),
+                spec().boiler());
+        plant.setEnabled(false);
+
+        var tick = SteamPlantNetworkAdapter.advanceAndCommit(
+                water, "water-source", "Fluid_Water", spec(), plant, 10.0, 1.0);
+
+        assertEquals(0.0, tick.waterTransferred(), 1.0e-9);
+        assertEquals(30.0, water.snapshot().get("water-source").volume(), 1.0e-9);
+        assertEquals(4.0, plant.getWater(), 1.0e-9);
+        assertEquals(7.0, plant.getSteam(), 1.0e-9);
+        assertEquals(9.0, plant.getStoredHeat(), 1.0e-9);
+        assertFalse(tick.kineticOutput().powered());
+    }
+
+    @Test
     void rejectsUnknownSourceNode() {
         var network = waterNetwork("Fluid_Water", 30.0);
         assertThrows(IllegalArgumentException.class,
