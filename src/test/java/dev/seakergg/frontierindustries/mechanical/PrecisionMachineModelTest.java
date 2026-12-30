@@ -53,6 +53,37 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void robotArmGripperFingersOpenInOppositeDirectionsAndReturnToNeutral() throws IOException {
+        JsonObject animation = read(ANIMATIONS.resolve("robot_arm.blockyanim"));
+        JsonObject tracks = animation.getAsJsonObject("nodeAnimations");
+
+        JsonObject left = keyframeAt(tracks.getAsJsonObject("FingerLeftPivot")
+                .getAsJsonArray("orientation"), 45);
+        JsonObject right = keyframeAt(tracks.getAsJsonObject("FingerRightPivot")
+                .getAsJsonArray("orientation"), 45);
+        assertNotNull(left, "Left gripper finger needs an opening keyframe");
+        assertNotNull(right, "Right gripper finger needs an opening keyframe");
+
+        double leftZ = left.getAsJsonObject("delta").get("z").getAsDouble();
+        double rightZ = right.getAsJsonObject("delta").get("z").getAsDouble();
+        assertTrue(leftZ * rightZ < 0,
+                "Gripper fingers must rotate in opposite directions to open symmetrically");
+        assertEquals(Math.abs(leftZ), Math.abs(rightZ), 0.000001,
+                "Gripper finger opening angles must be symmetrical");
+
+        for (String pivot : new String[]{"FingerLeftPivot", "FingerRightPivot"}) {
+            JsonArray frames = tracks.getAsJsonObject(pivot).getAsJsonArray("orientation");
+            JsonObject neutral = keyframeAt(frames, 90);
+            assertNotNull(neutral, pivot + " must return to neutral at the midpoint");
+            JsonObject delta = neutral.getAsJsonObject("delta");
+            assertEquals(0.0, delta.get("x").getAsDouble(), 0.000001);
+            assertEquals(0.0, delta.get("y").getAsDouble(), 0.000001);
+            assertEquals(0.0, delta.get("z").getAsDouble(), 0.000001);
+            assertEquals(1.0, delta.get("w").getAsDouble(), 0.000001);
+        }
+    }
+
+    @Test
     void tunnelDrillHasAFullCutterHeadAndAnimatesOnlyItsDedicatedRotor() throws IOException {
         JsonObject model = read(MODELS.resolve("Drill.blockymodel"));
         JsonObject animation = read(ANIMATIONS.resolve("drill.blockyanim"));
@@ -81,6 +112,14 @@ class PrecisionMachineModelTest {
         JsonObject tracks = animation.getAsJsonObject("nodeAnimations");
         assertTrue(tracks.has("CutterHeadPivot"), "Tunnel drill must animate its actual cutter head");
         assertFalse(tracks.has("DrillSpindle"), "Obsolete column-drill animation pivot must not remain");
+    }
+
+    private static JsonObject keyframeAt(JsonArray frames, int time) {
+        for (JsonElement element : frames) {
+            JsonObject frame = element.getAsJsonObject();
+            if (frame.get("time").getAsInt() == time) return frame;
+        }
+        return null;
     }
 
     private static JsonObject read(Path path) throws IOException {
