@@ -76,7 +76,7 @@ public final class SteamPlantComponent implements Component<ChunkStore> {
         storedHeat = Math.min(spec.heatCapacity(), next.storedHeat());
     }
 
-    void copyStateFrom(SteamPlantComponent source, SteamCycle.BoilerSpec spec) {
+    public void copyStateFrom(SteamPlantComponent source, SteamCycle.BoilerSpec spec) {
         if (source == null || !source.isValid(spec)) {
             throw new IllegalArgumentException("Cannot copy an invalid steam plant state.");
         }
