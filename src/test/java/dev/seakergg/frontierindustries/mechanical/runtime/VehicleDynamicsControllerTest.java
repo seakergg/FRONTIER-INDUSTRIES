@@ -104,6 +104,33 @@ class VehicleDynamicsControllerTest {
     }
 
     @Test
+    void negativeThrottleDrivesInReverse() {
+        var next = CONTROLLER.step(OFFROAD, VehicleDynamicsController.State.stopped(),
+                new VehicleDynamicsController.Input(-1, 0, false),
+                new VehicleDynamicsController.Environment(false, true), POWER, 0.1);
+        assertEquals(-0.4, next.speed(), 1e-9);
+        assertTrue(next.z() < 0.0);
+    }
+
+    @Test
+    void brakingReducesReverseSpeedWithoutChangingDirection() {
+        var reversing = new VehicleDynamicsController.State(0, 0, 0, -3, false, 4);
+        var next = CONTROLLER.step(OFFROAD, reversing,
+                new VehicleDynamicsController.Input(-1, 0, true),
+                new VehicleDynamicsController.Environment(false, true), POWER, 0.1);
+        assertEquals(-2.2, next.speed(), 1e-9);
+    }
+
+    @Test
+    void steeringDirectionIsReversedWhenBackingUp() {
+        var reversing = new VehicleDynamicsController.State(0, 0, 0, -5, false, 1);
+        var next = CONTROLLER.step(OFFROAD, reversing,
+                new VehicleDynamicsController.Input(0, 1, false),
+                new VehicleDynamicsController.Environment(false, true), POWER, 0.1);
+        assertTrue(next.headingRadians() > 2.0 * Math.PI - 0.2);
+    }
+
+    @Test
     void profileRejectsInvalidPhysicsValues() {
         assertThrows(IllegalArgumentException.class, () ->
                 new VehicleDynamicsController.Profile(VehicleDynamicsController.Type.OFFROAD,
