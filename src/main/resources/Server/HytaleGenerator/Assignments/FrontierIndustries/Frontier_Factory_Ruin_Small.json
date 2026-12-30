@@ -1,0 +1,70 @@
+{
+  "$NodeId": "Frontier_Factory_Ruin_Small-root",
+  "Type": "Constant",
+  "ExportAs": "Frontier_Factory_Ruin_Small",
+  "Prop": {
+    "$NodeId": "Frontier_Factory_Ruin_Small-prefab",
+    "Type": "Prefab",
+    "Skip": false,
+    "WeightedPrefabPaths": [
+      {
+        "$NodeId": "Frontier_Factory_Ruin_Small-path",
+        "Path": "FrontierIndustries/Factory_Ruin_Small.prefab.json",
+        "Weight": 1
+      }
+    ],
+    "LegacyPath": false,
+    "LoadEntities": false,
+    "Directionality": {
+      "$NodeId": "Frontier_Factory_Ruin_Small-direction",
+      "Type": "Random",
+      "Seed": "Frontier_Factory_Small",
+      "Pattern": {
+        "$NodeId": "Frontier_Factory_Ruin_Small-pattern",
+        "Type": "Floor",
+        "Skip": false,
+        "Origin": {
+          "$NodeId": "Frontier_Factory_Ruin_Small-origin",
+          "Type": "BlockType",
+          "Skip": false,
+          "Material": {
+            "$NodeId": "Frontier_Factory_Ruin_Small-empty",
+            "Solid": "Empty"
+          }
+        },
+        "Floor": {
+          "$NodeId": "Frontier_Factory_Ruin_Small-floor",
+          "Type": "BlockSet",
+          "Skip": false,
+          "BlockSet": {
+            "$NodeId": "Frontier_Factory_Ruin_Small-mask",
+            "Inclusive": true,
+            "Materials": [
+              {
+                "$NodeId": "Frontier_Factory_Ruin_Small-m0",
+                "Solid": "Rock_Stone_Cobble"
+              },
+              {
+                "$NodeId": "Frontier_Factory_Ruin_Small-m1",
+                "Solid": "Rock_Stone_Brick_Mossy"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "Scanner": {
+      "$NodeId": "Frontier_Factory_Ruin_Small-scanner",
+      "Type": "ColumnLinear",
+      "Skip": false,
+      "MaxY": 100,
+      "MinY": 8,
+      "RelativeToPosition": false,
+      "BaseHeightName": "Base",
+      "TopDownOrder": true,
+      "ResultCap": 1
+    },
+    "MoldingDirection": "None",
+    "MoldingChildren": false
+  }
+}

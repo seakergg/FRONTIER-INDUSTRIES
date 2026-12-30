@@ -1,0 +1,70 @@
+{
+  "$NodeId": "Frontier_Factory_Ruin_Medium-root",
+  "Type": "Constant",
+  "ExportAs": "Frontier_Factory_Ruin_Medium",
+  "Prop": {
+    "$NodeId": "Frontier_Factory_Ruin_Medium-prefab",
+    "Type": "Prefab",
+    "Skip": false,
+    "WeightedPrefabPaths": [
+      {
+        "$NodeId": "Frontier_Factory_Ruin_Medium-path",
+        "Path": "FrontierIndustries/Factory_Ruin_Medium.prefab.json",
+        "Weight": 1
+      }
+    ],
+    "LegacyPath": false,
+    "LoadEntities": false,
+    "Directionality": {
+      "$NodeId": "Frontier_Factory_Ruin_Medium-direction",
+      "Type": "Random",
+      "Seed": "Frontier_Factory_Medium",
+      "Pattern": {
+        "$NodeId": "Frontier_Factory_Ruin_Medium-pattern",
+        "Type": "Floor",
+        "Skip": false,
+        "Origin": {
+          "$NodeId": "Frontier_Factory_Ruin_Medium-origin",
+          "Type": "BlockType",
+          "Skip": false,
+          "Material": {
+            "$NodeId": "Frontier_Factory_Ruin_Medium-empty",
+            "Solid": "Empty"
+          }
+        },
+        "Floor": {
+          "$NodeId": "Frontier_Factory_Ruin_Medium-floor",
+          "Type": "BlockSet",
+          "Skip": false,
+          "BlockSet": {
+            "$NodeId": "Frontier_Factory_Ruin_Medium-mask",
+            "Inclusive": true,
+            "Materials": [
+              {
+                "$NodeId": "Frontier_Factory_Ruin_Medium-m0",
+                "Solid": "Rock_Sandstone_Cobble"
+              },
+              {
+                "$NodeId": "Frontier_Factory_Ruin_Medium-m1",
+                "Solid": "Rock_Sandstone_Brick_Smooth"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "Scanner": {
+      "$NodeId": "Frontier_Factory_Ruin_Medium-scanner",
+      "Type": "ColumnLinear",
+      "Skip": false,
+      "MaxY": 100,
+      "MinY": 8,
+      "RelativeToPosition": false,
+      "BaseHeightName": "Base",
+      "TopDownOrder": true,
+      "ResultCap": 1
+    },
+    "MoldingDirection": "None",
+    "MoldingChildren": false
+  }
+}

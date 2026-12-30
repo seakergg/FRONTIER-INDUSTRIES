@@ -1,0 +1,70 @@
+{
+  "$NodeId": "Frontier_Kobold_Scrap_Dungeon-root",
+  "Type": "Constant",
+  "ExportAs": "Frontier_Kobold_Scrap_Dungeon",
+  "Prop": {
+    "$NodeId": "Frontier_Kobold_Scrap_Dungeon-prefab",
+    "Type": "Prefab",
+    "Skip": false,
+    "WeightedPrefabPaths": [
+      {
+        "$NodeId": "Frontier_Kobold_Scrap_Dungeon-path",
+        "Path": "FrontierIndustries/Kobold_Scrap_Dungeon.prefab.json",
+        "Weight": 1
+      }
+    ],
+    "LegacyPath": false,
+    "LoadEntities": false,
+    "Directionality": {
+      "$NodeId": "Frontier_Kobold_Scrap_Dungeon-direction",
+      "Type": "Random",
+      "Seed": "Frontier_Kobold_Dungeon",
+      "Pattern": {
+        "$NodeId": "Frontier_Kobold_Scrap_Dungeon-pattern",
+        "Type": "Floor",
+        "Skip": false,
+        "Origin": {
+          "$NodeId": "Frontier_Kobold_Scrap_Dungeon-origin",
+          "Type": "BlockType",
+          "Skip": false,
+          "Material": {
+            "$NodeId": "Frontier_Kobold_Scrap_Dungeon-empty",
+            "Solid": "Empty"
+          }
+        },
+        "Floor": {
+          "$NodeId": "Frontier_Kobold_Scrap_Dungeon-floor",
+          "Type": "BlockSet",
+          "Skip": false,
+          "BlockSet": {
+            "$NodeId": "Frontier_Kobold_Scrap_Dungeon-mask",
+            "Inclusive": true,
+            "Materials": [
+              {
+                "$NodeId": "Frontier_Kobold_Scrap_Dungeon-m0",
+                "Solid": "Rock_Stone_Cobble"
+              },
+              {
+                "$NodeId": "Frontier_Kobold_Scrap_Dungeon-m1",
+                "Solid": "Rock_Stone_Brick_Mossy"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "Scanner": {
+      "$NodeId": "Frontier_Kobold_Scrap_Dungeon-scanner",
+      "Type": "ColumnLinear",
+      "Skip": false,
+      "MaxY": 100,
+      "MinY": 8,
+      "RelativeToPosition": false,
+      "BaseHeightName": "Base",
+      "TopDownOrder": true,
+      "ResultCap": 1
+    },
+    "MoldingDirection": "None",
+    "MoldingChildren": false
+  }
+}
