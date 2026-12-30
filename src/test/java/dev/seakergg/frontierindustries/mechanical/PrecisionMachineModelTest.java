@@ -196,6 +196,28 @@ class PrecisionMachineModelTest {
     }
 
     @Test
+    void spoutValveWheelHasReinforcedRadialSpokesAndFixedOutletFlange() throws IOException {
+        JsonObject model = read(MODELS.resolve("Spout.blockymodel"));
+        JsonArray roots = model.getAsJsonArray("nodes");
+        JsonObject valve = requireNode(roots, "SpoutValve");
+        JsonArray movingParts = valve.getAsJsonArray("children");
+        for (String name : new String[]{"ValveWheelHub", "ValveSpokeHorizontal",
+                "ValveSpokeVertical", "ValveSpokeDiagonalA", "ValveSpokeDiagonalB"}) {
+            assertNotNull(requireNode(movingParts, name),
+                    name + " must rotate with the valve wheel");
+        }
+        JsonArray tracks = read(ANIMATIONS.resolve("spout.blockyanim"))
+                .getAsJsonObject("nodeAnimations").getAsJsonObject("SpoutValve")
+                .getAsJsonArray("orientation");
+        assertFalse(tracks.isEmpty(), "Valve wheel must retain its rotation animation");
+        assertNotNull(requireNode(roots, "StemBronzeCollar"));
+        assertNotNull(requireNode(roots, "OutletFlange"));
+        for (int i = 1; i <= 4; i++) {
+            assertNotNull(requireNode(roots, "OutletFlangeBolt" + i));
+        }
+    }
+
+    @Test
     void tankHasEvenlyDistributedHoopRivetsAndSightGlassFasteners() throws IOException {
         JsonObject model = read(MODELS.resolve("Tank.blockymodel"));
         JsonArray roots = model.getAsJsonArray("nodes");
