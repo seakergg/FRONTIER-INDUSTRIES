@@ -220,7 +220,9 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                         1,
                         machine::acceptsLogisticsPickup,
                         machine.isLogisticsInsertionEnabled(),
-                        machine.isLogisticsExtractionEnabled());
+                        machine.isLogisticsExtractionEnabled(),
+                        machine.getLogisticsInputOffset(),
+                        machine.getLogisticsOutputOffset());
             }
         } else {
             machine.advance(deltaSeconds);
