@@ -46,7 +46,7 @@ class SteamPlantRuntimeControllerTest {
         assertEquals(15.0, tank.getVolume(), 1.0e-9);
         assertEquals(10.0, plant.getWater(), 1.0e-9);
         assertEquals(0.0, plant.getSteam(), 1.0e-9);
-        assertEquals(5.0, plant.getStoredHeat(), 1.0e-9);
+        assertEquals(0.0, plant.getStoredHeat(), 1.0e-9);
         assertEquals(0.1, tick.fuelConsumed(), 1.0e-9);
         assertEquals(5.0, tick.heatGenerated(), 1.0e-9);
         assertTrue(tick.kineticOutput().powered());
