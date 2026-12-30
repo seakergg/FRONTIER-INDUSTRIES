@@ -242,3 +242,8 @@ Added six placeable cube-block definitions with separate 32×32 pixel-art PNG te
 - `Ruin_Industrial_Grate`: dark iron grid for catwalks, drains and service floors.
 
 Each block has a server item/block definition, localized English name and description, a dedicated texture and automated asset validation. The blocks inherit the vanilla cobblestone baseline rather than redefining vanilla IDs. The factory ruin models remain static props; actual world-generation placement and replacing matching model surfaces with these block IDs require native prefab integration.
+
+
+### Shared factory ruin material atlas
+
+Added `Common/BlockTextures/FrontierIndustries/Ruins/Ruin_Atlas.png` (768×128). Its six 128×128 tiles are nearest-neighbour pixel-art material treatments for stone brick, dark foundation stone, reinforced forged metal, rusted metal, aged oak and industrial grate. The small, medium and large factory prop models now assign each box's faces to the tile selected by its named construction part, and all three server model definitions point to the dedicated atlas. The palette test now decodes each PNG and checks that all six atlas tiles contain material shading.
