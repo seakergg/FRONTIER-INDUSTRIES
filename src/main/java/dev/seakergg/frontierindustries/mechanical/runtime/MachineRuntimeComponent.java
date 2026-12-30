@@ -47,6 +47,9 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
                     .append(new KeyedCodec<>("OutputTorqueNm", Codec.DOUBLE),
                             (state, value) -> state.outputTorqueNm = value,
                             state -> state.outputTorqueNm).add()
+                    .append(new KeyedCodec<>("OutputDirection", Codec.INTEGER),
+                            (state, value) -> state.outputDirection = value,
+                            state -> state.outputDirection).add()
                     .append(new KeyedCodec<>("Overloaded", Codec.BOOLEAN),
                             (state, value) -> state.overloaded = value,
                             state -> state.overloaded).add()
@@ -63,6 +66,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     private double runtimeSeconds;
     private double outputRpm;
     private double outputTorqueNm;
+    private int outputDirection = 1;
     private boolean overloaded;
     private double kineticRpm;
     private double kineticTorqueNm;
@@ -88,6 +92,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         runtimeSeconds = source.runtimeSeconds;
         outputRpm = source.outputRpm;
         outputTorqueNm = source.outputTorqueNm;
+        outputDirection = source.outputDirection;
         overloaded = source.overloaded;
         kineticRpm = source.kineticRpm;
         kineticTorqueNm = source.kineticTorqueNm;
@@ -206,6 +211,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         runtimeSeconds += deltaSeconds;
         outputRpm = profile.defaultRpm() * activeSourceStrength;
         outputTorqueNm = profile.defaultTorqueNm() * activeSourceStrength;
+        outputDirection = 1;
         overloaded = outputRpm > profile.maxRpm() || outputTorqueNm > profile.maxTorqueNm();
         if (overloaded) {
             stopOutput();
@@ -253,6 +259,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
 
         outputRpm = state.rpm();
         outputTorqueNm = state.torqueNm();
+        outputDirection = state.direction();
         overloaded = false;
     }
 
@@ -276,6 +283,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     private void stopOutput() {
         outputRpm = 0.0;
         outputTorqueNm = 0.0;
+        outputDirection = 1;
     }
 
     public String getMachineId() { return machineId; }
@@ -285,6 +293,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     public double getRuntimeSeconds() { return runtimeSeconds; }
     public double getOutputRpm() { return outputRpm; }
     public double getOutputTorqueNm() { return outputTorqueNm; }
+    public int getOutputDirection() { return outputDirection; }
     public boolean isOverloaded() { return overloaded || kineticOverloaded; }
     public double getKineticRpm() { return kineticRpm; }
     public double getKineticTorqueNm() { return kineticTorqueNm; }
