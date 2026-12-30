@@ -257,3 +257,8 @@ Expanded the medium processing-plant prop with eight additional named interior p
 ### Large foundry furnace and casting detail pass
 
 Expanded the large foundry model with eight static geometry pieces: paired furnace-mouth frames and feed pipes, two raised casting-channel rails, a pouring trough, and a valve-control console. Material faces use the dedicated ruin atlas (forged metal, rusted metal and industrial grate tiles). The large-foundry model test now asserts each new landmark and requires at least 58 named child pieces. These are scenery props only; no furnace, valve or casting interaction is implied.
+
+
+### Large foundry warehouse and crane detail pass
+
+Added eight static details to the large foundry: two lower warehouse crate stacks, two upper crates, a crane trolley, pulley housing, hook crossbar and a warehouse column brace. The new pieces reuse the dedicated material atlas and are included in the large-foundry geometry test, which now requires at least 66 named child pieces. The crane remains a static visual assembly; it has no movement or lifting interaction.
