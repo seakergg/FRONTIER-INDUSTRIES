@@ -646,19 +646,42 @@ class PrecisionMachineModelTest {
         JsonArray frames = animation.getAsJsonObject("nodeAnimations")
                 .getAsJsonObject("WindRotor").getAsJsonArray("orientation");
         assertEquals(5, frames.size());
+        assertEquals(360, animation.get("duration").getAsInt(),
+                "Windmill animation must complete one full revolution");
         int[] expectedTimes = {0, 90, 180, 270, 360};
+        double previousX = 0.0;
+        double previousY = 0.0;
+        double previousZ = 0.0;
+        double previousW = 1.0;
         for (int i = 0; i < frames.size(); i++) {
             JsonObject frame = frames.get(i).getAsJsonObject();
             assertEquals(expectedTimes[i], frame.get("time").getAsInt());
+            assertEquals("linear", frame.get("interpolationType").getAsString(),
+                    "Windmill rotor must not pause between quarter turns");
             JsonObject q = frame.getAsJsonObject("delta");
-            double norm = Math.sqrt(
-                    Math.pow(q.get("x").getAsDouble(), 2)
-                            + Math.pow(q.get("y").getAsDouble(), 2)
-                            + Math.pow(q.get("z").getAsDouble(), 2)
-                            + Math.pow(q.get("w").getAsDouble(), 2));
+            double x = q.get("x").getAsDouble();
+            double y = q.get("y").getAsDouble();
+            double z = q.get("z").getAsDouble();
+            double w = q.get("w").getAsDouble();
+            double norm = Math.sqrt(x * x + y * y + z * z + w * w);
             assertEquals(1.0, norm, 0.000001,
                     "Windmill rotor keyframe quaternion must be normalized");
+            assertEquals(0.0, x, 0.000001, "Rotor must not tilt around X");
+            assertEquals(0.0, y, 0.000001, "Rotor must not tilt around Y");
+            if (i > 0) {
+                double stepDot = Math.abs(previousX * x + previousY * y
+                        + previousZ * z + previousW * w);
+                assertEquals(Math.cos(Math.toRadians(45.0)), stepDot, 0.000001,
+                        "Each 90-degree interval must use the same angular step");
+            }
+            previousX = x;
+            previousY = y;
+            previousZ = z;
+            previousW = w;
         }
+        assertEquals(0.0, Math.abs(previousX * 0.0 + previousY * 0.0
+                + previousZ * 0.0 + previousW * 1.0), 0.000001,
+                "A full revolution must end at the same physical orientation as its start");
     }
 
     @Test
