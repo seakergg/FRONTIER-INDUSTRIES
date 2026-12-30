@@ -107,8 +107,8 @@ val generateCrystalContainerVariants = tasks.register("generateCrystalContainerV
 
         val outputRoot = generatedCrystalResources.get().asFile
         for ((name, hue, saturation) in variants) {
-            val textureFile = outputRoot.resolve("Common/BlockTextures/FrontierIndustries/Crystal_Container_\${name}.png")
-            val iconFile = outputRoot.resolve("Common/Icons/ItemsGenerated/Crystal_Container_\${name}.png")
+            val textureFile = outputRoot.resolve("Common/BlockTextures/FrontierIndustries/Crystal_Container_${name}.png")
+            val iconFile = outputRoot.resolve("Common/Icons/ItemsGenerated/Crystal_Container_${name}.png")
             textureFile.parentFile.mkdirs()
             iconFile.parentFile.mkdirs()
             check(javax.imageio.ImageIO.write(recolor(texture, hue, saturation), "png", textureFile))
