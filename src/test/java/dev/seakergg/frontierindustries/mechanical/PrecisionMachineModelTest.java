@@ -492,6 +492,35 @@ class PrecisionMachineModelTest {
                 "Waterwheel must stay inside the 3x3-block (48 model-unit) face");
     }
 
+    @Test
+    void waterwheelCompletesAContinuousForwardRotationAroundItsAxle() throws IOException {
+        JsonObject animation = read(ANIMATIONS.resolve("waterwheel.blockyanim"));
+        JsonArray frames = animation.getAsJsonObject("nodeAnimations")
+                .getAsJsonObject("WheelRotor").getAsJsonArray("orientation");
+        assertEquals(225, animation.get("duration").getAsInt());
+        JsonObject quarter = keyframeAt(frames, 56);
+        JsonObject half = keyframeAt(frames, 113);
+        JsonObject threeQuarter = keyframeAt(frames, 169);
+        JsonObject full = keyframeAt(frames, 225);
+        assertNotNull(quarter);
+        assertNotNull(half);
+        assertNotNull(threeQuarter);
+        assertNotNull(full);
+
+        for (JsonObject frame : new JsonObject[]{quarter, half, threeQuarter, full}) {
+            JsonObject delta = frame.getAsJsonObject("delta");
+            assertEquals(0.0, delta.get("x").getAsDouble(), 0.000001);
+            assertEquals(0.0, delta.get("y").getAsDouble(), 0.000001);
+            assertTrue(delta.get("z").getAsDouble() >= 0.0,
+                    "Waterwheel must rotate forward around its Z axle");
+        }
+        assertEquals(1.0, half.getAsJsonObject("delta").get("z").getAsDouble(), 0.000001);
+        assertTrue(threeQuarter.getAsJsonObject("delta").get("w").getAsDouble() < -0.7,
+                "Waterwheel must continue through 270 degrees without reversing");
+        assertEquals(-1.0, full.getAsJsonObject("delta").get("w").getAsDouble(), 0.000001,
+                "Waterwheel must complete a full revolution");
+    }
+
     private static JsonObject read(Path path) throws IOException {
         assertTrue(Files.isRegularFile(path), "Missing model asset: " + path);
         return JsonParser.parseString(Files.readString(path)).getAsJsonObject();
