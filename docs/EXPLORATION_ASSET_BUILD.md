@@ -1,0 +1,166 @@
+# Frontier Exploration Asset Build Specification
+
+This document turns the exploration concept into asset-ready dimensions, module names, pivots, palette assignments and placement rules. It does not claim that these assets or runtime systems already exist.
+
+## 1. Shared construction scale
+
+- One Hytale block is the placement unit; modular wall and floor pieces snap to 1-block increments.
+- Static structure modules use 16×16×16 block-space pieces where practical. Half-height trims, stairs and beams are separate modules.
+- Keep doors and corridors at least 2 blocks wide and 3 blocks clear unless a deliberate crawl passage is marked.
+- Keep the existing industrial palette and 32×32 pixel-detail standard. Nearest-neighbour only.
+- Structure modules must be assembled from original Frontier geometry and vanilla Hytale blocks. Do not copy official Out of the Breach geometry or textures.
+
+## 2. Factory ruin modular kit
+
+### Shared modules
+
+| Module ID | Nominal size | Construction |
+|---|---:|---|
+| Ruin_Foundation_Stone | 1×1×1 | cracked dark stone foundation block |
+| Ruin_Wall_Stone_A/B | 1×1×3 | two non-repeating stone wall variants |
+| Ruin_Wall_Timber | 1×1×3 | oak frame with forged-iron corner plates |
+| Ruin_Beam_Horizontal | 1×1×1 | timber or forged-iron lintel |
+| Ruin_Catwalk | 1×1×1 | iron grate with visible support beams |
+| Ruin_Railing | 1×1×1 | two-post rail; open side remains readable |
+| Ruin_Stack_Segment | 1×1×1 | soot-dark brick with a restrained rim |
+| Ruin_Machine_Shell | 2×2×2 | scenery-only damaged casing; no fake active runtime |
+| Ruin_Crate_Salvage | 1×1×1 | oak crate, bronze corner straps |
+| Ruin_Debris_Small/Medium | 1×1×1 | low-profile rubble variants, not path blockers |
+
+### Small workshop layout — 13×11
+
+Coordinate origin is the south-west corner; X increases east and Z increases north.
+
+- Perimeter: low stone foundation, timber wall sections on three sides, open loading side to the south.
+- Main workroom: 7×7 clear floor.
+- West side: 2×3 storage alcove.
+- North-east: 2×2 chimney base and a broken roof section.
+- East exterior: 3-block loading pad with one salvage crate.
+- Roof: partial only; preserve a clear view of the hand-crank mount and broken shaft.
+- Keep one unobstructed 2-block entrance and a second gap where the wall collapsed.
+
+### Medium plant layout — 25×19
+
+- Main hall: 11×9, double-height, with a 3-block-wide central aisle.
+- West wing: receiving bay 6×7 and a side exit.
+- East wing: boiler/utility room 6×7 with an exterior service door.
+- North strip: maintenance corridor 2 blocks wide.
+- Upper level: partial catwalk over the west and north edges; never cover the whole hall.
+- Two stacks rise above the north-east utility wing.
+- Conveyor bridge is broken in the middle; its ends remain visible and traversable.
+- Loot room is behind a simple service gate, not hidden behind a destructive block puzzle.
+
+### Large foundry layout — 39×31
+
+- Main foundry hall: 15×13, central landmark visible from the yard.
+- West: raw-material yard 9×9, two receiving bays.
+- East: warehouse 9×11, divided into small storage aisles.
+- North: engine annex 9×7 and twin stack bases.
+- South: administration office 7×5 and open freight gate.
+- Courtyard: at least 7×7 clear space with two routes around the central hall.
+- Service tunnel: optional short loop connecting the engine annex and warehouse; never a single-entry dead end.
+- Upper catwalks are broken into separate spans, with stairs/ramps at both ends.
+
+## 3. Kobold Breachhold modular kit
+
+The dungeon uses the existing vanilla Kobold species and supported variants. New Frontier assets are environmental pieces only.
+
+| Module ID | Nominal size | Purpose |
+|---|---:|---|
+| Breachhold_Palisade | 1×1×2 | rough timber barricade |
+| Breachhold_WatchPlatform | 3×3×3 | raised lookout with ladder access |
+| Breachhold_TunnelWall | 1×1×3 | irregular mine support |
+| Breachhold_TunnelBrace | 1×1×3 | paired timber posts and crossbeam |
+| Breachhold_MineCart | 2×1×1 | static prop; no vehicle runtime implied |
+| Breachhold_SupplyRack | 2×1×2 | rope, tools and containers |
+| Breachhold_RelicCradle | 3×3×2 | original industrial relic display |
+| Breachhold_WarningTotem | 1×1×2 | carved wood and dull metal |
+
+Dungeon traversal requirements:
+- Surface entrance opens into a 5×5 guard space before the first corridor.
+- Main tunnels remain 2 blocks wide and 3 blocks high.
+- The collapsed shaft is visually obvious from the approach and has a safe bypass.
+- Level B contains a loop: players can reach the central excavation from either the supply passage or the mine-cart tunnel.
+- Final chamber is at least 9×9, with clear sightlines and two exits.
+- Kobold spawn markers are encounter anchors, not guaranteed simultaneous spawns. Runtime must apply caps and player-distance checks.
+
+## 4. Rivetback model hierarchy
+
+Model ID: Frontier_Rivetback
+
+The first implementation is a single adult form. Dimensions are a modelling target, not a claim about a verified Hytale entity hitbox.
+
+| Node | Parent | Pivot / responsibility |
+|---|---|---|
+| Root | — | entity origin, ground contact |
+| Body | Root | torso mass, centred slightly forward |
+| Chest | Body | shoulder armour and front body |
+| HeadPivot | Body | head pitch and warning posture |
+| JawPivot | HeadPivot | small jaw movement |
+| BackRidge | Body | fixed bronze dorsal plates |
+| FrontLeftLeg | Body | front-left gait |
+| FrontRightLeg | Body | front-right gait |
+| RearLeftLeg | Body | rear-left gait |
+| RearRightLeg | Body | rear-right gait |
+| TailPivot | Body | counterbalance during charge |
+
+### Geometry targets
+
+- Body: broad low quadruped, roughly 1.35 blocks long, 0.9 blocks wide and 0.85 blocks high before dorsal plates.
+- Head: blunt wedge silhouette, not a humanoid face; amber eyes are small and readable at normal gameplay distance.
+- Legs: four short, thick limbs with clear knee/ankle breaks; feet remain broad enough to read against terrain.
+- Armour: 5–7 large charcoal plates, each with a one-pixel forged-iron rim; avoid dense spikes.
+- Dorsal ridge: 3–5 muted bronze plates, stepping down toward the tail.
+- Tail: short, segmented counterweight; no blade or weapon silhouette.
+- Collision target: compact body-aligned volume, no oversized plate hitboxes. Confirm final dimensions against the supported entity collision schema.
+
+### Texture palette
+
+| Material | Shadow | Midtone | Highlight |
+|---|---|---|---|
+| Hide | #211F20 | #393438 | #55484A |
+| Forged plates | #23262E | #3B4048 | #59616B |
+| Bronze ridge | #663E2A | #9E6B43 | #C99563 |
+| Eye | #5A3B20 | #A66A2D | #D49A4A |
+
+No neon cyan/turquoise. Eye highlights are tiny and must not read as emissive glow unless a separate supported effect is deliberately added.
+
+## 5. Animation clips
+
+Use the repository's existing Blocky animation conventions: format version 1, 60 FPS, explicit duration, sorted keyframes, named pivots, looping clips with holdLastKeyframe false.
+
+- rivetback_idle.blockyanim — 2.0 s loop; subtle body breathing and small head scan. Feet remain planted.
+- rivetback_walk.blockyanim — 0.8 s loop; diagonal gait pairs, small body bob, tail counter-swing.
+- rivetback_warning.blockyanim — 0.65 s; head lowers, shoulders rise, dorsal ridge shifts slightly. Non-looping.
+- rivetback_charge.blockyanim — 0.55 s; short crouch-to-forward burst, head and body aligned. Non-looping.
+- rivetback_recover.blockyanim — 0.7 s; body settles, head returns to neutral. Non-looping.
+
+Animation is cosmetic feedback only. Server-side AI owns movement, hit detection, attack cooldowns and damage. Do not let an animation clip apply damage.
+
+## 6. Enemy encounter state contract
+
+1. Idle patrol: stays within a bounded territory and never forces chunk loads.
+2. Investigate: approaches a nearby stimulus with a configurable timeout.
+3. Warning: plays the warning clip and gives the player a readable response window.
+4. Charge: one short, server-authoritative attack attempt with a cooldown.
+5. Recover: brief vulnerability window; returns to patrol if target leaves range.
+6. Leash return: if the target leaves the territory or a chunk unloads, stop pursuit and return safely.
+
+All transitions must be deterministic and server-authoritative. Apply spawn caps, line-of-sight checks, distance checks and multiplayer-safe target validation. Do not spawn directly on a player or in a protected settlement.
+
+## 7. Asset validation checklist
+
+- [ ] Every node ID is non-empty and unique.
+- [ ] All pivots are in model space and child coordinates are transformed relative to their parent pivot.
+- [ ] Every animation track targets an existing, case-sensitive node.
+- [ ] All shape dimensions are finite and positive.
+- [ ] No coplanar decorative surfaces or accidental overlapping faces.
+- [ ] Texture dimensions and UVs match the actual model atlas schema.
+- [ ] Entity collision is validated separately from visible geometry.
+- [ ] Static structure modules have no gaps, unintended floating pieces or blocked required paths.
+- [ ] All loot containers are generated once and persisted by the engine's supported structure/loot system.
+- [ ] World generation is tested for chunk borders, overlapping structures and existing vanilla points of interest.
+
+## 8. API verification gate
+
+Before producing native structure templates or registering the Rivetback entity, inspect the exact Hytale 0.9.0 pre-release server and asset schemas available to the build. Do not invent structure-template keys, entity component names, spawn APIs, AI hooks or collision fields. If the required native schema is unavailable in the build environment, keep this specification separate from runtime registration and report the missing API explicitly.
