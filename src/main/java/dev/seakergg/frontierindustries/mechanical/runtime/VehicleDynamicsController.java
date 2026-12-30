@@ -56,7 +56,7 @@ public final class VehicleDynamicsController {
         public State {
             if (!Double.isFinite(x) || !Double.isFinite(z)
                     || !Double.isFinite(headingRadians) || !Double.isFinite(speed)
-                    || speed < 0.0 || simulationTicks < 0) {
+                    || simulationTicks < 0) {
                 throw new IllegalArgumentException("Invalid vehicle state.");
             }
         }
@@ -79,7 +79,7 @@ public final class VehicleDynamicsController {
 
         double speed = previous.speed();
         if (!supported) {
-            speed = approachZero(speed, profile.drag() * dt * 3.0);
+            speed = approachZeroSigned(speed, profile.drag() * dt * 3.0);
             return new State(previous.x(), previous.z(), previous.headingRadians(),
                     speed, false, previous.simulationTicks() + 1);
         }
@@ -89,26 +89,23 @@ public final class VehicleDynamicsController {
         double requestedAcceleration = input.throttle() * profile.acceleration() * powerFactor;
 
         if (input.brake()) {
-            speed = approachZero(speed, profile.braking() * dt);
+            speed = approachZeroSigned(speed, profile.braking() * dt);
         } else if (Math.abs(requestedAcceleration) > EPSILON) {
-            speed = clamp(speed + requestedAcceleration * dt, 0.0, profile.maxSpeed());
+            speed = clamp(speed + requestedAcceleration * dt, -profile.maxSpeed(), profile.maxSpeed());
         } else {
-            speed = approachZero(speed, profile.drag() * dt);
+            speed = approachZeroSigned(speed, profile.drag() * dt);
         }
 
         double steeringAuthority = speed <= profile.minimumSteeringSpeed()
                 ? 0.0 : Math.min(1.0, speed / Math.max(profile.minimumSteeringSpeed(), 0.1));
-        double heading = normalizeAngle(previous.headingRadians()
-                + input.steering() * profile.steeringRate() * steeringAuthority * dt);
+        double travelDirection = Math.signum(speed);\n        double heading = normalizeAngle(previous.headingRadians()\n                + input.steering() * profile.steeringRate() * steeringAuthority * travelDirection * dt);
 
         double x = previous.x() + Math.sin(heading) * speed * dt;
         double z = previous.z() + Math.cos(heading) * speed * dt;
         return new State(x, z, heading, speed, afloat, previous.simulationTicks() + 1);
     }
 
-    private static double approachZero(double value, double amount) {
-        return Math.max(0.0, value - amount);
-    }
+    private static double approachZeroSigned(double value, double amount) {\n        if (value > 0.0) return Math.max(0.0, value - amount);\n        if (value < 0.0) return Math.min(0.0, value + amount);\n        return 0.0;\n    }
 
     private static double normalizeAngle(double angle) {
         double full = Math.PI * 2.0;
