@@ -84,16 +84,55 @@ public final class ConveyorTransportRuntime {
             boolean extractionEnabled,
             int inputOffset,
             int outputOffset) {
-        if (pickupFilter == null || !isValidRouteOffsets(inputOffset, outputOffset)) return false;
+        return advance(reader, x, y, z, beltBlock, itemContainerComponentType,
+                kineticDirection, pickupFilter, insertionEnabled, extractionEnabled,
+                inputOffset, 0, outputOffset, 0);
+    }
+
+    /** Two ordered input and output endpoints provide deterministic passive routing. */
+    public boolean advance(
+            SectionReader reader,
+            int x,
+            int y,
+            int z,
+            ItemContainerBlock beltBlock,
+            ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType,
+            int kineticDirection,
+            java.util.function.Predicate<String> pickupFilter,
+            boolean insertionEnabled,
+            boolean extractionEnabled,
+            int inputOffset,
+            int secondaryInputOffset,
+            int outputOffset,
+            int secondaryOutputOffset) {
+        if (pickupFilter == null || !isValidRouteOffsets(
+                inputOffset, secondaryInputOffset, outputOffset, secondaryOutputOffset)) return false;
         return advanceWithLimit(reader, x, y, z, beltBlock, itemContainerComponentType,
                 MAX_ITEMS_PER_CYCLE, kineticDirection, pickupFilter,
-                insertionEnabled, extractionEnabled, inputOffset, outputOffset);
+                insertionEnabled, extractionEnabled,
+                inputOffset, secondaryInputOffset, outputOffset, secondaryOutputOffset);
     }
 
     static boolean isValidRouteOffsets(int inputOffset, int outputOffset) {
-        return inputOffset != 0 && outputOffset != 0 && inputOffset != outputOffset
-                && inputOffset >= -8 && inputOffset <= 8
-                && outputOffset >= -8 && outputOffset <= 8;
+        return isValidRouteOffsets(inputOffset, 0, outputOffset, 0);
+    }
+
+    static boolean isValidRouteOffsets(
+            int inputOffset, int secondaryInputOffset,
+            int outputOffset, int secondaryOutputOffset) {
+        return isValidRouteOffset(inputOffset) && isValidRouteOffset(outputOffset)
+                && isValidRouteOffset(secondaryInputOffset) && isValidRouteOffset(secondaryOutputOffset)
+                && inputOffset != outputOffset
+                && (secondaryInputOffset == 0 || secondaryInputOffset != inputOffset)
+                && (secondaryOutputOffset == 0 || secondaryOutputOffset != outputOffset)
+                && (secondaryInputOffset == 0 || secondaryInputOffset != outputOffset)
+                && (secondaryOutputOffset == 0 || secondaryOutputOffset != inputOffset)
+                && (secondaryInputOffset == 0 || secondaryOutputOffset == 0
+                    || secondaryInputOffset != secondaryOutputOffset);
+    }
+
+    private static boolean isValidRouteOffset(int offset) {
+        return offset == 0 || (offset >= -8 && offset <= 8);
     }
 
     /** Executes exactly one pick/place item transfer for a robot-arm cycle. */
@@ -219,8 +258,29 @@ public final class ConveyorTransportRuntime {
             boolean extractionEnabled,
             int inputOffset,
             int outputOffset) {
+        return advanceWithLimit(reader, x, y, z, beltBlock, itemContainerComponentType,
+                itemLimit, kineticDirection, pickupFilter, insertionEnabled, extractionEnabled,
+                inputOffset, 0, outputOffset, 0);
+    }
+
+    private boolean advanceWithLimit(
+            SectionReader reader,
+            int x,
+            int y,
+            int z,
+            ItemContainerBlock beltBlock,
+            ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType,
+            int itemLimit,
+            int kineticDirection,
+            java.util.function.Predicate<String> pickupFilter,
+            boolean insertionEnabled,
+            boolean extractionEnabled,
+            int inputOffset,
+            int secondaryInputOffset,
+            int outputOffset,
+            int secondaryOutputOffset) {
         if (reader == null || beltBlock == null || itemContainerComponentType == null
-                || !isValidRouteOffsets(inputOffset, outputOffset)
+                || !isValidRouteOffsets(inputOffset, secondaryInputOffset, outputOffset, secondaryOutputOffset)
                 || itemLimit <= 0 || (kineticDirection != -1 && kineticDirection != 1)
                 || pickupFilter == null) return false;
 
@@ -232,24 +292,38 @@ public final class ConveyorTransportRuntime {
 
         if (belt.isEmpty()) {
             if (!insertionEnabled) return false;
-            final Vector3i input;
-            try {
-                input = resolveOffsetPosition(x, y, z, forward, inputOffset);
-            } catch (IllegalArgumentException invalidPosition) {
-                return false;
-            }
-            return transferBatch(reader, new Position(input.x, input.y, input.z),
-                    itemContainerComponentType, belt, true, itemLimit, pickupFilter) > 0;
+            if (tryTransferAtOffset(reader, x, y, z, forward, inputOffset,
+                    itemContainerComponentType, belt, true, itemLimit, pickupFilter)) return true;
+            return secondaryInputOffset != 0 && tryTransferAtOffset(reader, x, y, z, forward,
+                    secondaryInputOffset, itemContainerComponentType, belt, true, itemLimit, pickupFilter);
         }
         if (!extractionEnabled) return false;
-        final Vector3i output;
+        if (tryTransferAtOffset(reader, x, y, z, forward, outputOffset,
+                itemContainerComponentType, belt, false, itemLimit, itemId -> true)) return true;
+        return secondaryOutputOffset != 0 && tryTransferAtOffset(reader, x, y, z, forward,
+                secondaryOutputOffset, itemContainerComponentType, belt, false, itemLimit, itemId -> true);
+    }
+
+    private static boolean tryTransferAtOffset(
+            SectionReader reader,
+            int x,
+            int y,
+            int z,
+            Vector3i forward,
+            int offset,
+            ComponentType<ChunkStore, ItemContainerBlock> componentType,
+            ItemContainer buffer,
+            boolean pullIntoBuffer,
+            int itemLimit,
+            java.util.function.Predicate<String> pickupFilter) {
+        final Vector3i target;
         try {
-            output = resolveOffsetPosition(x, y, z, forward, outputOffset);
+            target = resolveOffsetPosition(x, y, z, forward, offset);
         } catch (IllegalArgumentException invalidPosition) {
             return false;
         }
-        return transferBatch(reader, new Position(output.x, output.y, output.z),
-                itemContainerComponentType, belt, false, itemLimit) > 0;
+        return transferBatch(reader, new Position(target.x, target.y, target.z),
+                componentType, buffer, pullIntoBuffer, itemLimit, pickupFilter) > 0;
     }
 
     /**
