@@ -31,6 +31,39 @@ class ConveyorTransportRuntimeTest {
     }
 
     @Test
+    void robotArmOffsetsResolveToConfiguredPickupAndDropBlocks() {
+        Vector3i forward = ConveyorTransportRuntime.resolveForward(-1, 1);
+
+        assertEquals(new Vector3i(7, 64, 10),
+                ConveyorTransportRuntime.resolveOffsetPosition(10, 64, 10, forward, -3));
+        assertEquals(new Vector3i(15, 64, 10),
+                ConveyorTransportRuntime.resolveOffsetPosition(10, 64, 10, forward, 5));
+    }
+
+    @Test
+    void robotArmOffsetsFollowReversedKineticDirection() {
+        Vector3i reverse = ConveyorTransportRuntime.resolveForward(-1, -1);
+
+        assertEquals(new Vector3i(13, 64, 10),
+                ConveyorTransportRuntime.resolveOffsetPosition(10, 64, 10, reverse, -3));
+        assertEquals(new Vector3i(5, 64, 10),
+                ConveyorTransportRuntime.resolveOffsetPosition(10, 64, 10, reverse, 5));
+    }
+
+    @Test
+    void robotArmOffsetResolutionRejectsInvalidReach() {
+        assertThrows(IllegalArgumentException.class,
+                () -> ConveyorTransportRuntime.resolveOffsetPosition(
+                        0, 0, 0, new Vector3i(1, 0, 0), 0));
+        assertThrows(IllegalArgumentException.class,
+                () -> ConveyorTransportRuntime.resolveOffsetPosition(
+                        0, 0, 0, new Vector3i(1, 0, 0), 9));
+        assertThrows(IllegalArgumentException.class,
+                () -> ConveyorTransportRuntime.resolveOffsetPosition(
+                        0, 0, 0, new Vector3i(1, 1, 0), 1));
+    }
+
+    @Test
     void invalidKineticDirectionIsRejected() {
         assertThrows(IllegalArgumentException.class,
                 () -> ConveyorTransportRuntime.resolveForward(0, 0));
