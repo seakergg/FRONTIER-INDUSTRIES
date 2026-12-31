@@ -171,10 +171,38 @@ public final class ConveyorTransportRuntime {
             ItemContainerBlock deployerBlock,
             ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType,
             int kineticDirection) {
+        return advanceDeployerArm(reader, x, y, z, deployerBlock,
+                itemContainerComponentType, kineticDirection, -1, 1);
+    }
+
+    /** Performs one bounded pickup or drop at the configured Deployer endpoints. */
+    public boolean advanceDeployerArm(
+            SectionReader reader,
+            int x,
+            int y,
+            int z,
+            ItemContainerBlock deployerBlock,
+            ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType,
+            int kineticDirection,
+            int pickupOffset,
+            int dropOffset) {
         if (reader == null || deployerBlock == null || itemContainerComponentType == null
-                || (kineticDirection != -1 && kineticDirection != 1)) return false;
-        return advanceWithLimit(reader, x, y, z, deployerBlock, itemContainerComponentType,
-                1, kineticDirection, itemId -> true);
+                || (kineticDirection != -1 && kineticDirection != 1)
+                || pickupOffset == 0 || dropOffset == 0 || pickupOffset == dropOffset
+                || pickupOffset < -8 || pickupOffset > 8
+                || dropOffset < -8 || dropOffset > 8) return false;
+        ItemContainer buffer = deployerBlock.getItemContainer();
+        if (buffer == null || buffer.getCapacity() <= 0) return false;
+        Vector3i forward = resolveForward(reader.getRotationIndex(x, y, z), kineticDirection);
+        final Vector3i target;
+        try {
+            target = resolveOffsetPosition(x, y, z, forward,
+                    buffer.isEmpty() ? pickupOffset : dropOffset);
+        } catch (IllegalArgumentException invalidPosition) {
+            return false;
+        }
+        return transferBatch(reader, new Position(target.x, target.y, target.z),
+                itemContainerComponentType, buffer, buffer.isEmpty(), 1) > 0;
     }
 
     /** Executes exactly one pick/place item transfer for a robot-arm cycle. */
