@@ -87,6 +87,29 @@ class RobotArmDrillAssetQualityTest {
     }
 
     @Test
+    void deployerJawsAreChildrenOfTheAnimatedToolSocket() throws IOException {
+        JsonObject model = read("Deployer_Arm.blockymodel");
+        JsonObject root = named(model.getAsJsonArray("nodes"), "MachineRoot");
+        assertNotNull(root);
+        JsonObject deployPivot = named(children(root), "DeployPivot");
+        assertNotNull(deployPivot);
+        JsonObject socket = named(children(deployPivot), "ToolSocket");
+        assertNotNull(socket);
+        JsonObject left = named(children(socket), "DeployJawLeft");
+        JsonObject right = named(children(socket), "DeployJawRight");
+        assertNotNull(left, "Left jaw must travel with the animated tool socket");
+        assertNotNull(right, "Right jaw must travel with the animated tool socket");
+        assertEquals(-25, left.getAsJsonObject("position").get("x").getAsInt());
+        assertEquals(18, left.getAsJsonObject("position").get("y").getAsInt());
+        assertEquals(-15, right.getAsJsonObject("position").get("x").getAsInt());
+        assertEquals(18, right.getAsJsonObject("position").get("y").getAsInt());
+        assertNull(named(children(root), "DeployJawLeft"),
+                "Left jaw must not remain detached at the machine root");
+        assertNull(named(children(root), "DeployJawRight"),
+                "Right jaw must not remain detached at the machine root");
+    }
+
+    @Test
     void deployerArmAnimatesItsWristToolAndSymmetricJaws() throws IOException {
         Path animationPath = Path.of(
                 "src/main/resources/Common/Blocks/Animations/FrontierIndustries/deployer_arm.blockyanim");
@@ -152,7 +175,7 @@ class RobotArmDrillAssetQualityTest {
 
     @Test
     void allNewModelFacesUseValidIndustrialAtlasTiles() throws IOException {
-        for (String file : List.of("Robot_Arm.blockymodel", "Drill.blockymodel")) {
+        for (String file : List.of("Robot_Arm.blockymodel", "Drill.blockymodel", "Deployer_Arm.blockymodel")) {
             JsonObject model = read(file);
             validateAtlas(model.getAsJsonArray("nodes"), file);
         }
