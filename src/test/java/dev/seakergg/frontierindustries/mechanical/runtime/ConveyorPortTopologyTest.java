@@ -71,6 +71,23 @@ class ConveyorPortTopologyTest {
     }
 
     @Test
+    void splitterRoundRobinAdvancesOnlyWhenCallerConfirmsTransfer() {
+        var east = node(1, 0, 0);
+        var south = node(0, 0, 1);
+        var outputs = List.of(east, south);
+
+        assertEquals(east, ConveyorPortTopology.selectOutput(outputs, 0));
+        // A blocked transfer keeps the caller's cursor at zero.
+        assertEquals(east, ConveyorPortTopology.selectOutput(outputs, 0));
+        int cursor = ConveyorPortTopology.nextCursorAfterSuccessfulTransfer(0, outputs.size());
+        assertEquals(south, ConveyorPortTopology.selectOutput(outputs, cursor));
+        cursor = ConveyorPortTopology.nextCursorAfterSuccessfulTransfer(cursor, outputs.size());
+        assertEquals(east, ConveyorPortTopology.selectOutput(outputs, cursor));
+        assertEquals(0, ConveyorPortTopology.nextCursorAfterSuccessfulTransfer(17, 0));
+        assertEquals(0, ConveyorPortTopology.nextCursorAfterSuccessfulTransfer(-1, 2));
+    }
+
+    @Test
     void unloadedAndOverflowingTargetsAreIgnored() {
         var source = node(Integer.MAX_VALUE, 0, 0);
         var loaded = node(0, 0, 0);
