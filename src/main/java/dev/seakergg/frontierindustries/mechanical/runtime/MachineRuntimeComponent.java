@@ -430,6 +430,21 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     }
 
     /**
+     * Records a splitter transfer against the canonical unique output set.
+     * This overload keeps cursor advancement consistent with selection when a
+     * discovered graph contains duplicate edges.
+     */
+    public void recordConveyorSplitterTransfer(
+            boolean transferSucceeded, List<ConveyorRouteGraph.Node> connectedOutputs) {
+        if (!"conveyor_belt".equals(machineId)) {
+            throw new IllegalStateException("Splitter state is only supported by conveyor_belt machines.");
+        }
+        List<ConveyorRouteGraph.Node> orderedOutputs =
+                ConveyorPortTopology.orderedOutputs(connectedOutputs);
+        recordConveyorSplitterTransfer(transferSucceeded, orderedOutputs.size());
+    }
+
+    /**
      * Selects the next connected splitter output using this machine's persisted cursor.
      * The caller must report the transfer result through
      * {@link #recordConveyorSplitterTransfer(boolean, int)}.
