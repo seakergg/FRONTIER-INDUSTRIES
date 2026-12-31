@@ -1,6 +1,8 @@
 package dev.seakergg.frontierindustries.mechanical.runtime;
 
 import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
+
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
