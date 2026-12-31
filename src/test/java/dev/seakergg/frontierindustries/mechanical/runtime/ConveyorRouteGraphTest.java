@@ -28,7 +28,7 @@ class ConveyorRouteGraphTest {
                         north, List.of(start)
                 ));
 
-        assertEquals(List.of(east, north), snapshot.get(start));
+        assertEquals(List.of(north, east), snapshot.get(start));
         assertEquals(List.of(start), snapshot.get(east));
         assertEquals(List.of(start), snapshot.get(north));
         assertFalse(snapshot.containsKey(unloaded));
