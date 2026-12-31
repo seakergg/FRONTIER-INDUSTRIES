@@ -237,19 +237,25 @@ class MachineRuntimeComponentTest {
     void conveyorSplitterCursorPersistsAndAdvancesOnlyAfterSuccessfulTransfer() {
         MachineRuntimeComponent conveyor = new MachineRuntimeComponent("conveyor_belt");
 
-        conveyor.recordConveyorSplitterTransfer(false, 3);
-        assertEquals(0, conveyor.getConveyorSplitterCursor());
-        conveyor.recordConveyorSplitterTransfer(true, 3);
-        assertEquals(1, conveyor.getConveyorSplitterCursor());
-        conveyor.recordConveyorSplitterTransfer(false, 3);
-        assertEquals(1, conveyor.getConveyorSplitterCursor());
+        var first = new ConveyorRouteGraph.Node(1, 0, 0);
+        var second = new ConveyorRouteGraph.Node(0, 0, 1);
+        var third = new ConveyorRouteGraph.Node(0, 0, -1);
+        var outputs = List.of(first, second, third);
+
+        assertEquals(first, conveyor.selectConveyorSplitterOutput(outputs));
+        conveyor.recordConveyorSplitterTransfer(false, outputs.size());
+        assertEquals(first, conveyor.selectConveyorSplitterOutput(outputs));
+        conveyor.recordConveyorSplitterTransfer(true, outputs.size());
+        assertEquals(second, conveyor.selectConveyorSplitterOutput(outputs));
+        conveyor.recordConveyorSplitterTransfer(false, outputs.size());
+        assertEquals(second, conveyor.selectConveyorSplitterOutput(outputs));
 
         MachineRuntimeComponent copy = (MachineRuntimeComponent) conveyor.clone();
-        assertEquals(1, copy.getConveyorSplitterCursor());
-        copy.recordConveyorSplitterTransfer(true, 3);
-        assertEquals(2, copy.getConveyorSplitterCursor());
-        copy.recordConveyorSplitterTransfer(true, 3);
-        assertEquals(0, copy.getConveyorSplitterCursor());
+        assertEquals(second, copy.selectConveyorSplitterOutput(outputs));
+        copy.recordConveyorSplitterTransfer(true, outputs.size());
+        assertEquals(third, copy.selectConveyorSplitterOutput(outputs));
+        copy.recordConveyorSplitterTransfer(true, outputs.size());
+        assertEquals(first, copy.selectConveyorSplitterOutput(outputs));
 
         copy.recordConveyorSplitterTransfer(true, 0);
         assertEquals(0, copy.getConveyorSplitterCursor());
