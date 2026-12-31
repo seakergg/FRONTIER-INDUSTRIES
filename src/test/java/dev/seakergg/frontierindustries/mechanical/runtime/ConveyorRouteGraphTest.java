@@ -36,6 +36,13 @@ class ConveyorRouteGraphTest {
                 () -> snapshot.put(unloaded, List.of()));
         assertThrows(UnsupportedOperationException.class,
                 () -> snapshot.get(start).add(unloaded));
+        assertThrows(IllegalArgumentException.class,
+                () -> ConveyorRouteGraph.loadedSnapshot(
+                        java.util.Arrays.asList(start, null), Map.of()));
+        assertThrows(IllegalArgumentException.class,
+                () -> ConveyorRouteGraph.findRoute(start,
+                        new java.util.HashSet<>(java.util.Arrays.asList(east, null)),
+                        Map.of(), 8));
     }
 
     @Test
