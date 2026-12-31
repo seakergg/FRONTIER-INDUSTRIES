@@ -21,7 +21,7 @@ class ConveyorRouteGraphTest {
         var unloaded = node(2, 0, 0);
 
         var snapshot = ConveyorRouteGraph.loadedSnapshot(
-                List.of(north, start, east, unloaded),
+                List.of(north, start, east),
                 Map.of(
                         start, List.of(unloaded, north, east, east),
                         east, List.of(start, unloaded),
