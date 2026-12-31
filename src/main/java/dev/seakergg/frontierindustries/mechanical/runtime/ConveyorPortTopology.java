@@ -128,6 +128,28 @@ public final class ConveyorPortTopology {
         return Collections.unmodifiableMap(graph);
     }
 
+    /**
+     * Selects one connected splitter output using a caller-owned round-robin cursor.
+     * The cursor is not advanced here; callers advance it only after a successful
+     * item transfer, preventing blocked destinations from consuming a turn.
+     */
+    public static ConveyorRouteGraph.Node selectOutput(
+            List<ConveyorRouteGraph.Node> connectedOutputs, int cursor) {
+        if (connectedOutputs == null || connectedOutputs.isEmpty()) return null;
+        int index = Math.floorMod(cursor, connectedOutputs.size());
+        return connectedOutputs.get(index);
+    }
+
+    /**
+     * Returns the cursor for the next successful transfer. Failed transfers must
+     * retain the current cursor supplied to {@link #selectOutput(List, int)}.
+     */
+    public static int nextCursorAfterSuccessfulTransfer(int cursor, int outputCount) {
+        if (outputCount <= 0) return 0;
+        return Math.floorMod(cursor, outputCount) + 1 == outputCount
+                ? 0 : Math.floorMod(cursor, outputCount) + 1;
+    }
+
     private static ConveyorRouteGraph.Node offset(
             ConveyorRouteGraph.Node node, Direction direction) {
         long x = (long) node.x() + direction.x();
