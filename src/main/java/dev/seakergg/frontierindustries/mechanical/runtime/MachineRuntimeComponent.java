@@ -442,8 +442,10 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         if (connectedOutputs == null || connectedOutputs.isEmpty()) {
             return null;
         }
-        conveyorSplitterCursor = Math.floorMod(conveyorSplitterCursor, connectedOutputs.size());
-        return ConveyorPortTopology.selectOutput(connectedOutputs, conveyorSplitterCursor);
+        List<ConveyorRouteGraph.Node> orderedOutputs = ConveyorPortTopology.orderedOutputs(connectedOutputs);
+        if (orderedOutputs.isEmpty()) return null;
+        conveyorSplitterCursor = Math.floorMod(conveyorSplitterCursor, orderedOutputs.size());
+        return ConveyorPortTopology.selectOutput(orderedOutputs, conveyorSplitterCursor);
     }
 
     public int getConveyorSplitterCursor() {
