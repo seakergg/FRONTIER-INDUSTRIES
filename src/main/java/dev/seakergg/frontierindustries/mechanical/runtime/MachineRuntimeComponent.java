@@ -9,6 +9,7 @@ import dev.seakergg.frontierindustries.mechanical.KineticMachineCatalog;
 import dev.seakergg.frontierindustries.mechanical.KineticNetwork;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -426,6 +427,23 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
             conveyorSplitterCursor = ConveyorPortTopology.nextCursorAfterSuccessfulTransfer(
                     conveyorSplitterCursor, outputCount);
         }
+    }
+
+    /**
+     * Selects the next connected splitter output using this machine's persisted cursor.
+     * The caller must report the transfer result through
+     * {@link #recordConveyorSplitterTransfer(boolean, int)}.
+     */
+    public ConveyorRouteGraph.Node selectConveyorSplitterOutput(
+            List<ConveyorRouteGraph.Node> connectedOutputs) {
+        if (!"conveyor_belt".equals(machineId)) {
+            throw new IllegalStateException("Splitter state is only supported by conveyor_belt machines.");
+        }
+        if (connectedOutputs == null || connectedOutputs.isEmpty()) {
+            return null;
+        }
+        conveyorSplitterCursor = Math.floorMod(conveyorSplitterCursor, connectedOutputs.size());
+        return ConveyorPortTopology.selectOutput(connectedOutputs, conveyorSplitterCursor);
     }
 
     public int getConveyorSplitterCursor() {
