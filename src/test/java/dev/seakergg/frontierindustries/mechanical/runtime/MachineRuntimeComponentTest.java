@@ -261,9 +261,19 @@ class MachineRuntimeComponentTest {
 
         copy.recordConveyorSplitterTransfer(true, 0);
         assertEquals(0, copy.getConveyorSplitterCursor());
+        assertNull(copy.selectConveyorSplitterOutput(List.of()));
+        assertNull(copy.selectConveyorSplitterOutput(null));
+
+        copy.recordConveyorSplitterTransfer(true, outputs.size());
+        copy.recordConveyorSplitterTransfer(true, outputs.size());
+        assertEquals(first, copy.selectConveyorSplitterOutput(List.of(first, second)),
+                "Shrinking the connected output set must normalize the cursor.");
         assertThrows(IllegalStateException.class,
                 () -> new MachineRuntimeComponent("funnel")
                         .recordConveyorSplitterTransfer(true, 2));
+        assertThrows(IllegalStateException.class,
+                () -> new MachineRuntimeComponent("funnel")
+                        .selectConveyorSplitterOutput(outputs));
     }
 
     @Test
