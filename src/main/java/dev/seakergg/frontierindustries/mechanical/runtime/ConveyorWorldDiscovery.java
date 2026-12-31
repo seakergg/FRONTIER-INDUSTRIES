@@ -6,10 +6,10 @@ import com.hypixel.hytale.server.core.universe.world.accessor.SectionReader;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Collections;
 import java.util.Map;
 
 /**
@@ -74,7 +74,7 @@ public final class ConveyorWorldDiscovery {
             }
         }
 
-        return Map.copyOf(descriptors);
+        return Collections.unmodifiableMap(new LinkedHashMap<>(descriptors));
     }
 
     /** Builds a directed graph snapshot from the discovered, already-loaded component. */
@@ -84,7 +84,7 @@ public final class ConveyorWorldDiscovery {
             ComponentType<ChunkStore, MachineRuntimeComponent> machineComponentType) {
         Map<ConveyorRouteGraph.Node, ConveyorNetworkSnapshot.BlockDescriptor> descriptors =
                 discover(reader, origin, machineComponentType);
-        return ConveyorNetworkSnapshot.build(new ArrayList<>(descriptors.keySet()), descriptors);
+        return ConveyorNetworkSnapshot.build(descriptors.keySet(), descriptors);
     }
 
     private static MachineRuntimeComponent readMachine(
