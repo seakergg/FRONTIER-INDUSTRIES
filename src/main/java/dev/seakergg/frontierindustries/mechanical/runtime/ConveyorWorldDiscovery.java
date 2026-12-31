@@ -65,11 +65,11 @@ public final class ConveyorWorldDiscovery {
 
             for (int[] offset : NEIGHBORS) {
                 ConveyorRouteGraph.Node neighbor = offset(current, offset);
-                if (neighbor == null || visited.contains(neighbor)) continue;
+                if (neighbor == null || !visited.add(neighbor)) continue;
                 if (!reader.hasStorageInMemory(neighbor.x(), neighbor.y(), neighbor.z())) continue;
-                MachineRuntimeComponent candidate = readMachine(reader, neighbor, machineComponentType);
+                MachineRuntimeComponent candidate = readMachineLoaded(
+                        reader, neighbor, machineComponentType);
                 if (candidate == null || !"conveyor_belt".equals(candidate.getMachineId())) continue;
-                visited.add(neighbor);
                 pending.addLast(neighbor);
             }
         }
@@ -92,6 +92,13 @@ public final class ConveyorWorldDiscovery {
             ConveyorRouteGraph.Node position,
             ComponentType<ChunkStore, MachineRuntimeComponent> componentType) {
         if (!reader.hasStorageInMemory(position.x(), position.y(), position.z())) return null;
+        return readMachineLoaded(reader, position, componentType);
+    }
+
+    private static MachineRuntimeComponent readMachineLoaded(
+            SectionReader reader,
+            ConveyorRouteGraph.Node position,
+            ComponentType<ChunkStore, MachineRuntimeComponent> componentType) {
         Holder<ChunkStore> holder = reader.getBlockComponentHolder(
                 position.x(), position.y(), position.z());
         return holder == null ? null : holder.getComponent(componentType);
