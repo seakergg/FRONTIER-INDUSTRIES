@@ -31,6 +31,15 @@ class ConveyorTransportRuntimeTest {
     }
 
     @Test
+    void deployerArmRejectsMissingWorldInputsAndInvalidDriveDirection() {
+        ConveyorTransportRuntime transport = new ConveyorTransportRuntime();
+
+        assertFalse(transport.advanceDeployerArm(null, 0, 0, 0, null, null, 1));
+        assertFalse(transport.advanceDeployerArm(null, 0, 0, 0, null, null, 0));
+        assertFalse(transport.advanceDeployerArm(null, 0, 0, 0, null, null, -1));
+    }
+
+    @Test
     void robotArmOffsetsResolveToConfiguredPickupAndDropBlocks() {
         Vector3i forward = ConveyorTransportRuntime.resolveForward(-1, 1);
 
