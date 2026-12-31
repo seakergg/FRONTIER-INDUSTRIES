@@ -74,7 +74,7 @@ public final class ConveyorPortTopology {
         }
 
         public static Ports straight(Direction input, Direction output) {
-            if (input == null || output == null || input == output || input == output.opposite()) {
+            if (input == null || output == null || input == output) {
                 throw new IllegalArgumentException("Straight ports require two distinct directions.");
             }
             return new Ports(Set.of(input), Set.of(output));
@@ -82,7 +82,7 @@ public final class ConveyorPortTopology {
 
         public static Ports splitter(Direction input, Set<Direction> outputs) {
             if (input == null || outputs == null || outputs.isEmpty()
-                    || outputs.contains(input) || outputs.contains(input.opposite())) {
+                    || outputs.contains(input)) {
                 throw new IllegalArgumentException("Splitter requires at least one valid output.");
             }
             return new Ports(Set.of(input), outputs);
