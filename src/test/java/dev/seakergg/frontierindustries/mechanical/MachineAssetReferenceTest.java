@@ -63,6 +63,58 @@ class MachineAssetReferenceTest {
 
 
     @Test
+    void conveyorBeltHasContinuousSurfaceTravelAndDedicatedRollerMotion() throws IOException {
+        Path modelPath = COMMON.resolve("Blocks/FrontierIndustries/Conveyor_Belt.blockymodel");
+        Path animationPath = COMMON.resolve(
+                "Blocks/Animations/FrontierIndustries/conveyor_belt.blockyanim");
+        JsonObject model = readJson(modelPath);
+        JsonObject animation = readJson(animationPath);
+        JsonObject tracks = animation.getAsJsonObject("nodeAnimations");
+
+        for (String pivot : List.of("DriveRoller", "ReturnRoller", "BeltTop", "BeltReturn")) {
+            assertNotNull(findNamedNode(model.getAsJsonArray("nodes"), pivot),
+                    "Conveyor model is missing animated pivot " + pivot);
+            assertTrue(tracks.has(pivot), "Conveyor animation is missing track " + pivot);
+        }
+
+        assertLoopingUvTrack(tracks.getAsJsonObject("BeltTop")
+                .getAsJsonArray("shapeUvOffset"), 32.0, animation.get("duration").getAsInt(),
+                "top belt surface");
+        assertLoopingUvTrack(tracks.getAsJsonObject("BeltReturn")
+                .getAsJsonArray("shapeUvOffset"), -32.0, animation.get("duration").getAsInt(),
+                "return belt surface");
+
+        for (String roller : List.of("DriveRoller", "ReturnRoller")) {
+            JsonArray frames = tracks.getAsJsonObject(roller).getAsJsonArray("orientation");
+            assertTrue(frames.size() >= 3, roller + " needs enough keyframes for continuous rotation");
+            JsonObject first = frames.get(0).getAsJsonObject().getAsJsonObject("delta");
+            JsonObject quarter = frames.get(1).getAsJsonObject().getAsJsonObject("delta");
+            JsonObject half = frames.get(2).getAsJsonObject().getAsJsonObject("delta");
+            assertEquals(0.0, first.get("x").getAsDouble(), 0.000001);
+            assertEquals(1.0, first.get("w").getAsDouble(), 0.000001);
+            assertTrue(Math.abs(quarter.get("x").getAsDouble()) > 0.6,
+                    roller + " must rotate around its axle rather than translate");
+            assertTrue(Math.abs(half.get("x").getAsDouble()) > 0.99,
+                    roller + " must complete the half-turn portion of its cycle");
+        }
+    }
+
+    private static void assertLoopingUvTrack(
+            JsonArray frames, double expectedTravel, int duration, String description) {
+        assertEquals(2, frames.size(), description + " must use a simple two-keyframe loop");
+        JsonObject start = frames.get(0).getAsJsonObject();
+        JsonObject end = frames.get(1).getAsJsonObject();
+        assertEquals(0, start.get("time").getAsInt(), description + " must start at frame zero");
+        assertEquals(duration, end.get("time").getAsInt(),
+                description + " must end exactly at the clip boundary");
+        assertEquals(0.0, start.getAsJsonObject("delta").get("x").getAsDouble(), 0.000001);
+        assertEquals(expectedTravel, end.getAsJsonObject("delta").get("x").getAsDouble(), 0.000001,
+                description + " must scroll in the intended direction");
+        assertEquals(0.0, start.getAsJsonObject("delta").get("y").getAsDouble(), 0.000001);
+        assertEquals(0.0, end.getAsJsonObject("delta").get("y").getAsDouble(), 0.000001);
+    }
+
+    @Test
     void everyBlockyModelHasUniqueNodeIdsAcrossItsFullHierarchy() throws IOException {
         Path modelsDirectory = COMMON.resolve("Blocks/FrontierIndustries");
         List<Path> models;
