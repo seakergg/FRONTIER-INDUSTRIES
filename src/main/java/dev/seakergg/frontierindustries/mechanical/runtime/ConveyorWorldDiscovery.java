@@ -6,10 +6,10 @@ import com.hypixel.hytale.server.core.universe.world.accessor.SectionReader;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 
 import java.util.ArrayDeque;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Collections;
 import java.util.Map;
 
 /**
@@ -42,39 +42,74 @@ public final class ConveyorWorldDiscovery {
             throw new IllegalArgumentException("World discovery inputs must not be null.");
         }
 
+        return discoverLoaded(origin, new LoadedBlockAccess() {
+            @Override
+            public boolean isLoaded(ConveyorRouteGraph.Node position) {
+                return reader.hasStorageInMemory(position.x(), position.y(), position.z());
+            }
+
+            @Override
+            public ConveyorNetworkSnapshot.BlockDescriptor read(ConveyorRouteGraph.Node position) {
+                Holder<ChunkStore> holder = reader.getBlockComponentHolder(
+                        position.x(), position.y(), position.z());
+                MachineRuntimeComponent machine = holder == null
+                        ? null : holder.getComponent(machineComponentType);
+                if (machine == null || !"conveyor_belt".equals(machine.getMachineId())) {
+                    return null;
+                }
+                int direction = machine.getKineticDirection();
+                if (direction != -1 && direction != 1) direction = 1;
+                return new ConveyorNetworkSnapshot.BlockDescriptor(
+                        machine.getMachineId(),
+                        reader.getRotationIndex(position.x(), position.y(), position.z()),
+                        direction);
+            }
+        });
+    }
+
+    /**
+     * Deterministic breadth-first discovery over an abstract loaded-world view.
+     * Package visibility keeps the test seam internal to this runtime package.
+     */
+    static Map<ConveyorRouteGraph.Node, ConveyorNetworkSnapshot.BlockDescriptor> discoverLoaded(
+            ConveyorRouteGraph.Node origin,
+            LoadedBlockAccess access) {
+        if (origin == null || access == null) {
+            throw new IllegalArgumentException("Discovery origin and access must not be null.");
+        }
+
         LinkedHashMap<ConveyorRouteGraph.Node, ConveyorNetworkSnapshot.BlockDescriptor> descriptors =
                 new LinkedHashMap<>();
         LinkedHashSet<ConveyorRouteGraph.Node> visited = new LinkedHashSet<>();
         ArrayDeque<ConveyorRouteGraph.Node> pending = new ArrayDeque<>();
+
         visited.add(origin);
-        pending.add(origin);
+        if (!access.isLoaded(origin)) return Collections.unmodifiableMap(descriptors);
+        ConveyorNetworkSnapshot.BlockDescriptor originDescriptor = access.read(origin);
+        if (!isConveyor(originDescriptor)) return Collections.unmodifiableMap(descriptors);
+        descriptors.put(origin, originDescriptor);
+        pending.addLast(origin);
 
         while (!pending.isEmpty() && descriptors.size() < MAX_DISCOVERED_NODES) {
             ConveyorRouteGraph.Node current = pending.removeFirst();
-            MachineRuntimeComponent machine = readMachine(reader, current, machineComponentType);
-            if (machine == null || !"conveyor_belt".equals(machine.getMachineId())) {
-                continue;
-            }
-
-            int direction = machine.getKineticDirection();
-            if (direction != -1 && direction != 1) direction = 1;
-            descriptors.put(current, new ConveyorNetworkSnapshot.BlockDescriptor(
-                    machine.getMachineId(),
-                    reader.getRotationIndex(current.x(), current.y(), current.z()),
-                    direction));
-
-            for (int[] offset : NEIGHBORS) {
-                ConveyorRouteGraph.Node neighbor = offset(current, offset);
+            for (int[] neighborOffset : NEIGHBORS) {
+                if (descriptors.size() >= MAX_DISCOVERED_NODES) break;
+                ConveyorRouteGraph.Node neighbor = offset(current, neighborOffset);
                 if (neighbor == null || !visited.add(neighbor)) continue;
-                if (!reader.hasStorageInMemory(neighbor.x(), neighbor.y(), neighbor.z())) continue;
-                MachineRuntimeComponent candidate = readMachineLoaded(
-                        reader, neighbor, machineComponentType);
-                if (candidate == null || !"conveyor_belt".equals(candidate.getMachineId())) continue;
+                if (!access.isLoaded(neighbor)) continue;
+
+                ConveyorNetworkSnapshot.BlockDescriptor descriptor = access.read(neighbor);
+                if (!isConveyor(descriptor)) continue;
+                descriptors.put(neighbor, descriptor);
                 pending.addLast(neighbor);
             }
         }
 
         return Collections.unmodifiableMap(new LinkedHashMap<>(descriptors));
+    }
+
+    private static boolean isConveyor(ConveyorNetworkSnapshot.BlockDescriptor descriptor) {
+        return descriptor != null && "conveyor_belt".equals(descriptor.machineId());
     }
 
     /** Builds a directed graph snapshot from the discovered, already-loaded component. */
@@ -87,23 +122,6 @@ public final class ConveyorWorldDiscovery {
         return ConveyorNetworkSnapshot.build(descriptors.keySet(), descriptors);
     }
 
-    private static MachineRuntimeComponent readMachine(
-            SectionReader reader,
-            ConveyorRouteGraph.Node position,
-            ComponentType<ChunkStore, MachineRuntimeComponent> componentType) {
-        if (!reader.hasStorageInMemory(position.x(), position.y(), position.z())) return null;
-        return readMachineLoaded(reader, position, componentType);
-    }
-
-    private static MachineRuntimeComponent readMachineLoaded(
-            SectionReader reader,
-            ConveyorRouteGraph.Node position,
-            ComponentType<ChunkStore, MachineRuntimeComponent> componentType) {
-        Holder<ChunkStore> holder = reader.getBlockComponentHolder(
-                position.x(), position.y(), position.z());
-        return holder == null ? null : holder.getComponent(componentType);
-    }
-
     private static ConveyorRouteGraph.Node offset(
             ConveyorRouteGraph.Node node, int[] direction) {
         long x = (long) node.x() + direction[0];
@@ -113,5 +131,10 @@ public final class ConveyorWorldDiscovery {
                 || y < Integer.MIN_VALUE || y > Integer.MAX_VALUE
                 || z < Integer.MIN_VALUE || z > Integer.MAX_VALUE) return null;
         return new ConveyorRouteGraph.Node((int) x, (int) y, (int) z);
+    }
+
+    interface LoadedBlockAccess {
+        boolean isLoaded(ConveyorRouteGraph.Node position);
+        ConveyorNetworkSnapshot.BlockDescriptor read(ConveyorRouteGraph.Node position);
     }
 }
