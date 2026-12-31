@@ -131,7 +131,7 @@ class ConveyorWorldDiscoveryTest {
         return new ConveyorRouteGraph.Node(x, y, z);
     }
 
-    private static final class FakeAccess implements ConveyorWorldDiscovery.LoadedBlockAccess {
+    private static class FakeAccess implements ConveyorWorldDiscovery.LoadedBlockAccess {
         private final Set<ConveyorRouteGraph.Node> loaded;
         private final Set<ConveyorRouteGraph.Node> conveyors;
         private final Set<ConveyorRouteGraph.Node> nonConveyors = new HashSet<>();
