@@ -146,8 +146,7 @@ public final class ConveyorPortTopology {
      */
     public static int nextCursorAfterSuccessfulTransfer(int cursor, int outputCount) {
         if (outputCount <= 0) return 0;
-        return Math.floorMod(cursor, outputCount) + 1 == outputCount
-                ? 0 : Math.floorMod(cursor, outputCount) + 1;
+        return (Math.floorMod(cursor, outputCount) + 1) % outputCount;
     }
 
     private static ConveyorRouteGraph.Node offset(
