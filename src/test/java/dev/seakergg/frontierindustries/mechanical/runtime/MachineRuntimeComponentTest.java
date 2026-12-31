@@ -271,6 +271,14 @@ class MachineRuntimeComponentTest {
         copy.recordConveyorSplitterTransfer(true, outputs.size());
         assertEquals(second, copy.selectConveyorSplitterOutput(List.of(first, second)),
                 "Shrinking the connected output set must normalize the cursor against coordinate order.");
+
+        MachineRuntimeComponent duplicateSafe = new MachineRuntimeComponent("conveyor_belt");
+        List<ConveyorRouteGraph.Node> duplicatedOutputs = List.of(first, second, first, third, second);
+        assertEquals(orderedFirst, duplicateSafe.selectConveyorSplitterOutput(duplicatedOutputs));
+        duplicateSafe.recordConveyorSplitterTransfer(true, duplicatedOutputs);
+        assertEquals(orderedSecond, duplicateSafe.selectConveyorSplitterOutput(duplicatedOutputs));
+        duplicateSafe.recordConveyorSplitterTransfer(false, duplicatedOutputs);
+        assertEquals(orderedSecond, duplicateSafe.selectConveyorSplitterOutput(duplicatedOutputs));
         assertThrows(IllegalStateException.class,
                 () -> new MachineRuntimeComponent("funnel")
                         .recordConveyorSplitterTransfer(true, 2));
