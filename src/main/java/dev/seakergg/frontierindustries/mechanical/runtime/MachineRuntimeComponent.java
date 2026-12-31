@@ -445,6 +445,31 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     }
 
     /**
+     * Records a transfer only when the successful destination is still the
+     * output selected by the current cursor. A stale or mismatched destination
+     * cannot consume another output's turn.
+     */
+    public boolean recordConveyorSplitterTransfer(
+            boolean transferSucceeded,
+            List<ConveyorRouteGraph.Node> connectedOutputs,
+            ConveyorRouteGraph.Node transferredOutput) {
+        if (!"conveyor_belt".equals(machineId)) {
+            throw new IllegalStateException("Splitter state is only supported by conveyor_belt machines.");
+        }
+        if (!transferSucceeded || transferredOutput == null) {
+            return false;
+        }
+        List<ConveyorRouteGraph.Node> orderedOutputs =
+                ConveyorPortTopology.orderedOutputs(connectedOutputs);
+        ConveyorRouteGraph.Node selectedOutput = selectConveyorSplitterOutput(orderedOutputs);
+        if (!transferredOutput.equals(selectedOutput)) {
+            return false;
+        }
+        recordConveyorSplitterTransfer(true, orderedOutputs.size());
+        return true;
+    }
+
+    /**
      * Selects the next connected splitter output using this machine's persisted cursor.
      * The caller must report the transfer result through
      * {@link #recordConveyorSplitterTransfer(boolean, int)}.
