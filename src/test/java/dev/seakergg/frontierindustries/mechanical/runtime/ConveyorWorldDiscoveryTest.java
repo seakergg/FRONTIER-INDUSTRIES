@@ -135,7 +135,7 @@ class ConveyorWorldDiscoveryTest {
         private final Set<ConveyorRouteGraph.Node> loaded;
         private final Set<ConveyorRouteGraph.Node> conveyors;
         private final Set<ConveyorRouteGraph.Node> nonConveyors = new HashSet<>();
-        private final List<ConveyorRouteGraph.Node> reads = new ArrayList<>();
+        final List<ConveyorRouteGraph.Node> reads = new ArrayList<>();
 
         private FakeAccess(Set<ConveyorRouteGraph.Node> loaded,
                            Set<ConveyorRouteGraph.Node> conveyors) {
