@@ -1,6 +1,5 @@
 package dev.seakergg.frontierindustries.mechanical.runtime;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -102,7 +101,10 @@ public final class ConveyorPortTopology {
 
         TreeSet<ConveyorRouteGraph.Node> ordered = new TreeSet<>();
         for (ConveyorRouteGraph.Node node : loadedNodes) {
-            if (node != null) ordered.add(node);
+            if (node == null) {
+                throw new IllegalArgumentException("Loaded conveyor nodes must not contain null.");
+            }
+            ordered.add(node);
         }
 
         LinkedHashMap<ConveyorRouteGraph.Node, List<ConveyorRouteGraph.Node>> graph =
@@ -128,11 +130,6 @@ public final class ConveyorPortTopology {
         return Collections.unmodifiableMap(graph);
     }
 
-    /**
-     * Selects one connected splitter output using a caller-owned round-robin cursor.
-     * The cursor is not advanced here; callers advance it only after a successful
-     * item transfer, preventing blocked destinations from consuming a turn.
-     */
     /**
      * Canonicalizes connected outputs by coordinate. Duplicate edges are ignored;
      * null nodes are rejected so a malformed snapshot cannot select an invalid target.
