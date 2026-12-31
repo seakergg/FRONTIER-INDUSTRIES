@@ -64,6 +64,12 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
                     .append(new KeyedCodec<>("DeployerDropOffset", Codec.INTEGER),
                             (state, value) -> state.deployerDropOffset = value,
                             state -> state.deployerDropOffset).add()
+                    .append(new KeyedCodec<>("DeployerFilterWhitelist", Codec.BOOLEAN),
+                            (state, value) -> state.deployerFilterWhitelist = value,
+                            state -> state.deployerFilterWhitelist).add()
+                    .append(new KeyedCodec<>("DeployerFilterItemIds", Codec.STRING),
+                            (state, value) -> state.deployerFilterItemIds = value == null ? "" : value,
+                            state -> state.deployerFilterItemIds).add()
                     .append(new KeyedCodec<>("RobotArmPickupOffset", Codec.INTEGER),
                             (state, value) -> state.robotArmPickupOffset = value,
                             state -> state.robotArmPickupOffset).add()
@@ -131,6 +137,8 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     private double robotArmRevolutionProgress;
     private int deployerPickupOffset = -1;
     private int deployerDropOffset = 1;
+    private boolean deployerFilterWhitelist;
+    private String deployerFilterItemIds = "";
     private int robotArmPickupOffset = -1;
     private int robotArmDropOffset = 1;
     private boolean robotArmFilterWhitelist;
@@ -145,6 +153,8 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     private int logisticsSecondaryOutputOffset;
     private boolean logisticsPreferSecondaryOutput;
     private int conveyorSplitterCursor;
+    private transient String deployerFilterCacheSource;
+    private transient Set<String> deployerFilterCache = Set.of();
     private transient String robotArmFilterCacheSource;
     private transient Set<String> robotArmFilterCache = Set.of();
     private transient String logisticsFilterCacheSource;
@@ -178,6 +188,8 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         robotArmRevolutionProgress = source.robotArmRevolutionProgress;
         deployerPickupOffset = source.deployerPickupOffset;
         deployerDropOffset = source.deployerDropOffset;
+        deployerFilterWhitelist = source.deployerFilterWhitelist;
+        deployerFilterItemIds = source.deployerFilterItemIds;
         robotArmPickupOffset = source.robotArmPickupOffset;
         robotArmDropOffset = source.robotArmDropOffset;
         robotArmFilterWhitelist = source.robotArmFilterWhitelist;
@@ -262,6 +274,50 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
 
     public int getDeployerPickupOffset() { return deployerPickupOffset; }
     public int getDeployerDropOffset() { return deployerDropOffset; }
+
+    /** Configures a bounded whitelist or blacklist applied only to Deployer pickup. */
+    public void setDeployerFilter(boolean whitelist, String commaSeparatedItemIds) {
+        if (!"deployer_arm".equals(machineId)) {
+            throw new IllegalStateException("Deployer filters can only be set on a deployer_arm.");
+        }
+        String source = commaSeparatedItemIds == null ? "" : commaSeparatedItemIds.trim();
+        Set<String> ids = new TreeSet<>();
+        if (!source.isEmpty()) {
+            for (String token : source.split(",")) {
+                String id = token.trim();
+                if (id.isEmpty() || !id.matches("[A-Za-z0-9_:.\\\\-/]+")) {
+                    throw new IllegalArgumentException("Invalid item ID in Deployer filter: " + id);
+                }
+                ids.add(id);
+                if (ids.size() > 32) {
+                    throw new IllegalArgumentException("Deployer filters support at most 32 item IDs.");
+                }
+            }
+        }
+        deployerFilterWhitelist = whitelist;
+        deployerFilterItemIds = String.join(",", ids);
+    }
+
+    /** Empty whitelist rejects every pickup; empty blacklist accepts every pickup. */
+    public boolean acceptsDeployerPickup(String itemId) {
+        if (!"deployer_arm".equals(machineId) || itemId == null || itemId.isBlank()) return false;
+        boolean listed = getDeployerFilterIds().contains(itemId);
+        return deployerFilterWhitelist ? listed : !listed;
+    }
+
+    private Set<String> getDeployerFilterIds() {
+        String source = getDeployerFilterItemIds();
+        if (!Objects.equals(source, deployerFilterCacheSource)) {
+            deployerFilterCache = parseFilterIds(source);
+            deployerFilterCacheSource = source;
+        }
+        return deployerFilterCache;
+    }
+
+    public boolean isDeployerFilterWhitelist() { return deployerFilterWhitelist; }
+    public String getDeployerFilterItemIds() {
+        return deployerFilterItemIds == null ? "" : deployerFilterItemIds;
+    }
 
     public int getRobotArmPickupOffset() { return robotArmPickupOffset; }
     public int getRobotArmDropOffset() { return robotArmDropOffset; }
