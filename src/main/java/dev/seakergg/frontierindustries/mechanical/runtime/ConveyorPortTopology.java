@@ -133,11 +133,28 @@ public final class ConveyorPortTopology {
      * The cursor is not advanced here; callers advance it only after a successful
      * item transfer, preventing blocked destinations from consuming a turn.
      */
+    /**
+     * Canonicalizes connected outputs by coordinate. Duplicate edges are ignored;
+     * null nodes are rejected so a malformed snapshot cannot select an invalid target.
+     */
+    public static List<ConveyorRouteGraph.Node> orderedOutputs(
+            List<ConveyorRouteGraph.Node> connectedOutputs) {
+        if (connectedOutputs == null || connectedOutputs.isEmpty()) return List.of();
+        TreeSet<ConveyorRouteGraph.Node> ordered = new TreeSet<>();
+        for (ConveyorRouteGraph.Node node : connectedOutputs) {
+            if (node == null) {
+                throw new IllegalArgumentException("Connected splitter outputs must not contain null.");
+            }
+            ordered.add(node);
+        }
+        return List.copyOf(ordered);
+    }
+
     public static ConveyorRouteGraph.Node selectOutput(
             List<ConveyorRouteGraph.Node> connectedOutputs, int cursor) {
-        if (connectedOutputs == null || connectedOutputs.isEmpty()) return null;
-        int index = Math.floorMod(cursor, connectedOutputs.size());
-        return connectedOutputs.get(index);
+        List<ConveyorRouteGraph.Node> ordered = orderedOutputs(connectedOutputs);
+        if (ordered.isEmpty()) return null;
+        return ordered.get(Math.floorMod(cursor, ordered.size()));
     }
 
     /**
