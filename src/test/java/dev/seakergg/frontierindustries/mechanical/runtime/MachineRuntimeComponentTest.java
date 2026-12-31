@@ -269,8 +269,8 @@ class MachineRuntimeComponentTest {
 
         copy.recordConveyorSplitterTransfer(true, outputs.size());
         copy.recordConveyorSplitterTransfer(true, outputs.size());
-        assertEquals(first, copy.selectConveyorSplitterOutput(List.of(first, second)),
-                "Shrinking the connected output set must normalize the cursor.");
+        assertEquals(second, copy.selectConveyorSplitterOutput(List.of(first, second)),
+                "Shrinking the connected output set must normalize the cursor against coordinate order.");
         assertThrows(IllegalStateException.class,
                 () -> new MachineRuntimeComponent("funnel")
                         .recordConveyorSplitterTransfer(true, 2));
