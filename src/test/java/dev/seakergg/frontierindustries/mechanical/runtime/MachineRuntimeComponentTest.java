@@ -111,6 +111,40 @@ class MachineRuntimeComponentTest {
     }
 
     @Test
+    void deployerWhitelistAndBlacklistAreValidatedAndPersisted() {
+        MachineRuntimeComponent deployer = new MachineRuntimeComponent("deployer_arm");
+        assertTrue(deployer.acceptsDeployerPickup("minecraft:stone"));
+        deployer.setDeployerFilter(true, "minecraft:iron_ingot,minecraft:copper_ingot");
+        assertTrue(deployer.acceptsDeployerPickup("minecraft:iron_ingot"));
+        assertFalse(deployer.acceptsDeployerPickup("minecraft:stone"));
+
+        MachineRuntimeComponent copy = (MachineRuntimeComponent) deployer.clone();
+        assertTrue(copy.isDeployerFilterWhitelist());
+        assertEquals(deployer.getDeployerFilterItemIds(), copy.getDeployerFilterItemIds());
+        assertTrue(copy.acceptsDeployerPickup("minecraft:copper_ingot"));
+
+        copy.setDeployerFilter(false, "minecraft:stone");
+        assertFalse(copy.acceptsDeployerPickup("minecraft:stone"));
+        assertTrue(copy.acceptsDeployerPickup("minecraft:iron_ingot"));
+        copy.setDeployerFilter(false, "");
+        assertTrue(copy.acceptsDeployerPickup("minecraft:stone"));
+    }
+
+    @Test
+    void deployerFilterRejectsInvalidIdsUnsupportedMachinesAndOversizedLists() {
+        MachineRuntimeComponent deployer = new MachineRuntimeComponent("deployer_arm");
+        assertThrows(IllegalArgumentException.class,
+                () -> deployer.setDeployerFilter(true, "minecraft:bad item"));
+        assertThrows(IllegalStateException.class,
+                () -> new MachineRuntimeComponent("robot_arm")
+                        .setDeployerFilter(true, "minecraft:stone"));
+        String ids = java.util.stream.IntStream.range(0, 33)
+                .mapToObj(index -> "frontier:item_" + index)
+                .collect(java.util.stream.Collectors.joining(","));
+        assertThrows(IllegalArgumentException.class, () -> deployer.setDeployerFilter(true, ids));
+    }
+
+    @Test
     void robotArmPickupAndDropPositionsAreConfigurableAndPersistAcrossClone() {
         MachineRuntimeComponent arm = new MachineRuntimeComponent("robot_arm");
         arm.setRobotArmPositions(-3, 5);
