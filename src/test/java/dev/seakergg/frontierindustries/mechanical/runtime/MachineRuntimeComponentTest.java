@@ -243,21 +243,24 @@ class MachineRuntimeComponentTest {
         var second = new ConveyorRouteGraph.Node(0, 0, 1);
         var third = new ConveyorRouteGraph.Node(0, 0, -1);
         var outputs = List.of(first, second, third);
+        var orderedFirst = third;
+        var orderedSecond = second;
+        var orderedThird = first;
 
-        assertEquals(first, conveyor.selectConveyorSplitterOutput(outputs));
+        assertEquals(orderedFirst, conveyor.selectConveyorSplitterOutput(outputs));
         conveyor.recordConveyorSplitterTransfer(false, outputs.size());
-        assertEquals(first, conveyor.selectConveyorSplitterOutput(outputs));
+        assertEquals(orderedFirst, conveyor.selectConveyorSplitterOutput(outputs));
         conveyor.recordConveyorSplitterTransfer(true, outputs.size());
-        assertEquals(second, conveyor.selectConveyorSplitterOutput(outputs));
+        assertEquals(orderedSecond, conveyor.selectConveyorSplitterOutput(outputs));
         conveyor.recordConveyorSplitterTransfer(false, outputs.size());
-        assertEquals(second, conveyor.selectConveyorSplitterOutput(outputs));
+        assertEquals(orderedSecond, conveyor.selectConveyorSplitterOutput(outputs));
 
         MachineRuntimeComponent copy = (MachineRuntimeComponent) conveyor.clone();
-        assertEquals(second, copy.selectConveyorSplitterOutput(outputs));
+        assertEquals(orderedSecond, copy.selectConveyorSplitterOutput(outputs));
         copy.recordConveyorSplitterTransfer(true, outputs.size());
-        assertEquals(third, copy.selectConveyorSplitterOutput(outputs));
+        assertEquals(orderedThird, copy.selectConveyorSplitterOutput(outputs));
         copy.recordConveyorSplitterTransfer(true, outputs.size());
-        assertEquals(first, copy.selectConveyorSplitterOutput(outputs));
+        assertEquals(orderedFirst, copy.selectConveyorSplitterOutput(outputs));
 
         copy.recordConveyorSplitterTransfer(true, 0);
         assertEquals(0, copy.getConveyorSplitterCursor());
