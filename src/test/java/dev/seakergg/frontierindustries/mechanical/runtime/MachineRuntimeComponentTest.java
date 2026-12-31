@@ -288,6 +288,31 @@ class MachineRuntimeComponentTest {
     }
 
     @Test
+    void splitterCursorAdvancesOnlyForTheCurrentlySelectedSuccessfulDestination() {
+        MachineRuntimeComponent conveyor = new MachineRuntimeComponent("conveyor_belt");
+        var first = new ConveyorRouteGraph.Node(1, 0, 0);
+        var second = new ConveyorRouteGraph.Node(0, 0, 1);
+        var third = new ConveyorRouteGraph.Node(0, 0, -1);
+        List<ConveyorRouteGraph.Node> outputs = List.of(first, second, third);
+        var orderedFirst = third;
+        var orderedSecond = second;
+
+        assertFalse(conveyor.recordConveyorSplitterTransfer(true, outputs, orderedSecond),
+                "A successful transfer to a destination other than the selected output must not advance the cursor.");
+        assertEquals(orderedFirst, conveyor.selectConveyorSplitterOutput(outputs));
+
+        assertFalse(conveyor.recordConveyorSplitterTransfer(false, outputs, orderedFirst),
+                "A failed transfer must retain the current output turn.");
+        assertEquals(orderedFirst, conveyor.selectConveyorSplitterOutput(outputs));
+
+        assertTrue(conveyor.recordConveyorSplitterTransfer(true, outputs, orderedFirst));
+        assertEquals(orderedSecond, conveyor.selectConveyorSplitterOutput(outputs));
+
+        assertFalse(conveyor.recordConveyorSplitterTransfer(true, outputs, null));
+        assertEquals(orderedSecond, conveyor.selectConveyorSplitterOutput(outputs));
+    }
+
+    @Test
     void passiveLogisticsFilterRejectsInvalidIdsAndUnsupportedMachines() {
         MachineRuntimeComponent tunnel = new MachineRuntimeComponent("tunnel");
         assertThrows(IllegalArgumentException.class,
