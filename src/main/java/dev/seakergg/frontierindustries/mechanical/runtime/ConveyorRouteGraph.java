@@ -44,7 +44,10 @@ public final class ConveyorRouteGraph {
 
         TreeSet<Node> orderedLoaded = new TreeSet<>();
         for (Node node : loadedNodes) {
-            if (node != null) orderedLoaded.add(node);
+            if (node == null) {
+                throw new IllegalArgumentException("Loaded conveyor nodes must not contain null.");
+            }
+            orderedLoaded.add(node);
         }
 
         LinkedHashMap<Node, List<Node>> snapshot = new LinkedHashMap<>();
@@ -85,6 +88,9 @@ public final class ConveyorRouteGraph {
         }
         if (maxVisitedNodes < 1) {
             throw new IllegalArgumentException("The route search limit must be positive.");
+        }
+        if (endpoints.contains(null)) {
+            throw new IllegalArgumentException("Route endpoints must not contain null.");
         }
         if (endpoints.isEmpty()) return Optional.empty();
         if (endpoints.contains(start)) return Optional.of(new Route(List.of(start)));
