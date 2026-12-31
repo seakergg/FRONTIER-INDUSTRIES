@@ -89,8 +89,10 @@ public final class ConveyorRouteGraph {
         if (maxVisitedNodes < 1) {
             throw new IllegalArgumentException("The route search limit must be positive.");
         }
-        if (endpoints.contains(null)) {
-            throw new IllegalArgumentException("Route endpoints must not contain null.");
+        for (Node endpoint : endpoints) {
+            if (endpoint == null) {
+                throw new IllegalArgumentException("Route endpoints must not contain null.");
+            }
         }
         if (endpoints.isEmpty()) return Optional.empty();
         if (endpoints.contains(start)) return Optional.of(new Route(List.of(start)));
