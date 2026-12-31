@@ -186,8 +186,24 @@ public final class ConveyorTransportRuntime {
             int kineticDirection,
             int pickupOffset,
             int dropOffset) {
+        return advanceDeployerArm(reader, x, y, z, deployerBlock, itemContainerComponentType,
+                kineticDirection, pickupOffset, dropOffset, itemId -> true);
+    }
+
+    /** Applies the configured filter to pickup only; buffered output is never filtered. */
+    public boolean advanceDeployerArm(
+            SectionReader reader,
+            int x,
+            int y,
+            int z,
+            ItemContainerBlock deployerBlock,
+            ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType,
+            int kineticDirection,
+            int pickupOffset,
+            int dropOffset,
+            java.util.function.Predicate<String> pickupFilter) {
         if (reader == null || deployerBlock == null || itemContainerComponentType == null
-                || (kineticDirection != -1 && kineticDirection != 1)
+                || pickupFilter == null || (kineticDirection != -1 && kineticDirection != 1)
                 || pickupOffset == 0 || dropOffset == 0 || pickupOffset == dropOffset
                 || pickupOffset < -8 || pickupOffset > 8
                 || dropOffset < -8 || dropOffset > 8) return false;
@@ -202,7 +218,8 @@ public final class ConveyorTransportRuntime {
             return false;
         }
         return transferBatch(reader, new Position(target.x, target.y, target.z),
-                itemContainerComponentType, buffer, buffer.isEmpty(), 1) > 0;
+                itemContainerComponentType, buffer, buffer.isEmpty(), 1,
+                buffer.isEmpty() ? pickupFilter : itemId -> true) > 0;
     }
 
     /** Executes exactly one pick/place item transfer for a robot-arm cycle. */
