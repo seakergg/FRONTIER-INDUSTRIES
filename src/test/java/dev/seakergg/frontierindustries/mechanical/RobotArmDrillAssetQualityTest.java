@@ -87,6 +87,44 @@ class RobotArmDrillAssetQualityTest {
     }
 
     @Test
+    void deployerArmAnimatesItsWristToolAndSymmetricJaws() throws IOException {
+        Path animationPath = Path.of(
+                "src/main/resources/Common/Blocks/Animations/FrontierIndustries/deployer_arm.blockyanim");
+        JsonObject animation = JsonParser.parseString(Files.readString(animationPath)).getAsJsonObject();
+        assertEquals(180, animation.get("duration").getAsInt());
+        JsonObject tracks = animation.getAsJsonObject("nodeAnimations");
+
+        for (String node : List.of("DeployPivot", "Wrist", "ToolSocket",
+                "DeployJawLeft", "DeployJawRight")) {
+            assertTrue(tracks.has(node), "Deployer animation is missing " + node);
+            JsonArray frames = tracks.getAsJsonObject(node).getAsJsonArray("orientation");
+            assertEquals(5, frames.size(), node + " must keep five synchronized motion phases");
+            assertEquals(0, frames.get(0).getAsJsonObject().get("time").getAsInt());
+            assertEquals(180, frames.get(4).getAsJsonObject().get("time").getAsInt());
+            for (JsonElement element : frames) {
+                JsonObject delta = element.getAsJsonObject().getAsJsonObject("delta");
+                double norm = Math.sqrt(square(delta.get("x").getAsDouble())
+                        + square(delta.get("y").getAsDouble())
+                        + square(delta.get("z").getAsDouble())
+                        + square(delta.get("w").getAsDouble()));
+                assertEquals(1.0, norm, 0.00001,
+                        node + " contains a non-normalized rotation quaternion");
+            }
+        }
+
+        JsonArray left = tracks.getAsJsonObject("DeployJawLeft").getAsJsonArray("orientation");
+        JsonArray right = tracks.getAsJsonObject("DeployJawRight").getAsJsonArray("orientation");
+        for (int frame = 1; frame < 4; frame++) {
+            double leftZ = left.get(frame).getAsJsonObject()
+                    .getAsJsonObject("delta").get("z").getAsDouble();
+            double rightZ = right.get(frame).getAsJsonObject()
+                    .getAsJsonObject("delta").get("z").getAsDouble();
+            assertEquals(-leftZ, rightZ, 0.000001,
+                    "Deployer jaws must open and close symmetrically");
+        }
+    }
+
+    @Test
     void tunnelDrillHasAReadableCutterHeadAndCrawlerAssembly() throws IOException {
         JsonObject model = read("Drill.blockymodel");
         JsonObject root = named(model.getAsJsonArray("nodes"), "MachineRoot");
