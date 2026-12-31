@@ -58,6 +58,12 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
                     .append(new KeyedCodec<>("Overloaded", Codec.BOOLEAN),
                             (state, value) -> state.overloaded = value,
                             state -> state.overloaded).add()
+                    .append(new KeyedCodec<>("DeployerPickupOffset", Codec.INTEGER),
+                            (state, value) -> state.deployerPickupOffset = value,
+                            state -> state.deployerPickupOffset).add()
+                    .append(new KeyedCodec<>("DeployerDropOffset", Codec.INTEGER),
+                            (state, value) -> state.deployerDropOffset = value,
+                            state -> state.deployerDropOffset).add()
                     .append(new KeyedCodec<>("RobotArmPickupOffset", Codec.INTEGER),
                             (state, value) -> state.robotArmPickupOffset = value,
                             state -> state.robotArmPickupOffset).add()
@@ -123,6 +129,8 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     private float environmentalSampleAccumulatorSeconds;
     private float conveyorTransferAccumulatorSeconds;
     private double robotArmRevolutionProgress;
+    private int deployerPickupOffset = -1;
+    private int deployerDropOffset = 1;
     private int robotArmPickupOffset = -1;
     private int robotArmDropOffset = 1;
     private boolean robotArmFilterWhitelist;
@@ -168,6 +176,8 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         environmentalSampleAccumulatorSeconds = source.environmentalSampleAccumulatorSeconds;
         conveyorTransferAccumulatorSeconds = source.conveyorTransferAccumulatorSeconds;
         robotArmRevolutionProgress = source.robotArmRevolutionProgress;
+        deployerPickupOffset = source.deployerPickupOffset;
+        deployerDropOffset = source.deployerDropOffset;
         robotArmPickupOffset = source.robotArmPickupOffset;
         robotArmDropOffset = source.robotArmDropOffset;
         robotArmFilterWhitelist = source.robotArmFilterWhitelist;
@@ -235,6 +245,23 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         robotArmPickupOffset = pickupOffset;
         robotArmDropOffset = dropOffset;
     }
+
+    /** Configures the Deployer's adjacent pickup and placement endpoints. */
+    public void setDeployerRoute(int pickupOffset, int dropOffset) {
+        if (!"deployer_arm".equals(machineId)) {
+            throw new IllegalStateException("Deployer routes can only be set on a deployer_arm.");
+        }
+        if (pickupOffset == 0 || dropOffset == 0 || pickupOffset == dropOffset
+                || pickupOffset < -8 || pickupOffset > 8 || dropOffset < -8 || dropOffset > 8) {
+            throw new IllegalArgumentException(
+                    "Deployer offsets must be distinct non-zero values within eight blocks.");
+        }
+        deployerPickupOffset = pickupOffset;
+        deployerDropOffset = dropOffset;
+    }
+
+    public int getDeployerPickupOffset() { return deployerPickupOffset; }
+    public int getDeployerDropOffset() { return deployerDropOffset; }
 
     public int getRobotArmPickupOffset() { return robotArmPickupOffset; }
     public int getRobotArmDropOffset() { return robotArmDropOffset; }
