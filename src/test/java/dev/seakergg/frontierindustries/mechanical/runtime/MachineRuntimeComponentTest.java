@@ -97,6 +97,20 @@ class MachineRuntimeComponentTest {
     }
 
     @Test
+    void deployerRouteDefaultsAndValidationAreMachineSpecific() {
+        MachineRuntimeComponent deployer = new MachineRuntimeComponent("deployer_arm");
+        assertEquals(-1, deployer.getDeployerPickupOffset());
+        assertEquals(1, deployer.getDeployerDropOffset());
+        deployer.setDeployerRoute(-3, 4);
+        assertEquals(-3, deployer.getDeployerPickupOffset());
+        assertEquals(4, deployer.getDeployerDropOffset());
+        assertThrows(IllegalArgumentException.class, () -> deployer.setDeployerRoute(0, 1));
+        assertThrows(IllegalArgumentException.class, () -> deployer.setDeployerRoute(2, 2));
+        assertThrows(IllegalStateException.class,
+                () -> new MachineRuntimeComponent("robot_arm").setDeployerRoute(-1, 1));
+    }
+
+    @Test
     void robotArmPickupAndDropPositionsAreConfigurableAndPersistAcrossClone() {
         MachineRuntimeComponent arm = new MachineRuntimeComponent("robot_arm");
         arm.setRobotArmPositions(-3, 5);
