@@ -159,6 +159,24 @@ public final class ConveyorTransportRuntime {
         return offset == 0 || (offset >= -8 && offset <= 8);
     }
 
+    /**
+     * Executes one item per powered deployer cycle. Unlike a conveyor, a deployer
+     * is a precision machine and must not drain a full buffer in one tick.
+     */
+    public boolean advanceDeployerArm(
+            SectionReader reader,
+            int x,
+            int y,
+            int z,
+            ItemContainerBlock deployerBlock,
+            ComponentType<ChunkStore, ItemContainerBlock> itemContainerComponentType,
+            int kineticDirection) {
+        if (reader == null || deployerBlock == null || itemContainerComponentType == null
+                || (kineticDirection != -1 && kineticDirection != 1)) return false;
+        return advanceWithLimit(reader, x, y, z, deployerBlock, itemContainerComponentType,
+                1, kineticDirection, itemId -> true);
+    }
+
     /** Executes exactly one pick/place item transfer for a robot-arm cycle. */
     public boolean advanceRobotArm(
             SectionReader reader,
