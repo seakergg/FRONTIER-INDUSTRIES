@@ -96,6 +96,9 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
                     .append(new KeyedCodec<>("LogisticsPreferSecondaryOutput", Codec.BOOLEAN),
                             (state, value) -> state.logisticsPreferSecondaryOutput = value,
                             state -> state.logisticsPreferSecondaryOutput).add()
+                    .append(new KeyedCodec<>("ConveyorSplitterCursor", Codec.INTEGER),
+                            (state, value) -> state.conveyorSplitterCursor = Math.max(0, value),
+                            state -> state.conveyorSplitterCursor).add()
                     .build();
 
     private static final Map<String, KineticMachineCatalog.MachineProfile> PROFILES =
@@ -132,6 +135,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     private int logisticsSecondaryInputOffset;
     private int logisticsSecondaryOutputOffset;
     private boolean logisticsPreferSecondaryOutput;
+    private int conveyorSplitterCursor;
     private transient String robotArmFilterCacheSource;
     private transient Set<String> robotArmFilterCache = Set.of();
     private transient String logisticsFilterCacheSource;
@@ -176,6 +180,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         logisticsSecondaryInputOffset = source.logisticsSecondaryInputOffset;
         logisticsSecondaryOutputOffset = source.logisticsSecondaryOutputOffset;
         logisticsPreferSecondaryOutput = source.logisticsPreferSecondaryOutput;
+        conveyorSplitterCursor = source.conveyorSplitterCursor;
         manualInputRemainingSeconds = source.manualInputRemainingSeconds;
     }
 
@@ -402,6 +407,29 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         if (logisticsExtractionEnabled && bufferHadItems && transferSucceeded) {
             advanceLogisticsOutputPriority();
         }
+    }
+
+    /**
+     * Records one splitter transfer outcome. The cursor is persisted with this
+     * machine and advances only after a successful transfer.
+     */
+    public void recordConveyorSplitterTransfer(boolean transferSucceeded, int outputCount) {
+        if (!"conveyor_belt".equals(machineId)) {
+            throw new IllegalStateException("Splitter state is only supported by conveyor_belt machines.");
+        }
+        if (outputCount <= 0) {
+            conveyorSplitterCursor = 0;
+            return;
+        }
+        conveyorSplitterCursor = Math.floorMod(conveyorSplitterCursor, outputCount);
+        if (transferSucceeded) {
+            conveyorSplitterCursor = ConveyorPortTopology.nextCursorAfterSuccessfulTransfer(
+                    conveyorSplitterCursor, outputCount);
+        }
+    }
+
+    public int getConveyorSplitterCursor() {
+        return conveyorSplitterCursor;
     }
 
     public boolean isLogisticsFilterWhitelist() { return logisticsFilterWhitelist; }
