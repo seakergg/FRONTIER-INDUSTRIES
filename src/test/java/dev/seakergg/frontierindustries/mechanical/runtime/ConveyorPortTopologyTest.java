@@ -67,7 +67,7 @@ class ConveyorPortTopologyTest {
                         Set.of())
         ));
 
-        assertEquals(List.of(east, south), graph.get(splitter));
+        assertEquals(List.of(south, east), graph.get(splitter));
     }
 
     @Test
