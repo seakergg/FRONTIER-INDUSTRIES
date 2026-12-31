@@ -310,6 +310,13 @@ class MachineRuntimeComponentTest {
 
         assertFalse(conveyor.recordConveyorSplitterTransfer(true, outputs, null));
         assertEquals(orderedSecond, conveyor.selectConveyorSplitterOutput(outputs));
+
+        assertFalse(conveyor.recordConveyorSplitterTransfer(true, List.of(), orderedSecond));
+        assertEquals(0, conveyor.getConveyorSplitterCursor(),
+                "Removing every output must reset the persisted cursor.");
+        assertFalse(conveyor.recordConveyorSplitterTransfer(true, null, orderedSecond));
+        assertEquals(0, conveyor.getConveyorSplitterCursor(),
+                "A missing output snapshot must reset stale splitter state.");
     }
 
     @Test
