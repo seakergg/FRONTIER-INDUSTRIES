@@ -217,7 +217,8 @@ public final class MachineRuntimeSystem extends EntityTickingSystem<ChunkStore> 
                         itemContainerComponentType,
                         machine.getKineticDirection(),
                         machine.getDeployerPickupOffset(),
-                        machine.getDeployerDropOffset());
+                        machine.getDeployerDropOffset(),
+                        machine::acceptsDeployerPickup);
             }
             if (("funnel".equals(machine.getMachineId())
                     || "tunnel".equals(machine.getMachineId()))
