@@ -234,6 +234,31 @@ class MachineRuntimeComponentTest {
     }
 
     @Test
+    void conveyorSplitterCursorPersistsAndAdvancesOnlyAfterSuccessfulTransfer() {
+        MachineRuntimeComponent conveyor = new MachineRuntimeComponent("conveyor_belt");
+
+        conveyor.recordConveyorSplitterTransfer(false, 3);
+        assertEquals(0, conveyor.getConveyorSplitterCursor());
+        conveyor.recordConveyorSplitterTransfer(true, 3);
+        assertEquals(1, conveyor.getConveyorSplitterCursor());
+        conveyor.recordConveyorSplitterTransfer(false, 3);
+        assertEquals(1, conveyor.getConveyorSplitterCursor());
+
+        MachineRuntimeComponent copy = (MachineRuntimeComponent) conveyor.clone();
+        assertEquals(1, copy.getConveyorSplitterCursor());
+        copy.recordConveyorSplitterTransfer(true, 3);
+        assertEquals(2, copy.getConveyorSplitterCursor());
+        copy.recordConveyorSplitterTransfer(true, 3);
+        assertEquals(0, copy.getConveyorSplitterCursor());
+
+        copy.recordConveyorSplitterTransfer(true, 0);
+        assertEquals(0, copy.getConveyorSplitterCursor());
+        assertThrows(IllegalStateException.class,
+                () -> new MachineRuntimeComponent("funnel")
+                        .recordConveyorSplitterTransfer(true, 2));
+    }
+
+    @Test
     void passiveLogisticsFilterRejectsInvalidIdsAndUnsupportedMachines() {
         MachineRuntimeComponent tunnel = new MachineRuntimeComponent("tunnel");
         assertThrows(IllegalArgumentException.class,
