@@ -72,6 +72,38 @@ class ConveyorWorldDiscoveryTest {
     }
 
     @Test
+    void discoveredWorldComponentBuildsDirectedSnapshotAndRespectsReversedBelts() {
+        ConveyorRouteGraph.Node first = node(0, 0, 0);
+        ConveyorRouteGraph.Node second = node(1, 0, 0);
+        ConveyorRouteGraph.Node third = node(2, 0, 0);
+        Map<ConveyorRouteGraph.Node, ConveyorNetworkSnapshot.BlockDescriptor> descriptors = Map.of(
+                first, new ConveyorNetworkSnapshot.BlockDescriptor("conveyor_belt", -1, 1),
+                second, new ConveyorNetworkSnapshot.BlockDescriptor("conveyor_belt", -1, 1),
+                third, new ConveyorNetworkSnapshot.BlockDescriptor("conveyor_belt", -1, -1));
+        FakeAccess access = new FakeAccess(
+                Set.of(first, second, third), Set.of(first, second, third)) {
+            @Override
+            public ConveyorNetworkSnapshot.BlockDescriptor read(ConveyorRouteGraph.Node position) {
+                if (!isLoaded(position)) {
+                    throw new AssertionError("Attempted to read an unloaded position.");
+                }
+                reads.add(position);
+                return descriptors.get(position);
+            }
+        };
+
+        Map<ConveyorRouteGraph.Node, ConveyorNetworkSnapshot.BlockDescriptor> discovered =
+                ConveyorWorldDiscovery.discoverLoaded(first, access);
+        Map<ConveyorRouteGraph.Node, List<ConveyorRouteGraph.Node>> snapshot =
+                ConveyorNetworkSnapshot.build(discovered.keySet(), discovered);
+
+        assertEquals(List.of(second), snapshot.get(first));
+        assertEquals(List.of(), snapshot.get(second));
+        assertEquals(List.of(), snapshot.get(third));
+        assertEquals(3, discovered.size());
+    }
+
+    @Test
     void rejectsNullInputsAndReturnsEmptyForUnloadedOrigin() {
         ConveyorRouteGraph.Node origin = node(0, 0, 0);
         FakeAccess empty = new FakeAccess(Set.of(), Set.of());
