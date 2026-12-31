@@ -39,7 +39,7 @@ class ConveyorPortTopologyTest {
         var north = node(0, 0, -1);
         var east = node(1, 0, 0);
         var graph = ConveyorPortTopology.discover(List.of(corner, north, east), Map.of(
-                corner, new ConveyorPortTopology.Ports(Set.of(ConveyorPortTopology.Direction.SOUTH),
+                corner, new ConveyorPortTopology.Ports(Set.of(ConveyorPortTopology.Direction.NORTH),
                         Set.of(ConveyorPortTopology.Direction.EAST)),
                 north, new ConveyorPortTopology.Ports(Set.of(),
                         Set.of(ConveyorPortTopology.Direction.SOUTH)),
