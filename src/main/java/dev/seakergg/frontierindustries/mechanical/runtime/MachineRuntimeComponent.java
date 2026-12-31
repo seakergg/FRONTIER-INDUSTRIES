@@ -456,6 +456,10 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         if (!"conveyor_belt".equals(machineId)) {
             throw new IllegalStateException("Splitter state is only supported by conveyor_belt machines.");
         }
+        if (connectedOutputs == null || connectedOutputs.isEmpty()) {
+            conveyorSplitterCursor = 0;
+            return false;
+        }
         if (!transferSucceeded || transferredOutput == null) {
             return false;
         }
