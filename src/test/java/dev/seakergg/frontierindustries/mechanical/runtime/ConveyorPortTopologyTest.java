@@ -119,5 +119,8 @@ class ConveyorPortTopologyTest {
                         ConveyorPortTopology.Direction.EAST));
         assertThrows(IllegalArgumentException.class,
                 () -> ConveyorPortTopology.discover(null, Map.of()));
+        assertThrows(IllegalArgumentException.class,
+                () -> ConveyorPortTopology.discover(java.util.Arrays.asList(node(0, 0, 0), null),
+                        Map.of()));
     }
 }
