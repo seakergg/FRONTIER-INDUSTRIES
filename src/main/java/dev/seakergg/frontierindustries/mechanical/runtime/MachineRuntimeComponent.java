@@ -315,6 +315,17 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
     }
 
     public boolean isDeployerFilterWhitelist() { return deployerFilterWhitelist; }
+
+    /** Returns the canonical number of configured Deployer pickup filter entries. */
+    public int getDeployerFilterEntryCount() {
+        return getDeployerFilterIds().size();
+    }
+
+    /** True when pickup filtering is restrictive; an empty blacklist is unrestricted. */
+    public boolean isDeployerPickupRestricted() {
+        return deployerFilterWhitelist || !getDeployerFilterIds().isEmpty();
+    }
+
     public String getDeployerFilterItemIds() {
         return deployerFilterItemIds == null ? "" : deployerFilterItemIds;
     }
