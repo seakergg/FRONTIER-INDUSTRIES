@@ -31,6 +31,25 @@ class ConveyorTransportRuntimeTest {
     }
 
     @Test
+    void deployerPickupFilterDoesNotRestrictBufferedOutput() {
+        java.util.function.Predicate<String> whitelist =
+                itemId -> "minecraft:iron_ingot".equals(itemId);
+
+        assertTrue(ConveyorTransportRuntime.shouldTransferItem(
+                true, whitelist, "minecraft:iron_ingot"));
+        assertFalse(ConveyorTransportRuntime.shouldTransferItem(
+                true, whitelist, "minecraft:stone"));
+        assertTrue(ConveyorTransportRuntime.shouldTransferItem(
+                false, whitelist, "minecraft:stone"));
+        assertTrue(ConveyorTransportRuntime.shouldTransferItem(
+                false, itemId -> false, "minecraft:iron_ingot"));
+        assertFalse(ConveyorTransportRuntime.shouldTransferItem(
+                true, null, "minecraft:iron_ingot"));
+        assertFalse(ConveyorTransportRuntime.shouldTransferItem(
+                true, whitelist, null));
+    }
+
+    @Test
     void deployerArmRejectsMissingWorldInputsAndInvalidDriveDirection() {
         ConveyorTransportRuntime transport = new ConveyorTransportRuntime();
 
