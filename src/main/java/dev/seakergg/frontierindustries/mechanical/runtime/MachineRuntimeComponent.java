@@ -285,7 +285,7 @@ public final class MachineRuntimeComponent implements Component<ChunkStore> {
         if (!source.isEmpty()) {
             for (String token : source.split(",")) {
                 String id = token.trim();
-                if (id.isEmpty() || !id.matches("[A-Za-z0-9_:.\\\\-/]+")) {
+                if (id.isEmpty() || !id.matches("[A-Za-z0-9_:.\\-/]+")) {
                     throw new IllegalArgumentException("Invalid item ID in Deployer filter: " + id);
                 }
                 ids.add(id);
