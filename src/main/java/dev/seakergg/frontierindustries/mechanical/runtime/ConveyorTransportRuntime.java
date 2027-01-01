@@ -448,6 +448,15 @@ public final class ConveyorTransportRuntime {
      * Moves a bounded batch of single items. Each native move remains an independent
      * inventory transaction, so a full destination cannot delete or duplicate a stack.
      */
+    /** Pickup filters must never block items already buffered for output. */
+    static boolean shouldTransferItem(
+            boolean pullingIntoBuffer,
+            java.util.function.Predicate<String> pickupFilter,
+            String itemId) {
+        return !pullingIntoBuffer
+                || (pickupFilter != null && itemId != null && pickupFilter.test(itemId));
+    }
+
     static Vector3i resolveForward(int rotationIndex, int kineticDirection) {
         if (kineticDirection != -1 && kineticDirection != 1) {
             throw new IllegalArgumentException("Kinetic direction must be -1 or 1.");
@@ -533,7 +542,7 @@ public final class ConveyorTransportRuntime {
         for (short slot = 0; slot < source.getCapacity() && moved < itemLimit; slot++) {
             while (moved < itemLimit && source.getItemStack(slot) != null) {
                 ItemStack stack = source.getItemStack(slot);
-                if (pullIntoBelt && !pickupFilter.test(stack.getItemId())) break;
+                if (!shouldTransferItem(pullIntoBelt, pickupFilter, stack.getItemId())) break;
                 if (!source.moveItemStackFromSlot(slot, 1, destination, true, false).succeeded()) {
                     break;
                 }
