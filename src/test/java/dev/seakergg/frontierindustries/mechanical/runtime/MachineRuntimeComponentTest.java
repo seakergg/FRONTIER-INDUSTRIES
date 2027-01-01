@@ -114,7 +114,12 @@ class MachineRuntimeComponentTest {
     void deployerWhitelistAndBlacklistAreValidatedAndPersisted() {
         MachineRuntimeComponent deployer = new MachineRuntimeComponent("deployer_arm");
         assertTrue(deployer.acceptsDeployerPickup("minecraft:stone"));
-        deployer.setDeployerFilter(true, "minecraft:iron_ingot,minecraft:copper_ingot");
+        assertFalse(deployer.isDeployerPickupRestricted());
+        assertEquals(0, deployer.getDeployerFilterEntryCount());
+        deployer.setDeployerFilter(true, " minecraft:iron_ingot, minecraft:copper_ingot,minecraft:iron_ingot ");
+        assertTrue(deployer.isDeployerPickupRestricted());
+        assertEquals(2, deployer.getDeployerFilterEntryCount());
+        assertEquals("minecraft:copper_ingot,minecraft:iron_ingot", deployer.getDeployerFilterItemIds());
         assertTrue(deployer.acceptsDeployerPickup("minecraft:iron_ingot"));
         assertFalse(deployer.acceptsDeployerPickup("minecraft:stone"));
 
